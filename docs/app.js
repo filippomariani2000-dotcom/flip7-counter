@@ -10,7 +10,7 @@ const PALETTE = ['#ff8468', '#ffe16b', '#52cfb6', '#82c6ff', '#ff9fcb', '#b9a0ff
 const HUES = ['#d8cfe6', '#ffd23f', '#ff9a4d', '#ff7f9f', '#6fc3ff', '#5fd3a5', '#c39bff', '#ff8468', '#a9dc62', '#ffb35c', '#ff9fcb', '#66d0dc', '#b8b0ff'];
 const rid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
 const DEV = store.get('dev') || rid(); store.set('dev', DEV);
-const framed = (() => { try { return self !== top; } catch { return true; } })();
+const framed = (() => { try { return self !== top || /claude/.test(location.hostname); } catch { return true; } })();
 
 const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const I = {
