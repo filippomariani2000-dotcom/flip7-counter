@@ -1,0 +1,7 @@
+import { b, errs, phone, shot } from './lib.mjs'; const T=(p,s)=>p.click(s);
+await Promise.all([[390,664,'few'],[1100,760,'tablet'],[844,340,'fewland']].map(async([w,h,n])=>{const p=await phone(w,h);await p.goto('http://localhost:8080/');await T(p,'[data-do=create]');await p.fill('#me','Pippo');await T(p,'form .btn');for(const x of ['Anna','Luca','Giulia']){if(x!=='Anna')await T(p,'.bar [data-do=invite]');await T(p,'[data-do=addhere]');await p.fill('#nn',x);await T(p,'form .btn');for(const c of x==='Anna'?[1,5,8,12]:x==='Luca'?[2,3]:[10])await T(p,`[data-do=num][data-arg="${c}"]`);if(x==='Luca')await T(p,'[data-do=bust]');}
+await T(p,'[data-arg="+4"]');await T(p,'.pl:has-text("Pippo")');for(const c of [0,1,3,4,7,9])await T(p,`[data-do=num][data-arg="${c}"]`);await p.waitForTimeout(500);await shot(p,n);
+if(n==='few'){await T(p,'[data-do=type]');await T(p,'[data-do=key][data-arg="4"]');await T(p,'[data-do=key][data-arg="2"]');await p.waitForTimeout(300);await shot(p,'fewpad');await T(p,'[data-do=close]');await T(p,'[data-do=num][data-arg="12"]');await p.waitForTimeout(900);await shot(p,'fewf7');
+// two-finger-fast typing: second key pressed before the first is released
+await T(p,'[data-do=type]');await p.evaluate(()=>{const k=n=>document.querySelector(`[data-do=key][data-arg="${n}"]`);const a=k(5),b=k(6);a.click();b.click()});console.log('fast typing',await p.textContent('.show span'));}}));
+console.log(errs);await b.close();

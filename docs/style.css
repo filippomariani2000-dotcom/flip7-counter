@@ -12,6 +12,8 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 h1,h2{font-family:var(--big);font-weight:400;line-height:1.05;margin:0}
 p{margin:0}
 #app{height:100%;height:100dvh}
+.page,.game{animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
 .btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 18px;border-radius:16px;background:var(--ink);color:#fff;font:400 20px/1.1 var(--big);width:100%;text-align:center}
 .btn:active,.k:active,.card:active{transform:translateY(2px)}
 .btn.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
@@ -60,29 +62,39 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .cols,.pl{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;align-items:center;column-gap:6px;width:100%}
 .cols{font-size:13px;padding:0 10px;text-align:right}
 .cols span:first-child{text-align:left}
-.pl{flex:1 0 32px;max-height:76px;background:var(--c);border-radius:11px;padding:0 10px;text-align:right;position:relative}
+.pl{container-type:size;flex:1 0 32px;max-height:112px;background:var(--c);border-radius:11px;padding:0 10px;text-align:right;position:relative}
 .pl .who{display:flex;gap:8px;align-items:baseline;text-align:left;overflow:hidden}
 .pl .who>*{white-space:nowrap}
-.pl .who b{font-weight:900;font-size:17px;flex:none}
+.pl .who b{font-weight:900;font-size:clamp(16px,28cqh,34px);line-height:1.25;flex:none}
 .pl .who small{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
-.pl .lv{font:400 25px/1 var(--big)}
-.pl .sv{font:400 20px/1 var(--big);opacity:.78}
+.pl .lv{font:400 clamp(24px,min(56cqh,12cqw),84px)/1 var(--big)}
+.pl .sv{font:400 clamp(19px,min(38cqh,9cqw),56px)/1 var(--big);opacity:.78}
+.hand:empty{display:none!important}
+.hand{display:inline-flex;gap:2px;align-items:center;min-height:22px}
+.hand i{font:400 14px/20px var(--big);min-width:19px;padding:0 3px;text-align:center;border-radius:5px;box-shadow:0 0 0 1.5px var(--ink);margin:1.5px}
+.hand .m{background:var(--ink);color:#fff}
+.bar h2 small{font:800 15px Nunito,system-ui,sans-serif;margin-left:10px}
 .pl.out{background:color-mix(in srgb,var(--c) 38%,#fff)}
 .pl.busted .lv{text-decoration:line-through}
 .pl.focus{box-shadow:inset 0 0 0 3px var(--ink)}
 .tag{background:var(--ink);color:#fff;border-radius:99px;padding:0 8px;font-size:13px!important;font-weight:800!important;flex:none}
 .busted .tag{background:var(--red)}
 .few .pl .who{display:block}
-.few .pl .who small{display:inline-block;max-width:100%;vertical-align:top}
-.few .pl{flex-basis:50px}
+.few .pl .who .tag{display:inline-block;vertical-align:3px}
+.few .pl .who .hand{display:flex;max-width:100%}
+.few .pl{flex-basis:54px}
 .pad{background:var(--paper);border-radius:22px 22px 0 0;padding:8px 10px calc(8px + var(--b));margin-bottom:calc(-1*var(--b));display:grid;gap:7px}
+.pad:not(.full):empty{display:none}
 .sum{display:flex;align-items:center;gap:8px;min-height:40px}
 .sum div{flex:1;font-size:15px;line-height:1.2}
 .sum div b{display:block;font-weight:900}
+.pips{display:inline-flex;gap:3px;margin-left:9px;vertical-align:-1px}
+.pips i{width:10px;height:14px;border-radius:3px;border:2px solid var(--ink);background:#fff}
+.pips.near{animation:b .5s infinite alternate}
 .sum>strong{font:400 36px/1 var(--big)}
 .sum .ico{width:42px;height:42px}
 .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.card{height:clamp(44px,7.4dvh,66px);border-radius:10px;background:#fff;border:2px solid var(--h);font:400 clamp(20px,6.4vw,28px)/1 var(--big);position:relative}
+.card{height:clamp(44px,7.4dvh,66px);border-radius:10px;background:#fff;border:2px solid var(--h);font:400 clamp(20px,6.4vw,28px)/1 var(--big);position:relative;transition:transform .12s,background .12s,box-shadow .12s}
 .card.mod{background:var(--soft);border-color:#cdb77e;font-size:clamp(17px,5vw,23px)}
 .card.sc{font-size:13px;font-family:Nunito;font-weight:900;line-height:1.05;background:var(--soft);border-color:#cdb77e}
 .card.on{background:var(--h,var(--ink));border-color:var(--ink);box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
@@ -96,12 +108,19 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 @keyframes b{to{opacity:.25}}
 
 dialog{border:0;padding:0;color:inherit;background:var(--paper);width:100%;max-width:480px;max-height:calc(100dvh - var(--t) - 12px);margin:auto auto 0;border-radius:26px 26px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(60%)}}
 dialog::backdrop{background:#27163fa8}
+dialog>div:first-child::before{content:"";width:44px;height:5px;border-radius:9px;background:#27163f40;margin:-8px auto -4px}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:8}
+.confetti i{position:absolute;top:-24px;width:11px;height:17px;border-radius:3px;border:1.5px solid var(--ink);animation:fall 2.3s ease-in both}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(var(--s))}}
 dialog>div{padding:18px 18px calc(18px + var(--b));display:grid;gap:12px}
 dialog h2{font-size:28px}
 .head{display:flex;align-items:center;gap:8px}.head h2{flex:1;overflow-wrap:anywhere}
-.show{display:flex;align-items:baseline;justify-content:center;gap:10px;font:400 68px/1 var(--big);background:var(--c);border-radius:18px;padding:10px;min-height:88px}
-.show small{font:800 17px Nunito}
+.show{display:flex;align-items:center;justify-content:center;gap:16px;font:400 68px/1 var(--big);background:var(--c);border-radius:18px;padding:10px;min-height:88px}
+.show small{font:800 16px/1.3 Nunito,system-ui,sans-serif;text-align:left}
+.show small b{font-weight:1000}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .k{height:clamp(46px,8dvh,60px);border-radius:14px;background:#fff;font:400 28px var(--big);box-shadow:inset 0 0 0 2px #dccb9c}
 .k.t{font-size:19px;background:var(--soft)}
@@ -144,7 +163,17 @@ tfoot td{font:400 23px var(--big);padding:8px 4px;background:var(--c)}
 .live.watch{grid-template-columns:1fr}
 .card{height:clamp(40px,15dvh,58px)}
 .page>div{max-width:760px}.hero{min-height:120px}
-dialog.keypad>div{grid-template-columns:1fr 1fr}dialog.keypad .head{grid-column:1/3}dialog.keypad .keys{grid-row:2/5;grid-column:2}
+dialog.keypad>div{grid-template-columns:1fr 1fr}dialog.keypad .head,dialog.keypad>div::before{grid-column:1/3}dialog.keypad .keys{grid-row:3/6;grid-column:2}
 }
-@media(min-width:700px) and (min-height:561px){.live{max-width:760px;margin:auto}.pl .who b{font-size:20px}dialog{margin:auto;border-radius:26px}}
+@media(min-width:700px) and (min-height:561px){.live{max-width:760px;margin:auto}dialog{margin:auto;border-radius:26px}}
+
+/* tablets and TVs */
+@media(min-width:900px) and (min-height:561px){
+.live{max-width:1240px;display:grid;grid-template:auto auto 1fr/minmax(0,1.2fr) minmax(0,1fr);column-gap:18px}
+.live .bar,.live .msg,.live .board{grid-column:1}.live .board{grid-row:3}.live .msg{grid-row:2}
+.live .pad{grid-area:1/2/4/3;align-self:center;border-radius:26px;margin:0;padding:18px}
+.live.watch{grid-template-columns:1fr}.live.watch .pad{grid-area:4/1}
+.cols,.pl{grid-template-columns:minmax(0,1fr) 110px 110px}.pl{max-height:150px}
+.card{height:72px;font-size:30px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

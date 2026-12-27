@@ -11,7 +11,7 @@ const [An, Lu, Gi] = P; for (const p of P) await until(async () => await p.locat
 await T(An, '[data-do=num][data-arg="7"]'); console.log('latency ms', await until(async () => (await row(Lu, 'Anna'))[0] === 7, 'live'));
 await T(An, '[data-do=num][data-arg="12"]'); await T(An, '[data-arg=x2]'); await T(An, '[data-arg="+4"]'); await until(async () => (await row(A, 'Anna'))[0] === 42, '42');
 // duplicate -> bust dialog; second chance
-await T(Lu, '[data-do=num][data-arg="5"]'); await T(Lu, '[data-do=sc]'); await T(Lu, '[data-do=num][data-arg="5"]'); assert.equal((await row(Lu, 'Luca'))[0], 5);
+await T(Lu, '[data-do=num][data-arg="5"]'); await T(Lu, '[data-do=sc]'); await T(Lu, '[data-do=num][data-arg="5"]'); await until(async () => (await row(Lu, 'Luca'))[0] === 5, 'second chance');
 await T(Lu, '[data-do=num][data-arg="5"]'); await shot(Lu, 'dupe'); await T(Lu, '[data-do=dupe]'); await until(async () => /Bust/.test(await A.locator('.pl', { hasText: 'Luca' }).textContent()), 'bust');
 await T(An, '[data-do=stop]');
 for (const n of [3, 9, 11]) await T(A, `[data-do=num][data-arg="${n}"]`); await A.waitForTimeout(400); await shot(A, 'live8'); await shot(Lu, 'live8-se-bust'); await shot(Gi, 'live8-se'); await shot(An, 'landscape');
