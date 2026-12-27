@@ -5,6 +5,9 @@ A static web app (no build step, no server of its own) for scoring live Flip 7 g
 - **One phone**: tiles for 2 to 8 players, type each round total.
 - **Everyone's phone**: join by QR code, link or 6-character code. Everyone taps their own cards, the scoreboard is live.
 
+Both modes score the original Flip 7, Flip 7: With a Vengeance, and Vengeance in Brutal Mode. The version belongs to
+each game (`room.v`); games without it are the original.
+
 `docs/` is the site; serve it over https (GitHub Pages: branch `main`, folder `/docs`).
 
 | File | What it does |

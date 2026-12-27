@@ -35,6 +35,27 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .seat{display:grid;grid-template-columns:40px 1fr 44px;gap:8px;align-items:center}
 .dot{width:40px;height:52px;border-radius:9px;border:3px solid var(--ink);display:grid;place-items:center;font:400 20px var(--big);background:var(--c)}
 .x{width:44px;height:44px;font:400 24px var(--big)}
+/* version choice */
+.ver{border:0;margin:0;padding:0;display:grid;gap:8px}
+.ver legend{padding:0 0 6px}
+.ver div{display:grid;grid-template-columns:1fr 1.35fr;gap:6px;background:#27163f1f;border-radius:16px;padding:5px}
+.ver input{position:absolute;opacity:0;pointer-events:none}
+.ver div span{display:grid;place-items:center;min-height:46px;border-radius:12px;font:400 18px/1.1 var(--big);cursor:pointer;text-align:center}
+.ver div input:checked+span{background:var(--ink);color:#fff}
+.ver div label:last-child input:checked+span{background:#8a1033}
+.ver input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.brutal{display:none;position:relative;cursor:pointer}
+.ver:has([value="1"]:checked) .brutal{display:block}
+.brutal span{display:block;min-height:44px;padding:10px 0 10px 40px;font-size:15px}
+.brutal span::before{content:"";position:absolute;left:2px;top:9px;width:26px;height:26px;border:3px solid var(--ink);border-radius:8px;background:#fff}
+.brutal input:checked+span::before{background:#8a1033}
+.brutal input:checked+span::after{content:"";position:absolute;left:11px;top:13px;width:8px;height:14px;border:solid #fff;border-width:0 3.5px 3.5px 0;rotate:42deg}
+
+/* With a Vengeance has its own table colour */
+body.vengeance{background:#8a1033}
+.vengeance .bar,.vengeance .cols,.vengeance .msg{color:#fff}
+.vengeance .net{border-color:#fff}
+.vengeance .bar :focus-visible{outline-color:#fff}
 .code{text-transform:uppercase;text-align:center;letter-spacing:.2em;font-family:var(--big)!important;font-size:28px!important}
 .note{font-size:15px}
 .grow{flex:1}
@@ -75,7 +96,7 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .hand .m{background:var(--ink);color:#fff}
 .bar h2 small{font:800 15px Nunito,system-ui,sans-serif;margin-left:10px}
 .pl.out{background:color-mix(in srgb,var(--c) 38%,#fff)}
-.pl.busted .lv{text-decoration:line-through}
+.pl.busted:not(.neg) .lv{text-decoration:line-through}
 .pl.focus{box-shadow:inset 0 0 0 3px var(--ink)}
 .tag{background:var(--ink);color:#fff;border-radius:99px;padding:0 8px;font-size:13px!important;font-weight:800!important;flex:none}
 .busted .tag{background:var(--red)}
@@ -91,7 +112,9 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .pips{display:inline-flex;gap:3px;margin-left:9px;vertical-align:-1px}
 .pips i{width:10px;height:14px;border-radius:3px;border:2px solid var(--ink);background:#fff}
 .pips.near{animation:b .5s infinite alternate}
-.sum>strong{font:400 36px/1 var(--big)}
+.pts{display:flex;align-items:center;gap:3px;min-height:44px}
+.pts svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;opacity:.6}
+.sum strong{font:400 36px/1 var(--big)}
 .sum .ico{width:42px;height:42px}
 .cards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .card{height:clamp(44px,7.4dvh,66px);border-radius:10px;background:#fff;border:2px solid var(--h);font:400 clamp(20px,6.4vw,28px)/1 var(--big);position:relative;transition:transform .12s,background .12s,box-shadow .12s}
@@ -100,6 +123,8 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .card.on{background:var(--h,var(--ink));border-color:var(--ink);box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
 .card.mod.on,.card.sc.on{background:var(--ink);color:#fff}
 .cards.off .card:not(.on){opacity:.45}
+.cards.off.modsopen .card.mod{opacity:1}
+.card.two::after{content:"×2";position:absolute;right:-4px;top:-7px;background:var(--ink);color:#fff;font-size:13px;line-height:1;padding:3px 5px;border-radius:9px}
 .acts{display:grid;grid-template-columns:1.7fr 1fr;gap:8px}
 .acts.one{grid-template-columns:1fr}
 .msg{padding:6px 14px;font-size:15px;text-align:center}
@@ -151,7 +176,7 @@ tfoot td{font:400 23px var(--big);padding:8px 4px;background:var(--c)}
 .many .pl{grid-template-columns:minmax(0,1fr) auto 34px;padding:0 8px;height:38px;max-height:none}
 .many .pl .who{display:block;line-height:1.1}
 .many .pl .who b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}
-.many .pl .lv{font-size:20px}.many .pl .lv::before{content:"+"}.many .pl .sv{font-size:17px}
+.many .pl .lv{font-size:20px}.many .pl:not(.neg) .lv::before{content:"+"}.many .pl .sv{font-size:17px}
 }
 
 /* phone on its side: board left, cards right */

@@ -7,7 +7,10 @@ const store = {
   set(k, v) { try { v == null ? localStorage.removeItem('f7.' + k) : localStorage.setItem('f7.' + k, JSON.stringify(v)); } catch {} },
 };
 const PALETTE = ['#ff8468', '#ffe16b', '#52cfb6', '#82c6ff', '#ff9fcb', '#b9a0ff', '#a9dc62', '#ffae5e'];
-const HUES = ['#d8cfe6', '#ffd23f', '#ff9a4d', '#ff7f9f', '#6fc3ff', '#5fd3a5', '#c39bff', '#ff8468', '#a9dc62', '#ffb35c', '#ff9fcb', '#66d0dc', '#b8b0ff'];
+const HUES = ['#d8cfe6', '#ffd23f', '#ff9a4d', '#ff7f9f', '#6fc3ff', '#5fd3a5', '#c39bff', '#ff8468', '#a9dc62', '#ffb35c', '#ff9fcb', '#66d0dc', '#b8b0ff', '#ff6f61'];
+const VERSIONS = ['Original', 'With a Vengeance', 'Vengeance, Brutal Mode'];
+const signed = n => (n < 0 ? '−' + -n : '+' + n), plain = n => String(n).replace('-', '−');
+const modName = m => m.replace('x2', '×2').replace('/2', '÷2').replace('-', '−');
 const rid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
 const DEV = store.get('dev') || rid(); store.set('dev', DEV);
 const framed = (() => { try { return self !== top || /claude/.test(location.hostname); } catch { return true; } })();
@@ -19,6 +22,7 @@ const I = {
   table: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>'),
   close: svg('<path d="M5 5l14 14M19 5 5 19"/>'),
   invite: svg('<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.500.5 4.700 1.400M19 13v8M15 17h8"/>'),
+  pen: svg('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'),
   crown: '<svg class="crown" viewBox="0 0 22 16" role="img" aria-label="Leader"><path d="M1 2l5 5 5-7 5 7 5-5-2 14H3z"/></svg>',
 };
 
@@ -53,7 +57,16 @@ function undoLast(id) {
   commit(p);
 }
 const canUndo = id => undo.some(u => (!id || u.id === id) && u.g === game.room.g && (game.mode === 'solo' || u.r === game.room.round));
-function newGame() { game.room.g++; game.room.round = 1; undo = []; commit(game.room); }
+function verPick(v) {
+  return `<fieldset class="ver"><legend>Version</legend><div>${VERSIONS.slice(0, 2).map((n, i) => `<label><input type="radio" name="ver" value="${i}" ${(v > 0) === (i > 0) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div>
+    <label class="brutal"><input type="checkbox" name="brutal" ${v === G.BRUTAL ? 'checked' : ''}><span><b>Brutal Mode</b> Scores can go below zero</span></label></fieldset>`;
+}
+function verRead(root) {
+  const x = root.querySelector('[name=ver]:checked'); if (!x) return null;
+  const v = +x.value && root.querySelector('[name=brutal]').checked ? G.BRUTAL : +x.value; store.set('ver', v); return v;
+}
+const verLast = () => store.get('ver') || G.ORIGINAL;
+function newGame(v) { if (v != null) game.room.v = v; game.room.g++; game.room.round = 1; undo = []; commit(game.room); }
 
 /* ---------- small UI helpers ---------- */
 let tt;
@@ -91,10 +104,10 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 function roll(el, from, to) {
   if (!el || from === to || calm.matches) return;
   const t0 = performance.now(), run = el._run = {};
-  el.textContent = from;
+  el.textContent = plain(from);
   const step = t => {
     if (el._run !== run) return;
-    const k = Math.min(1, Math.max(0, (t - t0) / 320)); el.textContent = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+    const k = Math.min(1, Math.max(0, (t - t0) / 320)); el.textContent = plain(Math.round(from + (to - from) * (1 - (1 - k) ** 3)));
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -117,9 +130,13 @@ document.addEventListener('visibilitychange', awake);
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = requestAnimationFrame(() => { queued = 0; render(); }); }
-function go(v) { view = v; app.innerHTML = ''; closeSheet(); render(); awake(); app.querySelector('.page')?.scrollTo(0, 0); }
+function go(v) {
+  view = v; try { ['solo', 'live'].includes(v) ? sessionStorage.setItem('f7.open', v) : sessionStorage.removeItem('f7.open'); } catch {}
+  app.innerHTML = ''; closeSheet(); render(); awake(); app.querySelector('.page')?.scrollTo(0, 0); }
 
 function render() {
+  const fierce = !!game && ['solo', 'live'].includes(view) && G.version(game) > 0;
+  document.body.classList.toggle('vengeance', fierce); $('meta[name=theme-color]').content = fierce ? '#8a1033' : '#ffc62b';
   ({ home, setup, create, join: joinPage, solo, live })[view]();
   sheetDraw?.();
   crownWinner();
@@ -146,7 +163,7 @@ function setup() {
   if (app.firstChild) return;
   draft ??= (store.get('names') || ['', '', '']).slice(0, 8);
   app.innerHTML = `<div class="page"><form id="f" data-form="solo" autocomplete="off"><div class="row"><h1 class="grow">Who's playing?</h1><button type="button" class="ico" data-do="home" aria-label="Back">${I.close}</button></div>
-    <div id="seats" style="display:grid;gap:8px"></div>
+    ${verPick(verLast())}<div id="seats" style="display:grid;gap:8px"></div>
     <button type="button" class="btn alt" id="add" data-do="addseat">Add player</button><div class="grow"></div>
     <button class="btn">Start game</button></form></div>`;
   app.querySelector('.page>form').style.cssText = 'max-width:440px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px';
@@ -165,7 +182,7 @@ const previewNote = () => framed ? `<p class="note"><b>This is the preview.</b> 
 
 function create() {
   if (app.firstChild) return;
-  app.innerHTML = formPage('Start a live game', `<label for="me">Your name</label><input type="text" id="me" maxlength="14" autocapitalize="words" value="${esc(store.get('me') || '')}" placeholder="Name" required>
+  app.innerHTML = formPage('Start a live game', `<label for="me">Your name</label><input type="text" id="me" maxlength="14" autocapitalize="words" value="${esc(store.get('me') || '')}" placeholder="Name" required>${verPick(verLast())}
     <p class="note">Next you get a QR code. Friends scan it with their camera and they're in, with nothing to install.</p>${previewNote()}<button class="btn">Create game</button>`, 'create');
 }
 
@@ -178,8 +195,8 @@ function joinPage() {
   const ok = game?.room.rev > 0; $('#joinb').disabled = $('#watchb').disabled = !ok;
   put($('#found'), !ok
     ? `<p>${join.slow ? `No answer from game <b>${esc(game.code)}</b> yet. Check the code, and keep the app open on the phone that started it.` : `Looking for game <b>${esc(game.code)}</b>…`}</p>`
-    : G.seats(game).length ? `<p>Game <b>${esc(game.code)}</b>. Already in? Tap your name.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${G.seats(game).map(p =>
-      `<button type="button" class="btn" style="width:auto;min-height:46px;background:${colorOf(p)};color:var(--ink)" data-do="iam" data-arg="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<p>Game <b>${esc(game.code)}</b> found.</p>`);
+    : G.seats(game).length ? `<p>Game <b>${esc(game.code)}</b>, ${VERSIONS[G.version(game)]}. Already in? Tap your name.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${G.seats(game).map(p =>
+      `<button type="button" class="btn" style="width:auto;min-height:46px;background:${colorOf(p)};color:var(--ink)" data-do="iam" data-arg="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<p>Game <b>${esc(game.code)}</b> found, ${VERSIONS[G.version(game)]}.</p>`);
 }
 
 const leaders = f => { const m = Math.max(1, ...G.seats(game).map(f)); return p => f(p) === m; };
@@ -199,9 +216,9 @@ function solo() {
     let b = box.children[i]; if (!b) { b = document.createElement('button'); b.dataset.do = 'enter'; box.append(b); }
     const was = b.dataset.arg === p.id ? +b.dataset.t : t;
     b.className = `tile${e ? ' in' : ''}`; b.dataset.arg = p.id; b.dataset.t = t;
-    b.style.setProperty('--c', colorOf(p)); b.style.setProperty('--p', Math.min(100, t / game.room.target * 100) + '%');
+    b.style.setProperty('--c', colorOf(p)); b.style.setProperty('--p', Math.max(0, Math.min(100, t / game.room.target * 100)) + '%');
     b.ariaLabel = `${p.name}, ${t} points. ${e ? 'Change' : 'Enter'} round ${game.room.round}`;
-    put(b, `<span><em>${top(p) ? I.crown : ''}${esc(p.name)}</em><b>${t}</b><small>${e ? (e.s === 'bust' ? 'Bust' : `+${G.score(e)} this round`) : prev ? (prev.s === 'bust' ? 'Bust last round' : `+${G.score(prev)} last round`) : 'Tap to score'}</small></span><i></i>`);
+    put(b, `<span><em>${top(p) ? I.crown : ''}${esc(p.name)}</em><b>${plain(t)}</b><small>${e ? (e.s === 'bust' ? 'Bust' : `${signed(G.points(game, p))} this round`) : prev ? (prev.s === 'bust' ? 'Bust last round' : `${signed(G.points(game, p, game.room.round - 1))} last round`) : 'Tap to score'}</small></span><i></i>`);
     roll(b.querySelector('b'), was, t);
   });
   layout();
@@ -238,13 +255,13 @@ function live() {
     if (!r) { r = document.createElement('button'); r.dataset.do = 'focus'; r.dataset.arg = p.id; }
     if (board.children[i + 1] !== r) board.insertBefore(r, board.children[i + 1] || null);
     const e = G.entryOf(game, p), f7 = G.isFlip7(e), s = e?.s, bust = s === 'bust';
-    r.className = `pl${G.isDone(e) && !f7 ? ' out' : ''}${bust ? ' busted' : ''}${p.id === focus ? ' focus' : ''}`;
     r.style.setProperty('--c', colorOf(p));
     const tag = f7 ? 'Flip 7!' : bust ? 'Bust' : s === 'stop' ? 'Stopped' : '';
-    const cards = e && e.o == null ? e.c.map(n => `<i style="background:${HUES[n]}">${n}</i>`).join('') + e.m.map(m => `<i class="m">${m === 'x2' ? '×2' : m}</i>`).join('') + (e.sc ? '<i class="m">2nd</i>' : '') : '';
+    const cards = e && e.o == null ? e.c.map(n => `<i style="background:${HUES[n]}">${n}</i>`).join('') + e.m.map(m => `<i class="m">${modName(m)}</i>`).join('') + (e.sc ? '<i class="m">2nd</i>' : '') : '';
     const lv = G.live(game, p), sv = G.saved(game, p), wl = +(r.dataset.lv ?? lv), ws = +(r.dataset.sv ?? sv), sig = `${e?.s}${f7}`, turned = r.dataset.sig && r.dataset.sig !== sig;
+    r.className = `pl${G.isDone(e) && !f7 ? ' out' : ''}${bust ? ' busted' : ''}${lv < 0 ? ' neg' : ''}${p.id === focus ? ' focus' : ''}`;
     r.dataset.lv = lv; r.dataset.sv = sv; r.dataset.sig = sig;
-    put(r, `<span class="who"><b>${top(p) ? I.crown : ''}${esc(p.name)}${p.id === game.me ? ' (you)' : ''}</b> ${tag ? `<small class="tag">${tag}</small> ` : ''}<small class="hand">${cards}</small></span><span class="lv">${lv}</span><span class="sv">${sv}</span>`);
+    put(r, `<span class="who"><b>${top(p) ? I.crown : ''}${esc(p.name)}${p.id === game.me ? ' (you)' : ''}</b> ${tag ? `<small class="tag">${tag}</small> ` : ''}<small class="hand">${cards}</small></span><span class="lv">${plain(lv)}</span><span class="sv">${plain(sv)}</span>`);
     roll(r.querySelector('.lv'), wl, lv); roll(r.querySelector('.sv'), ws, sv);
     if (turned && !calm.matches) r.animate([{ transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
   });
@@ -255,36 +272,39 @@ function live() {
   });
 
   const p = game.players[focus], pad = $('.pad');
+  const v = G.version(game), kind = v ? 'v' : 'o', { numbers, mods } = G.deck(v);
   $('.game').classList.toggle('watch', !p || !!p.del);
   if (!p || p.del) { pad.hidden = !over; pad.style.display = over ? '' : 'none'; pad.classList.remove('full'); put(pad, over ? nextButton(flip) : ''); return; }
   pad.hidden = false; pad.style.display = '';
   const e = G.entryOf(game, p) || G.emptyEntry(), mine = p.id === game.me, f7 = G.isFlip7(e), locked = e.s !== 'play' || e.o != null;
   const title = mine ? 'Your cards' : `${esc(p.name)}'s cards`;
-  const line = e.o != null ? 'Total typed by hand' : G.breakdown(e) || 'Tap each card you draw';
-  if (!pad.classList.contains('full')) { // built once; later only what changed is touched, so quick taps never miss
-    pad.classList.add('full'); last.delete(pad);
-    pad.innerHTML = `<div class="sum"></div><div class="cards">${G.NUMBERS.map(n => `<button class="card" style="--h:${HUES[n]}" data-do="num" data-arg="${n}">${n}</button>`).join('')}<button class="card sc" data-do="sc">2nd chance</button>
-      ${G.MODS.map(m => `<button class="card mod" data-do="mod" data-arg="${m}">${m === 'x2' ? '×2' : m}</button>`).join('')}<button class="card sc" data-do="type" aria-label="Type the round total instead">Type total</button></div><div class="foot"></div>`;
+  const line = e.o != null ? 'Total typed by hand' : G.breakdown(e, v) || 'Tap each card you draw';
+  if (!pad.classList.contains('full') || pad.dataset.kind !== kind) { // built once; later only what changed is touched, so quick taps never miss
+    pad.classList.add('full'); pad.dataset.kind = kind; last.delete(pad);
+    pad.innerHTML = `<div class="sum"></div><div class="cards">${numbers.map(n => `<button class="card" style="--h:${HUES[n]}" data-do="num" data-arg="${n}">${n}</button>`).join('')}${v ? '' : '<button class="card sc" data-do="sc">2nd chance</button>'}
+      ${mods.map(m => `<button class="card mod" data-do="mod" data-arg="${m}">${modName(m)}</button>`).join('')}${v ? '<button class="card sc" data-do="unlucky">Unlucky 7</button>' : '<button class="card sc" data-do="type" aria-label="Type the round total instead">Type total</button>'}</div><div class="foot"></div>`;
   }
-  const sum = pad.querySelector('.sum'), pts = G.score(e), had = sum.dataset.id === p.id ? +sum.dataset.n : pts; sum.dataset.id = p.id; sum.dataset.n = pts;
-  const pips = e.o == null ? `<span class="pips${e.c.length === 6 && !locked ? ' near' : ''}" role="img" aria-label="${e.c.length} of 7 cards">${G.NUMBERS.slice(0, 7).map(i => `<i${i < e.c.length ? ` style="background:${HUES[e.c[i]]}"` : ''}></i>`).join('')}</span>` : '';
-  put(sum, `<div><b>${title}${pips}</b>${line}</div><strong>${pts}</strong>
+  const sum = pad.querySelector('.sum'), pts = G.points(game, p), had = sum.dataset.id === p.id ? +sum.dataset.n : pts; sum.dataset.id = p.id; sum.dataset.n = pts;
+  const pips = e.o == null ? `<span class="pips${e.c.length === 6 && !locked ? ' near' : ''}" role="img" aria-label="${e.c.length} of 7 cards">${[0, 1, 2, 3, 4, 5, 6].map(i => `<i${i < e.c.length ? ` style="background:${HUES[e.c[i]]}"` : ''}></i>`).join('')}</span>` : '';
+  put(sum, `<div><b>${title}${pips}</b>${line}</div><button class="pts" data-do="type" aria-label="${pts} points. Type the round total instead"><strong>${plain(pts)}</strong>${I.pen}</button>
       <button class="ico" data-do="undo" data-arg="${p.id}" ${canUndo(p.id) ? '' : 'disabled'} aria-label="Undo">${I.undo}</button>
       ${mine || !game.me ? '' : `<button class="ico" data-do="focus" data-arg="${game.me}" aria-label="Back to your cards">${I.close}</button>`}`);
   roll(sum.querySelector('strong'), had, pts);
-  const cards = pad.querySelector('.cards'); cards.classList.toggle('off', locked);
+  const cards = pad.querySelector('.cards'); cards.classList.toggle('off', locked); cards.classList.toggle('modsopen', modsOpen(e));
   for (const b of cards.children) {
-    const a = b.dataset.do; if (a === 'type') continue;
+    const a = b.dataset.do; if (a === 'type' || a === 'unlucky') continue;
     const on = a === 'num' ? e.c.includes(+b.dataset.arg) : a === 'mod' ? e.m.includes(b.dataset.arg) : !!e.sc;
-    b.classList.toggle('on', on); b.ariaPressed = on;
+    b.classList.toggle('on', on); b.classList.toggle('two', on && b.dataset.arg === '13' && e.c.filter(n => n === 13).length === 2); b.ariaPressed = on;
   }
   put(pad.querySelector('.foot'), over ? nextButton(flip) : f7 ? '' : locked
-      ? `<div class="acts one">${btn('back', `${e.o != null ? 'Total set' : e.s === 'bust' ? 'Busted' : `Stopped with ${pts}`}. Back in the round?`, 'alt')}</div>`
-      : `<div class="acts">${btn('stop', `Stop, keep ${pts}`)}${btn('bust', 'Bust', 'bust')}</div>`);
+      ? `<div class="acts one">${btn('back', `${e.o != null ? 'Total set' : e.s === 'bust' ? 'Busted' : `Stopped with ${plain(pts)}`}. Back in the round?`, 'alt')}</div>`
+      : `<div class="acts">${btn('stop', `Stop, keep ${plain(pts)}`)}${btn('bust', 'Bust', 'bust')}</div>`);
 }
+/** Vengeance lets others hand minus cards to a player who has stopped; Brutal Mode also to one who bust. */
+const modsOpen = e => e.o == null && (e.s === 'play' || (G.version(game) && e.s === 'stop') || (G.version(game) === G.BRUTAL && e.s === 'bust'));
 function nextButton(flip) {
-  const w = G.winner(game);
-  return `<div class="acts one">${flip ? `<p style="text-align:center">${flip.id === game.me ? 'You' : esc(flip.name)} got Flip 7! The others keep their points.</p>` : ''}${w ? btn('results', `${esc(w.name)} wins. See results`) : btn('next', `Save and start round ${game.room.round + 1}`)}</div>`;
+  const w = G.winner(game), brutal = flip && G.version(game) === G.BRUTAL, hit = brutal && game.players[G.entryOf(game, flip).hit];
+  return `<div class="acts one">${flip ? `<p style="text-align:center">${flip.id === game.me ? 'You' : esc(flip.name)} got Flip 7! ${hit ? `${esc(hit.name)} loses 15.` : 'The others keep their points.'}</p>` : ''}${brutal && focus === flip.id ? btn('hit', hit ? 'Change who loses 15' : 'Take 15 from someone instead', 'alt') : ''}${w ? btn('results', `${esc(w.name)} wins. See results`) : btn('next', `Save and start round ${game.room.round + 1}`)}</div>`;
 }
 
 /* ---------- sheets ---------- */
@@ -295,15 +315,15 @@ function keypad(id, r = game.room.round, back = '') {
 function drawPad() {
   const p = game.players[pad.id];
   sheet(`${head(esc(p.name))}<div class="show"></div>
-    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="k" data-do="key" data-arg="${k}">${k}</button>`).join('')}<button class="k t" data-do="key" data-arg="bust">Bust</button><button class="k" data-do="key" data-arg="0">0</button><button class="k t" data-do="key" data-arg="del">Delete</button></div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="k" data-do="key" data-arg="${k}">${k}</button>`).join('')}<button class="k t" data-do="key" data-arg="${G.version(game) === G.BRUTAL ? 'sign' : 'bust'}">${G.version(game) === G.BRUTAL ? '+/−' : 'Bust'}</button><button class="k" data-do="key" data-arg="0">0</button><button class="k t" data-do="key" data-arg="del">Delete</button></div>
     <button class="btn" data-do="savepad" id="sp"></button>`, { cls: 'keypad', color: colorOf(p) });
   padValue();
 }
 function padValue() {
-  const p = game.players[pad.id], n = +pad.v || 0, bad = n > G.MAX_ROUND, next = nextSeat(pad.id);
-  const rest = G.total(game, p) - G.score(G.entryOf(game, p, pad.r));
-  put(dlg.querySelector('.show'), `<span>${pad.v || '0'}</span><small>${bad ? `The most in one round is ${G.MAX_ROUND}` : `Round ${pad.r}<br>Total ${rest} + ${n} = <b>${rest + n}</b>`}</small>`);
-  $('#sp').disabled = bad || !pad.v;
+  const p = game.players[pad.id], n = +pad.v || 0, [lo, hi] = G.LIMITS[G.version(game)], bad = n > hi || n < lo, next = nextSeat(pad.id);
+  const rest = G.total(game, p) - G.points(game, p, pad.r);
+  put(dlg.querySelector('.show'), `<span>${plain(pad.v || '0')}</span><small>${bad ? (n > hi ? `The most in one round is ${hi}` : `The least in one round is ${plain(lo)}`) : `Round ${pad.r}<br>Total ${plain(rest)} ${n < 0 ? '−' : '+'} ${Math.abs(n)} = <b>${plain(rest + n)}</b>`}</small>`);
+  $('#sp').disabled = bad || !/\d/.test(pad.v);
   put($('#sp'), game.mode === 'solo' && next && !pad.back ? `Save, then ${esc(next.name)}` : 'Save');
 }
 function nextSeat(id) {
@@ -312,7 +332,7 @@ function nextSeat(id) {
   return [...s.slice(i + 1), ...s.slice(0, i)].find(p => !G.entryOf(game, p)) || null;
 }
 function savePad(v = pad.v, bust = false) {
-  const n = Math.min(G.MAX_ROUND, +v || 0), { id, r, back } = pad, next = game.mode === 'solo' && !back ? nextSeat(id) : null;
+  const n = +v || 0, { id, r, back } = pad, next = game.mode === 'solo' && !back ? nextSeat(id) : null;
   edit(game.players[id], e => { e.o = n; e.s = bust ? 'bust' : 'stop'; }, r); buzz(12);
   if (back) return history();
   if (next) return keypad(next.id);
@@ -335,13 +355,13 @@ async function invite() {
 }
 function menu() {
   const L = game.mode === 'live', b = (a, t, x = '') => `<button data-do="${a}" data-arg="${x}">${t}</button>`, f = L && game.players[focus];
-  sheet(`${head('Menu')}<div class="menu">${b('history', 'All rounds, change a score')}
+  sheet(`${head('Menu')}<p class="note">Playing Flip 7${G.version(game) ? ': ' : ', '}${VERSIONS[G.version(game)]}</p><div class="menu">${b('history', 'All rounds, change a score')}
     ${L ? b('invite', 'Invite players') : ''}
     ${L && !G.roundOver(game) && G.seats(game).length ? b('askend', 'End this round now') : ''}
     ${L && game.room.round > 1 ? b('prev', `Go back to round ${game.room.round - 1}`) : ''}
     ${b('target', `Play to ${game.room.target} points`)}
     ${f && !f.del ? b('askdel', `Remove ${esc(f.name)}`, f.id) : ''}
-    ${b('asknew', 'New game, same players')}${b('home', 'Home, keep this game')}${b('askquit', L ? 'Leave this game' : 'End this game')}</div>`);
+    ${b('asknew', 'New game or other version')}${b('home', 'Home, keep this game')}${b('askquit', L ? 'Leave this game' : 'End this game')}</div>`);
 }
 function history() {
   sheet(`${head('All rounds')}<p class="note">Tap any score to change it.</p><div class="scroll"></div>`, { cls: 'keep', live: () => put(dlg.querySelector('.scroll'), roundsTable()) });
@@ -350,14 +370,14 @@ function history() {
 function roundsTable() {
   const ps = G.seats(game), rs = Array.from({ length: game.room.round }, (_, i) => i + 1);
   return `<table><thead><tr><th></th>${ps.map(p => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rs.map(r =>
-    `<tr><th scope="row">${r}</th>${ps.map(p => { const e = G.entryOf(game, p, r); return `<td><button data-do="fix" data-arg="${p.id} ${r}" aria-label="${esc(p.name)}, round ${r}">${e ? (e.s === 'bust' ? 'Bust' : G.score(e)) : '–'}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><th></th>${ps.map(p => `<td style="--c:${colorOf(p)}">${G.total(game, p)}</td>`).join('')}</tr></tfoot></table>`;
+    `<tr><th scope="row">${r}</th>${ps.map(p => { const e = G.entryOf(game, p, r); return `<td><button data-do="fix" data-arg="${p.id} ${r}" aria-label="${esc(p.name)}, round ${r}">${!e && !G.points(game, p, r) ? '–' : e?.s === 'bust' && !G.points(game, p, r) ? 'Bust' : plain(G.points(game, p, r))}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th></th>${ps.map(p => `<td style="--c:${colorOf(p)}">${plain(G.total(game, p))}</td>`).join('')}</tr></tfoot></table>`;
 }
 function results() {
   const w = G.winner(game); if (!w) return;
   const rest = G.seats(game).filter(p => p !== w).sort((a, b) => G.total(game, b) - G.total(game, a));
   sheet(`<div class="head"><h2>${I.crown}Winner</h2><button class="ico" data-do="close" aria-label="Close">${I.close}</button></div><div><div class="n">${esc(w.name)}</div><div class="p">${G.total(game, w)}</div>
-    ${rest.map(p => `<div class="rank"><span>${esc(p.name)}</span><b>${G.total(game, p)}</b></div>`).join('')}</div>${btn('new', 'New game, same players')}${btn('keepon', 'Play another round', 'alt')}`, { cls: 'win', color: colorOf(w) });
+    ${rest.map(p => `<div class="rank"><span>${esc(p.name)}</span><b>${plain(G.total(game, p))}</b></div>`).join('')}</div>${btn('new', 'New game, same players')}${btn('keepon', 'Play another round', 'alt')}`, { cls: 'win', color: colorOf(w) });
 }
 function crownWinner() {
   if (!game || !['solo', 'live'].includes(view)) return;
@@ -428,7 +448,8 @@ const A = {
   key(k) {
     if (k === 'bust') return savePad('0', true);
     if (k === 'del') pad.v = pad.v.slice(0, -1);
-    else pad.v = String(+((pad.fresh ? '' : pad.v) + k)).slice(0, 3);
+    else if (k === 'sign') pad.v = pad.v.startsWith('-') ? pad.v.slice(1) : '-' + pad.v;
+    else { const t = pad.fresh ? '' : pad.v, neg = t.startsWith('-'); pad.v = (neg ? '-' : '') + String(+(t.replace('-', '') + k)).slice(0, 3); }
     pad.fresh = false; padValue(); buzz(6);
   },
   savepad: () => savePad(),
@@ -440,12 +461,12 @@ const A = {
     if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
     if (!e.c.includes(n)) { if (e.c.length < 7) { edit(p, x => x.c.push(n)); const hit = G.isFlip7(G.entryOf(game, p)); buzz(hit ? [40, 60, 120] : 10); if (hit) { toast('Flip 7! +15'); confetti(); } } return; }
     if (e.sc) { edit(p, x => { x.sc = 0; }); buzz([20, 40, 20]); return toast(`Second chance used on the ${n}`); }
-    buzz([20, 40, 20]); sheet(`${head(`Another ${n}?`)}${G.isFlip7(e) ? '' : btn('dupe', `Yes, bust`, 'bust')}${btn('drop', `No, take my ${n} back`, 'alt', n)}`);
+    buzz([20, 40, 20]); sheet(`${head(`Another ${n}?`)}${G.isFlip7(e) ? '' : (G.version(game) && n === 13 && e.c.filter(x => x === 13).length === 1 ? btn('lucky', 'I have the Lucky 13, keep both') : '') + btn('dupe', `Yes, bust`, 'bust')}${btn('drop', G.version(game) ? `No, my ${n} is gone or was a mistake` : `No, take my ${n} back`, 'alt', n)}`);
   },
   dupe() { closeSheet(); A.bust(); },
-  drop(n) { closeSheet(); edit(cur(), x => { x.c = x.c.filter(v => v !== +n); }); },
+  drop(n) { closeSheet(); edit(cur(), x => { x.c.splice(x.c.lastIndexOf(+n), 1); }); },
   mod(m) {
-    const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
+    const e = G.entryOf(game, cur()) || G.emptyEntry(); if (!modsOpen(e)) return toast('Tap "Back in the round" first');
     edit(cur(), x => { x.m = x.m.includes(m) ? x.m.filter(v => v !== m) : [...x.m, m]; }); buzz(10);
   },
   sc() {
@@ -467,8 +488,18 @@ const A = {
   settarget(n) { closeSheet(); game.room.target = +n; commit(game.room); },
   askdel: id => ask(`Remove ${esc(game.players[id].name)}?`, 'Their score disappears from the board.', 'del', 'Remove', id),
   del(id) { closeSheet(); const p = game.players[id]; p.del = 1; if (id === game.me) game.me = null; focus = game.me; commit(p); },
-  asknew: () => ask('Start a new game?', 'All scores go back to zero.', 'new', 'New game'),
-  new() { closeSheet(); newGame(); },
+  asknew: () => sheet(`${head('Start a new game?')}<p>Same players, and all scores go back to zero.</p>${verPick(G.version(game))}${btn('new', 'New game')}${btn('close', 'Cancel', 'alt')}`),
+  new() { const v = verRead(dlg); closeSheet(); newGame(v); },
+  hit() {
+    const f = G.flipper(game), e = G.entryOf(game, f);
+    sheet(`${head('Who loses 15?')}${G.seats(game).filter(p => p !== f).map(p => `<button class="btn${e.hit === p.id ? '' : ' alt'}" data-do="sethit" data-arg="${p.id}">${esc(p.name)}</button>`).join('')}${btn('sethit', `Nobody, ${f.id === game.me ? 'I' : esc(f.name)} take${f.id === game.me ? '' : 's'} +15`, e.hit ? 'alt' : '')}`);
+  },
+  sethit(id) { closeSheet(); const f = G.flipper(game); if (f) edit(f, x => { x.hit = id || null; }); },
+  unlucky() {
+    const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
+    edit(cur(), x => { x.c = [7]; x.m = []; }); buzz([60, 40, 60]); toast('Unlucky 7: only the 7 stays');
+  },
+  lucky() { closeSheet(); edit(cur(), x => { x.c.push(13); }); const hit = G.isFlip7(G.entryOf(game, cur())); if (hit) { toast('Flip 7! +15'); confetti(); } },
   keepon() { closeSheet(); if (game.mode === 'live') A.next(); },
   askquit: () => ask(game.mode === 'live' ? 'Leave this game?' : 'End this game?', game.mode === 'live' ? 'Your score stays on the board. You can come back with the code.' : 'The scores are deleted from this phone.', 'quit', game.mode === 'live' ? 'Leave' : 'End game'),
   quit() { const m = game.mode; closeSheet(); A.home(); store.set(m, null); go('home'); },
@@ -489,13 +520,13 @@ const F = {
     const names = draft.map((n, i) => G.cleanName(n) || `Player ${i + 1}`); store.set('names', draft);
     if (store.get('solo') && !F.sure) { F.sure = true; return ask('Replace the saved game?', 'You have an unfinished game on this phone.', 'startsolo', 'Start new'); }
     F.sure = false; undo = []; crowned = '';
-    game = { mode: 'solo', me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET }, players: {} };
+    game = { mode: 'solo', me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET, v: verRead(app) ?? 0 }, players: {} };
     names.forEach((n, i) => { const p = mkPlayer(n, i); stamp(p); game.players[p.id] = p; });
     persist(); go('solo');
   },
   create() {
     const name = G.cleanName($('#me').value); store.set('me', name);
-    disconnect(); game = { mode: 'live', code: G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET }, players: {} };
+    const ver = verRead(app) ?? 0; disconnect(); game = { mode: 'live', code: G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET, v: ver }, players: {} };
     const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); invite();
   },
   code() { const c = G.cleanCode($('#code').value); if (c.length !== G.CODE_LEN) return toast(`The code has ${G.CODE_LEN} letters and numbers`); startJoin(c); },
@@ -513,8 +544,8 @@ document.addEventListener('submit', e => { e.preventDefault(); document.activeEl
 document.addEventListener('input', e => { if (e.target.dataset.seat) draft[+e.target.dataset.seat] = e.target.value; });
 document.addEventListener('keydown', e => {
   if (dlg.open && dlg.classList.contains('keypad')) {
-    if (/^\d$/.test(e.key)) A.key(e.key); else if (e.key === 'Backspace') A.key('del');
-    else if (e.key === 'Enter' && pad.v && +pad.v <= G.MAX_ROUND) { e.preventDefault(); savePad(); }
+    if (/^\d$/.test(e.key)) A.key(e.key); else if (e.key === 'Backspace') A.key('del'); else if (e.key === '-' && G.version(game) === G.BRUTAL) A.key('sign');
+    else if (e.key === 'Enter' && !$('#sp').disabled) { e.preventDefault(); savePad(); }
   } else if (e.key === 'Enter' && e.target.dataset?.seat) {
     const n = $(`#n${+e.target.dataset.seat + 1}`); if (n) { e.preventDefault(); n.focus(); }
   }
@@ -523,5 +554,6 @@ const fromHash = () => { const c = G.cleanCode(location.hash.slice(1)); return !
 addEventListener('hashchange', () => { const c = fromHash(); if (c && c !== game?.code) startJoin(c); });
 
 const c = fromHash();
-if (c) startJoin(c); else go('home');
+let open = null; try { open = sessionStorage.getItem('f7.open'); } catch {}
+if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go('home'); // a reload returns to the same screen
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
