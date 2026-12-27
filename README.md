@@ -1,0 +1,19 @@
+# Flip 7 score counter
+
+A static web app (no build step, no server of its own) for scoring live Flip 7 games on iPhone and Android.
+
+- **One phone**: tiles for 2 to 8 players, type each round total.
+- **Everyone's phone**: join by QR code, link or 6-character code. Everyone taps their own cards, the scoreboard is live.
+
+`docs/` is the site; serve it over https (GitHub Pages: branch `main`, folder `/docs`).
+
+| File | What it does |
+| --- | --- |
+| `docs/game.js` | Scoring rules and state, no DOM. Tested by `node --test test/*.mjs` |
+| `docs/net.js` | Phone sync: encrypted messages over three free public MQTT relays at once |
+| `docs/app.js` | Screens and taps |
+| `docs/sw.js` | Offline cache. Bump `C` on every release |
+
+`test/browser/` holds the Playwright runs with eight simulated phones. They need the site on port 8080 and two local
+Mosquitto brokers with websockets on ports 9001 and 9002.
+`docs/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Fonts: Lilita One and Nunito (SIL OFL).

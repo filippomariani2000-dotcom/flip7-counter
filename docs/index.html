@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flip 7 score counter</title>
+<meta name="claude:search" content="A mobile score counter for the Flip 7 card game. Players either pass one phone around and type each round total on big coloured tiles, or join a shared game from their own phones, tap the cards they draw and watch a live scoreboard. Bright yellow, playful card look. Also known as a scorekeeper, score pad or scoreboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Keep score of a live Flip 7 game, on one phone or on everyone's.">
+<meta name="theme-color" content="#ffc62b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flip 7">
+<meta property="og:title" content="Flip 7 score counter">
+<meta property="og:description" content="Tap to join the game and count your cards.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/lilita.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="game.js">
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>This score counter needs JavaScript.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>

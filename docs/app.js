@@ -1,0 +1,461 @@
+import * as G from './game.js';
+
+const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem('f7.' + k)); } catch { return null; } },
+  set(k, v) { try { v == null ? localStorage.removeItem('f7.' + k) : localStorage.setItem('f7.' + k, JSON.stringify(v)); } catch {} },
+};
+const PALETTE = ['#ff8468', '#ffe16b', '#52cfb6', '#82c6ff', '#ff9fcb', '#b9a0ff', '#a9dc62', '#ffae5e'];
+const HUES = ['#d8cfe6', '#ffd23f', '#ff9a4d', '#ff7f9f', '#6fc3ff', '#5fd3a5', '#c39bff', '#ff8468', '#a9dc62', '#ffb35c', '#ff9fcb', '#66d0dc', '#b8b0ff'];
+const rid = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
+const DEV = store.get('dev') || rid(); store.set('dev', DEV);
+const framed = (() => { try { return self !== top; } catch { return true; } })();
+
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  undo: svg('<path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3" transform="translate(0 -2)"/>'),
+  menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+  table: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/>'),
+  close: svg('<path d="M5 5l14 14M19 5 5 19"/>'),
+  invite: svg('<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6 2 0 3.500.5 4.700 1.400M19 13v8M15 17h8"/>'),
+  crown: '<svg class="crown" viewBox="0 0 22 16" role="img" aria-label="Leader"><path d="M1 2l5 5 5-7 5 7 5-5-2 14H3z"/></svg>',
+};
+
+let game = null, net = null, links = 0, focus = null, view = 'home', undo = [], join = null, draft = null, crowned = '';
+
+/* ---------- state changes ---------- */
+const persist = () => game && store.set(game.mode, game);
+function stamp(d) { d.rev = (d.rev || 0) + 1; d.by = DEV; }
+function commit(d) {               // d: a player or the room, already changed
+  stamp(d); persist(); net?.publish(d.id === 'room' ? { ...d } : d); draw();
+}
+function mkPlayer(name, at) {
+  return { id: rid(), rev: 0, by: DEV, g: game.room.g, name: G.cleanName(name) || 'Player', at, del: 0, rounds: {} };
+}
+// Colours follow the order of arrival, so two people joining at once never share one.
+function colorOf(p) {
+  const all = Object.values(game.players).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  return PALETTE[all.indexOf(p) % 8];
+}
+function edit(p, fn, r = game.room.round) {
+  if (p.g !== game.room.g) { p.g = game.room.g; p.rounds = {}; }
+  const e = structuredClone(p.rounds[r] || G.emptyEntry());
+  undo.push({ id: p.id, g: p.g, r, was: p.rounds[r] || null, round: game.room.round }); if (undo.length > 60) undo.shift();
+  fn(e); p.rounds[r] = e; commit(p);
+}
+function undoLast(id) {
+  const i = undo.findLastIndex(u => (!id || u.id === id) && u.g === game.room.g && (game.mode === 'solo' || u.r === game.room.round));
+  if (i < 0) return;
+  const [u] = undo.splice(i, 1), p = game.players[u.id]; if (!p) return;
+  if (u.was) p.rounds[u.r] = u.was; else delete p.rounds[u.r];
+  if (game.mode === 'solo') game.room.round = u.round;
+  commit(p);
+}
+const canUndo = id => undo.some(u => (!id || u.id === id) && u.g === game.room.g && (game.mode === 'solo' || u.r === game.room.round));
+function newGame() { game.room.g++; game.room.round = 1; undo = []; commit(game.room); }
+
+/* ---------- small UI helpers ---------- */
+let tt;
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); }
+const buzz = n => { try { navigator.vibrate?.(n); } catch {} };
+let sheetDraw = null;
+function sheet(html, { cls = '', live = null, color = '' } = {}) {
+  sheetDraw = live; dlg.className = cls; dlg.style.setProperty('--c', color || '#fff');
+  dlg.innerHTML = `<div>${html}</div>`; if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+}
+const closeSheet = () => { if (dlg.open) dlg.close(); };
+dlg.addEventListener('close', () => { sheetDraw = null; });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+const head = t => `<div class="head"><h2>${t}</h2><button class="ico" data-do="close" aria-label="Close">${I.close}</button></div>`;
+const btn = (act, label, cls = '', arg = '') => `<button class="btn ${cls}" data-do="${act}" data-arg="${esc(arg)}">${label}</button>`;
+function ask(title, text, act, label, arg = '', cls = 'bust') {
+  sheet(`${head(title)}<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'alt')}`);
+}
+// Replace a region only when it really changed, so a tap is never lost to a redraw.
+const last = new WeakMap();
+function put(el, html) { if (el && last.get(el) !== html) { last.set(el, html); el.innerHTML = html; } }
+
+let lock = null;
+async function awake() {
+  if (!['solo', 'live'].includes(view) || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
+  try { lock = await navigator.wakeLock.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', awake);
+
+/* ---------- screens ---------- */
+let queued = 0;
+function draw() { if (!queued) queued = requestAnimationFrame(() => { queued = 0; render(); }); }
+function go(v) { view = v; app.innerHTML = ''; closeSheet(); render(); awake(); app.querySelector('.page')?.scrollTo(0, 0); }
+
+function render() {
+  ({ home, setup, create, join: joinPage, solo, live })[view]();
+  sheetDraw?.();
+  crownWinner();
+}
+
+function home() {
+  const s = store.get('solo'), l = store.get('live');
+  const fan = [[2, 1], [5, 4], [7, 7], [9, 8], [12, 6]].map(([n, h], i) => `<g transform="rotate(${(i - 2) * 15} 200 420) translate(140 ${i === 2 ? 26 : 44})">
+    <rect x="5" y="8" width="120" height="172" rx="16" fill="#27163f" opacity=".28"/><rect width="120" height="172" rx="16" fill="#fff8e6" stroke="#27163f" stroke-width="5"/>
+    <rect x="11" y="11" width="98" height="150" rx="9" fill="${HUES[h]}"/><path d="M11 118 109 62v90a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9z" fill="#27163f" opacity=".1"/>
+    <text x="60" y="114" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${n > 9 ? 74 : 92}" fill="#27163f">${n}</text></g>`).join('');
+  app.innerHTML = `<div class="page"><div>
+    <div class="hero"><svg viewBox="-60 10 520 300" aria-hidden="true">${fan}</svg></div>
+    <h1>Flip 7 score counter</h1>
+    ${l ? btn('resume', `Back to live game ${esc(l.code)}`, 'alt', 'live') : ''}
+    ${s ? btn('resume', `Back to round ${s.room.round} on this phone`, 'alt', 'solo') : ''}
+    <button class="mode" data-do="setup"><b>One phone</b>Type each player's total after the round</button>
+    <button class="mode two" data-do="create"><b>Everyone's phone</b>Tap your cards, scores update live</button>
+    <button class="link" data-do="joinpage">Join with a code</button>
+  </div></div>`;
+}
+
+function setup() {
+  if (app.firstChild) return;
+  draft ??= (store.get('names') || ['', '', '']).slice(0, 8);
+  app.innerHTML = `<div class="page"><form id="f" data-form="solo" autocomplete="off"><div class="row"><h1 class="grow">Who's playing?</h1><button type="button" class="ico" data-do="home" aria-label="Back">${I.close}</button></div>
+    <div id="seats" style="display:grid;gap:8px"></div>
+    <button type="button" class="btn alt" id="add" data-do="addseat">Add player</button><div class="grow"></div>
+    <button class="btn">Start game</button></form></div>`;
+  app.querySelector('.page>form').style.cssText = 'max-width:440px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px';
+  seatRows();
+}
+function seatRows() {
+  $('#seats').innerHTML = draft.map((n, i) => `<div class="seat" style="--c:${PALETTE[i]}"><span class="dot">${i + 1}</span>
+    <input type="text" id="n${i}" data-seat="${i}" maxlength="14" value="${esc(n)}" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" enterkeyhint="next" autocapitalize="words">
+    ${draft.length > 2 ? `<button type="button" class="x" data-do="delseat" data-arg="${i}" aria-label="Remove player ${i + 1}">×</button>` : '<i></i>'}</div>`).join('');
+  $('#add').hidden = draft.length >= 8; $('#add').style.display = draft.length >= 8 ? 'none' : '';
+}
+
+const formPage = (title, body, form) => `<div class="page"><div><div class="row"><h1 class="grow">${title}</h1><button class="ico" data-do="home" aria-label="Back">${I.close}</button></div>
+  <form data-form="${form}" autocomplete="off" style="display:grid;gap:14px">${body}</form></div></div>`;
+const previewNote = () => framed ? `<p class="note"><b>This is the preview.</b> Phones can't connect to each other here. That works once the app is on its own web address. You can still try the cards by adding players on this phone.</p>` : '';
+
+function create() {
+  if (app.firstChild) return;
+  app.innerHTML = formPage('Start a live game', `<label for="me">Your name</label><input type="text" id="me" maxlength="14" autocapitalize="words" value="${esc(store.get('me') || '')}" placeholder="Name" required>
+    <p class="note">Next you get a QR code. Friends scan it with their camera and they're in, with nothing to install.</p>${previewNote()}<button class="btn">Create game</button>`, 'create');
+}
+
+function joinPage() {
+  if (!app.firstChild) app.innerHTML = formPage(join ? 'Join the game' : 'Join with a code', join
+    ? `<div id="found"></div><label for="me">Your name</label><input type="text" id="me" maxlength="14" autocapitalize="words" value="${esc(store.get('me') || '')}" placeholder="Name" required>
+       <button class="btn" id="joinb">Join</button><button type="button" class="link" data-do="watch" id="watchb">Just show the scoreboard</button>`
+    : `<label for="code">Game code</label><input type="text" id="code" class="code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="9" placeholder="ABC234" required>${previewNote()}<button class="btn">Find game</button>`, join ? 'join' : 'code');
+  if (!join) return;
+  const ok = game?.room.rev > 0; $('#joinb').disabled = $('#watchb').disabled = !ok;
+  put($('#found'), !ok
+    ? `<p>${join.slow ? `No answer from game <b>${esc(game.code)}</b> yet. Check the code, and keep the app open on the phone that started it.` : `Looking for game <b>${esc(game.code)}</b>…`}</p>`
+    : G.seats(game).length ? `<p>Game <b>${esc(game.code)}</b>. Already in? Tap your name.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${G.seats(game).map(p =>
+      `<button type="button" class="btn" style="width:auto;min-height:46px;background:${colorOf(p)};color:var(--ink)" data-do="iam" data-arg="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<p>Game <b>${esc(game.code)}</b> found.</p>`);
+}
+
+const leaders = f => { const m = Math.max(1, ...G.seats(game).map(f)); return p => f(p) === m; };
+
+function solo() {
+  if (!app.firstChild) {
+    app.innerHTML = `<div class="game"><div class="bar"><h2></h2><button class="ico" id="un" data-do="undo" aria-label="Undo last score">${I.undo}</button><button class="ico" data-do="history" aria-label="All rounds">${I.table}</button><button class="ico" data-do="menu" aria-label="Menu">${I.menu}</button></div><div class="tiles"></div></div>`;
+    ro.observe($('.tiles'));
+  }
+  const ps = G.seats(game), top = leaders(p => G.total(game, p)), left = ps.filter(p => !G.entryOf(game, p)).length;
+  put($('.bar h2'), `Round ${game.room.round}${left && left < ps.length ? `, ${left} to go` : ''}`);
+  $('#un').disabled = !canUndo();
+  put($('.tiles'), ps.map(p => {
+    const e = G.entryOf(game, p), t = G.total(game, p), prev = G.entryOf(game, p, game.room.round - 1);
+    return `<button class="tile${e ? ' in' : ''}" style="--c:${colorOf(p)};--p:${Math.min(100, t / game.room.target * 100)}%" data-do="enter" data-arg="${p.id}" aria-label="${esc(p.name)}, ${t} points. ${e ? 'Change' : 'Enter'} round ${game.room.round}">
+      <span><em>${top(p) ? I.crown : ''}${esc(p.name)}</em><b>${t}</b><small>${e ? `+${G.score(e)} this round` : prev ? `+${G.score(prev)} last round` : 'Tap to score'}</small></span><i></i></button>`;
+  }).join(''));
+  layout();
+}
+function layout() {
+  const el = $('.tiles'); if (!el) return;
+  const n = el.children.length; if (!n) return;
+  const c = G.bestGrid(n, el.clientWidth, el.clientHeight), rest = n % c || c, unit = c * rest;
+  el.style.gridTemplateColumns = `repeat(${unit},minmax(0,1fr))`; el.style.gridAutoRows = 'minmax(0,1fr)';
+  [...el.children].forEach((t, i) => { t.style.gridColumn = `span ${i >= n - rest ? unit / rest : unit / c}`; });
+}
+const ro = new ResizeObserver(layout);
+
+function live() {
+  if (!app.firstChild) app.innerHTML = `<div class="game live"><div class="bar"><span class="net" role="img"></span><h2></h2><button class="ico" data-do="history" aria-label="All rounds">${I.table}</button><button class="ico" data-do="invite" aria-label="Invite players">${I.invite}</button><button class="ico" data-do="menu" aria-label="Menu">${I.menu}</button></div>
+    <div class="msg" hidden></div><div class="board"></div><div class="pad"></div></div>`;
+  const ps = G.seats(game), over = G.roundOver(game), flip = G.flipper(game);
+  const n = $('.net'); n.className = 'net' + (links ? '' : ' off'); n.ariaLabel = links ? 'Connected' : 'Not connected';
+  put($('.bar h2'), `Round ${game.room.round}`);
+  const msg = $('.msg'), text = !links && !framed ? 'Reconnecting. Your taps are kept and sent as soon as you are back.' : !ps.length ? 'Waiting for players to join.' : '';
+  msg.hidden = !text; put(msg, text);
+
+  const board = $('.board'); board.classList.toggle('few', ps.length < 6); board.classList.toggle('many', ps.length > 6);
+  if (!board.firstChild) board.innerHTML = '<div class="cols"><span>Player</span><span>Round</span><span>Saved</span></div>';
+  // Order only changes between rounds, so rows never jump under a finger.
+  const order = [...ps].sort((a, b) => G.saved(game, b) - G.saved(game, a) || a.at - b.at || (a.id < b.id ? -1 : 1));
+  const top = leaders(p => G.total(game, p));
+  for (const r of [...board.querySelectorAll('.pl')]) if (!order.some(p => p.id === r.dataset.arg)) r.remove();
+  order.forEach((p, i) => {
+    let r = board.querySelector(`.pl[data-arg="${p.id}"]`);
+    if (!r) { r = document.createElement('button'); r.dataset.do = 'focus'; r.dataset.arg = p.id; }
+    if (board.children[i + 1] !== r) board.insertBefore(r, board.children[i + 1] || null);
+    const e = G.entryOf(game, p), f7 = G.isFlip7(e), s = e?.s, bust = s === 'bust';
+    r.className = `pl${G.isDone(e) && !f7 ? ' out' : ''}${bust ? ' busted' : ''}${p.id === focus ? ' focus' : ''}`;
+    r.style.setProperty('--c', colorOf(p));
+    const tag = f7 ? 'Flip 7!' : bust ? 'Bust' : s === 'stop' ? 'Stopped' : '';
+    const cards = e && e.o == null ? [...e.c, ...e.m.map(m => m === 'x2' ? '×2' : m), ...(e.sc ? ['2nd chance'] : [])].join(' ') : '';
+    put(r, `<span class="who"><b>${top(p) ? I.crown : ''}${esc(p.name)}${p.id === game.me ? ' (you)' : ''}</b> ${tag ? `<small class="tag">${tag}</small> ` : ''}<small>${cards}</small></span><span class="lv">${G.live(game, p)}</span><span class="sv">${G.saved(game, p)}</span>`);
+  });
+
+  const p = game.players[focus], pad = $('.pad');
+  $('.game').classList.toggle('watch', !p || !!p.del);
+  if (!p || p.del) { pad.hidden = !over; pad.style.display = over ? '' : 'none'; put(pad, over ? nextButton(flip) : ''); return; }
+  pad.hidden = false; pad.style.display = '';
+  const e = G.entryOf(game, p) || G.emptyEntry(), mine = p.id === game.me, f7 = G.isFlip7(e), locked = e.s !== 'play' || e.o != null;
+  const title = mine ? 'Your cards' : `${esc(p.name)}'s cards`;
+  const line = e.o != null ? 'Total typed by hand' : G.breakdown(e) || 'Tap each card you draw';
+  put(pad, `<div class="sum"><div><b>${title}</b>${line}</div><strong>${G.score(e)}</strong>
+      <button class="ico" data-do="undo" data-arg="${p.id}" ${canUndo(p.id) ? '' : 'disabled'} aria-label="Undo">${I.undo}</button>
+      ${mine || !game.me ? '' : `<button class="ico" data-do="focus" data-arg="${game.me}" aria-label="Back to your cards">${I.close}</button>`}</div>
+    <div class="cards${locked ? ' off' : ''}">${G.NUMBERS.map(n => `<button class="card${e.c.includes(n) ? ' on' : ''}" style="--h:${HUES[n]}" data-do="num" data-arg="${n}" aria-pressed="${e.c.includes(n)}">${n}</button>`).join('')}
+      <button class="card sc${e.sc ? ' on' : ''}" data-do="sc" aria-pressed="${!!e.sc}">2nd chance</button>
+      ${G.MODS.map(m => `<button class="card mod${e.m.includes(m) ? ' on' : ''}" data-do="mod" data-arg="${m}" aria-pressed="${e.m.includes(m)}">${m === 'x2' ? '×2' : m}</button>`).join('')}
+      <button class="card sc" data-do="type" aria-label="Type the round total instead">Type total</button></div>
+    ${over ? nextButton(flip) : f7 ? '' : locked
+      ? `<div class="acts one">${btn('back', `${e.o != null ? 'Total set' : e.s === 'bust' ? 'Busted' : `Stopped with ${G.score(e)}`}. Back in the round?`, 'alt')}</div>`
+      : `<div class="acts">${btn('stop', `Stop, keep ${G.score(e)}`)}${btn('bust', 'Bust', 'bust')}</div>`}`);
+}
+function nextButton(flip) {
+  const w = G.winner(game);
+  return `<div class="acts one">${flip ? `<p style="text-align:center">${flip.id === game.me ? 'You' : esc(flip.name)} got Flip 7! The others keep their points.</p>` : ''}${w ? btn('results', `${esc(w.name)} wins. See results`) : btn('next', `Save and start round ${game.room.round + 1}`)}</div>`;
+}
+
+/* ---------- sheets ---------- */
+let pad = null; // {id, r, v}
+function keypad(id, r = game.room.round, back = '') {
+  const e = G.entryOf(game, game.players[id], r); pad = { id, r, back, v: e?.o != null ? String(e.o) : '', fresh: true }; drawPad();
+}
+function drawPad() {
+  const p = game.players[pad.id], n = +pad.v || 0, bad = n > G.MAX_ROUND;
+  const next = nextSeat(pad.id);
+  sheet(`${head(esc(p.name))}<div class="show"><span>${pad.v || '0'}</span><small>${bad ? `Max is ${G.MAX_ROUND}` : `round ${pad.r}`}</small></div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="k" data-do="key" data-arg="${k}">${k}</button>`).join('')}<button class="k t" data-do="key" data-arg="bust">Bust</button><button class="k" data-do="key" data-arg="0">0</button><button class="k t" data-do="key" data-arg="del" aria-label="Delete">Delete</button></div>
+    <button class="btn" data-do="savepad" ${bad || !pad.v ? 'disabled' : ''}>${game.mode === 'solo' && next && !pad.back ? `Save, then ${esc(next.name)}` : 'Save'}</button>`, { cls: 'keypad', color: colorOf(p) });
+}
+function nextSeat(id) {
+  if (pad?.r !== game.room.round) return null;
+  const s = G.seats(game), i = s.findIndex(p => p.id === id);
+  return [...s.slice(i + 1), ...s.slice(0, i)].find(p => !G.entryOf(game, p)) || null;
+}
+function savePad(v = pad.v, bust = false) {
+  const n = Math.min(G.MAX_ROUND, +v || 0), { id, r, back } = pad, next = game.mode === 'solo' && !back ? nextSeat(id) : null;
+  edit(game.players[id], e => { e.o = n; e.s = bust ? 'bust' : 'stop'; }, r); buzz(12);
+  if (back) return history();
+  if (next) return keypad(next.id);
+  closeSheet();
+  if (game.mode === 'solo' && G.roundOver(game)) { game.room.round++; commit(game.room); if (!G.winner(game)) toast(`Round ${r} saved`); }
+}
+
+async function invite() {
+  const link = framed ? '' : location.href.split('#')[0] + '#' + game.code;
+  let qr = '';
+  if (link) try {
+    const m = await import('./qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
+    const n = q.getModuleCount(); let d = '';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    qr = `<div class="qr"><svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="${d}" fill="#27163f"/></svg></div>`;
+  } catch {}
+  const count = () => { const n = G.seats(game).length; return `${n} ${n === 1 ? 'player' : 'players'} in: ${G.seats(game).map(p => esc(p.name)).join(', ')}`; };
+  sheet(`${head('Invite players')}${qr || previewNote()}<div class="bigcode">${esc(game.code)}</div><p id="cnt" style="text-align:center">${count()}</p>
+    ${link ? btn('share', 'Send the link') : ''}${btn('addhere', 'Add someone without a phone', 'alt')}${btn('close', 'Done', 'alt')}`, { live: () => put($('#cnt'), count()) });
+}
+function menu() {
+  const L = game.mode === 'live', b = (a, t, x = '') => `<button data-do="${a}" data-arg="${x}">${t}</button>`, f = L && game.players[focus];
+  sheet(`${head('Menu')}<div class="menu">${b('history', 'All rounds, change a score')}
+    ${L ? b('invite', 'Invite players') : ''}
+    ${L && !G.roundOver(game) && G.seats(game).length ? b('askend', 'End this round now') : ''}
+    ${L && game.room.round > 1 ? b('prev', `Go back to round ${game.room.round - 1}`) : ''}
+    ${b('target', `Play to ${game.room.target} points`)}
+    ${f && !f.del ? b('askdel', `Remove ${esc(f.name)}`, f.id) : ''}
+    ${b('asknew', 'New game, same players')}${b('home', 'Home, keep this game')}${b('askquit', L ? 'Leave this game' : 'End this game')}</div>`);
+}
+function history() {
+  sheet(`${head('All rounds')}<p class="note">Tap any score to change it.</p><div class="scroll"></div>`, { cls: 'keep', live: () => put(dlg.querySelector('.scroll'), roundsTable()) });
+  sheetDraw();
+}
+function roundsTable() {
+  const ps = G.seats(game), rs = Array.from({ length: game.room.round }, (_, i) => i + 1);
+  return `<table><thead><tr><th></th>${ps.map(p => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rs.map(r =>
+    `<tr><th scope="row">${r}</th>${ps.map(p => { const e = G.entryOf(game, p, r); return `<td><button data-do="fix" data-arg="${p.id} ${r}" aria-label="${esc(p.name)}, round ${r}">${e ? (e.s === 'bust' ? 'Bust' : G.score(e)) : '–'}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><th></th>${ps.map(p => `<td style="--c:${colorOf(p)}">${G.total(game, p)}</td>`).join('')}</tr></tfoot></table>`;
+}
+function results() {
+  const w = G.winner(game); if (!w) return;
+  const rest = G.seats(game).filter(p => p !== w).sort((a, b) => G.total(game, b) - G.total(game, a));
+  sheet(`<div class="head"><h2>${I.crown}Winner</h2><button class="ico" data-do="close" aria-label="Close">${I.close}</button></div><div><div class="n">${esc(w.name)}</div><div class="p">${G.total(game, w)}</div>
+    ${rest.map(p => `<div class="rank"><span>${esc(p.name)}</span><b>${G.total(game, p)}</b></div>`).join('')}</div>${btn('new', 'New game, same players')}${btn('keepon', 'Play another round', 'alt')}`, { cls: 'win', color: colorOf(w) });
+}
+function crownWinner() {
+  if (!game || !['solo', 'live'].includes(view)) return;
+  const w = G.winner(game), k = w ? `${game.room.g}.${game.room.round}.${w.id}` : '';
+  if (k && k !== crowned && !(dlg.open && !dlg.classList.contains('win'))) { crowned = k; results(); buzz([40, 60, 40, 60, 120]); }
+  if (!k) { crowned = ''; if (dlg.open && dlg.classList.contains('win')) closeSheet(); }
+}
+
+/* ---------- live game ---------- */
+function onDoc(raw) {
+  const d = G.cleanDoc(raw); if (!d || !game) return;
+  const cur = d.id === 'room' ? game.room : game.players[d.id];
+  if (cur && !G.newer(d, cur)) return;
+  if (d.id === 'room') {
+    const was = game.room, moved = game.room.rev && (d.round !== game.room.round || d.g !== game.room.g);
+    game.room = d;
+    if (moved && view === 'live') { focus = game.me; toast(d.round === 1 ? 'New game' : `Round ${d.round}`); if (dlg.open && (d.g !== was.g || !/keep|keypad/.test(dlg.className))) closeSheet(); }
+  } else {
+    if (!cur && Object.keys(game.players).length >= 60) return;
+    const f = G.isFlip7(cur && G.entryOf(game, cur)); game.players[d.id] = d;
+    if (d.del && focus === d.id) focus = game.me === d.id ? null : game.me;
+    if (view === 'live' && !f && G.isFlip7(G.entryOf(game, d))) { toast(`${d.name} got Flip 7!`); buzz([30, 40, 30]); }
+  }
+  if (!join) persist();
+  draw();
+}
+async function connect() {
+  net?.close(); net = null; links = 0; if (framed) return;
+  const code = game.code;
+  try {
+    const { joinRoom } = await import('./net.js');
+    const n = await joinRoom(code, { docs: () => (game?.code === code ? [game.room, ...Object.values(game.players)].filter(d => d.rev) : []), onDoc: d => { if (game?.code === code) onDoc(d); }, onStatus: n => { if (game?.code === code) { links = n; draw(); } } });
+    if (game?.code === code && !net) net = n; else n.close();
+  } catch (e) { toast(e.message === 'insecure' ? 'Live games need an https address' : 'Could not start the connection'); }
+}
+function disconnect() { net?.close(); net = null; links = 0; }
+function openGame(mode) {
+  const g = store.get(mode); if (!g) return go('home');
+  disconnect(); game = g; undo = []; focus = g.me; join = null; crowned = '';
+  if (mode === 'live') { connect(); setHash(g.code); }
+  go(mode);
+}
+const setHash = c => { if (!framed) try { history_.replaceState(null, '', c ? '#' + c : location.pathname + location.search); } catch {} };
+const history_ = window.history;
+function startJoin(code) {
+  const known = store.get('live');
+  if (known?.code === code) return openGame('live');
+  if (framed) return toast('Phones connect only in the hosted app');
+  disconnect(); game = { mode: 'live', code, me: null, room: { id: 'room', rev: 0, by: '', g: 1, round: 1, target: G.TARGET }, players: {} };
+  const j = join = { slow: false }; setTimeout(() => { j.slow = true; if (join === j) draw(); }, 6000);
+  connect(); setHash(code); go('join');
+}
+function enter(me) {
+  game.me = focus = me; join = null; undo = []; crowned = ''; persist(); setHash(game.code); go('live');
+}
+
+/* ---------- actions ---------- */
+const cur = () => game.players[focus];
+const A = {
+  home() { disconnect(); game = null; join = null; draft = null; setHash(''); go('home'); },
+  resume: openGame,
+  setup: () => { draft = null; go('setup'); }, create: () => go('create'),
+  joinpage() { join = null; go('join'); },
+  addseat() { draft.push(''); seatRows(); $(`#n${draft.length - 1}`).focus(); },
+  delseat(i) { draft.splice(+i, 1); seatRows(); },
+  close: closeSheet, menu, history, invite, results,
+  enter: id => keypad(id),
+  key(k) {
+    if (k === 'bust') return savePad('0', true);
+    if (k === 'del') pad.v = pad.v.slice(0, -1);
+    else pad.v = String(+((pad.fresh ? '' : pad.v) + k)).slice(0, 3);
+    pad.fresh = false; drawPad(); dlg.querySelector(`[data-arg="${k}"]`)?.focus({ focusVisible: false });
+  },
+  savepad: () => savePad(),
+  undo: id => undoLast(id || null),
+  fix(a) { const [id, r] = a.split(' '); keypad(id, +r, 'history'); },
+  focus(id) { focus = id; draw(); },
+  num(n) {
+    const p = cur(), e = G.entryOf(game, p) || G.emptyEntry(); n = +n;
+    if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
+    if (!e.c.includes(n)) { if (e.c.length < 7) { edit(p, x => x.c.push(n)); buzz(G.isFlip7(G.entryOf(game, p)) ? [40, 60, 120] : 10); } return; }
+    if (e.sc) { edit(p, x => { x.sc = 0; }); buzz([20, 40, 20]); return toast(`Second chance used on the ${n}`); }
+    sheet(`${head(`Another ${n}?`)}${G.isFlip7(e) ? '' : btn('dupe', `Yes, bust`, 'bust')}${btn('drop', `No, take my ${n} back`, 'alt', n)}`);
+  },
+  dupe() { closeSheet(); A.bust(); },
+  drop(n) { closeSheet(); edit(cur(), x => { x.c = x.c.filter(v => v !== +n); }); },
+  mod(m) {
+    const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
+    edit(cur(), x => { x.m = x.m.includes(m) ? x.m.filter(v => v !== m) : [...x.m, m]; }); buzz(10);
+  },
+  sc() {
+    const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
+    edit(cur(), x => { x.sc = x.sc ? 0 : 1; });
+  },
+  type: () => keypad(focus),
+  stop() { edit(cur(), x => { x.s = 'stop'; }); buzz(20); },
+  bust() { edit(cur(), x => { x.s = 'bust'; }); buzz([60, 40, 60]); },
+  back() { edit(cur(), x => { x.s = 'play'; x.o = null; }); },
+  next() { focus = game.me; game.room.round++; commit(game.room); },
+  prev() { closeSheet(); game.room.round--; commit(game.room); },
+  askend: () => ask('End this round now?', 'Players still in keep the points they have.', 'end', `Save and start round ${game.room.round + 1}`),
+  end() { closeSheet(); A.next(); },
+  target() {
+    const o = [100, 150, 200, 300, 400, 500];
+    sheet(`${head('Points to win')}<div class="keys">${o.map(n => `<button class="k" data-do="settarget" data-arg="${n}" ${n === game.room.target ? 'style="background:var(--ink);color:#fff"' : ''}>${n}</button>`).join('')}</div>`);
+  },
+  settarget(n) { closeSheet(); game.room.target = +n; commit(game.room); },
+  askdel: id => ask(`Remove ${esc(game.players[id].name)}?`, 'Their score disappears from the board.', 'del', 'Remove', id),
+  del(id) { closeSheet(); const p = game.players[id]; p.del = 1; if (id === game.me) game.me = null; focus = game.me; commit(p); },
+  asknew: () => ask('Start a new game?', 'All scores go back to zero.', 'new', 'New game'),
+  new() { closeSheet(); newGame(); },
+  keepon() { closeSheet(); if (game.mode === 'live') A.next(); },
+  askquit: () => ask(game.mode === 'live' ? 'Leave this game?' : 'End this game?', game.mode === 'live' ? 'Your score stays on the board. You can come back with the code.' : 'The scores are deleted from this phone.', 'quit', game.mode === 'live' ? 'Leave' : 'End game'),
+  quit() { const m = game.mode; closeSheet(); A.home(); store.set(m, null); go('home'); },
+  addhere() {
+    sheet(`${head('Add a player')}<form data-form="addhere" style="display:grid;gap:12px"><label for="nn">Name</label><input type="text" id="nn" maxlength="14" autocapitalize="words" autocomplete="off" required><p class="note">Tap their row on the scoreboard to enter their cards. Any phone can do it.</p><button class="btn">Add</button></form>`);
+    $('#nn').focus();
+  },
+  async share() {
+    const url = location.href.split('#')[0] + '#' + game.code;
+    if (navigator.share) try { return await navigator.share({ title: 'Flip 7', text: `Join our Flip 7 game, code ${game.code}`, url }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
+  },
+  iam: id => enter(id),
+  watch: () => enter(null),
+};
+const F = {
+  solo() {
+    const names = draft.map((n, i) => G.cleanName(n) || `Player ${i + 1}`); store.set('names', draft);
+    if (store.get('solo') && !F.sure) { F.sure = true; return ask('Replace the saved game?', 'You have an unfinished game on this phone.', 'startsolo', 'Start new'); }
+    F.sure = false; undo = []; crowned = '';
+    game = { mode: 'solo', me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET }, players: {} };
+    names.forEach((n, i) => { const p = mkPlayer(n, i); stamp(p); game.players[p.id] = p; });
+    persist(); go('solo');
+  },
+  create() {
+    const name = G.cleanName($('#me').value); store.set('me', name);
+    disconnect(); game = { mode: 'live', code: G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET }, players: {} };
+    const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); invite();
+  },
+  code() { const c = G.cleanCode($('#code').value); if (c.length !== G.CODE_LEN) return toast(`The code has ${G.CODE_LEN} letters and numbers`); startJoin(c); },
+  join() {
+    if (!game.room.rev) return;
+    const name = G.cleanName($('#me').value); store.set('me', name);
+    const p = mkPlayer(name, Date.now()); game.players[p.id] = p; join = null; enter(p.id); commit(p);
+  },
+  addhere() { const p = mkPlayer($('#nn').value, Date.now()); game.players[p.id] = p; closeSheet(); focus = p.id; commit(p); },
+};
+A.startsolo = () => { closeSheet(); F.sure = true; F.solo(); };
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) A[b.dataset.do]?.(b.dataset.arg || ''); });
+document.addEventListener('submit', e => { e.preventDefault(); document.activeElement?.blur(); F[e.target.dataset.form]?.(); });
+document.addEventListener('input', e => { if (e.target.dataset.seat) draft[+e.target.dataset.seat] = e.target.value; });
+document.addEventListener('keydown', e => {
+  if (dlg.open && dlg.classList.contains('keypad')) {
+    if (/^\d$/.test(e.key)) A.key(e.key); else if (e.key === 'Backspace') A.key('del');
+    else if (e.key === 'Enter' && pad.v && +pad.v <= G.MAX_ROUND) { e.preventDefault(); savePad(); }
+  } else if (e.key === 'Enter' && e.target.dataset?.seat) {
+    const n = $(`#n${+e.target.dataset.seat + 1}`); if (n) { e.preventDefault(); n.focus(); }
+  }
+});
+const fromHash = () => { const c = G.cleanCode(location.hash.slice(1)); return !framed && c.length === G.CODE_LEN ? c : ''; };
+addEventListener('hashchange', () => { const c = fromHash(); if (c && c !== game?.code) startJoin(c); });
+
+const c = fromHash();
+if (c) startJoin(c); else go('home');
+if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});
