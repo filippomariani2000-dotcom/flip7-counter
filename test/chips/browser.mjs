@@ -66,7 +66,7 @@ ok(await until(async () => !(await ps[6].locator('.req').count())), 'cancelled r
 
 step = 'history';
 ok(await ps[5].locator('#last li').count() === 4, 'own last 4 moves on screen'); await shot(ps[5], 'lastmoves');
-ok((await ps[8].textContent('#total')) === '420 chips in the game', 'total counter');
+ok((await ps[8].textContent('#total')) === '420 chips in the game, worth €42.00', 'total counter');
 await tap(ps[8], 'menu'); await tap(ps[8], 'history');
 const hl = async p => p.locator('#hlist li').count(), h8 = await hl(ps[8]);
 ok(h8 >= 20 && (await ps[8].textContent('#htotal')) === '420 chips in the game', `history in the menu lists every movement (${h8})`); await shot(ps[8], 'history'); await tap(ps[8], 'close');
@@ -87,9 +87,14 @@ ok(await until(async () => { const n = await Promise.all(rest.map(p => p.locator
 await new Promise(r => setTimeout(r, 5000));
 ok((await Promise.all(rest.map(p => p.locator('[data-do=askend]').count()))).reduce((a, x) => a + x) === 1, 'still one leader later');
 console.log('new leader:', await boss.textContent('#my'));
+ok(await until(async () => (await rest[0].locator('#players em').count()) >= 19), 'every player line shows money');
+await rest[1].locator('.pl.me').scrollIntoViewIfNeeded(); await shot(rest[1], 'money');
 await tap(boss, 'askend'); await tap(boss, 'end');
 ok(await until(async () => (await Promise.all(rest.map(p => p.locator('#table tbody tr').count()))).every(n => n === 20)), 'everyone sees the table (Anna listed as left)');
 const tables = await Promise.all(rest.map(p => p.locator('#table tbody').textContent())); ok(new Set(tables.map(t => t.replace(' (you)', ''))).size === 1, 'same table everywhere'); await shot(rest[1], 'end');
+const pays = await Promise.all(rest.map(p => p.locator('.pay li').allTextContents()));
+ok(pays[0].length > 0 && new Set(pays.map(x => x.join('|'))).size === 1, `same payments on every phone (${pays[0].length})`);
+await rest[1].locator('#pay').scrollIntoViewIfNeeded(); await shot(rest[1], 'pay'); await rest[1].evaluate(() => scrollTo(0, 0));
 await tap(boss, 'askagain'); await tap(boss, 'again');
 ok(await until(async () => (await Promise.all(rest.map(count))).every(n => n === 20)), 'new game: everyone back at 20');
 await Promise.all([...ps, late].map(p => p.context().close()));

@@ -44,3 +44,11 @@ test('history and total: every movement once, on every phone',()=>{const ph=worl
  G.send(a,id(1),3,'d0');G.buy(b,10,'d1');mix(ph);G.ask(a,id(1),2,'d0');mix(ph);G.answer(b,id(0),1,'double','d1');mix(ph);mix(ph);
  for(const s of ph){assert.deepEqual(G.history(s).map(m=>m.n).sort((x,y)=>x-y),[3,4,10]);assert.equal(G.total(s),70);}
  G.finish(a);mix(ph);G.again(a);mix(ph);assert(ph.every(s=>!G.history(s).length&&G.total(s)===60));});
+test('money adds up to zero and the payments even everybody out',()=>{
+ for(let r=0;r<200;r++){const ph=world(2+Math.random()*9|0),n=ph.length,s=ph[0];
+  for(let k=0;k<40;k++){const i=Math.random()*n|0;if(Math.random()<.1)G.buy(ph[i],10,'d'+i);else G.send(ph[i],id(Math.random()*n|0),1+(Math.random()*12|0),'d'+i);mix(ph);}
+  if(r%3===0){G.leave(ph[n-1],'d');mix(ph);}
+  const rows=G.table(s),left=new Map(rows.map(x=>[x.id,G.money(s,x.id)]));assert.equal([...left.values()].reduce((a,b)=>a+b,0),0);
+  const pays=G.settle(s);assert(pays.length<rows.length);
+  for(const p of pays){assert(p.cents>0&&left.get(p.from)<0&&left.get(p.to)>0);left.set(p.from,left.get(p.from)+p.cents);left.set(p.to,left.get(p.to)-p.cents);}
+  assert([...left.values()].every(v=>v===0));}});

@@ -104,7 +104,20 @@ dialog .head button{width:44px;height:44px;border:0;border-radius:10px;backgroun
 .moves.small li{padding:3px 0}
 .moves b.minus{color:var(--red)}
 .pl .rank{width:22px;font-weight:900;color:#4a6272;font-variant-numeric:tabular-nums}
-li.pl.me{background:var(--soft)}
+.pl.me{margin:0 -10px;width:auto;padding-inline:10px;border-radius:12px;background:#e3f1ea}
+.list li.pl.me{border-color:transparent}
+.pl .you{width:123px;text-align:center;font-size:14px;font-weight:900;color:var(--felt)}
+.pl .f{min-width:2ch;text-align:right}
+em{font-style:normal;font-weight:800}
+.pl .n small em{font-size:12px}
+td em{font-size:14px}
+em.plus{color:var(--felt)}
+em.minus{color:var(--red)}
+tr.win em{color:var(--ink)}
+td:nth-child(3){white-space:nowrap}
+.pay-t{margin:26px 0 8px}
+.pay li{padding:12px 0}
+.pay li.mine{margin:0 -10px;padding-inline:10px;background:#e3f1ea;border-radius:10px}
 #alert{position:fixed;z-index:2;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:calc(100% - 24px);max-width:496px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--red);color:#fff;font-weight:900;box-shadow:0 6px 20px rgb(8 30 46/.35)}
 #alert[hidden]{display:none}
 #alert div{flex:1}

@@ -2,7 +2,7 @@
 // Each phone writes only its own player's document, and every number in it only grows
 // (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
-export const START = 20, MAX_PLAYERS = 20;
+export const START = 20, MAX_PLAYERS = 20, CHIP_CENTS = 10; // so the 20 starting chips are a 2 euro buy-in
 const LOG = 500; // movements kept per player, which keeps a document small enough for the relays
 
 const ID = /^[a-z2-7]{8}$/;
@@ -97,6 +97,20 @@ export function table(s) {
     .sort((a, b) => b.chips - a.chips || a.name.localeCompare(b.name));
   for (const r of rows) r.rank = 1 + rows.filter(o => o.chips > r.chips).length;
   return rows;
+}
+
+/** Win or loss in euro cents: what the chips held are worth, minus what was paid for chips. */
+export const money = (s, id) => (s.players[id] ? (chips(s, id) - START - bought(s, id)) * CHIP_CENTS : 0);
+/** Who pays whom so that everybody ends even, in as few payments as is practical: the biggest
+    debt goes to the biggest credit until nothing is left (Splitwise's "simplify debts"). */
+export function settle(s) {
+  const open = table(s).map(r => ({ id: r.id, c: money(s, r.id) }));
+  const out = [], most = sign => open.filter(o => o.c * sign > 0).sort((a, b) => (b.c - a.c) * sign || (a.id < b.id ? -1 : 1))[0];
+  for (let from, to; (from = most(-1)) && (to = most(1));) {
+    const c = Math.min(-from.c, to.c); from.c += c; to.c -= c;
+    out.push({ from: from.id, to: to.id, cents: c });
+  }
+  return out;
 }
 
 /** Every purchase and transfer of this game, newest first. `to` is '' for a purchase. */
