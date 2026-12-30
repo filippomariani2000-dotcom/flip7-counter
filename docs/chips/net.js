@@ -10,7 +10,7 @@ const RELAYS = [
 const KEEP = 86400; // seconds a relay may keep a document
 const te = new TextEncoder(), td = new TextDecoder();
 
-const relays = () => { try { return JSON.parse(localStorage.getItem('fish.relays')) || RELAYS; } catch { return RELAYS; } };
+const relays = () => { try { return JSON.parse(localStorage.getItem('chips.relays')) || RELAYS; } catch { return RELAYS; } };
 
 // --- the few MQTT 5 packets we need ---
 const str = s => { const b = te.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
@@ -103,9 +103,9 @@ class Relay {
 
 async function secrets(code) {
   const base = await crypto.subtle.importKey('raw', te.encode(code), 'PBKDF2', false, ['deriveBits']);
-  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('fish-game-v1'), iterations: 150000 }, base, 384));
+  const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode('poker-chips-v1'), iterations: 150000 }, base, 384));
   return {
-    topic: 'fishg/' + [...bits.slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''),
+    topic: 'pokerchips/' + [...bits.slice(0, 16)].map(x => x.toString(16).padStart(2, '0')).join(''),
     key: await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']),
   };
 }

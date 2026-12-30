@@ -137,9 +137,17 @@ function go(v) {
 function render() {
   const fierce = !!game && ['solo', 'live'].includes(view) && G.version(game) > 0;
   document.body.classList.toggle('vengeance', fierce); $('meta[name=theme-color]').content = fierce ? '#8a1033' : '#ffc62b';
-  ({ home, setup, create, join: joinPage, solo, live })[view]();
+  ({ choose, home, setup, create, join: joinPage, solo, live })[view]();
   sheetDraw?.();
   crownWinner();
+}
+
+// The start screen of the site: Flip 7 here, the poker chips game in its own folder.
+function choose() {
+  if (app.firstChild) return;
+  app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1>
+    <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
+    <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Trade chips with up to 20 phones</a></div></div>`;
 }
 
 function home() {
@@ -156,6 +164,7 @@ function home() {
     <button class="mode" data-do="setup"><b>One phone</b>Type each player's total after the round</button>
     <button class="mode two" data-do="create"><b>Everyone's phone</b>Tap your cards, scores update live</button>
     <button class="link" data-do="joinpage">Join with a code</button>
+    ${framed ? '' : '<button class="link" data-do="choose">Other games</button>'}
   </div></div>`;
 }
 
@@ -437,6 +446,7 @@ function enter(me) {
 /* ---------- actions ---------- */
 const cur = () => game.players[focus];
 const A = {
+  choose: () => go('choose'),
   home() { disconnect(); game = null; join = null; draft = null; setHash(''); go('home'); },
   resume: openGame,
   setup: () => { draft = null; go('setup'); }, create: () => go('create'),
@@ -555,5 +565,5 @@ addEventListener('hashchange', () => { const c = fromHash(); if (c && c !== game
 
 const c = fromHash();
 let open = null; try { open = sessionStorage.getItem('f7.open'); } catch {}
-if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go('home'); // a reload returns to the same screen
+if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go(framed ? 'home' : 'choose'); // a reload returns to the same screen
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -21,7 +21,7 @@ each game (`room.v`); games without it are the original.
 Mosquitto brokers with websockets on ports 9001 and 9002.
 `docs/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Fonts: Lilita One and Nunito (SIL OFL).
 
-## Fish game
+## Poker chips
 
-`docs/fish/` is a separate game served at `/fish/`: up to 20 phones trade fishes, the leader ends the game.
-It shares no code or data with the counter. Rules are in `docs/fish/game.js`, tested by `node --test test/fish/game.test.mjs`.
+The site opens on a choice between the two games. `docs/chips/` is served at `/chips/`: up to 20 phones trade chips, the leader ends the game.
+It shares no code or data with the counter. Rules are in `docs/chips/game.js`, tested by `node --test test/chips/game.test.mjs`.

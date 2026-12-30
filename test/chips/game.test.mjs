@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import * as G from '../../docs/fish/game.js';
+import * as G from '../../docs/chips/game.js';
 const abc='abcdefghijklmnopqrstuvwxyz234567';
 const id=i=>'player'+abc[i>>5]+abc[i&31];
 function world(n){const ph=[];const first=G.newState('ABCDEF');first.room=G.roomDoc();G.join(first,id(0),'P0','d0',1);G.claim(first,'d0');ph.push(first);
@@ -7,14 +7,14 @@ function world(n){const ph=[];const first=G.newState('ABCDEF');first.room=G.room
  mix(ph);return ph;}
 const copy=(a,b)=>{for(const d of [a.room,...Object.values(a.players)])G.receive(b,G.clean(JSON.parse(JSON.stringify(d))));};
 const mix=ph=>{for(const a of ph)for(const b of ph)if(a!==b)copy(a,b);};
-test('20 phones trading out of order never lose a fish and never go negative',()=>{
+test('20 phones trading out of order never lose a chip and never go negative',()=>{
  const ph=world(20);let bought=0;const old=[];
  for(let k=0;k<6000;k++){const i=Math.random()*20|0,s=ph[i],r=Math.random();
   if(r<.5)G.send(s,id(Math.random()*20|0),1+(Math.random()*15|0),'d'+i);
   else if(r<.53){if(G.buy(s,10,'d'+i))bought+=10;}
   else{const o=ph[Math.random()*20|0];const d=structuredClone(o.players[id(Math.random()*20|0)]);old.push(d);G.receive(s,G.clean(structuredClone(old[Math.random()*old.length|0])));G.receive(s,G.clean(d));}
-  assert(G.fishes(s,id(i))>=0);}
- mix(ph);const t=G.table(ph[0]);assert.equal(t.reduce((a,r)=>a+r.fishes,0),400+bought);
+  assert(G.chips(s,id(i))>=0);}
+ mix(ph);const t=G.table(ph[0]);assert.equal(t.reduce((a,r)=>a+r.chips,0),400+bought);
  assert.equal(t.reduce((a,r)=>a+r.bought,0),bought);for(const s of ph)assert.deepEqual(G.table(s),t);});
 test('limits',()=>{const ph=world(20),s=ph[3];assert.equal(G.send(s,id(1),21,'d3'),null);assert.equal(G.send(s,id(3),1,'d3'),null);assert.equal(G.send(s,id(1),-1,'d3'),null);assert.equal(G.buy(s,15,'d3'),null);
  const x=G.newState('ABCDEF');copy(s,x);assert.equal(G.join(x,id(40),'late','z',9),null);});
@@ -25,6 +25,6 @@ test('only the leader ends; a random player follows a leader who leaves; all agr
   const h=ph.find(s=>s.me===l);G.claim(h,'d'+ph.indexOf(h));mix(ph);assert(ph.every(s=>G.leader(s)===l));
   G.takeOver(ph[0],id(0),'d0');mix(ph);assert(ph.every(s=>G.leader(s)===l),'returning founder is ordinary');
   assert(G.finish(h));mix(ph);assert(ph.every(s=>s.room.end));assert.equal(G.buy(ph[2],10,'d2'),null);
-  assert(G.again(h));mix(ph);assert(ph.every(s=>G.fishes(s,id(2))===20&&!s.room.end));}});
+  assert(G.again(h));mix(ph);assert(ph.every(s=>G.chips(s,id(2))===20&&!s.room.end));}});
 test('bad documents are refused or cleaned',()=>{for(const d of [null,{},{id:'x'},{id:'room',g:-1},{id:id(1),rev:1,g:1.5}])assert.equal(G.clean(d),null);
  assert.deepEqual(G.clean({id:id(1),rev:1,g:1,sent:{[id(2)]:-5,__proto__:4,x:3},bought:'9'}).sent,{});});

@@ -3,21 +3,21 @@ import { joinRoom } from './net.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const load = k => { try { return JSON.parse(localStorage.getItem('fish.' + k)); } catch { return null; } };
-const save = (k, v) => { try { localStorage.setItem('fish.' + k, JSON.stringify(v)); } catch {} };
+const load = k => { try { return JSON.parse(localStorage.getItem('chips.' + k)); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem('chips.' + k, JSON.stringify(v)); } catch {} };
 const pick = (abc, n) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => abc[b % abc.length]).join('');
 const rid = () => pick('abcdefghijklmnopqrstuvwxyz234567', 8);
 const newCode = () => pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 6);
 const codeOf = t => { const c = String(t).toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 6 ? c : ''; };
 const DEV = load('dev') || rid(); save('dev', DEV);
-const fish = n => `${n} ${n === 1 ? 'fish' : 'fishes'}`;
-const icon = '<svg aria-hidden="true"><use href="#fish"/></svg>';
+const chip = n => `${n} ${n === 1 ? 'chip' : 'chips'}`;
+const icon = '<svg aria-hidden="true"><use href="#chip"/></svg>';
 
 let s = null, net = null, links = 0, late = false, slow = false, sheetLive = null, screen = '';
 
 /* ---------- state and network ---------- */
 const ownPhone = () => !!s?.me && s.players[s.me]?.dev === DEV;
-const keep = () => { if (s) save('game', s); };
+const keep = () => { if (s) save('game', { ...s, t: Date.now() }); };
 function push(doc) {
   if (!doc) return false;
   keep(); net?.publish(doc);
@@ -30,8 +30,8 @@ function onDoc(raw) {
   if (!G.receive(s, d)) return;
   if (mine && d.id !== 'room' && d.id !== s.me && s.room?.g === g && from) {
     const got = G.received(s, s.me) - had, b = G.bought(s, d.id) - hadBought;
-    if (got > 0) { toast(`${d.name} sent you ${fish(got)}`); try { navigator.vibrate?.(60); } catch {} }
-    else if (b > 0) toast(`${d.name} bought ${fish(b)}`);
+    if (got > 0) { toast(`${d.name} sent you ${chip(got)}`); try { navigator.vibrate?.(60); } catch {} }
+    else if (b > 0) toast(`${d.name} bought ${chip(b)}`);
   }
   if (s.room && (s.room.g !== g || s.room.end !== ended)) closeSheet();
   keep(); draw();
@@ -122,13 +122,13 @@ function render() {
   else play();
   noteLeader(); sheetLive?.();
 }
-const start = (title, body) => () => `<div class="start"><div class="sea"><div class="wrap">${icon}<h1>${title}</h1></div></div>${body}</div>`;
+const start = (title, body) => () => `<div class="start"><div class="felt"><div class="wrap">${icon}<h1>${title}</h1></div></div>${body}</div>`;
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
 
 function home() {
-  show('home', start('Fish game', `<form class="wrap stack" data-form="create">${nameField()}
+  show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${nameField()}
     <button class="btn">Create a game</button><p class="note">You get a QR code. Friends scan it and play from their own phone.</p></form>
-    <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button></form>`));
+    <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
 function joining() {
   show('join', start('Join the game', `<div class="wrap stack"><p id="found"></p>
@@ -140,8 +140,8 @@ function joining() {
   put($('#found'), !ok ? (slow ? `No answer from game <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for game <b>${esc(s.code)}</b>…`)
     : end ? 'This game has already ended. You can join when the others start a new one.' : isFull ? `The game is full: ${G.MAX_PLAYERS} players are in.` : `Game <b>${esc(s.code)}</b>, ${ps.length} of ${G.MAX_PLAYERS} players in.`);
   const back = isFull ? ps : [...ps, ...gone];
-  put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your fishes back.</p><ul class="list">${back.map(p =>
-    `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.fishes(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
+  put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your chips back.</p><ul class="list">${back.map(p =>
+    `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.chips(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
 }
 function elsewhere() {
   show('elsewhere', start('Playing on another phone', `<div class="wrap stack"><p id="who"></p>${btn('here', 'Play on this phone')}${btn('home', 'Start a different game', 'soft')}</div>`));
@@ -151,48 +151,48 @@ function full() {
   show('full', start('The game is full', `<div class="wrap stack"><p>${G.MAX_PLAYERS} players got in before you. You will enter if someone leaves.</p>${btn('home', 'Start a different game', 'soft')}</div>`));
 }
 function play() {
-  show('game', () => `<div class="sea"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="pond" id="pond" aria-hidden="true"></div>
+  show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
+    <div class="count" id="count"></div><div class="pile" id="pile" aria-hidden="true"></div>
     <div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div></div>
     <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>
     <div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div>`);
-  const ps = G.active(s), n = G.fishes(s, s.me), b = G.bought(s, s.me), chiefId = G.leader(s);
+  const ps = G.active(s), n = G.chips(s, s.me), b = G.bought(s, s.me), chiefId = G.leader(s);
   $('#warn').hidden = !!links || !late;
   put($('#my'), esc(s.players[s.me].name));
-  put($('#count'), `<strong>${n}</strong><span>${n === 1 ? 'fish' : 'fishes'}</span><small>${b ? `${b} bought` : ''}</small>`);
-  put($('#pond'), icon.repeat(Math.min(n, 60)) + (n > 60 ? `<span>+${n - 60}</span>` : ''));
+  put($('#count'), `<strong>${n}</strong><span>${n === 1 ? 'chip' : 'chips'}</span><small>${b ? `${b} bought` : ''}</small>`);
+  put($('#pile'), icon.repeat(Math.min(n, 60)) + (n > 60 ? `<span>+${n - 60}</span>` : ''));
   put($('#ptitle'), ps.length > 1 ? `Players (${ps.length})` : 'No one else is here yet');
   put($('#players'), ps.length > 1 ? `<ul class="list">${ps.filter(p => p.id !== s.me).map(p => {
     const extra = [p.bought && `${p.bought} bought`, p.id === chiefId && 'leader'].filter(Boolean).join(', ');
-    return `<li><button class="pl" data-do="give" data-arg="${p.id}" ${n ? '' : 'disabled'}><span class="n">${esc(p.name)}${extra ? `<small>${extra}</small>` : ''}</span><span class="f">${G.fishes(s, p.id)}</span><span class="s" ${n ? '' : 'style="opacity:.4"'}>Send</span></button></li>`;
+    return `<li><button class="pl" data-do="give" data-arg="${p.id}" ${n ? '' : 'disabled'}><span class="n">${esc(p.name)}${extra ? `<small>${extra}</small>` : ''}</span><span class="f">${G.chips(s, p.id)}</span><span class="s" ${n ? '' : 'style="opacity:.4"'}>Send</span></button></li>`;
   }).join('')}</ul>` : `<div class="stack" style="margin-top:12px"><p>Let your friends scan the QR code to get in.</p>${btn('invite', 'Show QR code')}</div>`);
   put($('#lead'), ps.length < 2 ? '' : chiefId === s.me ? `<p class="note">You are the leader, so you decide when the game ends.</p>${btn('askend', 'End the game', 'red')}` : `<p class="note">${esc(s.players[chiefId].name)} is the leader and decides when the game ends.</p>`);
 }
 function results() {
-  show('end', () => `<div class="sea"><div class="wrap"><div class="top"><b>Final score</b><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div>
+  show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div>
     <div class="wrap"><div id="table"></div><div class="actions"></div></div>`);
   const l = G.leader(s);
   put($('.actions'), l === s.me ? btn('askagain', 'New game, same players') : l ? `<p class="note">${esc(s.players[l].name)} is the leader and can start a new game.</p>` : '');
   const t = G.table(s), w = t.filter(r => r.rank === 1);
-  put($('#won'), `${w.map(r => esc(r.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'} with ${fish(w[0].fishes)}`);
-  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Fishes</th><th>Bought</th></tr></thead><tbody>${t.map(r =>
-    `<tr class="${r.rank === 1 ? 'win' : ''}"><td>${r.rank}</td><td>${esc(r.name)}${r.id === s.me ? ' (you)' : ''}${r.left ? ' (left)' : ''}</td><td>${r.fishes}</td><td>${r.bought}</td></tr>`).join('')}</tbody></table>`);
+  put($('#won'), `${w.map(r => esc(r.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'} with ${chip(w[0].chips)}`);
+  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Chips</th><th>Bought</th></tr></thead><tbody>${t.map(r =>
+    `<tr class="${r.rank === 1 ? 'win' : ''}"><td>${r.rank}</td><td>${esc(r.name)}${r.id === s.me ? ' (you)' : ''}${r.left ? ' (left)' : ''}</td><td>${r.chips}</td><td>${r.bought}</td></tr>`).join('')}</tbody></table>`);
 }
 
 /* ---------- sheets ---------- */
 function giveSheet(id) {
   const p = s.players[id];
-  sheet(`Send fishes to ${esc(p.name)}`, `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="1" aria-label="How many fishes"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
+  sheet(`Send chips to ${esc(p.name)}`, `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="1" aria-label="How many chips"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
     <div class="chips">${[5, 10, 20].map(n => `<button data-do="set" data-arg="${n}">${n}</button>`).join('')}<button data-do="set" data-arg="all">All</button></div>
     <p class="note" id="after"></p><button class="btn" id="sendb" data-do="send" data-arg="${id}"></button>`, () => {
-    const have = G.fishes(s, s.me), n = amount(), ok = n > 0 && n <= have;
+    const have = G.chips(s, s.me), n = amount(), ok = n > 0 && n <= have;
     for (const b of dlg.querySelectorAll('.chips button')) b.disabled = b.dataset.arg !== 'all' && +b.dataset.arg > have;
-    put($('#after'), n > have ? `You only have ${fish(have)}.` : `You have ${have} and will keep ${have - n}.`);
-    put($('#sendb'), ok ? `Send ${fish(n)}` : 'Send'); $('#sendb').disabled = !ok;
+    put($('#after'), n > have ? `You only have ${chip(have)}.` : `You have ${have} and will keep ${have - n}.`);
+    put($('#sendb'), ok ? `Send ${chip(n)}` : 'Send'); $('#sendb').disabled = !ok;
   });
 }
 const amount = () => parseInt($('#amount').value.replace(/\D/g, ''), 10) || 0;
-function setAmount(n) { $('#amount').value = Math.max(1, Math.min(G.fishes(s, s.me), n)); sheetLive?.(); }
+function setAmount(n) { $('#amount').value = Math.max(1, Math.min(G.chips(s, s.me), n)); sheetLive?.(); }
 
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
@@ -206,29 +206,29 @@ async function invite() {
 const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
 
 /* ---------- taps ---------- */
-const leaveGame = () => { net?.close(); net = null; s = null; try { localStorage.removeItem('fish.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
+const leaveGame = () => { net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 const act = {
   close: closeSheet,
   home: leaveGame,
   invite,
   menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('invite', 'Show QR code')}${btn('askleave', 'Leave this game', 'soft')}`),
-  askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your fishes stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
+  askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
-  askbuy: n => confirmSheet(`Buy ${n} fishes?`, `The ${n} fishes are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} fishes`, 'sun', n),
-  buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) toast(`You bought ${fish(+n)}`); },
+  askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
+  buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) toast(`You bought ${chip(+n)}`); },
   give: giveSheet,
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
-  send(id) { const n = amount(), name = s.players[id].name, ok = G.send(s, id, n, DEV); closeSheet(); toast(ok ? `You sent ${fish(n)} to ${name}` : 'That could not be sent'); push(ok); },
+  send(id) { const n = amount(), name = s.players[id].name, ok = G.send(s, id, n, DEV); closeSheet(); toast(ok ? `You sent ${chip(n)} to ${name}` : 'That could not be sent'); push(ok); },
   askend: () => confirmSheet('End the game?', 'Trading stops and everyone sees the final score.', 'end', 'End the game', 'red'),
   end() { closeSheet(); push(G.finish(s)); },
-  askagain: () => confirmSheet('Start a new game?', `Everyone goes back to ${G.START} fishes, and this table disappears from every phone.`, 'again', 'Start new game'),
+  askagain: () => confirmSheet('Start a new game?', `Everyone goes back to ${G.START} chips, and this table disappears from every phone.`, 'again', 'Start new game'),
   again() { closeSheet(); push(G.again(s)); },
-  askback: id => confirmSheet(`Are you ${esc(s.players[id].name)}?`, 'You continue with these fishes on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
+  askback: id => confirmSheet(`Are you ${esc(s.players[id].name)}?`, 'You continue with these chips on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
   back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
   here: () => push(G.takeOver(s, s.me, DEV)),
   async share(link) {
-    try { if (navigator.share) return await navigator.share({ title: 'Fish game', text: 'Join my fish game', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { if (navigator.share) return await navigator.share({ title: 'Poker chips', text: 'Join my poker chips game', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }
   },
 };
@@ -249,7 +249,8 @@ document.addEventListener('submit', async e => {
 function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
   if (code) connect(code, old?.code === code ? old : null);
-  else if (old?.code && old.me) connect(old.code, old);
+  // Without a code, only a game that is still going is worth reopening.
+  else if (old?.code && old.me && !old.room?.end && Date.now() - (old.t || 0) < 864e5) connect(old.code, old);
   else draw();
 }
 addEventListener('hashchange', () => location.reload());

@@ -1,6 +1,6 @@
-// Rules of the fish game, no DOM and no network.
+// Rules of the poker chips game, no DOM and no network.
 // Each phone writes only its own player's document, and every number in it only grows
-// (bought, sent to each player). A balance is worked out from all documents, so fishes
+// (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
 export const START = 20, MAX_PLAYERS = 20;
 
@@ -48,7 +48,7 @@ const all = s => Object.values(s.players).map(p => now(s, p)).sort((a, b) => a.a
 export const active = s => all(s).filter(p => !p.left).slice(0, MAX_PLAYERS);
 export const received = (s, id) => all(s).reduce((n, p) => n + (p.sent[id] || 0), 0);
 export const given = p => Object.values(p.sent).reduce((a, b) => a + b, 0);
-export function fishes(s, id) {
+export function chips(s, id) {
   const p = s.players[id]; if (!p) return 0;
   const c = now(s, p); return START + c.bought + received(s, id) - given(c);
 }
@@ -74,9 +74,9 @@ export const canAct = s => !!s.room && !s.room.end && active(s).some(p => p.id =
 export function table(s) {
   const in_ = new Set(active(s).map(p => p.id));
   const rows = all(s).filter(p => in_.has(p.id) || (p.left && (p.bought || given(p) || received(s, p.id))))
-    .map(p => ({ id: p.id, name: p.name, left: !in_.has(p.id), fishes: fishes(s, p.id), bought: p.bought }))
-    .sort((a, b) => b.fishes - a.fishes || a.name.localeCompare(b.name));
-  for (const r of rows) r.rank = 1 + rows.filter(o => o.fishes > r.fishes).length;
+    .map(p => ({ id: p.id, name: p.name, left: !in_.has(p.id), chips: chips(s, p.id), bought: p.bought }))
+    .sort((a, b) => b.chips - a.chips || a.name.localeCompare(b.name));
+  for (const r of rows) r.rank = 1 + rows.filter(o => o.chips > r.chips).length;
   return rows;
 }
 
@@ -98,7 +98,7 @@ export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; })
 export const claim = (s, dev) => mine(s, dev, p => { p.lead = topLead(s) + 1; });
 export const buy = (s, n, dev) => (canAct(s) && (n === 10 || n === 20) ? mine(s, dev, p => { p.bought += n; }) : null);
 export function send(s, to, n, dev) {
-  if (!canAct(s) || to === s.me || !int(n) || n > fishes(s, s.me) || !active(s).some(p => p.id === to)) return null;
+  if (!canAct(s) || to === s.me || !int(n) || n > chips(s, s.me) || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; });
 }
 export const finish = s => (canAct(s) && isLeader(s) ? (s.room = roomDoc(s.room.g, 1)) : null);

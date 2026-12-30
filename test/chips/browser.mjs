@@ -1,12 +1,12 @@
 import { createRequire } from 'node:module';
-// Needs docs/fish served on port 8080 and local Mosquitto websocket brokers on ports 9001 and 9002.
+// Needs docs/chips served on port 8080 and local Mosquitto websocket brokers on ports 9001 and 9002.
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 const errs = []; let step = '';
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 async function phone(gone) {
   const c = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
-  await c.addInitScript(g => { localStorage.setItem('fish.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); if (g) localStorage.setItem('fish.gone', g); }, gone);
+  await c.addInitScript(g => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); if (g) localStorage.setItem('chips.gone', g); }, gone);
   const p = await c.newPage(); p.on('pageerror', e => p.url().startsWith('http') && errs.push(step + ' ' + e.message)); return p;
 }
 const URL_ = 'http://localhost:8080/', shot = (p, n) => p.screenshot({ path: `/tmp/shots/${n}.png` });
@@ -31,15 +31,15 @@ await lead.locator('.pl', { hasText: 'Marco' }).click(); await lead.fill('#amoun
 await Promise.all(ps.slice(2).map((p, i) => give(p, ['Marco', 'Giulia', 'Luca'].find(n => n !== names[i + 1]), 5)));
 await tap(ps[3], 'askbuy', 20); await shot(ps[3], 'buy'); await tap(ps[3], 'buy');
 const sum = async p => await count(p) + (await p.locator('.pl .f').allTextContents()).reduce((a, x) => a + +x, 0);
-ok(await until(async () => (await Promise.all(ps.map(sum))).every(x => x === 420)), 'every phone counts 420 fishes in total');
+ok(await until(async () => (await Promise.all(ps.map(sum))).every(x => x === 420)), 'every phone counts 420 chips in total');
 ok(await ps[1].locator('[data-do=askend]').count() === 0, 'only the leader can end');
 ok(await until(async () => (await ps[1].textContent('#lead')).includes('Anna')), 'others see who leads');
 await lead.evaluate(() => scrollTo(0, 9e9)); await shot(lead, 'leader');
 
 step = 'offline'; await ps[4].context().setOffline(true); await ps[4].reload().catch(() => {}); await ps[4].context().setOffline(false); await ps[4].goto(link);
-ok(await until(async () => await count(ps[4]) > 0), 'a phone that reloads is back in with its fishes');
+ok(await until(async () => await count(ps[4]) > 0), 'a phone that reloads is back in with its chips');
 step = 'takeover'; const luca2 = await phone(); await luca2.goto(link); await luca2.locator('.pl', { hasText: 'Luca' }).click(); await tap(luca2, 'back');
-ok(await until(async () => await count(luca2) === await count(ps[1]) || await count(luca2) > 20), 'Luca continues on another phone with his fishes');
+ok(await until(async () => await count(luca2) === await count(ps[1]) || await count(luca2) > 20), 'Luca continues on another phone with his chips');
 ok(await until(async () => (await ps[3].textContent('h1')).includes('another phone')), 'old phone stops'); ps[3] = luca2;
 
 step = 'leave'; await tap(lead, 'menu'); await tap(lead, 'askleave'); await shot(lead, 'leave'); await tap(lead, 'leave');
