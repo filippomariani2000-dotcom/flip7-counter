@@ -20,3 +20,8 @@ each game (`room.v`); games without it are the original.
 `test/browser/` holds the Playwright runs with eight simulated phones. They need the site on port 8080 and two local
 Mosquitto brokers with websockets on ports 9001 and 9002.
 `docs/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Fonts: Lilita One and Nunito (SIL OFL).
+
+## Fish game
+
+`docs/fish/` is a separate game served at `/fish/`: up to 20 phones trade fishes, the leader ends the game.
+It shares no code or data with the counter. Rules are in `docs/fish/game.js`, tested by `node --test test/fish/game.test.mjs`.
