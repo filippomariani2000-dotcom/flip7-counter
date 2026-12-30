@@ -2,7 +2,11 @@
 // Each phone writes only its own player's document, and every number in it only grows
 // (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
-export const START = 20, MAX_PLAYERS = 20, CHIP_CENTS = 10; // so the 20 starting chips are a 2 euro buy-in
+export const MAX_PLAYERS = 20;
+// chip: euro cents per chip. start: chips everyone buys in with. min/max: chips in one send or request.
+export const DEFAULTS = { chip: 10, start: 20, min: 1, max: 4 };
+const TOP = { chip: 10000, start: 1000, min: 1000, max: 1000 };
+export const validRules = r => Object.keys(TOP).every(k => Number.isInteger(r[k]) && r[k] >= 1 && r[k] <= TOP[k]) && r.min <= r.max;
 const LOG = 500; // movements kept per player, which keeps a document small enough for the relays
 
 const ID = /^[a-z2-7]{8}$/;
@@ -23,8 +27,9 @@ export function clean(d) {
   for (const [k, v] of Object.entries(d.done || {})) if (ID.test(k) && k !== d.id && int(v)) done[k] = v;
   // [time, receiver ('' for a purchase), chips]
   const log = (Array.isArray(d.log) ? d.log : []).filter(e => Array.isArray(e) && int(e[0]) && (e[1] === '' || ID.test(e[1])) && int(e[2])).slice(-LOG).map(e => e.slice(0, 3));
+  const rules = d.rules && int(d.rules.v) && validRules(d.rules) ? { v: d.rules.v, chip: d.rules.chip, start: d.rules.start, min: d.rules.min, max: d.rules.max } : null;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
+    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }) };
 }
 
 /** Merges a clean document into the state. Returns false when it held nothing new. */
@@ -46,6 +51,7 @@ export function receive(s, d) {
       const seen = new Map([...(out.log || []), ...low.log].map(e => [e.join(), e]));
       out.log = [...seen.values()].sort((a, b) => a[0] - b[0]).slice(-LOG);
     }
+    if (low.rules && !(out.rules?.v >= low.rules.v)) out.rules = low.rules;
     for (const k in low.done) { out.done ||= {}; out.done[k] = Math.max(out.done[k] || 0, low.done[k]); }
   }
   if (JSON.stringify(out) === JSON.stringify(old)) return false;
@@ -62,7 +68,7 @@ export const received = (s, id) => all(s).reduce((n, p) => n + (p.sent[id] || 0)
 export const given = p => Object.values(p.sent).reduce((a, b) => a + b, 0);
 export function chips(s, id) {
   const p = s.players[id]; if (!p) return 0;
-  const c = now(s, p); return START + c.bought + received(s, id) - given(c);
+  const c = now(s, p); return rules(s).start + c.bought + received(s, id) - given(c);
 }
 export const bought = (s, id) => (s.players[id] ? now(s, s.players[id]).bought : 0);
 
@@ -99,8 +105,14 @@ export function table(s) {
   return rows;
 }
 
+/** The newest rules anybody holds. They outlive a new game and a change of leader. */
+export function rules(s) {
+  let best = null, by = null;
+  for (const p of Object.values(s.players)) if (p.rules && (!best || p.rules.v > best.v || (p.rules.v === best.v && p.id > by))) { best = p.rules; by = p.id; }
+  return best ? { ...best, by } : { v: 0, ...DEFAULTS, by: null };
+}
 /** Win or loss in euro cents: what the chips held are worth, minus what was paid for chips. */
-export const money = (s, id) => (s.players[id] ? (chips(s, id) - START - bought(s, id)) * CHIP_CENTS : 0);
+export const money = (s, id) => (s.players[id] ? (chips(s, id) - rules(s).start - bought(s, id)) * rules(s).chip : 0);
 /** Who pays whom so that everybody ends even, in as few payments as is practical: the biggest
     debt goes to the biggest credit until nothing is left (Splitwise's "simplify debts"). */
 export function settle(s) {
@@ -140,16 +152,26 @@ export function send(s, to, n, dev) {
   if (!canAct(s) || to === s.me || !int(n) || n > chips(s, s.me) || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; note(p, to, n); });
 }
+const inLimits = (s, n) => n >= rules(s).min && n <= rules(s).max;
+function writeRules(s, patch, dev) {
+  const { v, by, ...old } = rules(s), next = { ...old, ...patch };
+  if (!canAct(s) || !isLeader(s) || !validRules(next)) return null;
+  return mine(s, dev, p => { p.rules = { v: v + 1, ...next }; });
+}
+/** All four rules, for the leader when a game is being opened. */
+export const openRules = writeRules;
+/** During play the leader may only move the limits. */
+export const setLimits = (s, min, max, dev) => writeRules(s, { min, max }, dev);
 /** Asks `to` for n chips, replacing my earlier request to them; n = 0 cancels it. */
 export function ask(s, to, n, dev) {
-  if (!canAct(s) || to === s.me || !(n === 0 || int(n)) || n > 1e6 || !active(s).some(p => p.id === to)) return null;
+  if (!canAct(s) || to === s.me || !(n === 0 || (int(n) && inLimits(s, n))) || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.asks ||= {}; p.asks[to] = { k: (p.asks[to]?.k || 0) + 1, n }; });
 }
 /** Answers request number k of `from`: 'no', 'give', 'double' (twice as many) or 'back'
     (give nothing and ask them for the same amount). All of it happens in one change. */
 export function answer(s, from, k, how, dev) {
   const n = asked(s, from, s.me), pay = how === 'give' ? n : how === 'double' ? 2 * n : 0;
-  if (!canAct(s) || !n || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > chips(s, s.me)) return null;
+  if (!canAct(s) || !n || (how === 'back' && !inLimits(s, n)) || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > chips(s, s.me)) return null;
   return mine(s, dev, p => {
     p.done ||= {}; p.done[from] = k;
     if (pay) { p.sent[from] = (p.sent[from] || 0) + pay; note(p, from, pay); }

@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import * as G from '../../docs/chips/game.js';
 const abc='abcdefghijklmnopqrstuvwxyz234567';
 const id=i=>'player'+abc[i>>5]+abc[i&31];
-function world(n){const ph=[];const first=G.newState('ABCDEF');first.room=G.roomDoc();G.join(first,id(0),'P0','d0',1);G.claim(first,'d0');ph.push(first);
+function world(n){const ph=[];const first=G.newState('ABCDEF');first.room=G.roomDoc();G.join(first,id(0),'P0','d0',1);G.claim(first,'d0');G.openRules(first,{max:1000},'d0');ph.push(first);
  for(let i=1;i<n;i++){const s=G.newState('ABCDEF');copy(ph[0],s);G.join(s,id(i),'P'+i,'d'+i,5);copy(s,ph[0]);ph.push(s);}
  mix(ph);return ph;}
 const copy=(a,b)=>{for(const d of [a.room,...Object.values(a.players)])G.receive(b,G.clean(JSON.parse(JSON.stringify(d))));};
@@ -52,3 +52,12 @@ test('money adds up to zero and the payments even everybody out',()=>{
   const pays=G.settle(s);assert(pays.length<rows.length);
   for(const p of pays){assert(p.cents>0&&left.get(p.from)<0&&left.get(p.to)>0);left.set(p.from,left.get(p.from)+p.cents);left.set(p.to,left.get(p.to)-p.cents);}
   assert([...left.values()].every(v=>v===0));}});
+test('rules: limits, double beyond the limit, start and chip value, leader only',()=>{
+ const s0=G.newState('ABCDEF');s0.room=G.roomDoc();G.join(s0,id(0),'A','d0',1);G.claim(s0,'d0');assert(G.openRules(s0,{chip:25,start:50,min:2,max:6},'d0'));
+ const s1=G.newState('ABCDEF');copy(s0,s1);G.join(s1,id(1),'B','d1',5);copy(s1,s0);const ph=[s0,s1];
+ assert.equal(G.chips(s1,id(1)),50);assert.equal(G.ask(s1,id(0),1,'d1'),null);assert.equal(G.ask(s1,id(0),7,'d1'),null);
+ assert(G.ask(s1,id(0),6,'d1'));mix(ph);assert(G.answer(s0,id(1),1,'double','d0'));mix(ph);assert.equal(G.money(s1,id(1)),12*25);
+ assert.equal(G.setLimits(s1,1,9,'d1'),null);assert.equal(G.setLimits(s0,5,4,'d0'),null);assert(G.setLimits(s0,3,9,'d0'));mix(ph);
+ assert(G.send(s1,id(0),12,'d1'));assert(G.ask(s1,id(0),9,'d1'));assert.deepEqual([G.rules(s1).chip,G.rules(s1).start,G.rules(s1).min,G.rules(s1).max],[25,50,3,9]);
+ G.leave(s0,'d0');mix(ph);G.claim(s1,'d1');assert.equal(G.rules(s1).max,9);assert(G.setLimits(s1,1,2,'d1'));});
+test('a game saved before the rules existed gets the defaults',()=>{const s=G.newState('ABCDEF');assert.deepEqual([G.rules(s).chip,G.rules(s).start,G.rules(s).min,G.rules(s).max],[10,20,1,4]);});

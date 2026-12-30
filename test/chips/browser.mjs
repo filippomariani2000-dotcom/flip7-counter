@@ -13,7 +13,7 @@ const URL_ = 'http://localhost:8080/', shot = (p, n) => p.screenshot({ path: `/t
 const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}`).last().click();
 const count = async p => +(await p.locator('#count strong').textContent());
 const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f().catch(() => 0)) return true; await new Promise(r => setTimeout(r, 100)); } return false; };
-async function create(gone) { const p = await phone(gone); await p.goto(URL_); await shot(p, 'home'); await p.fill('#me', 'Anna'); await tap2(p, 'Create a game'); await p.locator('.qr svg').waitFor(); return p; }
+async function create(gone) { const p = await phone(gone); await p.goto(URL_); await shot(p, 'home'); await p.fill('#me', 'Anna'); await p.fill('#r-max', '1000'); await tap2(p, 'Create a game'); await p.locator('.qr svg').waitFor(); return p; }
 const tap2 = (p, t) => p.getByRole('button', { name: t }).click();
 async function enter(link, name, gone) { const p = await phone(gone); await p.goto(link); await p.fill('#me', name); await p.locator('#joinb:enabled').click(); await p.locator('#count').waitFor(); return p; }
 
@@ -63,6 +63,17 @@ ok(await count(ps[5]) === c5 + 4 && await count(ps[6]) === c6 - 4, 'ask back mov
 await ps[5].locator('[data-arg$=give]').click();
 ok(await until(async () => await count(ps[5]) === c5 + 1 && await count(ps[6]) === c6 - 1), 'the asked-back player can give');
 ok(await until(async () => !(await ps[6].locator('.req').count())), 'cancelled request disappears'); await shot(ps[5], 'askrows');
+
+step = 'rules';
+const setRules = async (min, max) => { await tap(lead, 'menu'); await tap(lead, 'rules'); await lead.fill('#r-min', String(min)); await lead.fill('#r-max', String(max)); await tap(lead, 'saverules'); };
+await setRules(2, 6);
+ok(await until(async () => (await ps[1].textContent('#alert')).includes('changed the rules: ask for 2 to 6 chips')), 'everyone is told when the leader changes the rules'); await shot(ps[1], 'ruled'); await tap(ps[1], 'seen');
+await ps[1].locator('.pl', { hasText: 'Anna' }).locator('[data-do=want]').click(); await ps[1].fill('#amount', '7');
+ok(await ps[1].locator('#askb').isDisabled(), 'cannot ask above the most'); await ps[1].fill('#amount', '1'); ok(await ps[1].locator('#askb').isDisabled(), 'cannot ask below the least'); await tap(ps[1], 'close');
+await ps[1].locator('.pl', { hasText: 'Anna' }).locator('[data-do=give]').click(); await ps[1].fill('#amount', '7');
+ok(await ps[1].locator('#sendb').isEnabled(), 'sending is free of the range'); await tap(ps[1], 'close');
+await tap(ps[1], 'menu'); await tap(ps[1], 'rules'); ok(!(await ps[1].locator('#r-max').count()), 'only the leader can change rules'); await tap(ps[1], 'close');
+await setRules(1, 1000); for (const p of ps.slice(1)) { await until(async () => (await p.textContent('#limit')).includes('1000')); if (await p.locator('#alert').isVisible()) await tap(p, 'seen'); }
 
 step = 'history';
 ok(await ps[5].locator('#last li').count() === 4, 'own last 4 moves on screen'); await shot(ps[5], 'lastmoves');

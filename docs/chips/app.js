@@ -28,7 +28,10 @@ function onDoc(raw) {
   const mine = ownPhone(), g = s.room?.g, ended = s.room?.end;
   const from = s.players[d.id], had = mine && d.id !== 'room' ? G.received(s, s.me) : 0, hadBought = d.id === 'room' ? 0 : G.bought(s, d.id);
   const wanted = d.id !== 'room' ? s.players[d.id]?.asks?.[s.me]?.k : 0, waiting = mine && d.id !== 'room' ? G.asked(s, s.me, d.id) : 0;
+  const rule = G.rules(s);
   if (!G.receive(s, d)) return;
+  const now = G.rules(s);
+  if (mine && s.room?.g === g && now.v > rule.v && (now.min !== rule.min || now.max !== rule.max)) warn(`${who(now.by)} changed the rules: ask for ${limits(now)} at a time`);
   if (mine && d.id !== 'room' && d.id !== s.me && s.room?.g === g && from) {
     const got = G.received(s, s.me) - had, b = G.bought(s, d.id) - hadBought;
     if (got > 0) { toast(`${d.name} sent you ${chip(got)}`); try { navigator.vibrate?.(60); } catch {} }
@@ -67,7 +70,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 3, here = location.pathname;
+const VERSION = 4, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -141,6 +144,12 @@ document.addEventListener('visibilitychange', awake);
 const euro = c => `€${(Math.abs(c) / 100).toFixed(2)}`;
 const net_ = c => `<em class="${c > 0 ? 'plus' : c < 0 ? 'minus' : ''}">${c > 0 ? '+' : c < 0 ? '−' : ''}${euro(c)}</em>`;
 
+const RULES = { chip: 'Value of a chip, in cents', start: 'Chips to buy in', min: 'Least to ask for', max: 'Most to ask for' };
+const limits = r => (r.min === r.max ? chip(r.min) : `${r.min} to ${chip(r.max)}`);
+const ruleFields = (r, keys = Object.keys(RULES)) => `<div class="two rules">${keys.map(k => `<label>${RULES[k]}<input id="r-${k}" inputmode="numeric" autocomplete="off" value="${r[k]}"></label>`).join('')}</div>`;
+const readRules = keys => Object.fromEntries(keys.map(k => [k, Number($('#r-' + k).value.trim())]));
+const badRules = 'Use whole numbers up to 1000, with the least not above the most';
+
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
@@ -160,6 +169,7 @@ const nameField = () => `<label for="me">Your name</label><input id="me" maxleng
 
 function home() {
   show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${nameField()}
+    <h2>Rules</h2>${ruleFields(G.DEFAULTS)}
     <button class="btn">Create a game</button><p class="note">You get a QR code. Friends scan it and play from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
@@ -185,7 +195,7 @@ function full() {
 }
 function play() {
   show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="total" id="total"></div><div class="pile" id="pile" aria-hidden="true"></div>
+    <div class="count" id="count"></div><div class="total" id="total"></div><div class="total" id="limit"></div><div class="pile" id="pile" aria-hidden="true"></div>
     <div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div></div>
     <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>
     <div class="wrap" id="reqs"></div><div class="wrap" id="last"></div><div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div>`);
@@ -199,10 +209,11 @@ function play() {
     const out = m.from === s.me && m.to;
     return `<li><span>${!m.to ? 'You bought' : out ? `To ${esc(who(m.to))}` : `From ${esc(who(m.from))}`}</span><b class="${out ? 'minus' : ''}">${out ? '−' : '+'}${m.n}</b></li>`;
   }).join('')}</ul>` : '');
-  put($('#total'), `${G.total(s)} chips in the game, worth ${euro(G.total(s) * G.CHIP_CENTS)}`);
+  put($('#total'), `${G.total(s)} chips in the game, worth ${euro(G.total(s) * G.rules(s).chip)}`);
+  put($('#limit'), `Ask for ${limits(G.rules(s))} at a time. Sending is free.`);
   put($('#reqs'), G.requests(s).map(r => `<div class="req"><p><b>${esc(r.name)}</b> asks you ${r.back ? 'back ' : ''}for <b>${chip(r.n)}</b>${2 * r.n > n ? `<small>You only have ${n}.</small>` : ''}</p>
     <div class="two">${[['no', 'No', 'soft', 0], ['give', `Give ${r.n}`, '', r.n], ['back', `Ask back ${r.n}`, 'alt', 0], ['double', `Double: give ${2 * r.n}`, 'alt', 2 * r.n]].map(([how, label, cls, pay]) =>
-      `<button type="button" class="btn ${cls}" data-do="reply" data-arg="${r.from} ${r.k} ${how}" ${pay > n ? 'disabled' : ''}>${label}</button>`).join('')}</div></div>`).join(''));
+      `<button type="button" class="btn ${cls}" data-do="reply" data-arg="${r.from} ${r.k} ${how}" ${pay > n || (how === 'back' && (r.n < G.rules(s).min || r.n > G.rules(s).max)) ? 'disabled' : ''}>${label}</button>`).join('')}</div></div>`).join(''));
   put($('#ptitle'), ps.length > 1 ? `Players (${ps.length})` : 'No one else is here yet');
   put($('#players'), ps.length > 1 ? `<ul class="list">${ps.map(p => ({ ...p, c: G.chips(s, p.id) })).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name)).map((p, i, all) => {
     const rank = `<span class="rank">${1 + all.findIndex(o => o.c === p.c)}</span>`;
@@ -254,14 +265,26 @@ function giveSheet(id) {
 }
 function askSheet(id) {
   const p = s.players[id], q = G.asked(s, s.me, id);
-  sheet(`Ask ${esc(p.name)} for chips`, `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="${q || 5}" aria-label="How many chips"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
-    <div class="chips">${[1, 5, 10, 20].map(n => `<button data-do="set" data-arg="${n}">${n}</button>`).join('')}</div>
+  sheet(`Ask ${esc(p.name)} for chips`, `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="${q || G.rules(s).min}" aria-label="How many chips"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
+    ${quick()}
     <p class="note">${q ? `You are waiting for ${chip(q)}. A new request replaces it.` : `${esc(p.name)} has to say yes first.`}</p><button class="btn" id="askb" data-do="request" data-arg="${id}"></button>${q ? btn('unask', 'Cancel my request', 'soft', id) : ''}`, () => {
-    const n = amount(); put($('#askb'), n ? `Ask for ${chip(n)}` : 'Ask'); $('#askb').disabled = !n;
+    const n = amount(), r = G.rules(s), ok = n >= r.min && n <= r.max;
+    put($('#askb'), ok ? `Ask for ${chip(n)}` : `Ask ${limits(r)}`); $('#askb').disabled = !ok;
   });
 }
 const amount = () => parseInt($('#amount').value.replace(/\D/g, ''), 10) || 0;
-function setAmount(n) { $('#amount').value = Math.max(1, Math.min($('#askb') ? 999 : G.chips(s, s.me), n)); sheetLive?.(); }
+function setAmount(n) { const r = G.rules(s), ask = !!$('#askb'); $('#amount').value = Math.max(ask ? r.min : 1, Math.min(ask ? r.max : G.chips(s, s.me), n)); sheetLive?.(); }
+// One-tap amounts inside the leader's limits.
+function quick() {
+  const r = G.rules(s);
+  return `<div class="chips">${[...new Set([r.min, Math.round((r.min + r.max) / 2), r.max])].map(n => `<button data-do="set" data-arg="${n}">${n}</button>`).join('')}</div>`;
+}
+function rulesSheet() {
+  const r = G.rules(s), boss = G.isLeader(s) && !s.room.end;
+  sheet('Rules', `<p>One chip is ${euro(r.chip)}. Everyone buys in with ${chip(r.start)}.</p>${boss
+    ? `${ruleFields(r, ['min', 'max'])}<p class="note">This limits asking only. A double can still give twice as many.</p>${btn('saverules', 'Change the rules')}`
+    : `<p>Ask for ${limits(r)} at a time. A double can give twice as many. Sending is free.</p><p class="note">Only the leader can change this.</p>`}`);
+}
 
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
@@ -283,7 +306,7 @@ const act = {
   home: leaveGame,
   invite,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('invite', 'Show QR code', 'soft')}${btn('askleave', 'Leave this game', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${btn('askleave', 'Leave this game', 'soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.CHIP_CENTS)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
@@ -298,11 +321,21 @@ const act = {
   },
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
+  rules: rulesSheet,
+  saverules() {
+    const { min, max } = readRules(['min', 'max']), d = G.setLimits(s, min, max, DEV);
+    if (!d) return toast(badRules);
+    closeSheet(); push(d); toast('Rules changed, everyone is told');
+  },
   send(id) { const n = amount(), name = s.players[id].name, ok = G.send(s, id, n, DEV); closeSheet(); toast(ok ? `You sent ${chip(n)} to ${name}` : 'That could not be sent'); push(ok); },
   askend: () => confirmSheet('End the game?', 'Trading stops and everyone sees the final score.', 'end', 'End the game', 'red'),
   end() { closeSheet(); push(G.finish(s)); },
-  askagain: () => confirmSheet('Start a new game?', `Everyone goes back to ${G.START} chips, and this table disappears from every phone.`, 'again', 'Start new game'),
-  again() { closeSheet(); clearWarnings(); push(G.again(s)); },
+  askagain: () => confirmSheet('Start a new game?', `This table disappears from every phone.</p>${ruleFields(G.rules(s))}<p>`, 'again', 'Start new game'),
+  again() {
+    const next = readRules(Object.keys(RULES));
+    if (!G.validRules(next)) return toast(badRules);
+    closeSheet(); clearWarnings(); push(G.again(s)); push(G.openRules(s, next, DEV));
+  },
   askback: id => confirmSheet(`Are you ${esc(s.players[id].name)}?`, 'You continue with these chips on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
   back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
   here: () => push(G.takeOver(s, s.me, DEV)),
@@ -319,7 +352,9 @@ document.addEventListener('submit', async e => {
   if (!name) return toast('Type your name first');
   save('name', name); document.activeElement?.blur();
   if (f === 'create') {
-    const st = G.newState(newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV);
+    const next = readRules(Object.keys(RULES));
+    if (!G.validRules(next)) return toast(badRules);
+    const st = G.newState(newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV); G.openRules(st, next, DEV);
     connect(st.code, st); keep(); render(); invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this game');
 });
