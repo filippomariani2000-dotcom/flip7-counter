@@ -30,6 +30,10 @@ ok(await until(async () => await count(ps[1]) === 27), `Marco has 27 (${Date.now
 await lead.locator('.pl', { hasText: 'Marco' }).locator('[data-do=give]').click(); await lead.fill('#amount', '14'); ok(await lead.locator('#sendb').isDisabled(), 'cannot send more than you have'); await tap(lead, 'close');
 await Promise.all(ps.slice(2).map((p, i) => give(p, ['Marco', 'Giulia', 'Luca'].find(n => n !== names[i + 1]), 5)));
 await tap(ps[3], 'askbuy', 20); await shot(ps[3], 'buy'); await tap(ps[3], 'buy');
+ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#alert').textContent()))).every(t => t.includes('bought in 20 chips'))), 'every phone is warned about a buy-in');
+await shot(ps[1], 'warning'); await new Promise(r => setTimeout(r, 4000));
+ok(await ps[1].locator('#alert').isVisible(), 'the warning stays until tapped');
+for (const p of ps) await tap(p, 'seen'); ok(!(await ps[1].locator('#alert').isVisible()), 'OK removes it');
 const sum = async p => await count(p) + (await p.locator('.pl:not(.me) .f').allTextContents()).reduce((a, x) => a + +x, 0);
 ok(await until(async () => (await Promise.all(ps.map(sum))).every(x => x === 420)), 'every phone counts 420 chips in total');
 ok(await ps[1].locator('[data-do=askend]').count() === 0, 'only the leader can end');

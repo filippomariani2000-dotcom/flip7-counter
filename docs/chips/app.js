@@ -32,13 +32,14 @@ function onDoc(raw) {
   if (mine && d.id !== 'room' && d.id !== s.me && s.room?.g === g && from) {
     const got = G.received(s, s.me) - had, b = G.bought(s, d.id) - hadBought;
     if (got > 0) { toast(`${d.name} sent you ${chip(got)}`); try { navigator.vibrate?.(60); } catch {} }
-    else if (b > 0) toast(`${d.name} bought ${chip(b)}`);
+    if (b > 0) warn(`${d.name} bought in ${chip(b)}`);
     const wants = G.asked(s, d.id, s.me);
     const q = s.players[d.id].asks?.[s.me];
     if (wants && q.k !== wanted) { toast(`${d.name} asks you ${q.back ? 'back ' : ''}for ${chip(wants)}`); try { navigator.vibrate?.(60); } catch {} }
     else if (waiting && !G.asked(s, s.me, d.id) && !got && G.active(s).some(p => p.id === d.id)) toast(`${d.name} said no to your request`);
   }
   if (s.room && (s.room.g !== g || s.room.end !== ended)) closeSheet();
+  if (s.room && g && s.room.g !== g) clearWarnings();
   keep(); draw();
 }
 async function connect(code, state) {
@@ -94,15 +95,23 @@ function toast(t) {
   const e = $('#toast'); e.textContent = t; (dlg.open ? dlg : document.body).append(e);
   e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3500);
 }
+// Purchases stay on screen until tapped away, above an open sheet too.
+let warnings = [];
+function drawWarnings() {
+  const e = $('#alert'); e.hidden = !warnings.length; (dlg.open ? dlg : document.body).append(e);
+  e.innerHTML = warnings.length ? `<div>${warnings.slice(-4).map(t => `<p>⚠ ${esc(t)}</p>`).join('')}</div><button type="button" data-do="seen">OK</button>` : '';
+}
+function warn(t) { warnings.push(t); drawWarnings(); try { navigator.vibrate?.([120, 60, 120]); } catch {} }
+const clearWarnings = () => { if (warnings.length) { warnings = []; drawWarnings(); } };
 const shown = new WeakMap();
 function put(el, html) { if (el && shown.get(el) !== html) { shown.set(el, html); el.innerHTML = html; } }
 function sheet(title, html, live = null) {
-  document.body.append($('#toast'));
+  document.body.append($('#toast'), $('#alert'));
   dlg.innerHTML = `<div class="stack"><div class="head"><h2>${title}</h2><button data-do="close" aria-label="Close">×</button></div>${html}</div>`;
-  sheetLive = live; live?.(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  sheetLive = live; live?.(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; drawWarnings();
 }
 const closeSheet = () => { if (dlg.open) dlg.close(); };
-dlg.addEventListener('close', () => { sheetLive = null; document.body.append($('#toast')); });
+dlg.addEventListener('close', () => { sheetLive = null; document.body.append($('#toast'), $('#alert')); });
 dlg.addEventListener('click', e => { if (e.target === dlg) closeSheet(); });
 const btn = (act, label, cls = '', arg = '') => `<button type="button" class="btn ${cls}" data-do="${act}" data-arg="${esc(arg)}">${label}</button>`;
 
@@ -239,9 +248,10 @@ async function invite() {
 const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
 
 /* ---------- taps ---------- */
-const leaveGame = () => { net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
+const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 const act = {
   close: closeSheet,
+  seen: clearWarnings,
   home: leaveGame,
   invite,
   history: historySheet,
@@ -249,7 +259,7 @@ const act = {
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
-  buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) toast(`You bought ${chip(+n)}`); },
+  buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) warn(`You bought in ${chip(+n)}`); },
   give: giveSheet,
   want: askSheet,
   request(id) { const n = amount(), name = s.players[id].name, d = G.ask(s, id, n, DEV); closeSheet(); toast(d ? `You asked ${name} for ${chip(n)}` : 'That could not be asked'); push(d); },
@@ -264,7 +274,7 @@ const act = {
   askend: () => confirmSheet('End the game?', 'Trading stops and everyone sees the final score.', 'end', 'End the game', 'red'),
   end() { closeSheet(); push(G.finish(s)); },
   askagain: () => confirmSheet('Start a new game?', `Everyone goes back to ${G.START} chips, and this table disappears from every phone.`, 'again', 'Start new game'),
-  again() { closeSheet(); push(G.again(s)); },
+  again() { closeSheet(); clearWarnings(); push(G.again(s)); },
   askback: id => confirmSheet(`Are you ${esc(s.players[id].name)}?`, 'You continue with these chips on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
   back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
   here: () => push(G.takeOver(s, s.me, DEV)),
