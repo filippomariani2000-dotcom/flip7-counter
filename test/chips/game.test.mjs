@@ -30,8 +30,13 @@ test('bad documents are refused or cleaned',()=>{for(const d of [null,{},{id:'x'
  assert.deepEqual(G.clean({id:id(1),rev:1,g:1,sent:{[id(2)]:-5,__proto__:4,x:3},bought:'9'}).sent,{});});
 test('requests: only approval moves chips, once, whatever the message order',()=>{const ph=world(3),[a,b]=ph;
  assert(G.ask(a,id(1),7,'d0'));mix(ph);assert.equal(G.asked(ph[2],id(0),id(1)),7);assert.equal(G.chips(b,id(1)),20);
- const [r]=G.requests(b);assert.equal(G.answer(b,r.from,r.k+1,true,'d1'),null);assert(G.answer(b,r.from,r.k,true,'d1'));assert.equal(G.answer(b,r.from,r.k,true,'d1'),null);
+ const [r]=G.requests(b);assert.equal(G.answer(b,r.from,r.k+1,'give','d1'),null);assert(G.answer(b,r.from,r.k,'give','d1'));assert.equal(G.answer(b,r.from,r.k,'give','d1'),null);
  mix(ph);mix(ph);assert(ph.every(s=>G.chips(s,id(0))===27&&G.chips(s,id(1))===13&&!G.requests(s).length));
- G.ask(a,id(1),50,'d0');mix(ph);assert.equal(G.answer(b,id(0),G.requests(b)[0].k,true,'d1'),null);assert(G.answer(b,id(0),G.requests(b)[0].k,false,'d1'));mix(ph);assert.equal(G.asked(a,id(0),id(1)),0);
+ G.ask(a,id(1),50,'d0');mix(ph);assert.equal(G.answer(b,id(0),G.requests(b)[0].k,'give','d1'),null);assert(G.answer(b,id(0),G.requests(b)[0].k,'no','d1'));mix(ph);assert.equal(G.asked(a,id(0),id(1)),0);
  G.ask(a,id(1),2,'d0');mix(ph);G.ask(a,id(1),0,'d0');mix(ph);assert.equal(G.requests(b).length,0);
  G.ask(a,id(1),2,'d0');G.finish(a);mix(ph);G.again(a);mix(ph);assert(ph.every(s=>!G.requests(s).length&&G.chips(s,id(0))===20));});
+test('double and ask back',()=>{const ph=world(2),[a,b]=ph;
+ G.ask(a,id(1),11,'d0');mix(ph);assert.equal(G.answer(b,id(0),1,'double','d1'),null);assert(G.answer(b,id(0),1,'back','d1'));mix(ph);
+ assert.equal(G.asked(a,id(0),id(1)),0);assert.deepEqual(G.requests(a).map(r=>[r.n,r.back]),[[11,true]]);assert.equal(G.chips(a,id(0)),20);
+ assert(G.answer(a,id(1),1,'double','d0')===null);assert(G.answer(a,id(1),1,'no','d0'));mix(ph);
+ G.ask(a,id(1),10,'d0');mix(ph);assert(G.answer(b,id(0),2,'double','d1'));mix(ph);assert(ph.every(s=>G.chips(s,id(0))===40&&G.chips(s,id(1))===0));});

@@ -27,14 +27,15 @@ function onDoc(raw) {
   const d = G.clean(raw); if (!d) return;
   const mine = ownPhone(), g = s.room?.g, ended = s.room?.end;
   const from = s.players[d.id], had = mine && d.id !== 'room' ? G.received(s, s.me) : 0, hadBought = d.id === 'room' ? 0 : G.bought(s, d.id);
-  const wanted = mine && d.id !== 'room' && d.id !== s.me ? G.asked(s, d.id, s.me) : 0, waiting = mine && d.id !== 'room' ? G.asked(s, s.me, d.id) : 0;
+  const wanted = d.id !== 'room' ? s.players[d.id]?.asks?.[s.me]?.k : 0, waiting = mine && d.id !== 'room' ? G.asked(s, s.me, d.id) : 0;
   if (!G.receive(s, d)) return;
   if (mine && d.id !== 'room' && d.id !== s.me && s.room?.g === g && from) {
     const got = G.received(s, s.me) - had, b = G.bought(s, d.id) - hadBought;
     if (got > 0) { toast(`${d.name} sent you ${chip(got)}`); try { navigator.vibrate?.(60); } catch {} }
     else if (b > 0) toast(`${d.name} bought ${chip(b)}`);
     const wants = G.asked(s, d.id, s.me);
-    if (wants && wants !== wanted) { toast(`${d.name} asks you for ${chip(wants)}`); try { navigator.vibrate?.(60); } catch {} }
+    const q = s.players[d.id].asks?.[s.me];
+    if (wants && q.k !== wanted) { toast(`${d.name} asks you ${q.back ? 'back ' : ''}for ${chip(wants)}`); try { navigator.vibrate?.(60); } catch {} }
     else if (waiting && !G.asked(s, s.me, d.id) && !got && G.active(s).some(p => p.id === d.id)) toast(`${d.name} said no to your request`);
   }
   if (s.room && (s.room.g !== g || s.room.end !== ended)) closeSheet();
@@ -165,8 +166,9 @@ function play() {
   put($('#my'), esc(s.players[s.me].name));
   put($('#count'), `<strong>${n}</strong><span>${n === 1 ? 'chip' : 'chips'}</span><small>${b ? `${b} bought` : ''}</small>`);
   put($('#pile'), icon.repeat(Math.min(n, 60)) + (n > 60 ? `<span>+${n - 60}</span>` : ''));
-  put($('#reqs'), G.requests(s).map(r => `<div class="req"><p><b>${esc(r.name)}</b> asks you for <b>${chip(r.n)}</b>${r.n > n ? `<small>You only have ${n}.</small>` : ''}</p>
-    <div class="two"><button type="button" class="btn soft" data-do="no" data-arg="${r.from} ${r.k}">No</button><button type="button" class="btn" data-do="yes" data-arg="${r.from} ${r.k}" ${r.n > n ? 'disabled' : ''}>Give ${r.n}</button></div></div>`).join(''));
+  put($('#reqs'), G.requests(s).map(r => `<div class="req"><p><b>${esc(r.name)}</b> asks you ${r.back ? 'back ' : ''}for <b>${chip(r.n)}</b>${2 * r.n > n ? `<small>You only have ${n}.</small>` : ''}</p>
+    <div class="two">${[['no', 'No', 'soft', 0], ['give', `Give ${r.n}`, '', r.n], ['back', `Ask back ${r.n}`, 'alt', 0], ['double', `Double: give ${2 * r.n}`, 'alt', 2 * r.n]].map(([how, label, cls, pay]) =>
+      `<button type="button" class="btn ${cls}" data-do="reply" data-arg="${r.from} ${r.k} ${how}" ${pay > n ? 'disabled' : ''}>${label}</button>`).join('')}</div></div>`).join(''));
   put($('#ptitle'), ps.length > 1 ? `Players (${ps.length})` : 'No one else is here yet');
   put($('#players'), ps.length > 1 ? `<ul class="list">${ps.filter(p => p.id !== s.me).map(p => {
     const q = G.asked(s, s.me, p.id), extra = [p.bought && `${p.bought} bought`, p.id === chiefId && 'leader', q && `you asked for ${q}`].filter(Boolean).join(', ');
@@ -234,8 +236,10 @@ const act = {
   want: askSheet,
   request(id) { const n = amount(), name = s.players[id].name, d = G.ask(s, id, n, DEV); closeSheet(); toast(d ? `You asked ${name} for ${chip(n)}` : 'That could not be asked'); push(d); },
   unask(id) { closeSheet(); if (push(G.ask(s, id, 0, DEV))) toast('Request cancelled'); },
-  yes(a) { const [id, k] = a.split(' '), n = G.asked(s, id, s.me); if (push(G.answer(s, id, +k, true, DEV))) toast(`You sent ${chip(n)} to ${s.players[id].name}`); },
-  no(a) { const [id, k] = a.split(' '); push(G.answer(s, id, +k, false, DEV)); },
+  reply(a) {
+    const [id, k, how] = a.split(' '), n = G.asked(s, id, s.me), name = s.players[id].name;
+    if (push(G.answer(s, id, +k, how, DEV)) && how !== 'no') toast(how === 'back' ? `You asked ${name} for ${chip(n)}` : `You sent ${chip(how === 'double' ? 2 * n : n)} to ${name}`);
+  },
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
   send(id) { const n = amount(), name = s.players[id].name, ok = G.send(s, id, n, DEV); closeSheet(); toast(ok ? `You sent ${chip(n)} to ${name}` : 'That could not be sent'); push(ok); },

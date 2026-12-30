@@ -18,7 +18,7 @@ export function clean(d) {
   const sent = {};
   for (const [k, v] of Object.entries(d.sent || {})) if (ID.test(k) && k !== d.id && int(v)) sent[k] = v;
   const asks = {}, done = {};
-  for (const [k, v] of Object.entries(d.asks || {})) if (ID.test(k) && k !== d.id && int(v?.k)) asks[k] = { k: v.k, n: int(v.n) };
+  for (const [k, v] of Object.entries(d.asks || {})) if (ID.test(k) && k !== d.id && int(v?.k)) asks[k] = { k: v.k, n: int(v.n), ...(v.back && { back: 1 }) };
   for (const [k, v] of Object.entries(d.done || {})) if (ID.test(k) && k !== d.id && int(v)) done[k] = v;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
     at: int(d.at), bought: int(d.bought), sent, asks, done, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
@@ -79,7 +79,7 @@ const pair = (s, from, to) => { const ps = active(s), a = ps.find(p => p.id === 
 /** How many chips `from` is still waiting for from `to`, or 0. */
 export const asked = (s, from, to) => { const x = pair(s, from, to); return x ? pending(...x) : 0; };
 /** Requests waiting for my answer. */
-export const requests = s => active(s).filter(p => p.id !== s.me).map(p => ({ from: p.id, name: p.name, n: asked(s, p.id, s.me), k: p.asks?.[s.me]?.k })).filter(r => r.n);
+export const requests = s => active(s).filter(p => p.id !== s.me).map(p => ({ from: p.id, name: p.name, n: asked(s, p.id, s.me), k: p.asks?.[s.me]?.k, back: !!p.asks?.[s.me]?.back })).filter(r => r.n);
 export const canAct = s => !!s.room && !s.room.end && active(s).some(p => p.id === s.me);
 
 /** Final table: everyone in the game, plus people who left after trading or buying. */
@@ -118,11 +118,16 @@ export function ask(s, to, n, dev) {
   if (!canAct(s) || to === s.me || !(n === 0 || int(n)) || n > 1e6 || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.asks ||= {}; p.asks[to] = { k: (p.asks[to]?.k || 0) + 1, n }; });
 }
-/** Answers request number k of `from`. Saying yes sends the chips in the same change. */
-export function answer(s, from, k, yes, dev) {
-  const n = asked(s, from, s.me);
-  if (!canAct(s) || !n || s.players[from].asks[s.me].k !== k || (yes && n > chips(s, s.me))) return null;
-  return mine(s, dev, p => { p.done ||= {}; p.done[from] = k; if (yes) p.sent[from] = (p.sent[from] || 0) + n; });
+/** Answers request number k of `from`: 'no', 'give', 'double' (twice as many) or 'back'
+    (give nothing and ask them for the same amount). All of it happens in one change. */
+export function answer(s, from, k, how, dev) {
+  const n = asked(s, from, s.me), pay = how === 'give' ? n : how === 'double' ? 2 * n : 0;
+  if (!canAct(s) || !n || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > chips(s, s.me)) return null;
+  return mine(s, dev, p => {
+    p.done ||= {}; p.done[from] = k;
+    if (pay) p.sent[from] = (p.sent[from] || 0) + pay;
+    if (how === 'back') { p.asks ||= {}; p.asks[from] = { k: (p.asks[from]?.k || 0) + 1, n, back: 1 }; }
+  });
 }
 export const finish = s => (canAct(s) && isLeader(s) ? (s.room = roomDoc(s.room.g, 1)) : null);
 export const again = s => (s.room?.end && isLeader(s) ? (s.room = roomDoc(s.room.g + 1)) : null);

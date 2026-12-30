@@ -58,6 +58,7 @@ li.pl{gap:8px}
 .req small{display:block;font-size:14px}
 .req .btn{min-height:48px}
 .req .btn.soft{background:#fff}
+.req .btn.alt{background:#6b3fa0}
 .pl:disabled{cursor:default;color:inherit}
 .vote{padding-block:22px calc(28px + env(safe-area-inset-bottom))}
 .vote p{margin-bottom:10px}
