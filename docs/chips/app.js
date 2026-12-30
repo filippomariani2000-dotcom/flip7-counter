@@ -51,13 +51,13 @@ async function connect(code, state) {
   setTimeout(() => { late = true; draw(); }, 5000);
   setTimeout(() => { slow = true; draw(); }, 9000);
   try {
-    const here = s, n = await joinRoom(code, {
-      docs: () => (here.room ? [here.room, ...Object.values(here.players)] : []),
-      onDoc: d => { if (here === s) onDoc(d); },
-      onBeat: o => { if (here === s) seen.set(String(o?.id), Date.now()); },
-      onStatus: k => { if (here === s) { links = k; draw(); } },
+    const game = s, n = await joinRoom(code, {
+      docs: () => (game.room ? [game.room, ...Object.values(game.players)] : []),
+      onDoc: d => { if (game === s) onDoc(d); },
+      onBeat: o => { if (game === s) { seen.set(String(o?.id), Date.now()); offerUpdate(o); } },
+      onStatus: k => { if (game === s) { if (!links && k) setTimeout(beat, 1500); links = k; draw(); } },
     });
-    if (here !== s) n.close(); else net = n;
+    if (game !== s) n.close(); else net = n;
   } catch { toast('This browser is too old for the game. Try Chrome or Safari.'); }
 }
 
@@ -66,8 +66,24 @@ async function connect(code, state) {
 const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
+// Raise VERSION with every release: open phones on an older one are then offered the newer address.
+const VERSION = 2, here = location.pathname;
+const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
+let offered = VERSION;
+// Only ever offer another copy of this same game, never an address from anywhere else.
+function isCopy(url) {
+  try {
+    const u = new URL(url);
+    return u.origin === location.origin && u.pathname.startsWith(base) && /^(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/.test(u.pathname.slice(base.length)) && !u.search && !u.hash;
+  } catch { return false; }
+}
+function offerUpdate(o) {
+  if (!(o?.v > offered) || !isCopy(o.url) || !ownPhone()) return;
+  offered = o.v;
+  sheet('New version of the game', `<p>Update now to get the new features. You keep your chips and stay in this game.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
+}
 const playing = () => ownPhone() && s.room && !s.players[s.me].left && G.active(s).some(p => p.id === s.me);
-const beat = () => { if (playing() && document.visibilityState === 'visible') net?.beat({ id: s.me }); };
+const beat = () => { if (playing() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
 setInterval(beat, BEAT);
 setInterval(() => {
   if (!playing() || !links || document.visibilityState !== 'visible') { watch = Date.now(); orphan = 0; return; }
@@ -252,6 +268,7 @@ const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; t
 const act = {
   close: closeSheet,
   seen: clearWarnings,
+  update(url) { if (isCopy(url)) location.assign(url + '#' + s.code); },
   home: leaveGame,
   invite,
   history: historySheet,
