@@ -3,6 +3,7 @@
 // (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
 export const START = 20, MAX_PLAYERS = 20;
+const LOG = 500; // movements kept per player, which keeps a document small enough for the relays
 
 const ID = /^[a-z2-7]{8}$/;
 const int = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -20,8 +21,10 @@ export function clean(d) {
   const asks = {}, done = {};
   for (const [k, v] of Object.entries(d.asks || {})) if (ID.test(k) && k !== d.id && int(v?.k)) asks[k] = { k: v.k, n: int(v.n), ...(v.back && { back: 1 }) };
   for (const [k, v] of Object.entries(d.done || {})) if (ID.test(k) && k !== d.id && int(v)) done[k] = v;
+  // [time, receiver ('' for a purchase), chips]
+  const log = (Array.isArray(d.log) ? d.log : []).filter(e => Array.isArray(e) && int(e[0]) && (e[1] === '' || ID.test(e[1])) && int(e[2])).slice(-LOG).map(e => e.slice(0, 3));
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, asks, done, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
+    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
 }
 
 /** Merges a clean document into the state. Returns false when it held nothing new. */
@@ -39,6 +42,10 @@ export function receive(s, d) {
     out.bought = Math.max(top.bought, low.bought);
     for (const k in low.sent) out.sent[k] = Math.max(out.sent[k] || 0, low.sent[k]);
     for (const k in low.asks) { out.asks ||= {}; if (!(out.asks[k]?.k >= low.asks[k].k)) out.asks[k] = low.asks[k]; }
+    if (low.log?.length) {
+      const seen = new Map([...(out.log || []), ...low.log].map(e => [e.join(), e]));
+      out.log = [...seen.values()].sort((a, b) => a[0] - b[0]).slice(-LOG);
+    }
     for (const k in low.done) { out.done ||= {}; out.done[k] = Math.max(out.done[k] || 0, low.done[k]); }
   }
   if (JSON.stringify(out) === JSON.stringify(old)) return false;
@@ -46,7 +53,7 @@ export function receive(s, d) {
 }
 
 // A document from an earlier game counts as a fresh start.
-const now = (s, p) => (p.g === s.room?.g ? p : { ...p, bought: 0, sent: {}, asks: {}, done: {} });
+const now = (s, p) => (p.g === s.room?.g ? p : { ...p, bought: 0, sent: {}, asks: {}, done: {}, log: [] });
 const all = s => Object.values(s.players).map(p => now(s, p)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 
 /** Players holding one of the 20 places. */
@@ -92,10 +99,16 @@ export function table(s) {
   return rows;
 }
 
+/** Every purchase and transfer of this game, newest first. `to` is '' for a purchase. */
+export const history = s => all(s).flatMap(p => (p.log || []).map(([t, to, n]) => ({ t, from: p.id, to, n }))).sort((a, b) => b.t - a.t);
+/** All the chips that exist in this game. */
+export const total = s => table(s).reduce((n, r) => n + r.chips, 0);
+const note = (p, to, n) => { p.log = [...(p.log || []), [Date.now(), to, n]].slice(-LOG); };
+
 /* Changes to one's own document. Each returns the document to publish, or null if not allowed. */
 function mine(s, dev, fn) {
   const p = s.players[s.me]; if (!p) return null;
-  if (p.g !== s.room.g) Object.assign(p, { g: s.room.g, bought: 0, sent: {}, asks: {}, done: {} });
+  if (p.g !== s.room.g) Object.assign(p, { g: s.room.g, bought: 0, sent: {}, asks: {}, done: {}, log: [] });
   fn(p); p.dev = dev; p.rev++; return p;
 }
 export function join(s, id, name, dev, time) {
@@ -103,15 +116,15 @@ export function join(s, id, name, dev, time) {
   // Always after everyone known, so a phone with a slow clock can't take someone's place.
   const at = Math.max(time, 1 + Math.max(0, ...Object.values(s.players).map(p => p.at)));
   s.me = id;
-  return s.players[id] = { id, rev: 1, g: s.room.g, dev, name: cleanName(name) || 'Player', at, bought: 0, sent: {}, asks: {}, done: {}, lead: 0, left: 0 };
+  return s.players[id] = { id, rev: 1, g: s.room.g, dev, name: cleanName(name) || 'Player', at, bought: 0, sent: {}, asks: {}, done: {}, log: [], lead: 0, left: 0 };
 }
 export const takeOver = (s, id, dev) => { s.me = id; return mine(s, dev, p => { if (p.left) p.left = p.lead = 0; }); };
 export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; })
 export const claim = (s, dev) => mine(s, dev, p => { p.lead = topLead(s) + 1; });
-export const buy = (s, n, dev) => (canAct(s) && (n === 10 || n === 20) ? mine(s, dev, p => { p.bought += n; }) : null);
+export const buy = (s, n, dev) => (canAct(s) && (n === 10 || n === 20) ? mine(s, dev, p => { p.bought += n; note(p, '', n); }) : null);
 export function send(s, to, n, dev) {
   if (!canAct(s) || to === s.me || !int(n) || n > chips(s, s.me) || !active(s).some(p => p.id === to)) return null;
-  return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; });
+  return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; note(p, to, n); });
 }
 /** Asks `to` for n chips, replacing my earlier request to them; n = 0 cancels it. */
 export function ask(s, to, n, dev) {
@@ -125,7 +138,7 @@ export function answer(s, from, k, how, dev) {
   if (!canAct(s) || !n || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > chips(s, s.me)) return null;
   return mine(s, dev, p => {
     p.done ||= {}; p.done[from] = k;
-    if (pay) p.sent[from] = (p.sent[from] || 0) + pay;
+    if (pay) { p.sent[from] = (p.sent[from] || 0) + pay; note(p, from, pay); }
     if (how === 'back') { p.asks ||= {}; p.asks[from] = { k: (p.asks[from]?.k || 0) + 1, n, back: 1 }; }
   });
 }

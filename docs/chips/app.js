@@ -157,22 +157,30 @@ function full() {
 }
 function play() {
   show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="pile" id="pile" aria-hidden="true"></div>
+    <div class="count" id="count"></div><div class="total" id="total"></div><div class="pile" id="pile" aria-hidden="true"></div>
     <div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div></div>
     <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>
-    <div class="wrap" id="reqs"></div><div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div>`);
+    <div class="wrap" id="reqs"></div><div class="wrap" id="last"></div><div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div>`);
   const ps = G.active(s), n = G.chips(s, s.me), b = G.bought(s, s.me), chiefId = G.leader(s);
   $('#warn').hidden = !!links || !late;
   put($('#my'), esc(s.players[s.me].name));
   put($('#count'), `<strong>${n}</strong><span>${n === 1 ? 'chip' : 'chips'}</span><small>${b ? `${b} bought` : ''}</small>`);
   put($('#pile'), icon.repeat(Math.min(n, 60)) + (n > 60 ? `<span>+${n - 60}</span>` : ''));
+  const own = G.history(s).filter(m => m.from === s.me || m.to === s.me).slice(0, 4);
+  put($('#last'), own.length ? `<p class="last-t">Your last moves</p><ul class="moves small">${own.map(m => {
+    const out = m.from === s.me && m.to;
+    return `<li><span>${!m.to ? 'You bought' : out ? `To ${esc(who(m.to))}` : `From ${esc(who(m.from))}`}</span><b class="${out ? 'minus' : ''}">${out ? '−' : '+'}${m.n}</b></li>`;
+  }).join('')}</ul>` : '');
+  put($('#total'), `${G.total(s)} chips in the game`);
   put($('#reqs'), G.requests(s).map(r => `<div class="req"><p><b>${esc(r.name)}</b> asks you ${r.back ? 'back ' : ''}for <b>${chip(r.n)}</b>${2 * r.n > n ? `<small>You only have ${n}.</small>` : ''}</p>
     <div class="two">${[['no', 'No', 'soft', 0], ['give', `Give ${r.n}`, '', r.n], ['back', `Ask back ${r.n}`, 'alt', 0], ['double', `Double: give ${2 * r.n}`, 'alt', 2 * r.n]].map(([how, label, cls, pay]) =>
       `<button type="button" class="btn ${cls}" data-do="reply" data-arg="${r.from} ${r.k} ${how}" ${pay > n ? 'disabled' : ''}>${label}</button>`).join('')}</div></div>`).join(''));
   put($('#ptitle'), ps.length > 1 ? `Players (${ps.length})` : 'No one else is here yet');
-  put($('#players'), ps.length > 1 ? `<ul class="list">${ps.filter(p => p.id !== s.me).map(p => {
+  put($('#players'), ps.length > 1 ? `<ul class="list">${ps.map(p => ({ ...p, c: G.chips(s, p.id) })).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name)).map((p, i, all) => {
+    const rank = `<span class="rank">${1 + all.findIndex(o => o.c === p.c)}</span>`;
     const q = G.asked(s, s.me, p.id), extra = [p.bought && `${p.bought} bought`, p.id === chiefId && 'leader', q && `you asked for ${q}`].filter(Boolean).join(', ');
-    return `<li class="pl"><span class="n">${esc(p.name)}${extra ? `<small>${extra}</small>` : ''}</span><span class="f">${G.chips(s, p.id)}</span><button type="button" class="s alt" data-do="want" data-arg="${p.id}" aria-label="Ask ${esc(p.name)} for chips">Ask</button><button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}" ${n ? '' : 'disabled'}>Send</button></li>`;
+    if (p.id === s.me) return `<li class="pl me">${rank}<span class="n">${esc(p.name)} (you)${p.id === chiefId ? '<small>leader</small>' : ''}</span><span class="f">${p.c}</span></li>`;
+    return `<li class="pl">${rank}<span class="n">${esc(p.name)}${extra ? `<small>${extra}</small>` : ''}</span><span class="f">${p.c}</span><button type="button" class="s alt" data-do="want" data-arg="${p.id}" aria-label="Ask ${esc(p.name)} for chips">Ask</button><button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}" ${n ? '' : 'disabled'}>Send</button></li>`;
   }).join('')}</ul>` : `<div class="stack" style="margin-top:12px"><p>Let your friends scan the QR code to get in.</p>${btn('invite', 'Show QR code')}</div>`);
   put($('#lead'), ps.length < 2 ? '' : chiefId === s.me ? `<p class="note">You are the leader, so you decide when the game ends.</p>${btn('askend', 'End the game', 'red')}` : `<p class="note">${esc(s.players[chiefId].name)} is the leader and decides when the game ends.</p>`);
 }
@@ -188,6 +196,15 @@ function results() {
 }
 
 /* ---------- sheets ---------- */
+const who = id => s.players[id]?.name || 'Someone';
+function historySheet() {
+  const at = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  sheet('Chip history', `<p><b id="htotal"></b></p><div id="hlist"></div>`, () => {
+    const all = G.history(s);
+    put($('#htotal'), `${G.total(s)} chips in the game`);
+    put($('#hlist'), all.length ? `<ul class="moves">${all.map(m => `<li><time>${at(m.t)}</time><span>${esc(who(m.from))} ${m.to ? `→ ${esc(who(m.to))}` : 'bought'}</span><b>${m.n}</b></li>`).join('')}</ul>` : '<p class="note">No chips have moved yet.</p>');
+  });
+}
 function giveSheet(id) {
   const p = s.players[id];
   sheet(`Send chips to ${esc(p.name)}`, `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="1" aria-label="How many chips"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
@@ -227,7 +244,8 @@ const act = {
   close: closeSheet,
   home: leaveGame,
   invite,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('invite', 'Show QR code')}${btn('askleave', 'Leave this game', 'soft')}`),
+  history: historySheet,
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('invite', 'Show QR code', 'soft')}${btn('askleave', 'Leave this game', 'soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),

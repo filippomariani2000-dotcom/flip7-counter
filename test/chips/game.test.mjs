@@ -40,3 +40,7 @@ test('double and ask back',()=>{const ph=world(2),[a,b]=ph;
  assert.equal(G.asked(a,id(0),id(1)),0);assert.deepEqual(G.requests(a).map(r=>[r.n,r.back]),[[11,true]]);assert.equal(G.chips(a,id(0)),20);
  assert(G.answer(a,id(1),1,'double','d0')===null);assert(G.answer(a,id(1),1,'no','d0'));mix(ph);
  G.ask(a,id(1),10,'d0');mix(ph);assert(G.answer(b,id(0),2,'double','d1'));mix(ph);assert(ph.every(s=>G.chips(s,id(0))===40&&G.chips(s,id(1))===0));});
+test('history and total: every movement once, on every phone',()=>{const ph=world(3),[a,b]=ph;
+ G.send(a,id(1),3,'d0');G.buy(b,10,'d1');mix(ph);G.ask(a,id(1),2,'d0');mix(ph);G.answer(b,id(0),1,'double','d1');mix(ph);mix(ph);
+ for(const s of ph){assert.deepEqual(G.history(s).map(m=>m.n).sort((x,y)=>x-y),[3,4,10]);assert.equal(G.total(s),70);}
+ G.finish(a);mix(ph);G.again(a);mix(ph);assert(ph.every(s=>!G.history(s).length&&G.total(s)===60));});

@@ -30,7 +30,7 @@ ok(await until(async () => await count(ps[1]) === 27), `Marco has 27 (${Date.now
 await lead.locator('.pl', { hasText: 'Marco' }).locator('[data-do=give]').click(); await lead.fill('#amount', '14'); ok(await lead.locator('#sendb').isDisabled(), 'cannot send more than you have'); await tap(lead, 'close');
 await Promise.all(ps.slice(2).map((p, i) => give(p, ['Marco', 'Giulia', 'Luca'].find(n => n !== names[i + 1]), 5)));
 await tap(ps[3], 'askbuy', 20); await shot(ps[3], 'buy'); await tap(ps[3], 'buy');
-const sum = async p => await count(p) + (await p.locator('.pl .f').allTextContents()).reduce((a, x) => a + +x, 0);
+const sum = async p => await count(p) + (await p.locator('.pl:not(.me) .f').allTextContents()).reduce((a, x) => a + +x, 0);
 ok(await until(async () => (await Promise.all(ps.map(sum))).every(x => x === 420)), 'every phone counts 420 chips in total');
 ok(await ps[1].locator('[data-do=askend]').count() === 0, 'only the leader can end');
 ok(await until(async () => (await ps[1].textContent('#lead')).includes('Anna')), 'others see who leads');
@@ -59,6 +59,17 @@ ok(await count(ps[5]) === c5 + 4 && await count(ps[6]) === c6 - 4, 'ask back mov
 await ps[5].locator('[data-arg$=give]').click();
 ok(await until(async () => await count(ps[5]) === c5 + 1 && await count(ps[6]) === c6 - 1), 'the asked-back player can give');
 ok(await until(async () => !(await ps[6].locator('.req').count())), 'cancelled request disappears'); await shot(ps[5], 'askrows');
+
+step = 'history';
+ok(await ps[5].locator('#last li').count() === 4, 'own last 4 moves on screen'); await shot(ps[5], 'lastmoves');
+ok((await ps[8].textContent('#total')) === '420 chips in the game', 'total counter');
+await tap(ps[8], 'menu'); await tap(ps[8], 'history');
+const hl = async p => p.locator('#hlist li').count(), h8 = await hl(ps[8]);
+ok(h8 >= 20 && (await ps[8].textContent('#htotal')) === '420 chips in the game', `history in the menu lists every movement (${h8})`); await shot(ps[8], 'history'); await tap(ps[8], 'close');
+
+step = 'ranking';
+const shownRanks = (await ps[8].locator('#players .f').allTextContents()).map(Number);
+ok(shownRanks.length === 20 && shownRanks.every((v, i) => !i || v <= shownRanks[i - 1]), 'players are ranked by chips, me included'); await ps[8].locator('#players').scrollIntoViewIfNeeded(); await shot(ps[8], 'ranking');
 
 step = 'offline'; await ps[4].context().setOffline(true); await ps[4].reload().catch(() => {}); await ps[4].context().setOffline(false); await ps[4].goto(link);
 ok(await until(async () => await count(ps[4]) > 0), 'a phone that reloads is back in with its chips');
