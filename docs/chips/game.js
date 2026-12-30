@@ -17,8 +17,11 @@ export function clean(d) {
   if (!ID.test(d?.id) || !int(d.rev) || !int(d.g)) return null;
   const sent = {};
   for (const [k, v] of Object.entries(d.sent || {})) if (ID.test(k) && k !== d.id && int(v)) sent[k] = v;
+  const asks = {}, done = {};
+  for (const [k, v] of Object.entries(d.asks || {})) if (ID.test(k) && k !== d.id && int(v?.k)) asks[k] = { k: v.k, n: int(v.n) };
+  for (const [k, v] of Object.entries(d.done || {})) if (ID.test(k) && k !== d.id && int(v)) done[k] = v;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
+    at: int(d.at), bought: int(d.bought), sent, asks, done, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0 };
 }
 
 /** Merges a clean document into the state. Returns false when it held nothing new. */
@@ -35,13 +38,15 @@ export function receive(s, d) {
   if (low.g === top.g) {
     out.bought = Math.max(top.bought, low.bought);
     for (const k in low.sent) out.sent[k] = Math.max(out.sent[k] || 0, low.sent[k]);
+    for (const k in low.asks) { out.asks ||= {}; if (!(out.asks[k]?.k >= low.asks[k].k)) out.asks[k] = low.asks[k]; }
+    for (const k in low.done) { out.done ||= {}; out.done[k] = Math.max(out.done[k] || 0, low.done[k]); }
   }
   if (JSON.stringify(out) === JSON.stringify(old)) return false;
   s.players[d.id] = out; return true;
 }
 
 // A document from an earlier game counts as a fresh start.
-const now = (s, p) => (p.g === s.room?.g ? p : { ...p, bought: 0, sent: {} });
+const now = (s, p) => (p.g === s.room?.g ? p : { ...p, bought: 0, sent: {}, asks: {}, done: {} });
 const all = s => Object.values(s.players).map(p => now(s, p)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 
 /** Players holding one of the 20 places. */
@@ -68,6 +73,13 @@ export function leader(s) {
   return l ? l.id : successor(s);
 }
 export const isLeader = s => !!s.me && leader(s) === s.me;
+/* Requests. The asker numbers each one; the other player answers by writing that number down. */
+const pending = (a, b) => { const q = a?.asks?.[b.id]; return q && q.n && q.k > (b.done?.[a.id] || 0) ? q.n : 0; };
+const pair = (s, from, to) => { const ps = active(s), a = ps.find(p => p.id === from), b = ps.find(p => p.id === to); return a && b ? [a, b] : null; };
+/** How many chips `from` is still waiting for from `to`, or 0. */
+export const asked = (s, from, to) => { const x = pair(s, from, to); return x ? pending(...x) : 0; };
+/** Requests waiting for my answer. */
+export const requests = s => active(s).filter(p => p.id !== s.me).map(p => ({ from: p.id, name: p.name, n: asked(s, p.id, s.me), k: p.asks?.[s.me]?.k })).filter(r => r.n);
 export const canAct = s => !!s.room && !s.room.end && active(s).some(p => p.id === s.me);
 
 /** Final table: everyone in the game, plus people who left after trading or buying. */
@@ -83,7 +95,7 @@ export function table(s) {
 /* Changes to one's own document. Each returns the document to publish, or null if not allowed. */
 function mine(s, dev, fn) {
   const p = s.players[s.me]; if (!p) return null;
-  if (p.g !== s.room.g) Object.assign(p, { g: s.room.g, bought: 0, sent: {} });
+  if (p.g !== s.room.g) Object.assign(p, { g: s.room.g, bought: 0, sent: {}, asks: {}, done: {} });
   fn(p); p.dev = dev; p.rev++; return p;
 }
 export function join(s, id, name, dev, time) {
@@ -91,7 +103,7 @@ export function join(s, id, name, dev, time) {
   // Always after everyone known, so a phone with a slow clock can't take someone's place.
   const at = Math.max(time, 1 + Math.max(0, ...Object.values(s.players).map(p => p.at)));
   s.me = id;
-  return s.players[id] = { id, rev: 1, g: s.room.g, dev, name: cleanName(name) || 'Player', at, bought: 0, sent: {}, lead: 0, left: 0 };
+  return s.players[id] = { id, rev: 1, g: s.room.g, dev, name: cleanName(name) || 'Player', at, bought: 0, sent: {}, asks: {}, done: {}, lead: 0, left: 0 };
 }
 export const takeOver = (s, id, dev) => { s.me = id; return mine(s, dev, p => { if (p.left) p.left = p.lead = 0; }); };
 export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; })
@@ -100,6 +112,17 @@ export const buy = (s, n, dev) => (canAct(s) && (n === 10 || n === 20) ? mine(s,
 export function send(s, to, n, dev) {
   if (!canAct(s) || to === s.me || !int(n) || n > chips(s, s.me) || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; });
+}
+/** Asks `to` for n chips, replacing my earlier request to them; n = 0 cancels it. */
+export function ask(s, to, n, dev) {
+  if (!canAct(s) || to === s.me || !(n === 0 || int(n)) || n > 1e6 || !active(s).some(p => p.id === to)) return null;
+  return mine(s, dev, p => { p.asks ||= {}; p.asks[to] = { k: (p.asks[to]?.k || 0) + 1, n }; });
+}
+/** Answers request number k of `from`. Saying yes sends the chips in the same change. */
+export function answer(s, from, k, yes, dev) {
+  const n = asked(s, from, s.me);
+  if (!canAct(s) || !n || s.players[from].asks[s.me].k !== k || (yes && n > chips(s, s.me))) return null;
+  return mine(s, dev, p => { p.done ||= {}; p.done[from] = k; if (yes) p.sent[from] = (p.sent[from] || 0) + n; });
 }
 export const finish = s => (canAct(s) && isLeader(s) ? (s.room = roomDoc(s.room.g, 1)) : null);
 export const again = s => (s.room?.end && isLeader(s) ? (s.room = roomDoc(s.room.g + 1)) : null);

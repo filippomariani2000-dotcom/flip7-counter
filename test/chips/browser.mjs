@@ -24,10 +24,10 @@ const t0 = Date.now(), ps = [lead, ...await Promise.all(names.map(n => enter(lin
 ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#ptitle').textContent()))).every(t => t === 'Players (20)'), 30000), `20 phones see 20 players (${Date.now() - t0} ms)`);
 const late = await phone(); await late.goto(link); ok(await until(async () => (await late.textContent('#found')).includes('full')), '21st phone is told the game is full'); await shot(late, 'full');
 await tap(lead, 'close');
-async function give(p, to, n) { await p.locator('.pl', { hasText: to }).click(); await p.fill('#amount', String(n)); if (n === 7) await shot(p, 'send'); await p.locator('#sendb').click(); }
+async function give(p, to, n) { await p.locator('.pl', { hasText: to }).locator('[data-do=give]').click(); await p.fill('#amount', String(n)); if (n === 7) await shot(p, 'send'); await p.locator('#sendb').click(); }
 const t1 = Date.now(); await give(lead, 'Marco', 7);
 ok(await until(async () => await count(ps[1]) === 27), `Marco has 27 (${Date.now() - t1} ms)`); await shot(ps[1], 'game'); ok(await count(lead) === 13, 'Anna has 13');
-await lead.locator('.pl', { hasText: 'Marco' }).click(); await lead.fill('#amount', '14'); ok(await lead.locator('#sendb').isDisabled(), 'cannot send more than you have'); await tap(lead, 'close');
+await lead.locator('.pl', { hasText: 'Marco' }).locator('[data-do=give]').click(); await lead.fill('#amount', '14'); ok(await lead.locator('#sendb').isDisabled(), 'cannot send more than you have'); await tap(lead, 'close');
 await Promise.all(ps.slice(2).map((p, i) => give(p, ['Marco', 'Giulia', 'Luca'].find(n => n !== names[i + 1]), 5)));
 await tap(ps[3], 'askbuy', 20); await shot(ps[3], 'buy'); await tap(ps[3], 'buy');
 const sum = async p => await count(p) + (await p.locator('.pl .f').allTextContents()).reduce((a, x) => a + +x, 0);
@@ -35,6 +35,21 @@ ok(await until(async () => (await Promise.all(ps.map(sum))).every(x => x === 420
 ok(await ps[1].locator('[data-do=askend]').count() === 0, 'only the leader can end');
 ok(await until(async () => (await ps[1].textContent('#lead')).includes('Anna')), 'others see who leads');
 await lead.evaluate(() => scrollTo(0, 9e9)); await shot(lead, 'leader');
+
+step = 'ask';
+const row = (p, n) => p.locator('li.pl', { hasText: n }), askFor = async (p, to, n) => { await row(p, to).locator('[data-do=want]').click(); await p.fill('#amount', String(n)); await p.locator('#askb').click(); };
+const before = [await count(ps[5]), await count(ps[6])];
+await askFor(ps[5], 'Elena', 4);
+ok(await until(async () => (await ps[6].locator('.req').textContent()).includes('Paolo asks you for 4 chips')), 'the asked player sees the request'); await shot(ps[6], 'request');
+ok(await count(ps[5]) === before[0] && await count(ps[6]) === before[1], 'no chips move before approval');
+await tap(ps[6], 'yes');
+ok(await until(async () => await count(ps[5]) === before[0] + 4 && await count(ps[6]) === before[1] - 4 && !(await ps[6].locator('.req').count())), 'approving sends the chips once');
+await askFor(ps[5], 'Elena', 3); await ps[6].locator('.req').waitFor(); await tap(ps[6], 'no');
+ok(await until(async () => (await ps[5].textContent('#toast')).includes('said no') && !(await row(ps[5], 'Elena').textContent()).includes('you asked')), 'refusing tells the asker'); 
+ok(await count(ps[5]) === before[0] + 4, 'refusing moves no chips');
+await askFor(ps[5], 'Elena', 900); ok(await until(async () => await ps[6].locator('[data-do=yes]').isDisabled()), 'cannot approve more than you have');
+await row(ps[5], 'Elena').locator('[data-do=want]').click(); await tap(ps[5], 'unask');
+ok(await until(async () => !(await ps[6].locator('.req').count())), 'cancelled request disappears'); await shot(ps[5], 'askrows');
 
 step = 'offline'; await ps[4].context().setOffline(true); await ps[4].reload().catch(() => {}); await ps[4].context().setOffline(false); await ps[4].goto(link);
 ok(await until(async () => await count(ps[4]) > 0), 'a phone that reloads is back in with its chips');

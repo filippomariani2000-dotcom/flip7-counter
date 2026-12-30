@@ -28,3 +28,10 @@ test('only the leader ends; a random player follows a leader who leaves; all agr
   assert(G.again(h));mix(ph);assert(ph.every(s=>G.chips(s,id(2))===20&&!s.room.end));}});
 test('bad documents are refused or cleaned',()=>{for(const d of [null,{},{id:'x'},{id:'room',g:-1},{id:id(1),rev:1,g:1.5}])assert.equal(G.clean(d),null);
  assert.deepEqual(G.clean({id:id(1),rev:1,g:1,sent:{[id(2)]:-5,__proto__:4,x:3},bought:'9'}).sent,{});});
+test('requests: only approval moves chips, once, whatever the message order',()=>{const ph=world(3),[a,b]=ph;
+ assert(G.ask(a,id(1),7,'d0'));mix(ph);assert.equal(G.asked(ph[2],id(0),id(1)),7);assert.equal(G.chips(b,id(1)),20);
+ const [r]=G.requests(b);assert.equal(G.answer(b,r.from,r.k+1,true,'d1'),null);assert(G.answer(b,r.from,r.k,true,'d1'));assert.equal(G.answer(b,r.from,r.k,true,'d1'),null);
+ mix(ph);mix(ph);assert(ph.every(s=>G.chips(s,id(0))===27&&G.chips(s,id(1))===13&&!G.requests(s).length));
+ G.ask(a,id(1),50,'d0');mix(ph);assert.equal(G.answer(b,id(0),G.requests(b)[0].k,true,'d1'),null);assert(G.answer(b,id(0),G.requests(b)[0].k,false,'d1'));mix(ph);assert.equal(G.asked(a,id(0),id(1)),0);
+ G.ask(a,id(1),2,'d0');mix(ph);G.ask(a,id(1),0,'d0');mix(ph);assert.equal(G.requests(b).length,0);
+ G.ask(a,id(1),2,'d0');G.finish(a);mix(ph);G.again(a);mix(ph);assert(ph.every(s=>!G.requests(s).length&&G.chips(s,id(0))===20));});

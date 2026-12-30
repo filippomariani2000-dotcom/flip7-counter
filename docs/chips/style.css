@@ -49,7 +49,15 @@ label{font-weight:800}
 .pl .n{flex:1;font-weight:800;overflow-wrap:anywhere}
 .pl .n small{display:block;font-weight:700;font-size:14px;color:#4a6272}
 .pl .f{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
-.pl .s{padding:7px 14px;border-radius:9px;background:var(--felt);color:#fff;font-weight:800;font-size:15px}
+.pl .s{min-height:42px;padding:7px 13px;border:0;border-radius:9px;background:var(--felt);color:#fff;font-weight:800;font-size:15px}
+.pl .s.alt{background:var(--soft);color:var(--ink)}
+.pl .s:disabled{opacity:.4;cursor:default}
+li.pl{gap:8px}
+.req{margin-top:14px;padding:14px;border-radius:14px;background:var(--sun)}
+.req p{margin-bottom:10px}
+.req small{display:block;font-size:14px}
+.req .btn{min-height:48px}
+.req .btn.soft{background:#fff}
 .pl:disabled{cursor:default;color:inherit}
 .vote{padding-block:22px calc(28px + env(safe-area-inset-bottom))}
 .vote p{margin-bottom:10px}
