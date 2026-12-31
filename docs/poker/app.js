@@ -101,7 +101,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 17, here = location.pathname;
+const VERSION = 18, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
@@ -196,11 +196,12 @@ function home() {
     <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
 function joining() {
-  show('join', start('Sit at the table', `<div class="wrap stack"><p id="found"></p>
+  show('join', start('Sit at the table', `<div class="wrap stack"><p id="found"></p><div id="lost" class="stack"></div>
     <form class="stack" data-form="join">${nameField()}<button class="btn" id="joinb">Join</button></form><div id="known" class="stack"></div>${btn('home', 'Start a different table', 'soft')}</div>`));
   const ok = !!s.table, ps = ok ? G.seats(s) : [], full = ps.length >= G.MAX_PLAYERS, ended = s.table?.ended;
+  put($('#lost'), !ok && joinAs && slow ? `<p class="note">Is nobody starting it?</p>${btn('starthere', 'Start it on this phone', 'soft')}` : '');
   $('#joinb').disabled = !ok || full || !!ended;
-  put($('#found'), !ok ? (slow ? `No answer from table <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for table <b>${esc(s.code)}</b>…`)
+  put($('#found'), !ok ? (joinAs ? `Waiting for the leader to start ${H.NAMES[HERE]}…` : slow ? `No answer from table <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for table <b>${esc(s.code)}</b>…`)
     : ended ? 'This game has ended. You can join when a new one starts.' : full ? 'The table is full.' : `Table <b>${esc(s.code)}</b>, ${ps.length} seated.`);
   const back = ok ? Object.values(s.players) : [];
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your seat back.</p><ul class="list">${back.map(p =>
@@ -472,7 +473,7 @@ function follow() {
       push(old ? G.takeOver(s, old.id, DEV) : G.join(s, rid(), name, DEV, Date.now()));
     }, 1500);
   }
-  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); } }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); } }
   const go = s.table?.go;
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
     prompted = go.n;
@@ -484,12 +485,14 @@ const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone 
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n);
   if (!d) return;
+  prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
   push(d); toast(`Moving to ${H.NAMES[to]}…`);
-  setTimeout(() => H.goTo(to, s.code, s.players[s.me].name, true, n), 1200);
+  const { code } = s, { name } = s.players[s.me];
+  H.depart(() => !!net?.sent(d), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 }
 
 /* ---------- taps ---------- */
-const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
+const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; preset = joinAs = ''; H.landed(); try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 async function dealHand() {
   if (!s.table.rules.cards) return push(G.deal(s));
   const ids = G.playing(s), deck = C.shuffle(packs.poker(ids.length)), holes = {};
@@ -507,6 +510,7 @@ const act = {
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,
+  starthere() { const { code } = s; net?.close(); net = null; s = null; joinAs = ''; preset = code; draw(); },
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet, seen: clearWarnings, byplace: splitSheet, newleader: leaderSheet,
   bychips() { push(G.setSplit(s, null)); },
@@ -562,7 +566,7 @@ document.addEventListener('submit', e => {
     if (!G.validRules(rules)) return toast(badRules);
     const moved_ = !!preset;
     const st = G.newState(preset || newCode()); st.table = G.newTable(rules); G.join(st, rid(), name, DEV, Date.now()); G.claim(st);
-    connect(st.code, st); keep(); render(); preset = ''; if (!moved_) invite();
+    connect(st.code, st); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this table');
 });
 
@@ -571,7 +575,7 @@ function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
   if (arrived) {
     save('name', arrived.name);
-    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; history.replaceState(null, '', location.pathname); return draw(); }
+    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; return draw(); }
     if (arrived.lead) announce = arrived.n; else if (!(old?.code === code && old.me)) joinAs = arrived.name;
   }
   if (code) connect(code, old?.code === code ? old : null);

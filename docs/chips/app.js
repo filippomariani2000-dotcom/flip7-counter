@@ -90,7 +90,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 22, here = location.pathname;
+const VERSION = 23, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
 const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../suits.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
@@ -205,13 +205,14 @@ function home() {
 }
 const playersIn = n => `${n} ${n === 1 ? 'player' : 'players'} in`;
 function joining() {
-  show('join', start('Join the game', `<div class="wrap stack"><p id="found"></p>
+  show('join', start('Join the game', `<div class="wrap stack"><p id="found"></p><div id="lost" class="stack"></div>
     <form class="stack" data-form="join">${nameField()}<button class="btn" id="joinb">Join</button></form><div id="known" class="stack"></div>${btn('home', 'Start a different game', 'soft')}</div>`));
   // Wait for a moment after the room appears, so the list of players is complete.
   const ok = !!s.room, ps = ok ? G.active(s) : [], gone = ok ? Object.values(s.players).filter(p => p.left) : [];
   const isFull = ps.length >= G.MAX_PLAYERS, end = s.room?.end;
+  put($('#lost'), !ok && joinAs && slow ? `<p class="note">Is nobody starting it?</p>${btn('starthere', 'Start it on this phone', 'soft')}` : '');
   $('#joinb').disabled = !ok || isFull || !!end;
-  put($('#found'), !ok ? (slow ? `No answer from game <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for game <b>${esc(s.code)}</b>…`)
+  put($('#found'), !ok ? (joinAs ? `Waiting for the leader to start ${H.NAMES[HERE]}…` : slow ? `No answer from game <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for game <b>${esc(s.code)}</b>…`)
     : end ? 'This game has already ended. You can join when the others start a new one.' : isFull ? `The game is full: ${G.MAX_PLAYERS} players are in.` : `Game <b>${esc(s.code)}</b>, ${playersIn(ps.length)}.`);
   const back = isFull ? ps : [...ps, ...gone];
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your chips back.</p><ul class="list">${back.map(p =>
@@ -377,7 +378,7 @@ function follow() {
       push(old ? G.takeOver(s, old.id, DEV) : G.join(s, rid(), name, DEV, Date.now()));
     }, 1500);
   }
-  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); } }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); H.landed(); } }
   const go = G.moved(s);
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
     prompted = go.n;
@@ -389,18 +390,21 @@ const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone 
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
   if (!d) return;
+  prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
   push(d); toast(`Moving to ${H.NAMES[to]}…`);
-  setTimeout(() => H.goTo(to, s.code, s.players[s.me].name, true, n), 1200);
+  const { code } = s, { name } = s.players[s.me];
+  H.depart(() => !!net?.sent(d), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 }
 
 /* ---------- taps ---------- */
-const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
+const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; preset = joinAs = ''; H.landed(); try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 const V = virtual({ $, app, dlg, put, esc, btn, sheet, closeSheet, who, chip, euro, gain: net_, toast, push, draw, load, save, tr, dev: DEV, scoreboard, totalText, seated, state: () => s, screen: () => screen, sendEmoji: e => net?.beat({ id: s.me, v: VERSION, url: location.origin + here, e }) });
 const act = {
   ...V.act,
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,
+  starthere() { const { code } = s; net?.close(); net = null; s = null; joinAs = ''; preset = code; draw(); },
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet,
   seen: clearWarnings,
@@ -467,7 +471,7 @@ document.addEventListener('submit', async e => {
     const cards = readCards(); if (!okCards(cards)) return toast('The seconds go from 0 to 600');
     const moved_ = !!preset;
     const st = G.newState(preset || newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV); G.openRules(st, next, DEV); if (cards.on) S.setup(st, cards);
-    connect(st.code, st); keep(); render(); preset = ''; if (!moved_) invite();
+    connect(st.code, st); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this game');
 });
 
@@ -476,7 +480,7 @@ function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
   if (arrived) {
     save('name', arrived.name);
-    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; history.replaceState(null, '', location.pathname); return draw(); }
+    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; return draw(); }
     if (arrived.lead) announce = arrived.n; else if (!(old?.code === code && old.me)) joinAs = arrived.name;
   }
   if (code) connect(code, old?.code === code ? old : null);

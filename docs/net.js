@@ -150,6 +150,8 @@ export async function joinRoom(code, { docs, onDoc, onStatus }) {
   document.addEventListener('visibilitychange', wake);
   addEventListener('online', wake); addEventListener('pageshow', wake);
   return {
+    /** True once a relay has this document or a newer one. */
+    sent: d => list.some(r => r.up && (r.seen.get(d.id) || 0) >= d.rev),
     async publish(doc) { const b = await seal(doc); list.forEach(r => r.send(doc.id, b, true)); },
     close() {
       clearInterval(tick); list.forEach(r => r.close());

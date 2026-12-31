@@ -768,6 +768,10 @@ New tally|Nuovo conto
 Friends|Amici
 Added to {}|Aggiunta a {}
 The table moved to {}|Il tavolo si è spostato su {}
+Waiting for the leader to start {}…|Aspetto che il leader apra {}…
+Is nobody starting it?|Nessuno lo apre?
+Start it on this phone|Aprilo su questo telefono
+Waiting for the connection…|Aspetto la connessione…
 Go to {}|Vai a {}
 Stay here|Resta qui
 Move to another game|Passa a un altro gioco
