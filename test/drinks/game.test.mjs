@@ -23,8 +23,14 @@ test('add, take back, change, delete: only one\'s own', () => {
 test('two taps in the same instant are two drinks', () => { const s = table(1); for (let i = 0; i < 3; i++) as(s, 0, () => G.add(s, 'beer', 1, null, 5e11)); assert.equal(new Set(G.list(s).map(e => e[0])).size, 3); });
 test('alcohol: size times strength', () => {
   assert.ok(Math.abs(G.info([1, 'beer', 1]).u - 330 * 0.05 * 0.789 / 12) < 1e-9); assert.equal(G.info([1, 'water', 1]).u, 0); assert.ok(G.info([1, 'beer', 2]).u > G.info([1, 'beer', 1]).u);
-  const s = table(3); for (let i = 0; i < 4; i++) has(s, 0, 'water'); has(s, 1, 'whisky'); has(s, 1, 'negroni'); has(s, 2, 'beer');
-  assert.deepEqual(G.ranking(G.totals(s), 'n').map(r => r.id), [id(0), id(1), id(2)]); assert.deepEqual(G.ranking(G.totals(s), 'u').map(r => r.id), [id(1), id(2), id(0)]);
+  const s = table(3); for (let i = 0; i < 3; i++) has(s, 0, 'radler'); has(s, 1, 'whisky'); has(s, 1, 'negroni'); has(s, 2, 'water');
+  assert.deepEqual(G.ranking(G.totals(s), 'n').map(r => r.id), [id(0), id(1), id(2)]); assert.deepEqual(G.ranking(G.totals(s), 'u').map(r => r.id), [id(1), id(0), id(2)]);
+});
+test('water and alcohol-free drinks take off half a drink, never below zero', () => {
+  const s = table(2), n = () => G.total(s, id(0)).n; has(s, 0, 'water'); has(s, 0, 'cola'); assert.equal(n(), 0); has(s, 0, 'beer'); assert.equal(n(), 1, 'no debt from before');
+  has(s, 0, 'negroni'); has(s, 0, 'orangesoda'); assert.equal(n(), 1.5); has(s, 0, 'nabeer'); assert.equal(n(), 1); has(s, 0, 'x', 1, { n: 'Zero', ml: 200, a: 0 }); assert.equal(n(), 0.5); has(s, 0, 'x', 1, { n: 'Bomb', ml: 200, a: 20 }); assert.equal(n(), 1.5);
+  const r = G.total(s, id(0)); assert.deepEqual([r.c, r.soft, r.by.water], [8, 5, 1]); const o = G.list(s, id(0)).find(e => e[1] === 'orangesoda')[0]; as(s, 0, () => G.edit(s, o, { id: 'beer' })); assert.equal(n(), 3); as(s, 0, () => G.remove(s, o)); assert.equal(n(), 2);
+  G.settle(s); assert.equal(s.table.score[id(0)], 2);
 });
 test('places: ties are shared, the first to get there stands before', () => {
   const s = table(4); has(s, 2, 'beer'); has(s, 1, 'beer'); has(s, 0, 'beer'); has(s, 0, 'beer');
@@ -49,7 +55,7 @@ test('score and record follow the option; the end keeps them', () => {
 test('a hundred people, a long evening', () => {
   assert.equal(C.MAX_PLAYERS, 100); const s = table(100); assert.equal(C.seats(s).length, 100); assert.equal(C.join(s, id(100), 'late', 'd', 1), null); s.me = id(0);
   const keys = Object.keys(DRINKS); for (let k = 0; k < 20; k++) for (let i = 0; i < 100; i++) has(s, i, keys[(i * 7 + k * 13) % keys.length], k % 3);
-  const t = performance.now(), all = G.totals(s); G.ranking(all); G.popular(s, all); G.settle(s); assert.ok(performance.now() - t < 400); assert.equal(all.reduce((a, r) => a + r.n, 0), 2000);
+  const t = performance.now(), all = G.totals(s); G.ranking(all); G.popular(s, all); G.settle(s); assert.ok(performance.now() - t < 400); assert.equal(all.reduce((a, r) => a + r.c, 0), 2000);
   assert.ok(JSON.stringify(s.table).length < 40000); assert.ok(JSON.stringify(s.players[id(5)]).length < 3000);
   for (let k = 0; k < 250; k++) has(s, 0, 'x', 1, { n: 'A name of twenty letters', ml: 200, a: 5 }); assert.equal(G.list(s, id(0)).length, G.MAX); assert.ok(JSON.stringify(s.players[id(0)]).length < 20000, 'fits through the relays');
 });

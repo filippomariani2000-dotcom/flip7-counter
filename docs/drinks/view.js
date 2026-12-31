@@ -9,7 +9,7 @@ let mode = null, key = '', wide = false, goal = null, words = '', gone = null, s
 
 /* ---------- numbers and names ---------- */
 const num = v => { const t = String(v); return IT ? t.replace('.', ',') : t; };
-const drinks = n => `${n} ${n === 1 ? 'drink' : 'drinks'}`, unit = u => { const r = Math.round(u * 10) / 10; return `${num(r)} ${r === 1 ? 'unit' : 'units'}`; };
+const drinks = n => `${num(n)} ${n === 1 ? 'drink' : 'drinks'}`, unit = u => { const r = Math.round(u * 10) / 10; return `${num(r)} ${r === 1 ? 'unit' : 'units'}`; };
 const amount = ml => `${ml < 100 ? Math.round(ml) : Math.round(ml / 10) * 10} ml`;
 const name = (x, d) => (d.own ? `<span translate="no">${x.esc(d.n)}</span>` : `<span>${d.n}</span>`), plain = (x, d) => (d.own ? d.n : IT ? d.it : d.n);
 const hash = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -80,18 +80,18 @@ function perDrink(x) {
 }
 const board = (x, sheet) => {
   if (!x.st) return `<h2>Who is here</h2><ul class="list">${x.C.seats(x.s).map(p => `<li class="pl${p.id === x.me ? ' me' : ''}" data-id="${p.id}"><span class="n">${nick(x, p.id)}</span></li>`).join('')}</ul>`;
-  const m = mode_(x); return `${sheet ? '' : '<h2>Ranking</h2>'}${tabs(x)}${m === 'd' ? perDrink(x) : `${table(x, order(x), m)}<button type="button" class="dry" data-do="wide" aria-pressed="${wide}">${wide ? 'Group the drinks' : 'Show every single drink'}</button>`}${m === 'u' ? '<p class="note">One unit is 12 g of alcohol: about a small beer, a glass of wine or a shot.</p>' : ''}`;
+  const m = mode_(x); return `${sheet ? '' : '<h2>Ranking</h2>'}${tabs(x)}${m === 'd' ? perDrink(x) : `${table(x, order(x), m)}<button type="button" class="dry" data-do="wide" aria-pressed="${wide}">${wide ? 'Group the drinks' : 'Show every single drink'}</button>`}${m === 'n' ? '<p class="note">Every drink with alcohol counts 1. Water and alcohol-free drinks take off half a drink, never below zero.</p>' : ''}${m === 'u' ? '<p class="note">One unit is 12 g of alcohol: about a small beer, a glass of wine or a shot.</p>' : ''}`;
 };
 const last3 = x => { const l = events(x.s).slice(-3).reverse(); return l.length ? `<ul class="moves feed">${l.map(([t, id, e]) => `<li><time>${clock(t)}</time><span><b translate="no">${x.who(id)}</b> · ${info(e).i} ${name(x, info(e))}</span></li>`).join('')}</ul>` : ''; };
 const place = x => { const r = order(x).find(o => o.id === x.me); return r?.v ? `Place ${r.place}` : ''; };
 
 export default {
   title: 'Drink counter', emblem: '🏆', unit: 'points', begin: 'Start counting', about: 'Everybody counts their drinks. The top five stand on the podium.',
-  how: ['Tap your drink whenever you have one. Everything counts, also water and coffee.', 'Everybody sees the ranking: by number of drinks, by alcohol, or for a single drink.', 'A wrong tap? Take it back at once, or change it later under "My drinks".', 'In the 3D view the top five stand on the podium and everybody else cheers from the stands.', 'It runs all evening: close it and open it again whenever you like.'],
+  how: ['Tap your drink whenever you have one. Water and alcohol-free drinks take off half a drink.', 'Everybody sees the ranking: by number of drinks, by alcohol, or for a single drink.', 'A wrong tap? Take it back at once, or change it later under "My drinks".', 'In the 3D view the top five stand on the podium and everybody else cheers from the stands.', 'It runs all evening: close it and open it again whenever you like.'],
   once: ['quick', 'take', 'takeback', 'putback', 'del', 'ownsave'],
   head(x) {
-    X.x = x; settle(x.s); const l = list(x.s), r = now(x).all.find(o => o.id === x.me) || { n: 0, u: 0 }, e = l.at(-1);
-    return `<div class="tot"><strong>${r.n}</strong><div><b>${r.n === 1 ? 'drink' : 'drinks'}</b><span>${unit(r.u)}</span><span>${place(x)}</span></div></div>
+    X.x = x; settle(x.s); const l = list(x.s), r = now(x).all.find(o => o.id === x.me) || { n: 0, u: 0, soft: 0 }, e = l.at(-1);
+    return `<div class="tot"><strong>${num(r.n)}</strong><div><b>${r.n === 1 ? 'drink' : 'drinks'}</b>${r.soft ? `<span>${r.soft} alcohol-free</span>` : ''}<span>${unit(r.u)}</span><span>${place(x)}</span></div></div>
       ${gone ? `<button type="button" class="back" data-do="putback">↷ Put back: ${name(x, info(gone))}</button>` : e ? `<button type="button" class="back" data-do="takeback" data-arg="${e[0]}">↶ Take back: ${name(x, info(e))}</button>` : ''}`;
   },
   body: x => { X.x = x; return `${x.flat ? '' : tabs(x)}${quicks(x)}${x.flat ? last3(x) : ''}`; },
@@ -100,7 +100,7 @@ export default {
   board,
   final(x) {
     const m = x.t.opts.rank ? 'u' : 'n', rows = ranking(now(x).all, m), top = rows.filter(r => r.v && r.place === 1), was = wide; wide = false; const t = table(x, rows, m); wide = was;
-    return { won: top.length ? `🏆 ${top.map(r => x.who(r.id)).join(' and ')}` : 'Nobody had a drink', share: rows.filter(r => r.v).map(r => `${r.place}. ${x.whoText(r.id)} ${num(r.v)}`),
+    return { won: top.length ? `🏆 ${top.map(r => x.who(r.id)).join(' and ')}` : 'Nobody scored', share: rows.filter(r => r.v).map(r => `${r.place}. ${x.whoText(r.id)} ${num(r.v)}`),
       table: `${t}${now(x).pop.length ? `<h2>Champion of each drink</h2><ul class="moves">${now(x).pop.map(o => `<li><span>${o.d.i} ${name(x, o.d)}<br><b translate="no">${o.best.slice(0, 5).map(x.who).join(', ')}</b></span><b>${o.max}</b></li>`).join('')}</ul>` : ''}` };
   },
   line: (x, [id, e]) => { const d = info(e); return `<b translate="no">${x.who(id)}</b> · ${d.i} ${name(x, d)}`; },
