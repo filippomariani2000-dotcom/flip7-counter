@@ -90,10 +90,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 22, here = location.pathname;
+const VERSION = 23, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
+const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../suits.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -174,7 +174,7 @@ const RULES = { chip: 'Value of a chip, in cents', start: 'Chips to buy in', min
 const limits = r => (r.min === r.max ? chip(r.min) : `${r.min} to ${chip(r.max)}`);
 const ruleFields = (r, keys = Object.keys(RULES)) => `<div class="two rules">${keys.map(k => `<label>${RULES[k]}<input id="r-${k}" inputmode="numeric" autocomplete="off" value="${r[k]}"></label>`).join('')}</div>`;
 const cardFields = (on, wild, clock) => `<div class="two rules"><label class="wide">Cards<select id="r-cards"><option value="0"${on ? '' : ' selected'}>Real cards on the table</option><option value="1"${on ? ' selected' : ''}>7 e ½, virtual cards on the phones</option></select></label></div>
-  <div class="two rules" id="v7" ${on ? '' : 'hidden'}><p class="note wide">The least and most to ask for are also the smallest and biggest bet.</p><label>King of coins<select id="r-wild"><option value="1"${wild ? ' selected' : ''}>Wild (matta)</option><option value="0"${wild ? '' : ' selected'}>Normal card</option></select></label><label>Seconds to play (0 = no limit)<input id="r-clock" inputmode="numeric" autocomplete="off" value="${clock}"></label></div>`;
+  <div class="two rules" id="v7" ${on ? '' : 'hidden'}><p class="note wide">The least and most to ask for are also the smallest and biggest bet.</p><label>R[coins] card<select id="r-wild"><option value="1"${wild ? ' selected' : ''}>Wild (matta)</option><option value="0"${wild ? '' : ' selected'}>Normal card</option></select></label><label>Seconds to play (0 = no limit)<input id="r-clock" inputmode="numeric" autocomplete="off" value="${clock}"></label></div>`;
 const readCards = () => ({ on: $('#r-cards').value === '1', wild: $('#r-wild').value === '1', clock: Number($('#r-clock').value.trim()) });
 const okCards = c => !c.on || (Number.isInteger(c.clock) && c.clock >= 0 && c.clock <= 600);
 const readRules = keys => Object.fromEntries(keys.map(k => [k, Number($('#r-' + k).value.trim())]));

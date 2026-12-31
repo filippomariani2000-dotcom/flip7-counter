@@ -7,8 +7,8 @@ export { turn, handOf };
 export const MIN = 2;
 export const OPTS = {
   goal: { label: 'Points to win', def: 5, vals: [[1, '1 point'], [3, '3 points'], [5, '5 points'], [11, '11 points']] },
-  seven: { label: 'Seven of coins', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
-  king: { label: 'King of coins', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  seven: { label: '7[coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  king: { label: 'R[coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
   sums: { label: 'Taking by sum', def: 0, vals: [[0, 'Same value only'], [1, 'Sums too']] },
 };
 export const SUGGESTED = [2, 4];

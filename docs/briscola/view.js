@@ -3,7 +3,7 @@ import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapT
 import { cardName } from '../chips/sette.js';
 import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
-const SUITS = ['Cups', 'Coins', 'Swords', 'Clubs'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
+const SUITS = ['[cups]', '[coins]', '[swords]', '[clubs]'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
 const signed = n => (n < 0 ? '−' + -n : '+' + n), total = x => String(x).replace('-', '−');
 const names = (x, ids) => (ids.length < 2 ? ids.map(x.who).join('') : `${ids.slice(0, -1).map(x.who).join(', ')} and ${x.who(ids.at(-1))}`);
 const tricks = n => `${n} ${n === 1 ? 'trick' : 'tricks'}`;

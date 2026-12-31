@@ -3,7 +3,7 @@ export default {
     goal: "Win tricks that hold high cards. Play alone, in two teams, or five players with a secret partner.",
     parts: [
       ["Setup", [
-        "2 or more players. Everyone gets 3 cards and one more is turned up: its suit is briscola (trump).",
+        "2 or more players. Everyone gets 3 cards and one more is turned up: its suit is briscola (trump). The suits are [cups] cups, [coins] coins, [swords] swords and [clubs] clubs. The figures are F (Jack), C (Knight) and R (King).",
         "The turned card stays visible and is the last one drawn.",
         "With 3 players one 2 is left out. With more than 6, more packs are used, leaving out some 2s (then 4s) so everyone gets as many cards.",
         "The player after the dealer starts."
@@ -55,7 +55,7 @@ export default {
     goal: "Vinci le prese che contengono le carte alte. Si gioca ognuno per sé, a due squadre o in cinque a chiamata.",
     parts: [
       ["Preparazione", [
-        "Si gioca in 2 o più. Ognuno riceve 3 carte e una si gira: il suo seme è la briscola.",
+        "Si gioca in 2 o più. Ognuno riceve 3 carte e una si gira: il suo seme è la briscola. I semi sono [cups] coppe, [coins] denari, [swords] spade e [clubs] bastoni. Le figure sono F (Fante), C (Cavallo) e R (Re).",
         "La carta girata resta visibile ed è l'ultima che si pesca.",
         "In tre si toglie un 2. In più di sei si usano più mazzi, togliendo alcuni 2 (poi dei 4) perché tutti abbiano le stesse carte.",
         "Comincia chi viene dopo il mazziere."

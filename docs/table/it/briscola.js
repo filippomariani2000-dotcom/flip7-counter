@@ -20,10 +20,6 @@ From high to low: ace (11 points), three (10), king (4), knight (3), jack (2), t
 Most card points win the round: there are 120 in a pack. With 4, 6 or more even players two teams sit alternately.|La mano va a chi fa più punti: in un mazzo sono 120. In 4, 6 o più giocatori pari si gioca a due squadre, seduti alternati.
 Five players, secret partner: eight cards each. Call lower and lower cards or pass; after the 2 you can raise the points needed. The last one left names the suit: whoever holds that card is the secret partner.|In cinque a chiamata: otto carte a testa. Si chiamano carte sempre più basse o si passa; dopo il 2 si possono alzare i punti. L'ultimo rimasto dice il seme: chi ha quella carta è il socio segreto.
 With a secret partner the rounds give points (the caller 2, the partner 1, the others lose 1, or the other way round) and the leader ends the game from the menu.|A chiamata ogni mano dà punti (2 al chiamante, 1 al socio, gli altri perdono 1, o il contrario) e il leader chiude la partita dal menu.
-Cups|Coppe
-Coins|Denari
-Swords|Spade
-Clubs|Bastoni
 Ace|Asso
 King|Re
 Knight|Cavallo

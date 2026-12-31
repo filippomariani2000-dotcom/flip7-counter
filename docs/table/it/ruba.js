@@ -1,8 +1,6 @@
 // Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
 export default `
 Points to win|Punti per vincere
-Seven of coins|Sette di denari
-King of coins|Re di denari
 No points|Nessun punto
 Player|Giocatore
 Cards|Carte
@@ -19,7 +17,7 @@ It takes one table card of the same value onto your pile, face up. If there are 
 If it matches the top card of another pile, you steal the whole pile.|Se è uguale alla carta in cima a un altro mazzetto, lo rubi tutto.
 If it can take nothing, it stays on the table.|Se non può prendere, resta in tavola.
 At the end the cards left go to whoever took last. Most cards is worth 1 point.|Alla fine le carte rimaste vanno a chi ha preso per ultimo. Chi ha più carte prende 1 punto.
-The seven and the king of coins are worth 1 extra point each, unless the leader turns that off.|Il sette e il re di denari valgono 1 punto in più ciascuno, se il leader non lo toglie.
+The 7[coins] and the R[coins] are worth 1 extra point each, unless the leader turns that off.|Il 7[coins] e il R[coins] valgono 1 punto in più ciascuno, se il leader non lo toglie.
 The first to reach the goal and lead alone wins.|Vince il primo che arriva all'obiettivo ed è da solo in testa.
 From 7 players there is one more pack every 6 players.|Da 7 giocatori si aggiunge un mazzo ogni 6.
 If the last cards cannot be shared equally, the spare ones go on the table.|Se le ultime carte non si dividono in parti uguali, quelle che avanzano vanno in tavola.

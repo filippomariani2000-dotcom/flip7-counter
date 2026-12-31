@@ -1,6 +1,6 @@
 export default {
   en: {
-    goal: "Take cards from the table and steal the other players' piles. Score points with the most cards and with the 7 and king of coins.",
+    goal: "Take cards from the table and steal the other players' piles. Score points with the most cards and with the 7[coins] and R[coins].",
     parts: [
       ["Setup", [
         "2 or more players, each playing alone. Four cards go face up on the table and each player gets 3.",
@@ -18,22 +18,22 @@ export default {
       ["End of a round", [
         "The cards left on the table go to the bottom of the pile of whoever took last.",
         "The player with the most cards gets 1 point.",
-        "The 7 of coins and the king of coins give 1 extra point each to whoever has them in their pile."
+        "The 7[coins] and the R[coins] (king of coins) give 1 extra point each to whoever has them in their pile."
       ]],
       ["End of the game", [
         "The game ends when one player, alone at the top, has reached the Points to win."
       ]],
       ["Options", [
         "Points to win: 1, 3, 5 or 11.",
-        "Seven of coins: 1 point, or No points.",
-        "King of coins: 1 point, or No points. The two are set separately.",
+        "7[coins]: 1 point, or No points.",
+        "R[coins]: 1 point, or No points. The two are set separately.",
         "Taking by sum: Same value only, or Sums too. With Sums too, if no table card has your value, you can take cards that add up to it (Jack 8, Knight 9, King 10)."
       ]]
     ],
     doubts: [
-      ["There are two or three cards of my value on the table. Do I take just one?", "Yes, only one, and you choose which. The 7 or king of coins is usually the better one, because of its extra point."],
-      ["Who gets the point for the 7 or the king of coins?", "Whoever has it in their pile when the round ends. If the pile is stolen, the point goes with it."],
-      ["We play with more packs. Does each 7 and king of coins count?", "Yes, every one of them is worth its point."],
+      ["There are two or three cards of my value on the table. Do I take just one?", "Yes, only one, and you choose which. The 7[coins] or R[coins] is usually the better one, because of its extra point."],
+      ["Who gets the point for the 7[coins] or the R[coins]?", "Whoever has it in their pile when the round ends. If the pile is stolen, the point goes with it."],
+      ["We play with more packs. Does each 7[coins] and R[coins] count?", "Yes, every one of them is worth its point."],
       ["My card matches the table and also a pile. Do I get both?", "No. You choose one of the two."],
       ["Two piles have the same top value. Can I steal both?", "No. You choose one pile."],
       ["Can I put my card down instead of taking?", "No. If it can take or steal, you must do one of those."],
@@ -48,7 +48,7 @@ export default {
     ]
   },
   it: {
-    goal: "Prendi le carte dal tavolo e ruba i mazzetti degli altri. Fai punti con più carte di tutti e con il 7 e il re di denari.",
+    goal: "Prendi le carte dal tavolo e ruba i mazzetti degli altri. Fai punti con più carte di tutti e con il 7[coins] e il R[coins].",
     parts: [
       ["Preparazione", [
         "Si gioca in 2 o più, ognuno per sé. Quattro carte vanno scoperte in tavola e ognuno ne riceve 3.",
@@ -66,22 +66,22 @@ export default {
       ["Fine della mano", [
         "Le carte rimaste in tavola vanno in fondo al mazzetto di chi ha preso per ultimo.",
         "Chi ha più carte prende 1 punto.",
-        "Il 7 di denari e il re di denari danno 1 punto in più ciascuno a chi li ha nel mazzetto."
+        "Il 7[coins] e il R[coins] (re di denari) danno 1 punto in più ciascuno a chi li ha nel mazzetto."
       ]],
       ["Fine della partita", [
         "La partita finisce quando un giocatore, da solo in testa, ha raggiunto i Punti per vincere."
       ]],
       ["Opzioni", [
         "Punti per vincere: 1, 3, 5 o 11.",
-        "Sette di denari: 1 punto, o Nessun punto.",
-        "Re di denari: 1 punto, o Nessun punto. I due si scelgono separatamente.",
+        "7[coins]: 1 punto, o Nessun punto.",
+        "R[coins]: 1 punto, o Nessun punto. I due si scelgono separatamente.",
         "Prese per somma: Solo stesso valore o Anche per somma. Con Anche per somma, se in tavola non c'è il tuo valore, puoi prendere carte che sommate lo fanno (Fante 8, Cavallo 9, Re 10)."
       ]]
     ],
     doubts: [
-      ["In tavola ci sono due o tre carte del mio valore. Ne prendo una sola?", "Sì, una sola, e scegli tu quale. Di solito conviene il 7 o il re di denari, per il punto in più."],
-      ["Chi prende il punto del 7 o del re di denari?", "Chi li ha nel mazzetto a fine mano. Se il mazzetto viene rubato, il punto va con lui."],
-      ["Giochiamo con più mazzi. Contano tutti i 7 e i re di denari?", "Sì, ognuno vale il suo punto."],
+      ["In tavola ci sono due o tre carte del mio valore. Ne prendo una sola?", "Sì, una sola, e scegli tu quale. Di solito conviene il 7[coins] o il R[coins], per il punto in più."],
+      ["Chi prende il punto del 7[coins] o del R[coins]?", "Chi li ha nel mazzetto a fine mano. Se il mazzetto viene rubato, il punto va con lui."],
+      ["Giochiamo con più mazzi. Contano tutti i 7[coins] e i R[coins]?", "Sì, ognuno vale il suo punto."],
       ["La mia carta va bene sia per il tavolo sia per un mazzetto. Prendo entrambi?", "No. Ne scegli uno."],
       ["Due mazzetti hanno in cima lo stesso valore. Posso rubarli tutti e due?", "No. Scegli un solo mazzetto."],
       ["Posso calare la carta invece di prendere?", "No. Se può prendere o rubare, devi farlo."],
