@@ -1,6 +1,6 @@
 // The Flip 7 counter and the start screen open instantly and work offline: answer from cache, with a new number in C at every release
 // (node tools/release.mjs does it). The other games are never touched here: they always come from the network.
-const C = 'counter-v3';
+const C = 'counter-v4';
 const FILES = ['./', 'start.js', ...['about', 'app', 'game', 'it', 'net', 'rules'].map(f => `flip7/${f}.js`), 'flip7/style.css',
   ...['flip7', 'games', 'hop', 'italian', 'lang', 'players', 'qrcode', 'rules', 'suits'].map(f => `shared/${f}.js`),
   'manifest.webmanifest', 'fonts/lilita.woff2', 'fonts/nunito.woff2', 'icon-192.png'];

@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 1, // one more with every release of this game: node tools/release.mjs does it
+  version: 2, // one more with every release of this game: node tools/release.mjs does it
   name: 'Flip 7 counter',
   text: 'Keep the score of your card game',
   it: { name: 'Contapunti Flip 7', text: 'Tieni i punti del gioco di carte' },
