@@ -30,7 +30,8 @@ export async function run(game) {
     // Prefer a card that gives a choice, to see the buttons.
     const n = await p.evaluate(async ([g]) => { const C = await import('/party/core.js'), G = await import(`/${g}/game.js`), s = JSON.parse(localStorage[g + '.game']); const c = G.handOf(s, G.turn(s)).map((_, i) => G.ways(s, i).length), many = c.findIndex(x => x > 1), one = c.findIndex(x => x === 1); return { i: many >= 0 ? many : one >= 0 ? one : 0, many: many >= 0 }; }, [game]);
     await bar.locator(`[data-do=play][data-arg="${n.i}"]`).click();
-    if (n.many) { await bar.locator('[data-do=take]').first().waitFor(); if (!chose) { chose = true; await shot(p, 'choice'); } await bar.locator('[data-do=take]').last().click(); }
+    if (n.many) { await bar.locator('[data-do=take]').first().waitFor(); if (!chose) { chose = true; await shot(p, 'choice'); } // quick fingers: put the card back, then card and choice within a tenth of a second
+      await p.waitForTimeout(400); await p.evaluate(async i => { const wait = ms => new Promise(r => setTimeout(r, ms)), card = () => document.querySelector(`#actions [data-do=play][data-arg="${i}"]`); card().click(); await wait(400); card().click(); await wait(80); [...document.querySelectorAll('#actions [data-do=take]')].at(-1).click(); }, n.i); }
     ok(await until(async () => (await table(a)).rev !== t.rev, 6000) || false, `move ${++moves} arrives`);
   }
   await same(); await shot(ps[0], 'start'); await shot(ps[ids.indexOf((await table(a)).st.order[0])], 'turn');

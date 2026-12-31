@@ -23,7 +23,7 @@ function tap(x, i) {
 export function cardsView(cfg) {
   return {
     unit: 'points', begin: 'Deal',
-    once: ['play', 'take', 'finish'],
+    once: ['play', 'finish'], // not 'take': it follows the tap on the card at once, and does nothing without a chosen card
     head: x => `<p class="where">Round ${x.st.n}</p><h1>${prompt(x)}</h1>`,
     body(x) {
       const st = x.st, e = st.ev;
