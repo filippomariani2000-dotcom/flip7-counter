@@ -1,4 +1,4 @@
-// The screens of Scopa. `cardsView` is the part Rubamazzetto uses too: the hand, the table, the choice, the round's end.
+// The screens of Scopa. `cardsView` is the part Rubamazzo uses too: the hand, the table, the choice, the round's end.
 import { it, paint, SIGNS, FILES, hand, rows, playFor, away, gone } from '../table/view.js';
 import { cardName } from '../chips/sette.js';
 import * as G from './game.js';
@@ -68,14 +68,14 @@ export function cardsView(cfg) {
           seats: x.C.seats(x.s).map(p => {
             const playing = st.hands[p.id] != null, list = playing ? x.G.handOf(x.s, p.id) : [], s = playing ? cfg.seat(x, p.id) : {};
             return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, bet: 0, label: x.points(x.t.score[p.id] || 0), away: !playing, turn: id === p.id, cool: false, sweat: false, state: s.state || '',
-              cards: !playing ? null : p.id === x.me ? list : [...list.map(() => null), ...(s.open ?? [])], picked: p.id === x.me && i != null ? [i] : [] };
+              cards: !playing ? null : p.id === x.me ? list : [...list.map(() => null), ...(s.open ?? [])], picked: p.id === x.me && i != null ? [i] : [], heap: s.heap };
           }) };
       },
       tap(x, hit) {
         if (hit?.hand != null) return tap(x, hit.hand);
-        const i = picked(x); if (hit?.row == null || i == null) return;
-        // A tap on a table card chooses it, when only one choice holds it.
-        const at = hit.row * Math.max(5, Math.ceil(x.st.table.length / 4)) + hit.i, found = x.G.ways(x.s, i).map((w, k) => (w.take?.includes(at) ? k : -1)).filter(k => k >= 0);
+        const i = picked(x); if (!hit || i == null) return;
+        // A tap on a table card, or on somebody's pile, chooses it, when only one choice holds it.
+        const at = hit.row * Math.max(5, Math.ceil(x.st.table.length / 4)) + hit.i, found = x.G.ways(x.s, i).map((w, k) => ((hit.heap != null ? w.from === hit.heap : w.take?.includes(at)) ? k : -1)).filter(k => k >= 0);
         if (found.length === 1) { pick = null; x.push(x.G.play(x.s, i, found[0])); }
       },
     },

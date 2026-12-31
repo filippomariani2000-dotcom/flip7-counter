@@ -176,6 +176,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   // With `cube` the "cards" are dice: the value lies on top, the sides carry the faces a real die has there.
   const DIE = 0.3, dieFace = v => faceMat(v), dress6 = (m, v) => { const a = v % 3 + 1, b = a % 3 + 1, side = v > 3 ? [a, 7 - a, b, 7 - b] : [7 - a, a, 7 - b, b]; [side[0], side[1], v, 7 - v, side[2], side[3]].forEach((q, i) => { m.material[i] = dieFace(q); }); };
   const show = (c, v) => { if (cube && v != null) dress6(c, v); else c.material[2] = faceMat(v); };
+  const edges = () => picture('edges', () => board_(64, 64, x => { x.fillStyle = '#f6f3ea'; x.fillRect(0, 0, 64, 64); x.fillStyle = '#b9b3a4'; for (let y = 0; y < 64; y += 8) x.fillRect(0, y, 64, 3); }), t => new T.MeshLambertMaterial({ map: t })); // the side of a pile of cards
   const cardMesh = () => { if (cube) { const o = new T.Mesh(G('die', () => new T.BoxGeometry(DIE, DIE, DIE)), Array(6).fill(blank())); o.rotation.order = 'YXZ'; o.castShadow = true; return o; } return flatCard(); }, flatCard = () => { const e = mat('#e9edf0'), o = new T.Mesh(G('card', () => new T.BoxGeometry(CW, 0.014, CH)), [e, e, blank(), backMat(), e, e]); o.rotation.order = 'YXZ'; o.castShadow = true; return o; };
 
   /* light: a warm lamp over the table, a soft glow everywhere else */
@@ -206,7 +207,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   else { const m = cast(part(tube('dealer', 0.17, 0.17, 0.05), '#ffffff', 0, 0.03)), f = new T.Mesh(new T.CircleGeometry(0.155, 28), picture('dealer', () => board_(96, 96, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#102a3a'; x.font = '900 70px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaque, 48, 52); }))); f.rotation.x = -Math.PI / 2; f.position.y = 0.058; sign.add(m, f); }
   const pack = new T.Group(); for (let i = 0; i < 7; i++) { const c = cardMesh(); c.rotation.set(Math.PI, i * 0.03 - 0.1, 0); c.position.y = 0.02 + i * 0.016; pack.add(c); } pack.scale.setScalar(0.62); scene.add(pack);
 
-  let own_ = null; const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
+  let own_ = null; const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), heaps = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
   const clock = () => performance.now() / 1000, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // I sit at the front; the others share the far side, wider apart when there are more of them.
   const angle = (i, n) => (n === 1 ? Math.PI : Math.PI * (1 + Math.min(0.7, 0.06 + 0.072 * n) * (2 * i / (n - 1) - 1)));
@@ -239,7 +240,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, dy: gaze.dy, dp: gaze.dp, far: 0 }; gaze.held = true; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!grab) return; const x = e.clientX - grab.x, y = e.clientY - grab.y; grab.far = Math.max(grab.far, Math.hypot(x, y)); if (grab.far < 8) return; gaze.dy = Math.max(-2, Math.min(2, grab.dy + x * 0.0042)); gaze.dp = Math.max(-0.5, Math.min(0.75, grab.dp + y * 0.003)); });
   const drop = e => { if (!grab) return; const tap = e.type === 'pointerup' && grab.far < 8; grab = null; gaze.held = false; gaze.free = clock(); if (tap) onTap(hitAt(e)); };
-  /** What a tap is on: { hand: i } for one of my cards, { row, i } for a card laid out in rows, or null. */
+  /** What a tap is on: { hand: i } for one of my cards, { row, i } for a card laid out in rows, { heap: id } for somebody's pile, or null. */
   const from = new T.Vector3(), to = new T.Vector3();
   function through(o, x, y, c, w, h, d) { // where the line from the eye crosses a box, in the box's own space; null when it misses
     o.updateWorldMatrix(true, false); const back_ = o.matrixWorld.clone().invert(); from.set(x, y, -1).unproject(c).applyMatrix4(back_); to.set(x, y, 1).unproject(c).applyMatrix4(back_).sub(from);
@@ -372,17 +373,27 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     (s.board || []).forEach((v, i) => { const had = cards.has('b' + i), c = card('b' + i); c.userData.fresh = false; c.material[2] = faceMat(v); glide(c, new T.Vector3((i - (s.center ? (s.board.length - 1) / 2 : 2)) * CW * 1.07 * bs, 0.03 + 0.5 * CH * bs * Math.sin(0.42), RZ * 0.2), 0.42, 0, bs, had ? 0 : 0.16 * (i < 3 ? i : 0), 0.6); });
     // Cards laid out in rows (undefined leaves a gap): as big as the free middle of the table allows.
     if (s.rows?.length) {
-      const W = Math.min(2 * half * far * 0.86, RX * 1.75), D = RZ * 1.12, unit = cube ? DIE * 1.25 : CW * 1.07, tall = cube ? DIE * 1.25 : CH * 1.06, long = Math.max(1, ...s.rows.map(l => l.length)), rs = Math.min(cube ? 1.1 : 1, Math.max(0.34, Math.min(W / (Math.min(long, 9) * unit), D / (s.rows.length * tall)))), lean = cube ? 0 : s.rows.length > 1 ? 0.12 : 0.42, deep = Math.min(tall * rs, D / s.rows.length);
+      const heaped = s.seats.some(p => p.heap), W = Math.min(2 * half * far * 0.86, RX * (heaped ? 1.3 : 1.75)), D = RZ * (heaped ? 0.62 : 1.12), unit = cube ? DIE * 1.25 : CW * 1.07, tall = cube ? DIE * 1.25 : CH * 1.06, long = Math.max(1, ...s.rows.map(l => l.length)), rs = Math.min(cube ? 1.1 : heaped ? 0.86 : 1, Math.max(0.34, Math.min(W / (Math.min(long, 9) * unit), D / (s.rows.length * tall)))), lean = cube ? 0 : s.rows.length > 1 || heaped ? 0.12 : 0.42, deep = Math.min(tall * rs, D / s.rows.length);
       s.rows.forEach((l, y) => { const gap = Math.min(unit * rs, W / l.length); l.forEach((v, i) => {
         if (v === undefined) return; const key = `r${y}.${i}`, had = cards.has(key), c = card(key); c.userData.fresh = false; c.userData.at = { row: y, i }; if (v != null) show(c, v);
-        const up = s.lifted?.includes(`${y}.${i}`) ? 0.16 : 0; glide(c, new T.Vector3((i - (l.length - 1) / 2) * gap, (cube ? DIE / 2 * rs + TOP : 0.03 + 0.5 * CH * rs * Math.sin(lean)) + up + i * 0.002, RZ * 0.12 + (y - (s.rows.length - 1) / 2) * deep), v == null ? Math.PI : lean, 0, rs, had ? 0 : Math.min(0.6, 0.03 * (y * long + i)), had ? 0.35 : 0.5, had && !up ? 0.25 : 0.1);
+        const up = s.lifted?.includes(`${y}.${i}`) ? 0.16 : 0; glide(c, new T.Vector3((i - (l.length - 1) / 2) * gap, (cube ? DIE / 2 * rs + TOP : 0.03 + 0.5 * CH * rs * Math.sin(lean)) + up + i * 0.002, RZ * (heaped ? (s.rows.length > 1 ? -0.06 : 0.04) : 0.12) + (y - (s.rows.length - 1) / 2) * deep), v == null ? Math.PI : lean, 0, rs, had ? 0 : Math.min(0.6, 0.03 * (y * long + i)), had ? 0.35 : 0.5, had && !up ? 0.25 : 0.1);
       }); });
     }
+    // `heap`: the cards somebody has won, a face-up pile on the table on their side, with a label: { n, c, html, from }.
+    for (const p of s.seats) if (p.heap && spots.has(p.id)) {
+      const a = spots.get(p.id), mine_ = a === 0, k3 = mine_ ? 0.95 : n > 12 ? 0.5 : n > 8 ? 0.62 : n > 5 ? 0.78 : 0.95, high = Math.min(p.heap.n - 1, 40) * 0.011 + 0.004, v = mine_ ? (size.w < size.h ? new T.Vector3(-RX * 0.32, 0, RZ * 0.48) : new T.Vector3(-RX * 0.8, 0, RZ * 0.14)) : at(a, 0.8), way = mine_ ? 0 : Math.atan2(cam.position.x - v.x, cam.position.z - v.z);
+      let h = heaps.get(p.id); if (!h) { const e = mat('#e9edf0'), g = new T.Mesh(G('heap', () => new T.BoxGeometry(CW, 1, CH)), [edges(), edges(), e, e, edges(), edges()]); g.castShadow = g.receiveShadow = true; scene.add(g); heaps.set(p.id, h = { g, tag: tagFor('heap3') }); }
+      h.g.scale.set(k3 * 0.985, high, k3 * 0.985); h.g.position.copy(v).setY(TOP + high / 2); h.g.rotation.y = way; h.v = v.clone(); h.v.z += 0.5 * CH * k3; h.deep = CH * k3; h.id = p.id; h.tag.className = `heap3${mine_ ? ' myheap' : ''}`; text(h.tag, p.heap.html);
+      const c = card('h' + p.id); c.userData.fresh = false; c.userData.at = { heap: p.id }; show(c, p.heap.c);
+      if (h.n !== p.heap.n && h.n != null || !c.visible) { const f = p.heap.from != null && spots.has(p.heap.from) && old && !newHand ? at(spots.get(p.heap.from), 0.7, 0.3) : new T.Vector3(0, 0.3, 0); c.userData.k = ''; c.position.copy(f); c.rotation.x = 0; }
+      h.n = p.heap.n; glide(c, v.clone().setY(TOP + high + 0.008), 0, way, k3, 0, 0.5, 0.35);
+    }
+    for (const [id, h] of heaps) if (!spots.has(id) || !s.seats.find(p => p.id === id)?.heap) { scene.remove(h.g); h.tag.remove(); heaps.delete(id); }
     // A leather cup over the dice nobody may see yet.
     for (const [id, c] of cups) if (!spots.has(id) || !s.seats.find(p => p.id === id)?.cup) { scene.remove(c); cups.delete(id); }
     for (const p of order) if (p.cup) { let c = cups.get(p.id); if (!c) { c = new T.Group(); c.add(cast(part(tube('cup', 0.24, 0.34, 0.62), '#6b3a1e', 0, 0.31)), part(tube('cuprim', 0.355, 0.355, 0.07), '#c98f2f', 0, 0.035), part(tube('cuptop', 0.255, 0.255, 0.04), '#4a2814', 0, 0.62)); scene.add(c); cups.set(p.id, c); } c.position.copy(at(spots.get(p.id), 0.72, TOP)); c.scale.setScalar(small * 1.05); }
     for (const [key, c] of cards) if (!c.userData.used) { scene.remove(c); cards.delete(key); }
-    pack.position.copy(deckAt()); pack.visible = !!s.live && !s.show && !cube && !s.nopack;
+    pack.position.copy(deckAt()); pack.visible = !!s.live && !s.show && !cube && !s.nopack && !s.seats.some(p => p.heap); // next to people's piles it would look like one more
 
     // chips: what everybody has beside them, what they bet in front
     const besides = id => { const a = spots.get(id); if (a === 0) return new T.Vector3(-RX * 0.42, TOP, RZ * 0.72); const v = at(a, 0.93), f = Math.atan2(-v.x, -v.z), d = n > 7 ? 0.42 : 0.62; v.x -= Math.cos(f) * d; v.z += Math.sin(f) * d; return v; };
@@ -521,6 +532,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     r.clear(); r.render(scene, cam); r.clearDepth(); r.render(front, hold);
   }
   // Names follow the heads. Two that would cover each other move apart; people out of sight have none.
+  const behind = (p, w = (handAt.k * CW * (0.5 + own.length * 0.45)) / half_() * size.h / 2) => own.length > 0 && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < w; // under my own cards
   function names() {
     const l = [];
     for (const o of people.values()) { HEAD.copy(o.root.position); HEAD.y += (2.08 - 0.42 * o.down) * o.size; if (o.down) { const f = o.root.rotation.y, d = o.down * 0.9 * o.size; HEAD.x += Math.sin(f) * d; HEAD.z += Math.cos(f) * d; } const p = project(HEAD), e = o.tag; if (!p) { put(e, null); continue; } if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; } p.e = e; p.w = e.w; p.h = e.h; p.y -= 12; p.x = Math.max(p.w / 2 + 3, Math.min(size.w - p.w / 2 - 3, p.x)); l.push(p); }
@@ -528,7 +540,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (Math.abs(l[i].x - l[j].x) < (l[i].w + l[j].w) / 2 && Math.abs(l[i].y - l[j].y) < (l[i].h + l[j].h) / 2) l[i].y = l[j].y - (l[i].h + l[j].h) / 2 - 1;
     for (const p of l) { p.y = Math.max(size.top + p.h / 2 + 2, p.y); put(p.e, p); }
     if (own_) put(own_, { x: size.w / 2, y: size.h - size.bottom - 26 });
-    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && own.length && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < size.w * 0.36 ? null : p); }
+    for (const h of heaps.values()) { let p = project(HEAD.copy(h.v).setY(0.02)); if (p && h.id !== now?.me && behind(p)) { HEAD.z -= h.deep; p = project(HEAD); } if (p) { p.y += h.id === now?.me ? 10 : 3; h.tag.w ||= h.tag.offsetWidth; if (h.id === now?.me) p.x = Math.max(h.tag.w / 2 + 3, p.x); } put(h.tag, p); }
+    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && behind(p, size.w * 0.36) ? null : p); }
   }
   function emoji(id, e) {
     const o = people.get(id), el = tagFor('emo3'); el.innerHTML = '<span></span>'; el.firstChild.textContent = e;

@@ -2,7 +2,7 @@
 // same table code, the leader leaves a note saying where to go, and each phone follows on a tap.
 export const NAMES = { flip7: 'Flip 7 counter', flip: 'Flip 7, virtual cards', chips: 'Poker chips', poker: 'Poker',
   bus: 'Ride the Bus', horses: 'Horse race', likely: 'Most likely to', impostor: 'Impostor', werewolf: 'Werewolf', forehead: 'Word on your forehead',
-  scopa: 'Scopa', briscola: 'Briscola', scala: 'Scala 40', ruba: 'Rubamazzetto', battleship: 'Battleship', dice: "Liar's dice", memory: 'Memory' };
+  scopa: 'Scopa', briscola: 'Briscola', scala: 'Scala 40', ruba: 'Rubamazzo', battleship: 'Battleship', dice: "Liar's dice", memory: 'Memory' };
 export const cleanGo = g => (g && Object.hasOwn(NAMES, g.to) && Number.isSafeInteger(g.n) && g.n > 0 ? { to: g.to, n: g.n } : null);
 const get = k => { try { return JSON.parse(localStorage.getItem('hop.' + k)); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem('hop.' + k, JSON.stringify(v)); } catch {} };

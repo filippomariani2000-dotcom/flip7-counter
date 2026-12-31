@@ -1,4 +1,4 @@
-/* Scopa and Rubamazzetto. */
+/* Scopa and Rubamazzo. */
 :is([data-game=scopa],[data-game=ruba]) .table{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;min-height:118px;margin:8px 0}
 :is([data-game=scopa],[data-game=ruba]) .table .wide{width:66px}
 :is([data-game=scopa],[data-game=ruba]) .say .line{align-items:center;gap:8px}
@@ -10,9 +10,13 @@
 :is([data-game=scopa],[data-game=ruba]) .score{table-layout:fixed;margin-bottom:10px}
 :is([data-game=scopa],[data-game=ruba]) .score th{overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 :is([data-game=scopa],[data-game=ruba]) .pt{color:var(--good,#1e8a50)}
-[data-game=ruba] .piles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}
-[data-game=ruba] .piles>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px;max-width:92px;padding:5px;border-radius:10px;border:2px solid transparent;font-weight:800;font-size:14px}
-[data-game=ruba] .piles>div>span:first-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-game=ruba] .piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:0 0 8px}
+[data-game=ruba] .own{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 5px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);font-size:14px;line-height:1.2}
+[data-game=ruba] .own>div{display:grid;min-width:0}
+[data-game=ruba] .own b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-game=ruba] .own small{font-size:11px;white-space:nowrap}
+[data-game=ruba] .pile{flex:none;display:inline-flex;margin:0 3px 3px 0}
+[data-game=ruba] .pile.more .it{box-shadow:2px 2px 0 #fff,3px 3px 0 #9aa3ab,5px 5px 0 #fff,6px 6px 0 #9aa3ab}
 [data-game=ruba] .piles .turn{border-color:var(--sun)}
 [data-game=ruba] .it.none{display:inline-block;background:none;box-shadow:none;border:2px dashed currentColor;opacity:.3}
 [data-game=ruba] .mypile{display:flex;justify-content:center;align-items:center;gap:8px;margin:0}
