@@ -355,6 +355,8 @@ const seated = () => ownPhone() && !!s.room && !s.players[s.me].left;
 const HERE = 'chips', arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
 let preset = '', joinAs = '', announce = 0, prompted = 0;
 function follow() {
+  H.hold(HERE, s?.code, !!s && playing(), !!s?.room && !s.room.end && !G.isLeader(s), links);
+  if (s && H.returned()) sheet(H.STILL[0], `<p>${H.STILL[1]}</p>${btn('close', 'Back to the table')}${btn('goaway', 'Leave this table', 'red')}`);
   if (!s?.code) return;
   if (joinAs && s.room && !s.room.end && !s.me) {
     const name = joinAs; joinAs = '';
@@ -364,15 +366,17 @@ function follow() {
       push(old ? G.takeOver(s, old.id, DEV) : G.join(s, rid(), name, DEV, Date.now()));
     }, 1500);
   }
+  if (announce && seated() && !G.isLeader(s)) push(G.claim(s, DEV)); // led here by somebody who was a guest the last time
   if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); H.landed(); } }
   const go = G.moved(s);
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
     prompted = go.n;
+    if (H.follows(HERE, go, G.isLeader(s))) return act.follow(go.to);
     sheet(`The table moved to ${H.NAMES[go.to]}`, `${btn('follow', `Go to ${H.NAMES[go.to]}`, '', go.to)}${btn('close', 'Stay here', 'soft')}`);
   }
 }
 setInterval(follow, 700);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone comes along. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
   if (!d) return;
@@ -392,6 +396,7 @@ const act = {
   newgame: moveSheet, hop,
   starthere() { const { code } = s; net?.close(); net = null; s = null; joinAs = ''; preset = code; draw(); },
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
+  goaway() { if (seated()) act.leave(); else leaveGame(); H.onward(); },
   close: closeSheet,
   seen: clearWarnings,
   update: url => update(url, s.code, FILES3D),
@@ -464,6 +469,7 @@ document.addEventListener('submit', async e => {
 /* ---------- start ---------- */
 function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
+  if (H.guard(HERE, code)) return;
   if (arrived) {
     save('name', arrived.name);
     if (arrived.lead && !(old?.code === code && old.me)) { preset = code; return draw(); }

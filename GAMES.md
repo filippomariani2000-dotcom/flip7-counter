@@ -7,7 +7,7 @@ offered the update. `node --test test/modular.test.mjs` checks these rules.
 
 | File | What it holds |
 | --- | --- |
-| `about.js` | Name, line and icon for the start screen (with their Italian), color, suggested players, how a bigger table is handled, version |
+| `about.js` | Name, line and icon for the start screen (with their Italian), color, suggested players, how a bigger table is handled, version. `side: true` if it runs all evening beside the others and never holds a guest |
 | `index.html` | The page. `<html data-game="<id>" style="--felt:…;--deep:…">`; `theme-color` is the color in `about.js` |
 | `game.js` | The rules, no DOM: `MIN`, `OPTS`, `start`, … |
 | `view.js` | The screens, and the 3D table if there is one |
@@ -23,6 +23,12 @@ Chips, poker and the Flip 7 counter have their own `app.js` instead of the shell
 rooms, joining, leader, menu, undo), `docs/table/` (hands, piles, teams; for board games two sides in `duel.js`, the board in `board.js` and `board3d.js`), `docs/room3d/` and `docs/tally/`. A game may use these, never
 the folder of another game: what two games need goes in shared code. Change shared code only when more than one game needs it,
 because then every open table is offered the update.
+
+## Who changes game
+
+Only the leader. A guest seated in a running game is held there (`hold`, `lock`, `guard` in `docs/shared/hop.js`): the start screen, another game
+or another table's link lead back to the table, with "Leave this table". It ends when they leave, when the game ends, or when no relay answers.
+When the leader moves the table, the guests follow by themselves.
 
 ## Update a game
 

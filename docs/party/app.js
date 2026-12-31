@@ -231,8 +231,8 @@ async function invite() {
 }
 const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 const menuSheet = () => {
-  const boss = x.boss, end = s.table.ended, many = C.seats(s).length > 1;
-  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
+  const boss = x.boss, held = H.side(HERE) && H.lock(), end = s.table.ended, many = C.seats(s).length > 1;
+  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${held ? `<a class="btn" href="${held.url}">Back to ${held.name}</a>` : ''}${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
 };
 
 /* ---------- 3D ---------- */
@@ -244,6 +244,8 @@ const V = panel({ app, dlg, load, save, sheet, btn, toast, draw, closeSheet, pla
 const arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
 let preset = '', joinAs = '', announce = 0, prompted = 0;
 function follow() {
+  H.hold(HERE, s?.code, !!s && seated(), !!s?.table && !s.table.ended && !C.isLeader(s), links);
+  if (s && H.returned()) sheet(H.STILL[0], `<p>${H.STILL[1]}</p>${btn('close', 'Back to the table')}${btn('goaway', 'Leave this table', 'red')}`);
   if (!s?.code) return;
   if (joinAs && s.table && !s.table.ended && !s.me) {
     const name = joinAs; joinAs = '';
@@ -253,16 +255,18 @@ function follow() {
       push(old ? C.takeOver(s, old.id, DEV) : C.join(s, rid(), name, DEV, Date.now()));
     }, 1500);
   }
+  if (announce && seated() && !C.isLeader(s)) push(C.claim(s)); // led here by somebody who was a guest the last time
   if (announce && seated() && C.isLeader(s)) { const d = C.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); } }
   const go = s.table?.go;
-  if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
+  if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE) && !(H.side(HERE) && H.lock())) {
     prompted = go.n;
+    if (H.follows(HERE, go, C.isLeader(s))) return act.follow(go.to);
     sheet(`The table moved to ${H.NAMES[go.to]}`, `${btn('follow', `Go to ${H.NAMES[go.to]}`, '', go.to)}${btn('close', 'Stay here', 'soft')}`);
   }
 }
 setInterval(follow, 700);
 setInterval(() => { if (seated() && !s.table.ended && s.table.st) view.tick?.(x); }, 200);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">${H.side(HERE) ? 'Everyone is asked to follow. No new QR code needed.' : 'Everyone comes along. No new QR code needed.'}</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = C.moveTable(s, to, n);
   if (!d) return;
@@ -285,6 +289,7 @@ const act = {
   bigtable: g => sheet(...more(g)), rules: () => sheet('Rules', rulebook(RULES)), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
   starthere() { const { code } = s; net?.close(); net = null; s = null; joinAs = ''; preset = code; draw(); },
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
+  goaway() { if (seated()) act.leave(); else leaveGame(); H.onward(); },
   close: closeSheet, home: leaveGame,
   nominate(id) { closeSheet(); if (push(C.nominate(s, id))) toast(`${who(id)} is the leader now`); },
   askend: () => confirmSheet('End the game?', 'Everyone sees the final score.', 'end', 'End the game', 'red'),
@@ -325,6 +330,7 @@ document.addEventListener('submit', e => {
 /* ---------- start ---------- */
 function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
+  if (H.guard(HERE, code)) return;
   if (arrived) {
     store('party.name', arrived.name);
     if (arrived.lead && !(old?.code === code && old.me)) { preset = code; return draw(); }

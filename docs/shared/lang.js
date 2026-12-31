@@ -349,6 +349,13 @@ Table code|Codice del tavolo
 Game code|Codice della partita
 Update the game for everyone|Aggiorna il gioco per tutti
 Getting the latest version…|Scarico l'ultima versione…
+Everyone comes along. No new QR code needed.|Vengono tutti con te. Non serve un nuovo codice QR.
+You are still at this table|Sei ancora a questo tavolo
+Only the leader changes game or table. To go somewhere else, leave this table first.|Solo il leader cambia gioco o tavolo. Per andare altrove, lascia prima questo tavolo.
+You are playing {}|Stai giocando a {}
+Back to the table|Torna al tavolo
+Back to {}|Torna a {}
+Beside the game|Insieme al gioco
 Leave this table?|Lasciare questo tavolo?
 Leave this table|Lascia questo tavolo
 Leave this game?|Lasciare questa partita?

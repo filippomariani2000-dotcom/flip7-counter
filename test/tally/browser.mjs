@@ -22,7 +22,7 @@ ok(await until(async () => (await z.textContent('#tally')).includes('Friends')),
 await a.waitForTimeout(1500);
 // the same table goes on with poker
 await tap(a, 'askagain'); await tap(a, 'again'); await a.locator('#count').waitFor(); await a.waitForTimeout(600);
-await tap(a, 'menu'); await tap(a, 'newgame'); await tap(a, 'hop', 'poker'); await z.locator('[data-do=follow]').click({ timeout: 15000 });
+await tap(a, 'menu'); await tap(a, 'newgame'); await tap(a, 'hop', 'poker'); await z.waitForURL(/poker/, { timeout: 15000 });
 await a.locator('form[data-form=create]').waitFor(); await a.selectOption('#r-cards', '1'); await a.click('form[data-form=create] button.btn'); await a.locator('#count').waitFor();
 ok(await until(async () => (await z.textContent('#players')).includes('Bea (you)')), 'both sit at the poker table'); await a.waitForTimeout(1500);
 for (let i = 0; i < 2; i++) {

@@ -35,7 +35,7 @@ async function pair(from, to, trouble = '') {
   ok(!asked, name + 'the leader is not asked to follow');
   if (trouble === 'message lost') { ok(at(a, from), name + 'the leader waits for the connection'); a.net.drop = false; }
   ok(await until(async () => at(a, to) && await a.locator('form[data-form=create]').count() > 0), name + 'the leader gets the options');
-  await tap(z, 'follow', to);
+  ok(await until(async () => at(z, to)), name + 'the guest follows by itself');
   if (trouble === 'reload') { await z.waitForURL(u => u.pathname.includes(to)); await a.reload(); await z.reload(); }
   if (trouble === 'slow leader') {
     ok(await until(async () => (await z.textContent('#found')).includes('Waiting for the leader')), name + 'the other phone says what it waits for');
