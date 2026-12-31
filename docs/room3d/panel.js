@@ -12,7 +12,7 @@ export function panel(x) {
   async function open(box) {
     opening = true;
     try {
-      const [m, set] = await Promise.all([import('./room.js'), x.room()]); await document.fonts?.load('900 100px Nunito').catch(() => {});
+      const set = await x.room(), m = set.module || await import('./room.js'); await document.fonts?.load('900 100px Nunito').catch(() => {});
       if (on && box.isConnected && !room) {
         room = m.create(box, { ...set, onTap: x.tap, onLost: () => flat('This phone closed the 3D table. You are back in the normal view.') });
         // The room keeps clear of the buttons, whatever they are at the moment.
