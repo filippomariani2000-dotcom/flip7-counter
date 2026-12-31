@@ -4,7 +4,7 @@ import * as H from '../hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from './net.js';
 import * as S from './sette.js';
-import { badge, isOver, more } from '../players.js';
+import { badge, count as many, isOver, more } from '../players.js';
 import { virtual } from './virtual.js';
 import { soundButton, play as sound } from '../sound.js';
 import { FILES as FILES3D } from '../room3d/panel.js';
@@ -87,7 +87,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 17, here = location.pathname;
+const VERSION = 18, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
 const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
@@ -382,7 +382,7 @@ function follow() {
   }
 }
 setInterval(follow, 700);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k], 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
   if (!d) return;

@@ -4,6 +4,7 @@ const saved = (() => { try { return localStorage.getItem('lang'); } catch { retu
 export const lang = saved || ((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
 
 const IT = `
+#–# players|#–# giocatori
 Briscola|Briscola
 Scopa|Scopa
 Scala 40|Scala 40

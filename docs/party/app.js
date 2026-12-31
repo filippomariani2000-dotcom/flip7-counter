@@ -3,7 +3,7 @@
 import { tr, langButton } from '../lang.js';
 import * as C from './core.js';
 import * as H from '../hop.js';
-import { add, badge, isOver, more } from '../players.js';
+import { add, badge, count as many, isOver, more } from '../players.js';
 import { joinRoom } from '../chips/net.js';
 import { play as sound, soundButton } from '../sound.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
@@ -67,7 +67,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 6, here = location.pathname;
+const VERSION = 7, here = location.pathname;
 const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
 const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
@@ -263,7 +263,7 @@ function follow() {
 }
 setInterval(follow, 700);
 setInterval(() => { if (seated() && !s.table.ended && s.table.st) view.tick?.(x); }, 200);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k], 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = C.moveTable(s, to, n);
   if (!d) return;
