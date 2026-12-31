@@ -90,7 +90,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 20, here = location.pathname;
+const VERSION = 21, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
 const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];

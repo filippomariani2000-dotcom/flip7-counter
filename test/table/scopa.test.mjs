@@ -56,7 +56,8 @@ test('no scopa with the last card; the cards left go to whoever took last', () =
 test('cards, coins, settebello, primiera and scope', () => {
   const a = [c(7, 0), c(7, 1), c(7, 2), c(6, 3), c(1, 1)], b = [c(10, 0), c(10, 1), c(1, 2)];
   const [x, y] = G.count([a, b], [2, 0]);
-  assert.deepEqual([x.n, x.d, x.sb, x.pr, x.t], [5, 2, 1, 81, 6]); assert.equal(y.pr, 0, 'no clubs: no primiera'); assert.equal(y.t, 0);
+  assert.deepEqual([x.n, x.d, x.sb, x.pr, x.t], [5, 2, 1, 81, 6]); assert.equal(y.pr, 0, 'no clubs: no primiera'); assert.deepEqual([y.rb, y.t], [1, 1]);
+  const kings = [[G.KING, c(2, 0)], []]; assert.equal(G.count(kings, [0, 0])[0].rb, 1); assert.equal(G.count(kings, [0, 0])[0].t - G.count(kings, [0, 0], 0)[0].t, 1, 're bello only when the leader wants it');
   const tie = G.count([[c(2, 0)], [c(3, 0)]], [0, 0]); assert.ok(!tie[0].won.includes('n') && !tie[0].won.includes('d'));
   assert.equal(G.count([[G.SETTEBELLO, G.SETTEBELLO], []], [0, 0])[0].sb, 2, 'each settebello of each pack');
 });

@@ -1,5 +1,5 @@
 // The screens of Memory, inside the shell of the party games.
-import { FILES, playFor, away, gone, it, paint as italian } from '../table/view.js';
+import { FILES, playFor, away, gone, it, paint as italian, stacks, heapTag } from '../table/view.js';
 import { PICTURES, turn, found, pairsOf, winners } from './game.js';
 
 const INK = ['#d63b2f', '#1e8a50', '#6b3fa0', '#c26a00', '#0b6f7c', '#b3196b', '#2b4fbf', '#6b4423'];
@@ -9,6 +9,11 @@ const emoji = v => PICTURES[Math.floor(v / 100)]?.[v % 100] || '?';
 const face = v => (italianCard(v) ? it(v - 300) : `<span class="pic">${emoji(v)}</span>`);
 const initial = (x, id) => x.esc([...x.whoText(id)][0].toUpperCase());
 const pairs = n => (n === 1 ? '1 pair' : `${n} pairs`);
+/** The pairs somebody has found, the last one on top. */
+const pileOf = (x, id) => {
+  const n = pairsOf(x.st, id), v = x.st.got.filter(g => x.st.order[g[3]] === id).at(-1)?.[2];
+  return { who: x.who(id), me: id === x.me, turn: turn(x.s) === id, n: n * 2, v, card: v == null ? '' : `<span class="mini">${face(v)}</span>`, text: pairs(n) };
+};
 /** Columns of the flat grid: Italian cards are tall, so more of them fit side by side. */
 const columns = (size, tall) => (size <= 24 ? 4 : tall && size > 36 ? 8 : 6);
 /** Columns on the 3D table, so that the grid is about as wide as it is deep. */
@@ -40,7 +45,7 @@ export default {
     const st = x.st, left = st.size / 2 - st.got.length;
     return `<p class="now">${prompt(x)}</p><p class="where">${st.ph === 'over' ? `Round ${st.n} is over` : left === 1 ? '1 pair left' : `${left} pairs left`}</p>`;
   },
-  body(x) { return `${x.st.ph === 'over' ? summary(x) : ''}${grid(x)}${x.st.order.includes(x.me) ? '' : '<p>You play from the next round.</p>'}`; },
+  body(x) { return `${x.st.ph === 'over' ? summary(x) : ''}${grid(x)}<div class="hide3">${stacks([...x.st.order].sort((a, b) => (b === x.me) - (a === x.me)).map(id => pileOf(x, id)))}</div>${x.st.order.includes(x.me) ? '' : '<p>You play from the next round.</p>'}`; },
   bar(x) {
     const st = x.st, id = turn(x.s);
     if (st.ph === 'over') return x.boss ? x.btn('begin', 'Next round') : `<p>${x.who(x.C.leader(x.s))} starts the next round.</p>`;
@@ -72,11 +77,12 @@ export default {
     state(x) {
       const st = x.st, id = turn(x.s), up = shown(st), got = found(st), per = wide(st.size);
       const cards = Array.from({ length: st.size }, (_, i) => (got[i] ? undefined : up[i] ?? null));
-      return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, pot: 0, nopack: true,
+      return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, pot: 0, nopack: true, heaps: 'rim',
         rows: Array.from({ length: Math.ceil(st.size / per) }, (_, r) => cards.slice(r * per, (r + 1) * per)),
         won: st.ph === 'over' ? { key: `${x.t.g}.${st.n}`, by: Object.fromEntries(winners(st).map(w => [w, 1])), plain: 1 } : null,
         seats: x.C.seats(x.s).map(p => ({ id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: x.points(x.t.score[p.id] || 0), bet: 0, away: !st.order.includes(p.id), turn: id === p.id,
-          state: st.order.includes(p.id) && pairsOf(st, p.id) ? `<span class="up">${pairs(pairsOf(st, p.id))}</span>` : '', cards: null })) };
+          state: st.order.includes(p.id) && pairsOf(st, p.id) ? `<span class="up">${pairs(pairsOf(st, p.id))}</span>` : '', cards: null,
+          heap: st.order.includes(p.id) && pairsOf(st, p.id) ? { n: pairsOf(st, p.id) * 2, c: pileOf(x, p.id).v, html: heapTag(pileOf(x, p.id)) } : null })) };
     },
     tap(x, hit) { if (hit?.row != null && x.st.ph === 'play' && turn(x.s) === x.me) x.push(x.G.flip(x.s, hit.row * wide(x.st.size) + hit.i)); },
   },

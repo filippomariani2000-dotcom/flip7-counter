@@ -8,7 +8,7 @@ const IT = `
 Briscola|Briscola
 Scopa|Scopa
 Scala 40|Scala 40
-Rubamazzetto|Rubamazzetto
+Rubamazzo|Rubamazzo
 Battleship|Battaglia navale
 Liar's dice|Dadi bugiardi
 Memory|Memory

@@ -1,5 +1,6 @@
-// The screens of Scopa. `cardsView` is the part Rubamazzetto uses too: the hand, the table, the choice, the round's end.
-import { it, paint, SIGNS, FILES, hand, rows, playFor, away, gone } from '../table/view.js';
+// The screens of Scopa. `cardsView` is the part Rubamazzo uses too: the hand, the table, the choice, the round's end.
+import { it, paint, SIGNS, FILES, hand, rows, playFor, away, gone, stacks, heapTag, scores } from '../table/view.js';
+import { suit, COINS } from '../table/common.js';
 import { cardName } from '../chips/sette.js';
 import * as G from './game.js';
 
@@ -28,7 +29,7 @@ export function cardsView(cfg) {
     body(x) {
       const st = x.st, e = st.ev;
       const news = e ? `<div class="say ${e.k === 'scopa' || e.k === 'steal' ? 'good' : ''}"><div class="line">${it(e.c, 'sm')}<p>${cfg.news(x, e)}</p><span class="got">${cards(e.got.slice(0, 6), 'sm')}</span></div></div>` : '';
-      if (st.ph === 'over') return `<div class="hide3">${cfg.summary(x)}</div>`;
+      if (st.ph === 'over') return cfg.summary(x);
       return `${news}<div class="hide3">${cfg.extra?.(x) ?? ''}<div class="table">${st.table.length ? cards(st.table, st.table.length > 18 ? 'sm' : st.table.length > 8 ? 'mid' : 'wide') : '<p class="where">The table is empty</p>'}</div>
         <p class="where">${st.left ? `${nCards(st.left)} left in the pack` : 'Last cards'}</p>${cfg.below?.(x) ?? ''}</div>`;
     },
@@ -63,19 +64,19 @@ export function cardsView(cfg) {
       people: true, room: () => ({ game: cfg.game, ratio: 1.6, paint, signs: SIGNS }),
       state(x) {
         const st = x.st, id = x.G.turn(x.s), i = picked(x), best = st.ph === 'over' ? cfg.best(st) : [];
-        return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, pot: 0, nopack: !st.left, rows: rows(st.table, Math.max(5, Math.ceil(st.table.length / 4))),
+        return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, pot: 0, nopack: true, heaps: 'rows', rows: rows(st.table, Math.max(5, Math.ceil(st.table.length / 4))),
           won: st.ph === 'over' ? { key: `${x.t.g}.${st.n}`, by: Object.fromEntries(best.map(p => [p, 1])), plain: 1 } : null,
           seats: x.C.seats(x.s).map(p => {
             const playing = st.hands[p.id] != null, list = playing ? x.G.handOf(x.s, p.id) : [], s = playing ? cfg.seat(x, p.id) : {};
             return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, bet: 0, label: x.points(x.t.score[p.id] || 0), away: !playing, turn: id === p.id, cool: false, sweat: false, state: s.state || '',
-              cards: !playing ? null : p.id === x.me ? list : [...list.map(() => null), ...(s.open ?? [])], picked: p.id === x.me && i != null ? [i] : [] };
+              cards: !playing ? null : p.id === x.me ? list : [...list.map(() => null), ...(s.open ?? [])], picked: p.id === x.me && i != null ? [i] : [], heap: s.heap };
           }) };
       },
       tap(x, hit) {
         if (hit?.hand != null) return tap(x, hit.hand);
-        const i = picked(x); if (hit?.row == null || i == null) return;
-        // A tap on a table card chooses it, when only one choice holds it.
-        const at = hit.row * Math.max(5, Math.ceil(x.st.table.length / 4)) + hit.i, found = x.G.ways(x.s, i).map((w, k) => (w.take?.includes(at) ? k : -1)).filter(k => k >= 0);
+        const i = picked(x); if (!hit || i == null) return;
+        // A tap on a table card, or on somebody's pile, chooses it, when only one choice holds it.
+        const at = hit.row * Math.max(5, Math.ceil(x.st.table.length / 4)) + hit.i, found = x.G.ways(x.s, i).map((w, k) => ((hit.heap != null ? w.from === hit.heap : w.take?.includes(at)) ? k : -1)).filter(k => k >= 0);
         if (found.length === 1) { pick = null; x.push(x.G.play(x.s, i, found[0])); }
       },
     },
@@ -87,15 +88,19 @@ const partner = (st, id) => st.order.filter(p => p !== id && st.side[p] === st.s
 const two = st => st.piles.length === 2 && st.order.length > 2;
 const best = st => { const t = Math.max(...st.sum.map(r => r.t)); return st.sum.filter(r => r.t === t && t > 0).flatMap(r => r.ids); };
 const scope = n => `${n} ${n === 1 ? 'scopa' : 'scope'}`;
-/** The round's points, three sides beside each other so it fits a phone. */
+/** The pile of side k, face down; every scopa has its card sticking out, face up. A team has one pile. */
+function pileOf(x, k) {
+  const st = x.st, ids = st.order.filter(id => st.side[id] === k), n = st.piles[k].length, sc = st.scope[k], up = st.up?.[k] || [];
+  return { who: ids.length > 2 ? `Team ${k + 1}` : names(x, ids), me: ids.includes(x.me), team: ids.length > 1, turn: ids.includes(x.G.turn(x.s)), n, under: [...Array(Math.max(0, sc - up.length)).fill(null), ...up], text: `${nCards(n)}${sc ? ` · ${scope(sc)}` : ''}` };
+}
+/** Who has the pile of side k before them on the 3D table: me for mine, else the first of the team. */
+const keeper = (st, k, me) => (st.side[me] === k ? me : st.order.find(id => st.side[id] === k));
+/** The round's points, with the cards behind each. */
 function summary(x) {
-  const st = x.st, all = st.sum, out = [], mark = (r, k, v) => (r.won.includes(k) ? `<b class="pt">${v} ★</b>` : v);
-  const line = (label, group, f) => `<tr><td>${label}</td>${group.map(r => `<td>${f(r)}</td>`).join('')}</tr>`;
-  for (let i = 0; i < all.length; i += 3) {
-    const g = all.slice(i, i + 3);
-    out.push(`<table class="sum score"><thead><tr><th></th>${g.map(r => `<th>${r.ids.map(x.who).join('<br>')}</th>`).join('')}</tr></thead><tbody>${line('Cards', g, r => mark(r, 'n', r.n))}${line('Coins', g, r => mark(r, 'd', r.d))}${line('Settebello', g, r => (r.sb ? `<b class="pt">${r.sb > 1 ? r.sb : ''} ★</b>` : '-'))}${line('Primiera', g, r => mark(r, 'pr', r.pr || '-'))}${line('Scope', g, r => (r.sc ? `<b class="pt">${r.sc} ★</b>` : 0))}${line('This round', g, r => `<b>+${r.t}</b>`)}${line('Total', g, r => `<b>${x.t.score[r.ids[0]] || 0}</b>`)}</tbody></table>`);
-  }
-  return `${out.join('')}<p class="note">★ = 1 point · Goal: ${x.t.opts.goal}</p>`;
+  const st = x.st, cols = st.sum.map((r, k) => ({ ...r, who: names(x, r.ids), cards: st.piles[k], up: st.up?.[k] || [] }));
+  const most = (k, cards) => r => ({ n: r[k] || '-', star: r.won.includes(k), cards: cards(r.cards) }), one = (k, c) => r => ({ n: r[k] || '-', star: r[k], cards: Array(r[k] || 0).fill(c) });
+  return `${scores(cols, [['Cards', most('n', l => l)], ['Coins', most('d', l => l.filter(c => suit(c) === COINS))], ['Settebello', one('sb', G.SETTEBELLO)], ...(x.t.opts.king ? [['Re bello', one('rb', G.KING)]] : []),
+    ['Primiera', most('pr', G.primiera)], ['Scope', r => ({ n: r.sc || '-', star: r.sc, cards: r.up })], ['This round', r => ({ n: `+${r.t}` }), 'all'], ['Total', r => ({ n: x.t.score[r.ids[0]] || 0 }), 'all']])}<p class="note">★ = 1 point · Goal: ${x.t.opts.goal}</p>`;
 }
 const base = cardsView({
   game: 'scopa', best,
@@ -103,16 +108,19 @@ const base = cardsView({
   news: (x, e) => (e.k === 'lay' ? (e.id === x.me ? 'You put down a card' : `${x.who(e.id)} puts down a card`)
     : e.k === 'scopa' ? (e.id === x.me ? 'Scopa! You sweep the table' : `Scopa! ${x.who(e.id)} sweeps the table`)
       : e.id === x.me ? `You take ${nCards(e.got.length)}` : `${x.who(e.id)} takes ${nCards(e.got.length)}`),
-  extra: x => (two(x.st) && x.st.hands[x.me] != null ? `<p class="where">Your partner: ${names(x, partner(x.st, x.me))}</p>` : ''),
+  extra: x => (two(x.st) && x.st.hands[x.me] != null ? `<p class="where">Your partner: ${names(x, partner(x.st, x.me))}</p>` : '') + stacks(x.st.piles.map((_, k) => pileOf(x, k))) + '<p class="where">On the table</p>',
   summary,
   short: x => x.st.sum.filter(r => r.t).map(r => `<span>${names(x, r.ids)}: +${r.t}</span>`).join(' · ') || 'Nobody scores',
-  seat(x, id) { const n = x.st.scope[x.st.side[id]]; return { state: [two(x.st) && `Team ${x.st.side[id] + 1}`, n && `🧹 ${n}`].filter(Boolean).join(' · ') }; },
+  seat(x, id) {
+    const st = x.st, k = st.side[id], p = keeper(st, k, x.me) === id && st.piles[k].length ? pileOf(x, k) : null;
+    return { state: two(st) ? `Team ${k + 1}` : '', heap: p && { n: p.n, c: null, under: p.under, html: heapTag(p, p.under.length ? ` 🧹 ${p.under.length}` : '') } };
+  },
 });
 export default {
   ...base,
   title: 'Scopa', emblem: '🧹', about: 'Take cards from the table and sweep it clean.',
   how: ['Everyone has three cards, four lie on the table. On your turn play one card.', 'It takes a table card of the same value. If there is none, it takes cards that add up to it. If it can take nothing, it stays on the table.',
-    'Take every card on the table and you make a scopa: one point. Not with the very last card.', 'At the end of the round one point each for: most cards, most coins, the seven of coins (settebello) and the best primiera. A tie gives nobody the point.',
+    'Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.', 'At the end of the round one point each for: most cards, most coins, the seven of coins (settebello), the king of coins (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.',
     'Primiera: your best card in each suit, you need all four. 7 counts 21, 6 counts 18, ace 16, 5 counts 15, 4 counts 14, 3 counts 13, 2 counts 12, figures 10.', 'The first to reach the goal and lead alone wins.'],
   files: [...FILES, 'style.css'],
   note(x, id) {

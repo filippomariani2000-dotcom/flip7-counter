@@ -1,4 +1,4 @@
-// Scopa (and, with argument `ruba`, Rubamazzetto) on three phones: a round through the real buttons, undo, the round's end and the 3D table.
+// Scopa (and, with argument `ruba`, Rubamazzo) on three phones: a round through the real buttons, undo, the round's end and the 3D table.
 // Needs docs/ on port 8080 and brokers on 9001 and 9002. Two phones run with lang=check and list phrases without Italian.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -17,6 +17,7 @@ export async function run(game) {
   const state = p => p.evaluate(g => JSON.parse(localStorage[g + '.game']), game);
   const table = async p => (await state(p)).table;
   const a = await phone('check'); await a.goto(`http://localhost:8080/${game}/`); await a.fill('#me', NAMES[0]); await shot(a, 'home');
+  await a.evaluate(() => { const o = document.querySelector('#o-goal'); o.value = o.options[o.options.length - 1].value; }); // three rounds must not end the game
   await a.click('form[data-form=create] button.btn'); await a.locator('.qr svg').waitFor(); const link = a.url(), ps = [a];
   for (const [i, n] of NAMES.slice(1).entries()) { const p = await phone(['check', 'en'][i]); await p.goto(link); await p.fill('#me', n); await p.locator('#joinb:enabled').click(); await p.locator('#players').waitFor(); ps.push(p); }
   await tap(a, 'close'); ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#players li').count()))).every(n => n === 3)), 'three phones are seated'); await tap(a, 'begin');
@@ -34,7 +35,7 @@ export async function run(game) {
       await p.waitForTimeout(400); await p.evaluate(async i => { const wait = ms => new Promise(r => setTimeout(r, ms)), card = () => document.querySelector(`#actions [data-do=play][data-arg="${i}"]`); card().click(); await wait(400); card().click(); await wait(80); [...document.querySelectorAll('#actions [data-do=take]')].at(-1).click(); }, n.i); }
     ok(await until(async () => (await table(a)).rev !== t.rev, 6000) || false, `move ${++moves} arrives`);
   }
-  await same(); await shot(ps[0], 'start'); await shot(ps[ids.indexOf((await table(a)).st.order[0])], 'turn');
+  await same(); if (game === 'ruba') ok((await a.locator('.piles .own').count()) === 2, 'the piles of the others carry their names'); await shot(ps[0], 'start'); await shot(ps[ids.indexOf((await table(a)).st.order[0])], 'turn');
   { // undo by the player who moved
     const st = (await table(a)).st, p = ps[ids.indexOf(st.order[st.i])]; await move(); await p.waitForTimeout(400);
     await p.locator('[data-do=undo]').click(); ok(await until(async () => (await Promise.all(ps.map(table))).every(t => JSON.stringify(t.st) === JSON.stringify(st))), 'undo puts the card back on every phone'); await p.waitForTimeout(400);
@@ -43,7 +44,7 @@ export async function run(game) {
   while ((await table(a)).st.ph === 'play' && moves < 45) { await move(); const t = await table(a); if (t.st.ev?.got.length && shots < 1 && moves > 3) { shots++; await same(); await a.waitForTimeout(500); await shot(a, 'taken'); } if (t.st.ev?.k === 'steal' && !stolen) { stolen = true; await same(); await shot(ps[1], 'steal'); } }
   await same(); await a.waitForTimeout(600);
   ok((await table(a)).st.ph === 'over', 'the round ends');
-  ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#body table.sum').count()))).every(n => n > 0)), 'the summary is on every phone');
+  ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#body table.scores').count()))).every(n => n > 0)), 'the summary is on every phone');
   await shot(a, 'over'); await a.evaluate(() => scrollTo(0, 9999)); await shot(a, 'over-bottom'); await shot(ps[2], 'over-guest');
   await tap(a, 'menu'); await tap(a, 'record'); await a.waitForTimeout(200); ok((await a.locator('#rec li').count()) > 5, 'the record has lines'); await shot(a, 'record'); await tap(a, 'close');
   await a.waitForTimeout(400); await tap(a, 'begin'); await until(async () => (await table(a)).st.n === 2); await same();
@@ -53,6 +54,7 @@ export async function run(game) {
   await a.waitForTimeout(4000); const turnPhone = async () => ps[ids.indexOf((await table(a)).st.order[(await table(a)).st.i])];
   { // a tap on my own card at the 3D table plays it, or asks which way
     const p = await turnPhone(), rev = (await table(a)).rev; await shot(p, '3d-turn'); await shot(a, '3d-leader'); ok((await p.locator('.tag3').count()) === 2, 'the 3D table shows the others');
+    if (game === 'ruba') { const t = await table(a), own = t.st.order.filter(id => t.st.piles[id].length).length; ok((await p.locator('.heap3').count()) === own, 'every pile on the 3D table has its label'); }
     const top = await p.evaluate(() => document.querySelector('.dock')?.getBoundingClientRect().top ?? null); // null: the 3D table did not open
     let done = false; for (const dy of top === null ? [] : [70, 110, 40]) { await p.mouse.click(195, top - dy); if (done = await until(async () => (await table(a)).rev !== rev || await p.locator('#actions [data-do=take]').count(), 2000)) break; }
     ok(done, 'a tap on a 3D card plays it');

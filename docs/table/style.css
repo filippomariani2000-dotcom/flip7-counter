@@ -11,3 +11,29 @@
 .gap{opacity:.4}
 .sum{width:100%;border-collapse:collapse}.sum :is(th,td){padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}.sum :is(th,td):first-child{text-align:left}
 @media(prefers-reduced-motion:reduce){.deck button{transition:none}}
+/* Everybody's pile, with its owner's name. */
+.piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:0 0 8px}
+.own{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 5px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);font-size:14px;line-height:1.2}
+.own>div{display:grid;min-width:0}
+.own b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.own small{font-size:11px;white-space:nowrap}
+.pile{flex:none;display:inline-flex;margin:0 3px 3px 0}
+.pile.more .it{box-shadow:2px 2px 0 #fff,3px 3px 0 #9aa3ab,5px 5px 0 #fff,6px 6px 0 #9aa3ab}
+.piles .turn{border-color:var(--sun)}
+.it.none{display:inline-block;background:none;box-shadow:none;border:2px dashed currentColor;opacity:.3}
+.own.me{border-color:var(--felt)}.own.turn{border-color:var(--sun)}
+.pile{position:relative}.pile .it{position:relative}
+.pile .side{position:absolute;left:9px;line-height:0}.pile .side .it{transform:rotate(90deg);box-shadow:none;outline:1px solid #9aa3ab}
+.own.wide .pile{margin-right:15px}
+/* The points of a round, with the cards behind them. */
+.scores{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:14px}
+.scores thead th{padding:4px;font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.scores tbody th{padding:5px 6px 0;text-align:left;font-size:13px;font-weight:800;border-top:2px solid color-mix(in srgb,currentColor 18%,transparent);opacity:.8}
+.scores td{padding:1px 4px 6px;text-align:center;vertical-align:top;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.scores td+td{border-left:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.scores td>b,.scores td>span:first-child{display:block}
+.scores .all{font-size:19px;background:color-mix(in srgb,currentColor 7%,transparent)}
+.pt{color:var(--good,#1e8a50)}.dock .pt{color:#7fe0ae}
+.fan{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 0;padding-right:14px;line-height:0}.fan .it{margin-right:-14px}
+.own small{white-space:normal}
+.scores :is(thead,tbody) th{color:inherit}.scores thead th{text-align:center!important}

@@ -14,15 +14,17 @@ export default {
         "It takes one table card of the same value. If there is none, it takes cards that add up to its value.",
         "If your card can take something, you must take. If it can take nothing, it stays on the table.",
         "If there is more than one choice, you pick which one.",
-        "Take every card on the table and you make a scopa: 1 point. The very last card of the round never makes a scopa."
+        "Take every card on the table and you make a scopa: 1 point. The very last card of the round never makes a scopa.",
+        "Cards taken lie face down in a pile, one for each player or team. The card that made a scopa sticks out sideways, face up, so everybody can count them."
       ]],
       ["Scoring", [
         "At the end of the round, the cards left on the table go to whoever took last.",
         "1 point for the most cards and 1 point for the most coins.",
-        "1 point for the seven of coins (settebello) and 1 point for each scopa.",
+        "1 point for the seven of coins (settebello), 1 point for the king of coins (re bello) and 1 point for each scopa.",
         "1 point for the best primiera: your best card in each suit, added up. You need all four suits.",
         "Primiera values: 7 = 21, 6 = 18, ace = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, Jack, Knight and King = 10.",
-        "A tie for cards, coins or primiera gives nobody that point."
+        "A tie for cards, coins or primiera gives nobody that point.",
+        "When the round ends, a table shows every point of each player or team, with the cards behind it."
       ]],
       ["End of the game", [
         "After a round, the game ends if the top score has reached the goal and one player or team is alone there.",
@@ -30,7 +32,8 @@ export default {
       ]],
       ["Options", [
         "Points to win: 11 points, 16 points or 21 points.",
-        "Teams: Two teams or Everyone alone. Two teams needs an even number of players, at least 4. Partners sit alternately and share the cards they take."
+        "Teams: Two teams or Everyone alone. Two teams needs an even number of players, at least 4. Partners sit alternately and share the cards they take.",
+        "Re bello (king of coins): 1 point, or No points. It is a house rule, not part of the classic game."
       ]]
     ],
     doubts: [
@@ -64,15 +67,17 @@ export default {
         "Prende una carta in tavola dello stesso valore. Se non c'è, prende le carte che sommate fanno il suo valore.",
         "Se la tua carta può prendere, devi prendere. Se non può prendere nulla, resta in tavola.",
         "Se c'è più di una scelta, decidi tu.",
-        "Se prendi tutte le carte in tavola fai scopa: 1 punto. Con l'ultima carta della mano la scopa non vale."
+        "Se prendi tutte le carte in tavola fai scopa: 1 punto. Con l'ultima carta della mano la scopa non vale.",
+        "Le carte prese stanno coperte in un mazzetto, uno per giocatore o squadra. La carta che ha fatto scopa resta di traverso, scoperta, così tutti possono contarle."
       ]],
       ["Punti", [
         "A fine mano le carte rimaste in tavola vanno a chi ha preso per ultimo.",
         "1 punto a chi ha più carte e 1 punto a chi ha più denari.",
-        "1 punto per il sette di denari (settebello) e 1 punto per ogni scopa.",
+        "1 punto per il sette di denari (settebello), 1 punto per il re di denari (re bello) e 1 punto per ogni scopa.",
         "1 punto per la primiera migliore: la somma della tua carta migliore di ogni seme. Servono tutti e quattro i semi.",
         "Valori della primiera: 7 = 21, 6 = 18, asso = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, Fante, Cavallo e Re = 10.",
-        "In caso di parità su carte, denari o primiera, quel punto non va a nessuno."
+        "In caso di parità su carte, denari o primiera, quel punto non va a nessuno.",
+        "A fine mano una tabella mostra ogni punto di ciascun giocatore o squadra, con le carte che lo danno."
       ]],
       ["Fine della partita", [
         "A fine mano la partita finisce se il punteggio più alto ha raggiunto il traguardo e c'è un solo giocatore o una sola squadra in testa.",
@@ -80,7 +85,8 @@ export default {
       ]],
       ["Opzioni", [
         "Punti per vincere: 11 punti, 16 punti o 21 punti.",
-        "Squadre: Due squadre o Tutti contro tutti. Le due squadre richiedono un numero pari di giocatori, almeno 4. I compagni siedono alternati e uniscono le prese."
+        "Squadre: Due squadre o Tutti contro tutti. Le due squadre richiedono un numero pari di giocatori, almeno 4. I compagni siedono alternati e uniscono le prese.",
+        "Re bello (re di denari): 1 punto, o Nessun punto. È una regola di casa, non fa parte del gioco classico."
       ]]
     ],
     doubts: [

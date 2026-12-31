@@ -19,7 +19,8 @@ export default {
         "Ace = 11 points, three = 10, King = 4, Knight = 3, Jack = 2. All other cards = 0. One pack holds 120 points.",
         "The player or team with the most card points wins the round and scores 1 (each partner scores 1).",
         "If the top is tied, nobody scores.",
-        "The first to reach the number in Rounds to win wins the game."
+        "The first to reach the number in Rounds to win wins the game.",
+        "When the round ends, a table shows the cards each side took and what they are worth."
       ]],
       ["Five players, secret partner", [
         "Each player gets 8 cards. No card is turned up and nobody draws.",
@@ -70,7 +71,8 @@ export default {
         "Asso = 11 punti, tre = 10, Re = 4, Cavallo = 3, Fante = 2. Le altre = 0. In un mazzo ci sono 120 punti.",
         "Il giocatore o la squadra con più punti vince la mano e segna 1 (1 per ogni compagno).",
         "Se il primo posto è pari, non segna nessuno.",
-        "Vince la partita chi arriva per primo al numero in Partite da vincere."
+        "Vince la partita chi arriva per primo al numero in Partite da vincere.",
+        "A fine mano una tabella mostra le carte prese da ogni parte e quanto valgono."
       ]],
       ["In cinque a chiamata", [
         "Ognuno riceve 8 carte. Non si gira nessuna carta e non si pesca.",
