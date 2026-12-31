@@ -126,5 +126,5 @@ test('a game with 40 players, and 60 (as many as the shell seats)', () => {
   const s = table(60); assert.ok(G.start(s)); for (let i = 0; i < 200; i++) G.auto(s); const len = JSON.stringify(s.table).length; assert.ok(len < 45000, `${len}`);
 });
 test('ten steps of undo stay small with a usual table', () => {
-  for (const n of [2, 4, 5, 6]) { const s = table(n); G.start(s); for (let i = 0; i < 14; i++) G.auto(s); assert.ok(JSON.stringify(s.table.past).length <= 24000); assert.equal(s.table.past.length, 10, `${n}`); }
+  for (const n of [2, 4, 5, 6]) { const s = table(n); G.start(s); for (let i = 0; i < 14; i++) if (!G.auto(s)) { assert.ok(G.start(s)); i = -1; } assert.ok(JSON.stringify(s.table.past).length <= 24000); assert.equal(s.table.past.length, 10, `${n}`); } // five players may all pass: deal again
 });
