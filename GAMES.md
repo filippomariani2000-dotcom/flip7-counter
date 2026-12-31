@@ -20,7 +20,7 @@ Chips, poker and the Flip 7 counter have their own `app.js` instead of the shell
 ## Shared code
 
 `docs/shared/` (list of games, languages, player counts, moving a table, updates, sync, suits, cards, sounds), `docs/party/` (the shell:
-rooms, joining, leader, menu, undo), `docs/table/` (hands, piles, teams), `docs/room3d/` and `docs/tally/`. A game may use these, never
+rooms, joining, leader, menu, undo), `docs/table/` (hands, piles, teams; for board games two sides in `duel.js`, the board in `board.js` and `board3d.js`), `docs/room3d/` and `docs/tally/`. A game may use these, never
 the folder of another game: what two games need goes in shared code. Change shared code only when more than one game needs it,
 because then every open table is offered the update.
 

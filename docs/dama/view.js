@@ -155,7 +155,7 @@ export default {
   },
   three: {
     people: true,
-    room: () => ({ game: 'dama', ratio: 1.4, paint: () => document.createElement('canvas'), signs, prop: board3d({ light: '#f1e0bb', dark: '#a9774b', pieces: ['#f7eed6', '#6e1327'] }) }),
+    room: () => ({ game: 'dama', ratio: 1.4, paint: () => document.createElement('canvas'), signs, prop: board3d({ light: '#f1e0bb', dark: '#6b4226', pieces: ['#f7eed6', '#6e1327'] }) }),
     state(x) {
       const st = x.st, L = st.ph === 'play' ? rulesNow(x) : { moves: [] }, m = marks(x, L);
       const top = set => ['sel', 'to', 'may', 'last'].find(k => set.has(k));

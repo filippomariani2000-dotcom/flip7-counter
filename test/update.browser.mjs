@@ -57,5 +57,5 @@ ok(await offered(d) === 0 && await offered(c) === 0 && d.loads === loads[1] && k
 console.log('--- moving the table, and no connection');
 await tap(a, 'menu'); await tap(a, 'newgame'); await tap(a, 'hop', 'ruba'); ok(await until(async () => (await z.textContent('dialog')).includes('Rubamazzo')), 'the table can still move to another game');
 await k.context().setOffline(true); await k.goto(AT); ok(await until(async () => (await k.locator('.tile, .choose, .hero').count()) > 0), 'the counter opens offline');
-const n = await k.evaluate(async () => (await Promise.all((await import('/shared/games.js')).IDS.map(id => caches.match(`/${id}/about.js`)))).filter(Boolean).length); ok(n === 17, `the start screen has all its games offline (${n})`);
+const n = await k.evaluate(async () => (await Promise.all((await import('/shared/games.js')).IDS.map(id => caches.match(`/${id}/about.js`)))).filter(Boolean).length); const all_ = await k.evaluate(async () => (await import('/shared/games.js')).IDS.length); ok(n === all_, `the start screen has all its games offline (${n})`);
 ok(!errs.length, 'no errors on any page ' + errs.join(' | ')); await b.close(); server.close(); process.exit();

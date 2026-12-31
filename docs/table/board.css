@@ -23,3 +23,4 @@
 .dock .bd{display:none}
 @media(prefers-reduced-motion:no-preference){.bd .pop{animation:pop .3s}}
 @keyframes pop{from{transform:scale(.4)}}
+.dock .pcs{box-shadow:0 0 0 1.5px rgb(255 255 255/.75)}
