@@ -29,6 +29,7 @@ export default {
     doubts: [
       [`Do I have to keep it open?`, `No. Close it and open it again whenever you like, your drinks are still there.`],
       [`How many people can join?`, `Up to 100, at any time during the evening.`],
+      [`Does a glass of water really count?`, `Yes, as one drink. In the alcohol ranking it counts zero.`],
       [`Are the units exact?`, `No. They come from typical sizes and strengths, and bars pour differently.`],
       [`Can I use it to know whether I can drive?`, `No. It says nothing about that. If you had alcohol, do not drive.`],
       [`Somebody went home. Do they lose their place?`, `No, their drinks stay in the ranking.`],
@@ -64,6 +65,7 @@ export default {
     doubts: [
       [`Devo tenerlo aperto?`, `No. Chiudilo e riaprilo quando vuoi, i tuoi drink sono ancora lì.`],
       [`In quanti si può partecipare?`, `Fino a 100, entrando in qualsiasi momento della serata.`],
+      [`Un bicchiere d'acqua vale davvero?`, `Sì, vale un drink. Nella classifica dell'alcol vale zero.`],
       [`Le unità sono precise?`, `No. Si basano su quantità e gradazioni tipiche, e ogni bar versa a modo suo.`],
       [`Posso usarlo per sapere se posso guidare?`, `No. Non dice niente su questo. Se hai bevuto alcolici, non guidare.`],
       [`Qualcuno è andato a casa. Perde il posto?`, `No, i suoi drink restano in classifica.`],
