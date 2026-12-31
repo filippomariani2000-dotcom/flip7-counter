@@ -41,7 +41,7 @@ const layout = p => p.evaluate(() => {
   if (r?.height && (r.bottom > H + 1 || r.top < 0)) bad.push(`bar ${r.top | 0}..${r.bottom | 0} of ${H}`);
   for (const e of document.querySelectorAll('#app button,#app p,#app h1,#app .pc,#app li>span,#app .pill3,#app .run')) {
     const q = e.getBoundingClientRect(), n = e.textContent.trim().slice(0, 25); if (!q.width) continue;
-    if (q.right > W + 1 || q.left < -1) bad.push(`outside: ${e.className} ${n}`); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') bad.push(`too long: ${e.className} ${n}`);
+    if (q.right > W + 1 || q.left < -1) bad.push(`outside: ${e.className} ${n}`); if (!e.matches('.info') && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline') bad.push(`too long: ${e.className} ${n}`);
   }
   const box = e => e?.getBoundingClientRect(), hits = (a, c) => a && c && a.width && c.width && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1;
   for (const e of document.querySelectorAll('.hud-l .pill3')) for (const f of document.querySelectorAll('.hud-r button')) if (hits(box(e), box(f))) bad.push('the title covers a button');

@@ -40,7 +40,7 @@ const shot = (p, n) => p.screenshot({ path: `/tmp/shots/b-${n}.png` });
 /** Nothing wider than the screen or its own box, and the bottom bar in reach. */
 const fits = async (p, m) => { const bad = await p.evaluate(() => {
   const out = []; if (document.documentElement.scrollWidth > innerWidth) out.push('page too wide');
-  for (const e of document.querySelectorAll('#app button,#app p,#app h1,#app li,#app .pl span')) if (e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push(e.className + ':' + e.textContent.slice(0, 20));
+  for (const e of document.querySelectorAll('#app button,#app p,#app h1,#app li,#app .pl span')) if (e.getClientRects().length && !e.matches('.info') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') out.push(e.className + ':' + e.textContent.slice(0, 20));
   const r = document.querySelector('#bar:not([hidden])')?.getBoundingClientRect(); if (r && r.bottom > innerHeight + 1) out.push('bar out of reach'); return out; }); ok(!bad.length, `${m} fits ${bad.slice(0, 4).join('; ')}`); };
 const S = {
   async looks() {

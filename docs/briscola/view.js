@@ -1,5 +1,6 @@
 // The screens of briscola, inside the shell of the party games.
 import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores, fan } from '../table/view.js';
+import { cardName } from '../chips/sette.js';
 import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
 const SUITS = ['[cups]', '[coins]', '[swords]', '[clubs]'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
@@ -20,9 +21,8 @@ const mate = x => open(x.s, x.st.mate);
 /** What the last or current trick looks like: the finished one stays until somebody plays again. */
 const table = st => (st.trick.length ? st.trick : st.last?.t || []);
 const done = st => !st.trick.length && st.last;
-const named = c => `${RANKS[ORDER.indexOf(c % 10)]} ${SUITS[Math.floor(c / 10)]}`;
 // Names stay apart from the words around them, so each can be put into Italian by itself.
-const caller = x => `<b>${x.who(x.st.caller)}</b> called <b>${named(x.st.called)}</b>`;
+const caller = x => `<b>${x.who(x.st.caller)}</b> called <b>${cardName(x.st.called)}</b>`;
 const bidText = st => (st.bid.pos < 0 ? 'Nobody has called yet' : st.bid.need > 61 ? `${st.bid.need} points needed` : `Called: ${RANKS[st.bid.pos]}`);
 function prompt(x) {
   const st = x.st, id = turn(x.s);
