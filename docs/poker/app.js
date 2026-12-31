@@ -1,6 +1,7 @@
 import * as G from './game.js';
 import * as C from './cards.js';
 import * as H from '../hop.js';
+import * as T from '../tally/tally.js';
 import { joinRoom } from '../chips/net.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -55,13 +56,14 @@ function onDoc(raw) {
 }
 // Things this phone does by itself after any change: hand over the lead, open its cards, turn them over.
 async function after() {
+  if (s?.table) for (const d of G.archive(s)) net?.publish(d);
   if (!seated()) return;
   const h = s.table.hand, box = h?.hole?.[s.me], tag = box ? s.code + box : '';
   if (s.table.rules.cards && !key) { key = await C.newKey(); save('key', key); }
   if (key && s.players[s.me].pub !== key.pub && seated()) { const d = G.setKey(s, key.pub, DEV); keep(); net?.publish(d); }
   if (tag && hole?.tag !== tag && key) {
     const cards = await C.unlock(key.priv, box);
-    hole = { tag, cards }; draw();
+    hole = { tag, cards }; if (cards) { (s.mine ||= {})[`hand.${s.table.g}.${s.table.n}`] = cards; keep(); } draw();
   }
   const now = s?.table?.hand;
   if (now?.show && now.board && hole?.cards && hole.tag === s.code + now.hole[s.me] && G.contenders(now).includes(s.me) && !G.shown(s, s.me)) {
@@ -78,7 +80,7 @@ async function connect(code, state) {
   setTimeout(() => { slow = true; draw(); }, 9000);
   try {
     const game = s, n = await joinRoom('POKER-' + code, {
-      docs: () => (game.table ? [game.table, ...Object.values(game.players)] : []),
+      docs: () => (game.table ? [game.table, ...Object.values(game.players), ...Object.values(game.hands || {}).filter(h => h.g === game.table.g)] : []),
       onDoc: d => { if (game === s) onDoc(d); },
       onBeat: o => { if (game === s) { seen.set(String(o?.id), Date.now()); offerUpdate(o); } },
       onStatus: k => { if (game === s) { if (!links && k) setTimeout(beat, 1500); links = k; draw(); } },
@@ -92,11 +94,11 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 3, here = location.pathname;
+const VERSION = 4, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js'];
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -225,8 +227,8 @@ function play() {
   const last = !h && t.past[0];
   put($('#last'), last ? `<div class="last"><b>Hand ${last.n}</b>${Object.entries(last.won).filter(([, v]) => v).map(([id, v]) => {
     const cards = last.hands[id];
-    return `<p>${esc(who(id))} won ${chip(v)}${cards && last.board ? ` with ${C.handName(C.score([...last.board, ...cards])).toLowerCase()}` : ''}</p>`;
-  }).join('')}${last.seen ? `<div class="cards">${last.board.map(c => face(c, 'sm')).join('')}</div>${Object.entries(last.hands).map(([id, cs]) => `<p>${esc(who(id))} ${cs.map(c => face(c, 'sm')).join(' ')}</p>`).join('')}` : ''}</div>` : '');
+    return `<p>${esc(who(id))} won ${chip(v)}${cards && last.board?.length === 5 ? ` with ${C.handName(C.score([...last.board, ...cards])).toLowerCase()}` : ''}</p>`;
+  }).join('')}${last.board?.length ? `<div class="cards">${last.board.map(c => face(c, 'sm')).join('')}</div>${Object.entries(last.hands).map(([id, cs]) => `<p>${esc(who(id))} ${cs.map(c => face(c, 'sm')).join(' ')}</p>`).join('')}` : ''}</div>` : '');
   const canBuy = G.canRebuy(s);
   put($('#tail'), `${!h && boss ? (G.canDeal(s) ? btn('deal', `Deal hand ${t.n + 1}`) : `<p class="note">You need two players with chips to deal.</p>`) : ''}${!h && !boss ? `<p class="note">${esc(who(lead))} is the leader and deals the next hand.</p>` : ''}${canBuy ? btn('askbuy', `Buy in ${t.rules.start} more (${euro(t.rules.start * t.rules.chip)})`, 'sun') : ''}${ps.length < 2 ? btn('invite', 'Show QR code', 'soft') : ''}`);
   const turn = h?.turn, my = turn === s.me;
@@ -271,7 +273,7 @@ function showdown(h, boss) {
 }
 function finalScore() {
   show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div>
-    <div class="wrap"><div id="how"></div><div id="table"></div><div id="pay"></div><div class="actions" id="again"></div></div>`);
+    <div class="wrap"><div id="how"></div><div id="table"></div><div id="pay"></div><div id="tally" class="stack tallybox"></div><div class="actions" id="again"></div></div>`);
   const rows = G.results(s), best = rows.filter(r => r.money === rows[0]?.money), list = G.settle(s), l = G.leader(s);
   const split = s.table.split, pool = rows.reduce((n, r) => n + r.bought * s.table.rules.chip, 0);
   const places = split ? split.map((p, i) => `${i + 1}. ${p}%`).join(', ') : '';
@@ -279,6 +281,7 @@ function finalScore() {
   put($('#won'), rows.length ? `${best.map(r => esc(r.name)).join(' and ')} ${best.length > 1 ? 'finish' : 'finishes'} on top` : '');
   put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Chips</th><th>Bought</th><th>Money</th></tr></thead><tbody>${rows.map((r, i) =>
     `<tr class="${r.money === rows[0].money ? 'win' : ''}"><td>${1 + rows.findIndex(o => o.money === r.money)}</td><td>${esc(r.name)}${r.left ? ' (left)' : ''}</td><td>${r.chips}</td><td>${r.bought}</td><td>${gain(r.money)}</td></tr>`).join('')}</tbody></table>`);
+  put($('#tally'), tallyPart());
   put($('#pay'), `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}${list.length ? whatsapp('Poker: who pays whom', list.map(p => `${who(p.from)} pays ${who(p.to)} ${euro(p.cents)}`)) : ''}`);
   put($('#again'), l === s.me ? btn('askagain', 'New game, same players') : `<p class="note">${esc(who(l))} can start a new game.</p>`);
 }
@@ -304,8 +307,32 @@ function seatsSheet() {
     put($('#seats'), G.seats(s).map(p => `<div class="seat"><span>${esc(p.name)}</span><button data-do="up" data-arg="${p.id}" aria-label="Move ${esc(p.name)} up">↑</button><button data-do="down" data-arg="${p.id}" aria-label="Move ${esc(p.name)} down">↓</button></div>`).join(''));
   });
 }
+const STREET = i => ['Before the flop', 'Flop', 'Turn', 'River'][i];
+const deed = ([id, k, n]) => `<b>${esc(who(id))}</b> ${{ s: `small blind ${n}`, b: `big blind ${n}`, k: 'checks', c: `calls ${n}`, r: `bets ${n}`, f: 'folds' }[k]}`;
+const small = cs => cs.map(c => face(c, 'sm')).join('');
+const story = (log, board) => [0, 1, 2, 3].map(i => {
+  const l = log.filter(e => e[3] === i); if (!l.length) return '';
+  const cards = board ? board.slice(i === 1 ? 0 : i + 1, [0, 3, 4, 5][i]) : [];
+  return `<h3>${STREET(i)}</h3>${i && cards.length ? `<div class="cards">${small(cards)}</div>` : ''}<ul class="moves small">${l.map(e => `<li><span>${deed(e)}</span></li>`).join('')}</ul>`;
+}).join('');
+const clock_ = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 function historySheet() {
-  sheet('Hand history', s.table.past.length ? `<ul class="moves">${s.table.past.map(p => `<li><time>${p.n}</time><span>${Object.entries(p.won).filter(([, v]) => v).map(([id, v]) => `${esc(who(id))} won ${v}`).join(', ')}</span></li>`).join('')}</ul>` : '<p class="note">No hands played yet.</p>');
+  sheet('Record', `<p class="note">Tap a hand to see everything that happened.</p><div id="rec"></div>`, () => {
+    const cents = s.table.rules.chip, h = s.table.hand;
+    const all = [...G.record(s).map(p => ({ t: p.t, html: `<button data-do="hand" data-arg="${p.id}"><time>${clock_(p.t)}</time><span><b>Hand ${p.n}</b><small>${Object.entries(p.won).filter(([, v]) => v).map(([id, v]) => `${esc(who(id))} won ${v} (${euro(v * cents)})`).join(', ')}</small></span>${p.board?.length ? `<i>${small(p.board)}</i>` : ''}</button>` })),
+      ...G.buyIns(s).map(b => ({ t: b.t, html: `<div><time>${clock_(b.t)}</time><span>${esc(who(b.id))} bought ${chip(b.n)} (${euro(b.n * cents)})</span></div>` }))].sort((a, b) => b.t - a.t);
+    put($('#rec'), `${h ? btn('hand', `Hand ${s.table.n}, so far`, 'soft', 'now') : ''}<ul class="rec">${all.map(e => `<li>${e.html}</li>`).join('')}</ul>${all.length ? '' : '<p class="note">No hands played yet.</p>'}`);
+  });
+}
+function handSheet(id) {
+  const h = s.table.hand;
+  if (id === 'now') return h && sheet(`Hand ${s.table.n}, so far`, `<div id="now" class="tale"></div>${btn('history', 'Back to the record', 'soft')}`, () => { const x = s.table.hand; if (x) put($('#now'), story(x.log || [], x.board && x.board.slice(0, G.faceUp(x)))); });
+  const p = s.hands[id], cents = s.table.rules.chip; if (!p) return;
+  const mine = s.mine?.[id], ids = Object.keys(p.put).sort((a, b) => (p.won[b] || 0) - p.put[b] - (p.won[a] || 0) + p.put[a]);
+  sheet(`Hand ${p.n}`, `<div class="tale">${p.board?.length ? `<div class="cards">${small(p.board)}</div>` : ''}<ul class="moves">${ids.map(x => {
+    const net_ = (p.won[x] || 0) - p.put[x], cs = p.hands[x] || (x === s.me && mine);
+    return `<li><span><b>${esc(who(x))}</b>${p.hands[x] && p.board?.length === 5 ? `<small>${C.handName(C.score([...p.board, ...p.hands[x]]))}</small>` : cs ? '<small>Only you see these cards</small>' : ''}</span>${cs ? `<i>${small(cs)}</i>` : ''}<b class="net">${net_ > 0 ? '+' : net_ < 0 ? '−' : ''}${Math.abs(net_)}<small>${gain(net_ * cents)}</small></b></li>`;
+  }).join('')}</ul>${story(p.log, p.board)}</div>${btn('history', 'Back to the record', 'soft')}`);
 }
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
@@ -331,6 +358,27 @@ function splitSheet() {
 }
 function leaderSheet() {
   sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
+}
+
+/* ---------- running tally ---------- */
+const tally = T.watcher();
+const tallyLink = () => s.table?.tally || null, tallyEntry = () => (s.table?.ended ? T.gameNote(`poker.${s.code}.${s.table.g}`, s.table.rev, s.table.past[0]?.t || 1, 'poker', G.results(s)) : null);
+setInterval(() => {
+  if (!s?.code || !ownPhone() || !links) return;
+  const known = tallyLink() ? null : tally.remembered(s.code);
+  if (known && G.isLeader(s)) { const l = known, d = G.setTally(s, l); if (d) push(d); }
+  tally.tick(s.code, tallyLink(), tallyEntry());
+}, 900);
+const tallyPart = () => {
+  const l = tallyLink();
+  return `${l ? `<p class="where">Saved in the tally ${esc(l.name)}</p>${btn('opentally', 'See the running tally', 'soft')}` : ''}${G.isLeader(s) ? btn('addtally', l ? 'Use another tally' : 'Add to a running tally', 'soft') : l ? '' : '<p class="note">The leader can add this game to a running tally.</p>'}`;
+};
+const tallySheet = () => sheet('Running tally', `<p class="note">It adds up who owes whom over many games. Every game of this table goes in, now and later.</p>${T.list().map(v => btn('usetally', esc(v.name), 'soft', v.id)).join('')}<form class="stack" data-form="newtally"><label for="tname">New tally</label><input id="tname" maxlength="24" autocomplete="off" placeholder="Friends" enterkeyhint="go" required><button class="btn">Create</button></form>`);
+async function useTally(l) {
+  const before = tallyLink(), e = tallyEntry(); closeSheet();
+  if (!l || before?.id === l.id) return;
+  if (before && e) await tally.add(T.note('skip', { ref: e.id })); // it moves, so it must not count twice
+  const d = G.setTally(s, l); if (push(d)) toast(`Added to ${l.name}`);
 }
 
 /* ---------- moving the table to another game ---------- */
@@ -373,13 +421,15 @@ async function dealHand() {
   push(G.deal(s, { board: deck.slice(2 * ids.length, 2 * ids.length + 5), hole: holes }));
 }
 const act = {
+  addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
+  opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet, seen: clearWarnings, byplace: splitSheet, newleader: leaderSheet,
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
-  nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet, hand: handSheet,
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
@@ -421,6 +471,7 @@ document.addEventListener('input', e => { if (e.target.id === 'amount' || e.targ
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.dataset.form, name = G.cleanName(e.target.querySelector('#me')?.value);
   if (f === 'code') { const c = codeOf($('#code').value); return c ? connect(c) : toast('A code has 6 letters or numbers'); }
+  if (f === 'newtally') return useTally(T.cleanLink(T.create($('#tname').value)));
   if (!name) return toast('Type your name first');
   save('name', name); document.activeElement?.blur();
   if (f === 'create') {

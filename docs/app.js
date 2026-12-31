@@ -149,7 +149,8 @@ function choose() {
   app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1>
     <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
     <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Trade chips with up to 20 phones</a>
-    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a></div></div>`;
+    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a>
+    <a class="btn alt" href="tally/index.html">Running tally</a></div></div>`;
 }
 
 function home() {
@@ -382,7 +383,7 @@ function history() {
 function roundsTable() {
   const ps = G.seats(game), rs = Array.from({ length: game.room.round }, (_, i) => i + 1);
   return `<table><thead><tr><th></th>${ps.map(p => `<th scope="col">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>${rs.map(r =>
-    `<tr><th scope="row">${r}</th>${ps.map(p => { const e = G.entryOf(game, p, r); return `<td><button data-do="fix" data-arg="${p.id} ${r}" aria-label="${esc(p.name)}, round ${r}">${!e && !G.points(game, p, r) ? '–' : e?.s === 'bust' && !G.points(game, p, r) ? 'Bust' : plain(G.points(game, p, r))}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
+    `<tr><th scope="row">${r}</th>${ps.map(p => { const e = G.entryOf(game, p, r); return `<td><button data-do="fix" data-arg="${p.id} ${r}" aria-label="${esc(p.name)}, round ${r}">${!e && !G.points(game, p, r) ? '–' : e?.s === 'bust' && !G.points(game, p, r) ? 'Bust' : plain(G.points(game, p, r))}${e && e.o == null && (e.c.length || e.m.length) ? `<small>${[...e.c, ...e.m.map(modName)].join(' ')}</small>` : ''}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><th></th>${ps.map(p => `<td style="--c:${colorOf(p)}">${plain(G.total(game, p))}</td>`).join('')}</tr></tfoot></table>`;
 }
 function results() {

@@ -1,0 +1,12 @@
+:root{--felt:#3a4650;--deep:#27313a}
+em.plus{color:#0b6b45}
+.bal li{display:flex;align-items:center;gap:10px;min-height:52px}
+.bal span{flex:1;font-weight:800;overflow-wrap:anywhere}
+.bal em{font-size:19px;font-weight:900}
+.moves li{align-items:center}
+.moves li>button{min-height:44px;padding:4px 14px;border:0;border-radius:10px;background:var(--soft);font-weight:800;font-size:15px}
+.moves small{display:block;color:#4a6272;font-weight:700;font-size:13px}
+.moves li.off span{text-decoration:line-through;opacity:.55}
+.moves li.off small{display:inline-block;text-decoration:none}
+.felt h1{margin-top:8px}
+select{min-height:54px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;padding:0 10px;width:100%}

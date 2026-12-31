@@ -1,5 +1,6 @@
 import * as G from './game.js';
 import * as H from '../hop.js';
+import * as T from '../tally/tally.js';
 import { joinRoom } from './net.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -72,10 +73,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 7, here = location.pathname;
+const VERSION = 8, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js'];
+const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../tally/tally.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -232,11 +233,12 @@ function play() {
 }
 function results() {
   show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div>
-    <div class="wrap"><div id="table"></div><div id="pay"></div><div class="actions"></div></div>`);
+    <div class="wrap"><div id="table"></div><div id="pay"></div><div id="tally" class="stack tallybox"></div><div class="actions"></div></div>`);
   const l = G.leader(s);
   put($('.actions'), l === s.me ? btn('askagain', 'New game, same players') : l ? `<p class="note">${esc(s.players[l].name)} is the leader and can start a new game.</p>` : '');
   const t = G.table(s), w = t.filter(r => r.rank === 1);
   put($('#won'), `${w.map(r => esc(r.name)).join(' and ')} ${w.length > 1 ? 'win' : 'wins'} with ${chip(w[0].chips)}`);
+  put($('#tally'), tallyPart());
   put($('#pay'), payments());
   put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Chips</th><th>Bought</th><th>Money</th></tr></thead><tbody>${t.map(r =>
     `<tr class="${r.rank === 1 ? 'win' : ''}"><td>${r.rank}</td><td>${esc(r.name)}${r.id === s.me ? ' (you)' : ''}${r.left ? ' (left)' : ''}</td><td>${r.chips}</td><td>${r.bought}</td><td>${net_(G.money(s, r.id))}</td></tr>`).join('')}</tbody></table>`);
@@ -251,10 +253,10 @@ const payments = () => {
 const who = id => s.players[id]?.name || 'Someone';
 function historySheet() {
   const at = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  sheet('Chip history', `<p><b id="htotal"></b></p><div id="hlist"></div>`, () => {
+  sheet('Record', `<p><b id="htotal"></b></p><div id="hlist"></div>`, () => {
     const all = G.history(s);
     put($('#htotal'), `${G.total(s)} chips in the game`);
-    put($('#hlist'), all.length ? `<ul class="moves">${all.map(m => `<li><time>${at(m.t)}</time><span>${esc(who(m.from))} ${m.to ? `→ ${esc(who(m.to))}` : 'bought'}</span><b>${m.n}</b></li>`).join('')}</ul>` : '<p class="note">No chips have moved yet.</p>');
+    put($('#hlist'), all.length ? `<ul class="moves">${all.map(m => `<li><time>${at(m.t)}</time><span>${esc(who(m.from))} ${m.to ? `→ ${esc(who(m.to))}` : 'bought'}</span><b>${m.n}</b><small>${euro(m.n * G.rules(s).chip)}</small></li>`).join('')}</ul>` : '<p class="note">No chips have moved yet.</p>');
   });
 }
 function giveSheet(id) {
@@ -302,6 +304,27 @@ async function invite() {
 }
 const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
 
+/* ---------- running tally ---------- */
+const tally = T.watcher();
+const tallyLink = () => G.tallyOf(s) || null, tallyEntry = () => (s.room?.end ? T.gameNote(`chips.${s.code}.${s.room.g}`, 1 + Object.values(s.players).reduce((a, p) => a + p.rev, 0), G.history(s)[0]?.t || 1, 'chips', G.table(s).map(r => ({ id: r.id, name: r.name, money: G.money(s, r.id) }))) : null);
+setInterval(() => {
+  if (!s?.code || !ownPhone() || !links) return;
+  const known = tallyLink() ? null : tally.remembered(s.code);
+  if (known && G.isLeader(s)) { const l = known, d = G.setTally(s, l, DEV); if (d) push(d); }
+  tally.tick(s.code, tallyLink(), tallyEntry());
+}, 900);
+const tallyPart = () => {
+  const l = tallyLink();
+  return `${l ? `<p class="where">Saved in the tally ${esc(l.name)}</p>${btn('opentally', 'See the running tally', 'soft')}` : ''}${G.isLeader(s) ? btn('addtally', l ? 'Use another tally' : 'Add to a running tally', 'soft') : l ? '' : '<p class="note">The leader can add this game to a running tally.</p>'}`;
+};
+const tallySheet = () => sheet('Running tally', `<p class="note">It adds up who owes whom over many games. Every game of this table goes in, now and later.</p>${T.list().map(v => btn('usetally', esc(v.name), 'soft', v.id)).join('')}<form class="stack" data-form="newtally"><label for="tname">New tally</label><input id="tname" maxlength="24" autocomplete="off" placeholder="Friends" enterkeyhint="go" required><button class="btn">Create</button></form>`);
+async function useTally(l) {
+  const before = tallyLink(), e = tallyEntry(); closeSheet();
+  if (!l || before?.id === l.id) return;
+  if (before && e) await tally.add(T.note('skip', { ref: e.id })); // it moves, so it must not count twice
+  const d = G.setTally(s, l, DEV); if (push(d)) toast(`Added to ${l.name}`);
+}
+
 /* ---------- moving the table to another game ---------- */
 const seated = () => ownPhone() && !!s.room && !s.players[s.me].left;
 const HERE = 'chips', arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
@@ -335,6 +358,8 @@ function hop(to) {
 /* ---------- taps ---------- */
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 const act = {
+  addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
+  opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet,
@@ -344,10 +369,10 @@ const act = {
   home: leaveGame,
   invite,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
-  askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.CHIP_CENTS)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
+  askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
   buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) warn(`You bought in ${chip(+n)}`); },
   give: giveSheet,
   want: askSheet,
@@ -389,6 +414,7 @@ document.addEventListener('input', e => { if (e.target.id === 'amount') sheetLiv
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target.dataset.form, name = G.cleanName(e.target.querySelector('#me')?.value);
   if (f === 'code') { const c = codeOf($('#code').value); return c ? connect(c) : toast('A code has 6 letters or numbers'); }
+  if (f === 'newtally') return useTally(T.cleanLink(T.create($('#tname').value)));
   if (!name) return toast('Type your name first');
   save('name', name); document.activeElement?.blur();
   if (f === 'create') {

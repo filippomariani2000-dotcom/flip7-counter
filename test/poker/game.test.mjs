@@ -106,3 +106,10 @@ test('blinds double after the set minutes, never past the buy-in, and a new game
  assert(G.deal(s,undefined,1000+9*60000));assert.equal(s.table.rules.bb,2);s.table.hand=null;
  assert(G.deal(s,undefined,1000+10*60000));assert.deepEqual([s.table.rules.sb,s.table.rules.bb],[2,4]);assert(G.clean(s.table));s.table.hand=null;
  G.end(s);G.again(s);assert.deepEqual([s.table.rules.sb,s.table.rules.bb],[1,2]);});
+test('the record keeps every hand on every phone, never the cards nobody saw',()=>{const ph=world(3,{cards:1,start:1000});
+ const box=Object.fromEntries([0,1,2].map(i=>[id(i),'x']));
+ for(let n=1;n<=12;n++){assert(G.deal(ph[0],{board:[1,5,9,13,17],hole:box}));const L=ph[0].table.hand;for(let k=0;k<2;k++)assert(G.act(ph[0],'fold'));assert.equal(ph[0].table.hand,null);G.archive(ph[0]);if(n===12)mix(ph);}
+ assert.equal(G.record(ph[0]).length,12);assert.equal(ph[0].table.past.length,5);
+ for(const h of Object.values(ph[0].hands)){assert.deepEqual(G.clean(JSON.parse(JSON.stringify(h))),h);assert.equal(h.board.length,0);assert.equal(h.log.length,4);G.receive(ph[2],G.clean(h));}
+ assert.equal(G.record(ph[2]).length,12);
+ G.undo(ph[0]);assert.equal(G.record(ph[0]).length,11,'an undone hand is not in the record');assert(G.act(ph[0],'fold'));G.archive(ph[0]);assert.equal(G.record(ph[0]).length,12);});
