@@ -5,7 +5,9 @@ Drink counter|Contatore di drink
 Everybody counts their drinks. The top five stand on the podium.|Ognuno conta i suoi drink. I primi cinque salgono sul podio.
 Nothing changes: everybody counts on their own phone and nobody waits for a turn.|Non cambia niente: ognuno conta sul suo telefono e nessuno aspetta il turno.
 Start counting|Iniziate a contare
-Tap your drink whenever you have one. Everything counts, also water and coffee.|Quando bevi qualcosa, tocca il tuo drink. Vale tutto, anche acqua e caffè.
+Tap your drink whenever you have one. Water and alcohol-free drinks take off half a drink.|Quando bevi qualcosa, tocca il tuo drink. Acqua e analcolici tolgono mezzo drink.
+# alcohol-free|# analcolici
+Every drink with alcohol counts 1. Water and alcohol-free drinks take off half a drink, never below zero.|Ogni drink alcolico vale 1. Acqua e analcolici tolgono mezzo drink, mai sotto zero.
 Everybody sees the ranking: by number of drinks, by alcohol, or for a single drink.|Tutti vedono la classifica: per numero di drink, per alcol o per un singolo drink.
 A wrong tap? Take it back at once, or change it later under "My drinks".|Hai toccato quello sbagliato? Toglilo subito, o cambialo dopo in "I miei drink".
 In the 3D view the top five stand on the podium and everybody else cheers from the stands.|Nella vista 3D i primi cinque sono sul podio e tutti gli altri tifano dagli spalti.
@@ -75,6 +77,5 @@ Add it|Aggiungi
 Change it|Cambia
 Give it a name first|Prima dagli un nome
 That is a lot of drinks: the list is full|Sono tantissimi drink: la lista è piena
-Nobody had a drink|Nessuno ha bevuto niente
 Champion of each drink|Il record di ogni drink
 ` + [...Object.values(TYPES), ...Object.values(DRINKS)].map(d => `${d.n}|${d.it}`).join('\n') + '\n';

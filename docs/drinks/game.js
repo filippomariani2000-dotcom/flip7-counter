@@ -42,14 +42,16 @@ export function edit(s, t, { id, size, own } = {}) {
 }
 
 /* ---------- totals ---------- */
-/** What a player had: n drinks, u units, by[key] and types[type] how many, last (the latest drink), at (when each total was reached). */
+/** Without alcohol: at most 0.5%, as on the label of an alcohol-free beer. */
+export const isSoft = d => d.a <= 0.5;
+/** What a player had: c how many, soft those without alcohol, n the count for the ranking (a soft one takes half a drink off, never below zero at that moment), u units, by[key] and types[type] how many, last (the latest drink), at (when each total was reached). */
 export function total(s, id) {
-  const r = { id, n: 0, u: 0, by: {}, types: {}, last: null, at: {} };
-  for (const e of list(s, id)) { const d = info(e); r.n++; r.u += d.u; r.by[d.key] = (r.by[d.key] || 0) + 1; r.types[d.t] = (r.types[d.t] || 0) + 1; r.at[d.key] = e[0]; if (d.u) r.at.u = e[0]; r.last = e; }
+  const r = { id, n: 0, c: 0, soft: 0, u: 0, by: {}, types: {}, last: null, at: {} };
+  for (const e of list(s, id)) { const d = info(e); r.c++; if (isSoft(d)) { r.soft++; r.n = Math.max(0, r.n - 0.5); } else r.n++; r.u += d.u; r.by[d.key] = (r.by[d.key] || 0) + 1; r.types[d.t] = (r.types[d.t] || 0) + 1; r.at[d.key] = e[0]; if (d.u) r.at.u = e[0]; r.last = e; }
   return r;
 }
 export const totals = (s, ids = C.seats(s).map(p => p.id)) => ids.map(id => total(s, id));
-/** The value a ranking looks at: mode 'n' (how many), 'u' (alcohol), or 'd' with the key of a drink. */
+/** The value a ranking looks at: mode 'n' (the count), 'u' (alcohol), or 'd' with the key of a drink. */
 export const value = (r, mode, key) => (mode === 'u' ? Math.round(r.u * 10) / 10 : mode === 'd' ? r.by[key] || 0 : r.n);
 /** Totals with v and place, best first. Equal players share the place; whoever got there first stands before. */
 export function ranking(all, mode = 'n', key = '') {
@@ -73,7 +75,7 @@ export const events = s => Object.keys(s.players).flatMap(id => list(s, id).map(
 /** Writes score and record into this phone's copy of the table. True when something changed. */
 export function settle(s) {
   if (!s.table?.st || s.table.ended) return false;
-  const log = events(s).slice(-120), score = {}; for (const r of totals(s, Object.keys(s.players))) if (r.n) score[r.id] = value(r, s.table.opts.rank ? 'u' : 'n');
+  const log = events(s).slice(-120), score = {}; for (const r of totals(s, Object.keys(s.players))) if (r.c) score[r.id] = value(r, s.table.opts.rank ? 'u' : 'n');
   const same = JSON.stringify([log, score]) === JSON.stringify([s.table.log, s.table.score]); if (!same) Object.assign(s.table, { log, score, L: log.length });
   return !same;
 }
