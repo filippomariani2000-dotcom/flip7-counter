@@ -3,14 +3,16 @@ import * as G from './game.js';
 import * as S from './sette.js';
 import * as K from './carte.js';
 import { play as sound } from '../sound.js';
-import { panel, moods, chipRow } from '../room3d/panel.js';
+import { panel, moods } from '../room3d/panel.js';
 
 export function virtual(x) {
   const { $, put, esc, btn, sheet, closeSheet, who, chip, euro, gain, toast, push, draw } = x;
+  // Every chip is worth the same here, so the line shows as many as the player has, in rolls of ten.
+  const chipRow = n => (n > 0 ? `<span class="same" aria-hidden="true">${Array.from({ length: Math.min(6, Math.ceil(n / 10)) }, (_, i) => `<i style="--n:${Math.min(10, n - i * 10)}"></i>`).join('')}</span>` : '');
   let peek = true, bet = 0, heard = null, turnKey = '', turnAt = 0, forOther = false;
   const st = () => x.state(), mine = () => st().me, table = () => S.table(st());
   const P = panel({ ...x, playing: () => !!st() && x.screen().startsWith('sette'), player: () => st().players[mine()], tap: () => act.peek(),
-    saveLook: l => push(G.setLook(st(), l, x.dev)), send: x.sendEmoji, room: async () => ({ game: 'sette', ratio: 1.6, plaque: x.tr('BANK'), paint: K.paint, signs: K.SIGNS }) });
+    saveLook: l => push(G.setLook(st(), l, x.dev)), send: x.sendEmoji, room: async () => ({ game: 'sette', ratio: 1.6, one: '#d63b2f', plaque: x.tr('BANK'), paint: K.paint, signs: K.SIGNS }) });
 
   /* ---------- what is on the table ---------- */
   // While a round runs these are its cards; after it, the last round stays until the next deal.

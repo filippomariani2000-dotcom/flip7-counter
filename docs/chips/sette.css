@@ -38,3 +38,6 @@
 .who7{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .who7 .row7{grid-column:1/-1;justify-content:flex-start}.who7 .net{text-align:right}
 .b3 .you{width:auto}
+
+.same{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.same i{width:calc(var(--n)*4px);height:14px;border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 3px,#8f2018 3px 4px),linear-gradient(#d63b2f 0 3px,#fff 3px 5px,#d63b2f 5px 9px,#fff 9px 11px,#d63b2f 11px)}

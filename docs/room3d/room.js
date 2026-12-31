@@ -90,9 +90,10 @@ function chipMats(c) {
   const top = picture('top' + c, () => board_(128, 128, x => { x.fillStyle = c; x.fillRect(0, 0, 128, 128); x.translate(64, 64); x.fillStyle = mark; for (let i = 0; i < 8; i++) { x.rotate(Math.PI / 4); x.fillRect(44, -8, 20, 16); } x.beginPath(); x.arc(0, 0, 36, 0, 7); x.lineWidth = 5; x.strokeStyle = mark; x.stroke(); }), t => new T.MeshLambertMaterial({ map: t }));
   return [side, top, top];
 }
-function pile(amount, max = 9) {
-  const g = new T.Group(), all = breakdown(amount, max), cols = [];
-  for (const c of all) { const l = cols.at(-1); if (l && l.c === c && l.n < 6) l.n++; else cols.push({ c, n: 1 }); }
+// With `one` colour every chip is worth one, so the pile shows exactly that many, in columns of ten.
+function pile(amount, max = 9, one = null) {
+  const g = new T.Group(), all = one ? Array(Math.min(amount, 80)).fill(one) : breakdown(amount, max), tall = one ? 10 : 6, cols = [];
+  for (const c of all) { const l = cols.at(-1); if (l && l.c === c && l.n < tall) l.n++; else cols.push({ c, n: 1 }); }
   cols.forEach(({ c, n }, i) => { // two rows, so a big pile stays together
     const m = new T.Mesh(column(n), chipMats(c)), rows = cols.length > 3 ? 2 : 1, per = Math.ceil(cols.length / rows), row = Math.floor(i / per), here = Math.min(per, cols.length - row * per);
     m.position.set((i % per - (here - 1) / 2) * 0.33, CHIP * n / 2 + 0.005, row * -0.3); m.rotation.y = i; m.castShadow = true; g.add(m);
@@ -137,8 +138,8 @@ function renderer(canvas) {
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); return r;
 }
 /** `paint(card or null)` gives a canvas with a face or the back, `signs` are four small drawings for the walls,
-    `ratio` is the height of a card over its width. */
-export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D' }) {
+    `ratio` is the height of a card over its width; `one` is the colour of the chips when they are all alike. */
+export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D', one = null }) {
   box.innerHTML = '<canvas></canvas><div class="shade3"></div><div class="tags"></div>';
   const look = LOOKS[game], canvas = box.firstChild, tags = box.lastChild, r = renderer(canvas), scene = new T.Scene(), front = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, 0.1, 60), hold = new T.PerspectiveCamera(40, 1, 0.1, 20);
   scene.background = new T.Color('#1a120d'); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.autoClear = false;
@@ -221,7 +222,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     o.rotation.set(u.a.rx + (u.b.rx - u.a.rx) * e, u.a.ry + (u.b.ry - u.a.ry) * e, 0); o.scale.setScalar(u.a.s + (u.b.s - u.a.s) * e);
     if (k === 1) { u.b = null; if (u.gone) scene.remove(o); }
   }
-  function fly(amount, from, to, wait = 0) { if (amount <= 0) return; const g = pile(amount); g.position.copy(from); scene.add(g); moving.push(g); g.userData.gone = true; glide(g, to, 0, 0, 1, wait, 0.75, 0.6); }
+  function fly(amount, from, to, wait = 0) { if (amount <= 0) return; const g = pile(amount, 9, one); g.position.copy(from); scene.add(g); moving.push(g); g.userData.gone = true; glide(g, to, 0, 0, 1, wait, 0.75, 0.6); }
   function card(key) { let c = cards.get(key); if (!c) { c = cardMesh(); c.position.copy(deckAt()).setY(0.16); c.rotation.x = Math.PI; c.scale.setScalar(0.8); c.visible = false; scene.add(c); cards.set(key, c); c.userData.fresh = true; } c.userData.used = true; return c; }
 
   /* ---------- my own hands, drawn in front of everything ---------- */
@@ -312,18 +313,18 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
 
     // chips: what everybody has beside them, what they bet in front
     const besides = id => { const a = spots.get(id); if (a === 0) return new T.Vector3(-RX * 0.42, TOP, RZ * 0.72); const v = at(a, 0.93), f = Math.atan2(-v.x, -v.z), d = n > 7 ? 0.42 : 0.62; v.x -= Math.cos(f) * d; v.z += Math.sin(f) * d; return v; };
-    for (const p of s.seats) { let b = stacks.get(p.id); const v = besides(p.id), have = Math.max(0, p.chips); if (b?.n !== have) { if (b) scene.remove(b.g); b = { g: pile(have, n > 9 ? 5 : 10), n: have }; b.g.scale.setScalar(small * 0.9); scene.add(b.g); stacks.set(p.id, b); } b.g.position.copy(v); }
+    for (const p of s.seats) { let b = stacks.get(p.id); const v = besides(p.id), have = Math.max(0, p.chips); if (b?.n !== have) { if (b) scene.remove(b.g); b = { g: pile(have, n > 9 ? 5 : 10, one), n: have }; b.g.scale.setScalar(small * 0.9); scene.add(b.g); stacks.set(p.id, b); } b.g.position.copy(v); }
     for (const [id, b] of stacks) if (!spots.has(id)) { scene.remove(b.g); stacks.delete(id); }
     const front_ = id => (spots.get(id) === 0 ? new T.Vector3(game === 'poker' ? RX * 0.4 : 0, TOP, RZ * (game === 'poker' ? 0.62 : 0.44)) : at(spots.get(id), game === 'poker' ? 0.62 : 0.5, TOP));
     if (!newHand && !s.banker) for (const [id, b] of bets) if (b.n && spots.has(id) && !s.seats.find(p => p.id === id)?.bet) fly(b.n, b.g.position, middle());
     for (const [id, b] of bets) if (!s.seats.find(p => p.id === id)?.bet) { scene.remove(b.g); b.tag.remove(); bets.delete(id); }
     for (const p of s.seats) if (p.bet) {
       const b = bets.get(p.id), v = front_(p.id); if (b?.n === p.bet) { b.v = v; b.g.position.copy(v); b.g.userData.b = null; continue; }
-      if (b) scene.remove(b.g); const g = pile(p.bet, 8); g.position.copy(b ? v : besides(p.id)); scene.add(g); glide(g, v, 0, 0, 1, 0, 0.45);
+      if (b) scene.remove(b.g); const g = pile(p.bet, 8, one); g.position.copy(b ? v : besides(p.id)); scene.add(g); glide(g, v, 0, 0, 1, 0, 0.45);
       bets.set(p.id, { id: p.id, g, n: p.bet, v, tag: b?.tag || tagFor('bet3') }); text(bets.get(p.id).tag, String(p.bet));
     }
     const rest = s.banker ? 0 : s.pot - s.seats.reduce((x, p) => x + p.bet, 0);
-    if (rest !== potN) { if (pot) scene.remove(pot); pot = rest > 0 ? pile(rest, 15) : null; if (pot) { pot.position.copy(middle()); scene.add(pot); } potN = rest; }
+    if (rest !== potN) { if (pot) scene.remove(pot); pot = rest > 0 ? pile(rest, 15, one) : null; if (pot) { pot.position.copy(middle()); scene.add(pot); } potN = rest; }
     if (s.won && s.won.key !== wonKey) {
       if (wonKey !== null) {
         const bank = s.won.bank, place_ = id => (spots.get(id) === 0 ? new T.Vector3(0, TOP, RZ * 0.8) : at(spots.get(id), 0.9, TOP)); let top = 0, star = null;
