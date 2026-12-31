@@ -15,7 +15,7 @@ export function goTo(to, code, name, lead, n) {
   set('n.' + code, n); set('in', { to, code, name, lead, n, t: Date.now() });
   location.assign(address(to, code));
 }
-const SINCE = Date.UTC(2026, 11, 31, 19); // moves made before this rule could be refused, and those tables may still be playing
+const SINCE = Date.UTC(2026, 11, 31, 19, 20); // moves made before this rule could be refused, and those tables may still be playing
 /** True if this phone follows without being asked. */
 export const follows = (here, go, leads) => !leads && !side(here) && go.n > SINCE;
 
