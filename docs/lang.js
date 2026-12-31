@@ -4,6 +4,90 @@ const saved = (() => { try { return localStorage.getItem('lang'); } catch { retu
 export const lang = saved || ((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
 
 const IT = `
+Flip 7 virtual|Flip 7 virtuale
+Original or Vengeance, cards on the phones|Originale o Vengeance, carte sui telefoni
+Virtual cards|Carte virtuali
+No cards needed: the phones deal, in 2D or 3D|Senza carte vere: le danno i telefoni, in 2D o 3D
+Flip 7, virtual cards|Flip 7, carte virtuali
+Flip 7, virtual cards: Final score|Flip 7, carte virtuali: punteggio finale
+The phones deal the cards: the original Flip 7 or With a Vengeance.|I telefoni danno le carte: il Flip 7 originale oppure With a Vengeance.
+Original Flip 7|Flip 7 originale
+With a Vengeance|With a Vengeance
+The game ends at|La partita finisce a
+200 points (official)|200 punti (ufficiale)
+100 points (short game)|100 punti (partita breve)
+On your turn take a card or stay. A number you already have makes you bust: no points for this round.|Quando tocca a te, prendi una carta o stai. Se esce un numero che hai già, sballi: nessun punto in questo round.
+There is one 1, two 2s, three 3s and so on: high numbers are worth more, but come twice more easily.|C'è un solo 1, due 2, tre 3 e così via: i numeri alti valgono di più, ma è più facile che si ripetano.
+Seven different number cards are a Flip 7: the round ends at once and you get 15 points more.|Sette carte numero diverse sono un Flip 7: il round finisce subito e prendi 15 punti in più.
+Whoever draws an action card chooses who gets it.|Chi pesca una carta azione sceglie a chi darla.
+Original: Freeze makes a player stop with their points, Flip Three makes them turn three cards, Second Chance saves you once from going bust. ×2 doubles the number cards, then + cards are added.|Originale: Congela ferma un giocatore con i punti che ha, Gira tre gli fa girare tre carte, Seconda chance ti salva una volta quando sballi. ×2 raddoppia le carte numero, poi si aggiungono le carte +.
+Vengeance: minus cards and ÷2 go to any player who is not bust. Just One More: a last card, then you stay. Flip Four: turn four cards. Swap, Steal and Discard move cards on the table, also of players who stay.|Vengeance: le carte meno e ÷2 vanno a chiunque non abbia sballato. Ancora una: un'ultima carta, poi stai. Gira quattro: giri quattro carte. Scambia, Ruba e Scarta spostano le carte sul tavolo, anche di chi sta.
+Vengeance: with The Zero you have no points and cannot stay, unless you Flip 7. Unlucky 7 throws away your other cards. With Lucky 13 you may have two 13s.|Vengeance: con Lo Zero non hai punti e non puoi stare, a meno di fare Flip 7. Il 7 sfortunato ti fa scartare tutte le altre carte. Con il 13 fortunato puoi avere due 13.
+Brutal Mode: points can go below zero, busted players can get minus cards too, and a Flip 7 can take 15 points away from somebody.|Modalità brutale: i punti possono andare sotto zero, anche chi ha sballato può ricevere carte meno, e un Flip 7 può togliere 15 punti a qualcuno.
+The first round that ends with somebody at 200 points ends the game: the most points win. A tie plays on.|Il primo round che finisce con qualcuno a 200 punti chiude la partita: vince chi ha più punti. In caso di parità si continua.
+Freeze|Congela
+Flip Three|Gira tre
+Flip Four|Gira quattro
+Second Chance|Seconda chance
+Just One More|Ancora una
+Swap|Scambia
+Steal|Ruba
+Discard|Scarta
+The Zero|Lo Zero
+Lucky 13|13 fortunato
+FLIP 7!|FLIP 7!
+Flip 7!|Flip 7!
+frozen|al gelo
+yourself|tu
+themselves|sé
+deals|mazziere
+# this round|# in questo round
+# now|# adesso
+total #|totale #
+Total|Totale
+You choose|Scegli tu
+Who is frozen? They keep their points and are out of the round.|Chi si ferma? Tiene i suoi punti ed esce dal round.
+Who has to turn three cards?|Chi deve girare tre carte?
+Who has to turn four cards?|Chi deve girare quattro carte?
+Who takes one more card and then has to stay?|Chi prende un'ultima carta e poi deve stare?
+You already have a second chance. Who gets this one?|Hai già una seconda chance. A chi dai questa?
+Who has to steal a card?|Chi deve rubare una carta?
+Which card is discarded?|Quale carta si scarta?
+Which two cards change places?|Quali due carte si scambiano?
+Which card do you steal?|Quale carta rubi?
+Who gets the # card?|A chi va la carta #?
+Who gets the {} card?|A chi va la carta {}?
+Flip 7! Take 15 points, or take 15 away from somebody.|Flip 7! Prendi 15 punti, oppure toglili a qualcuno.
+With The Zero you have to go on|Con Lo Zero devi continuare
+One more card, then you stay|Ancora una carta, poi stai
+Turn 1 more card|Gira ancora 1 carta
+Turn # more cards|Gira ancora # carte
+Turn a card|Gira una carta
+I take 15 points|Prendo 15 punti
+They take 15 points|Prende 15 punti
+Stay, keep #|Stai, tieni #
+Round #, {} deals|Round #, dà le carte {}
+Round # is over|Il round # è finito
+{} deals the next round.|{} dà le carte per il prossimo round.
+{} wins the game!|{} vince la partita!
+{} turns 1 more card|{} gira ancora 1 carta
+{} turns # more cards|{} gira ancora # carte
+{} is choosing: {}|{} sta scegliendo: {}
+The pack was shuffled again|Il mazzo è stato rimescolato
+{} is bust with another #|{} sballa con un altro #
+The second chance saves {} from another #|La seconda chance salva {} da un altro #
+Unlucky 7: {} loses all other cards|7 sfortunato: {} perde tutte le altre carte
+{} has Flip 7!|{} fa Flip 7!
+Nobody can use {}|Nessuno può usare {}
+{} takes 15 points away from {}|{} toglie 15 punti a {}
+{} takes 15 points|{} prende 15 punti
+{} steals {}|{} ruba {}
+{} swaps {} and {}|{} scambia {} e {}
+{} discards {}|{} scarta {}
+{} plays {} on {}|{} gioca {} su {}
+{} gets {}|{} riceve {}
+{} stays|{} sta
+{} ({})|{} ({})
 Party games
 Party games|Giochi da festa
 Cards and chips|Carte e fiches

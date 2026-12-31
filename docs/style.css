@@ -208,3 +208,4 @@ dialog.keypad>div{grid-template-columns:1fr 1fr}dialog.keypad .head,dialog.keypa
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 td button small{display:block;font:700 11px/1.2 Nunito,system-ui,sans-serif;opacity:.75;white-space:normal;max-width:9ch;margin:auto}
+.mode.flip{background:#27163f;color:#fff;text-decoration:none}

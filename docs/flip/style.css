@@ -1,0 +1,39 @@
+/* Yellow like the Flip 7 counter, crimson when the table plays Vengeance. */
+[data-game=flip]{--felt:#ffc62b;--deep:#27163f;--plum:#27163f}
+[data-game=flip] .felt{color:var(--plum)}
+[data-game=flip] .btn:not(.sun,.soft,.red){background:var(--plum)}
+[data-game=flip] .names button[aria-pressed=true]{background:var(--plum);border-color:var(--plum)}
+[data-game=flip] .note a{color:var(--plum)}
+[data-game=flip][data-v="1"],[data-game=flip][data-v="2"]{--felt:#8a1033}
+[data-game=flip]:is([data-v="1"],[data-v="2"]) :is(.felt,.felt h1){color:#fff}
+[data-game=flip] .emblem{display:grid;place-items:center;width:64px;height:90px;border-radius:12px;border:5px solid #fff8e6;background:#ff8468;color:var(--plum);font-weight:1000;transform:rotate(-7deg)}
+.fc{display:inline-flex;flex:none;flex-direction:column;align-items:center;justify-content:center;width:54px;aspect-ratio:5/7;border-radius:8px;border:3px solid #fff8e6;background:linear-gradient(145deg,rgb(255 255 255/.28) 42%,transparent 42%) var(--h);color:#27163f;box-shadow:0 0 0 1px rgb(39 22 63/.45);line-height:1;text-align:center;overflow:hidden}
+.fc.light{color:#fff}
+.fc b{font-size:27px;font-weight:1000}.fc.act b{font-size:21px}
+.fc small{font-size:9px;font-weight:900;line-height:1;margin-top:3px}
+.fc.big{width:72px;border-width:4px;border-radius:11px}.fc.big b{font-size:40px}.fc.big.act b{font-size:27px}.fc.big small{font-size:11.500px}
+.fc.sm{width:27px;border-width:1.500px;border-radius:5px}.fc.sm b{font-size:15px}.fc.sm.act b{font-size:12px}.fc.sm small{display:none}
+.fc.back{background:var(--plum)}
+.fc.gap{background:none;border:3px dashed currentColor;box-shadow:none;opacity:.4}
+.hand{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px 0 8px}
+.gone{opacity:.45}
+.mine{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:900}.mine strong{font-size:40px;line-height:1;font-weight:1000;font-variant-numeric:tabular-nums}.mine span:empty{display:none}
+.pips{display:flex;gap:4px}.pips i{width:13px;height:17px;border-radius:3px;border:2px solid currentColor}.pips i.on{background:currentColor}
+[data-game=flip] li.pl{flex-wrap:wrap}[data-game=flip] li.pl .show{order:3;width:100%;flex-wrap:wrap;margin-top:-2px}[data-game=flip] li.pl .show:empty{display:none}
+[data-game=flip] li.pl.out{opacity:1}
+[data-game=flip] #app>.bar{max-height:52dvh;overflow-y:auto}
+.nm{padding:1px 8px;border-radius:7px;background:var(--sun);color:var(--ink)}
+[data-game=flip] .names{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}[data-game=flip] .names button{min-height:50px;padding:4px 6px}
+.picks{display:grid;gap:4px}.picks div{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;border-top:1px solid var(--line)}.picks div>span{width:72px;font-weight:800;overflow-wrap:anywhere}
+.picks button{display:grid;place-items:center;min-width:46px;min-height:58px;padding:2px;border:3px solid transparent;border-radius:10px;background:none}.picks button[aria-pressed=true]{border-color:var(--red)}.picks button:disabled{opacity:.3}
+.fc.mid{width:38px;border-width:2px;border-radius:6px}.fc.mid b{font-size:20px}.fc.mid.act b{font-size:16px}.fc.mid small{font-size:6.500px}
+.rounds{overflow-x:auto}.rounds table{border-collapse:collapse;width:100%}.rounds :is(th,td){padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.rounds :is(th,td):first-child{text-align:left}
+.rl{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:3px 0}.rl>span:first-child{min-width:84px}.rl>b{min-width:34px}
+.dock .picks{color:#fff}.dock .picks div{border-color:rgb(255 255 255/.2)}
+[data-game=flip] .rl .fc,[data-game=flip] .rl>*{flex:none}
+[data-game=flip] .rounds :is(th,td){font-size:16px;font-weight:700}[data-game=flip] .rounds b{font-weight:1000;font-size:19px}
+[data-game=flip] #undo2 button{background:#fff;color:var(--plum)}
+[data-game=flip] .dock .btn:not(.sun,.soft,.red){background:#7a4fd0}
+[data-game=flip] .fc.big.less{width:58px}.fc.big.less b{font-size:32px}.fc.big.less.act b{font-size:22px}.fc.big.less small{font-size:9px}
+[data-game=flip] .names button{font-size:15px}
+[data-game=flip] .dock #body:has(+.bar .picks){display:none}
