@@ -26,6 +26,13 @@ Mosquitto brokers with websockets on ports 9001 and 9002.
 `docs/poker/` is served at `/poker/`: Texas Hold'em for up to 20 phones, with real or virtual cards. Rules in `docs/poker/game.js`,
 cards in `docs/poker/cards.js`, tested by `node --test test/poker/game.test.mjs`. It reuses the sync code of the chips game.
 
+`docs/poker/table3d.js` is the optional 3D table, drawn with a trimmed copy of three.js (`three-r180.js`, MIT).
+
+## Shared by the games
+
+`docs/hop.js` moves a table from one game to another, `docs/tally/` is the running tally over many games,
+`docs/lang.js` holds the Italian texts (set localStorage `lang` to `check` to log untranslated phrases).
+
 ## Poker chips
 
 The site opens on a choice between the two games. `docs/chips/` is served at `/chips/`: up to 20 phones trade chips, the leader ends the game.

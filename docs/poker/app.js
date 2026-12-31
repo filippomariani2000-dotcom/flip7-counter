@@ -1,3 +1,4 @@
+import { tr, langButton } from '../lang.js';
 import * as G from './game.js';
 import * as C from './cards.js';
 import * as H from '../hop.js';
@@ -26,7 +27,7 @@ const face = (c, sm = '') => {
 let s = null, net = null, links = 0, late = false, slow = false, sheetLive = null, screen = '';
 let key = load('key'), hole = null, peek = true, picks = [];
 
-const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].join('\n'))}">Send on WhatsApp</a>`;
+const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].map(tr).join('\n'))}">Send on WhatsApp</a>`;
 
 /* ---------- state and network ---------- */
 const ownPhone = () => !!s?.me && s.players[s.me]?.dev === DEV;
@@ -98,7 +99,7 @@ const VERSION = 5, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', 'table3d.js'];
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', 'table3d.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -487,7 +488,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', in3d ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', in3d ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
@@ -520,7 +521,7 @@ const act = {
   update(url) { if (!isCopy(url)) return; if (url === location.origin + here) return reloadFresh(); location.assign(url + '#' + s.code); },
   refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(); },
   async share(link) {
-    try { if (navigator.share) return await navigator.share({ title: 'Poker table', text: 'Join my poker table', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { if (navigator.share) return await navigator.share({ title: 'Poker table', text: tr('Join my poker table'), url: link }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }
   },
 };

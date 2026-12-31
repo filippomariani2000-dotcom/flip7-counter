@@ -1,3 +1,4 @@
+import { tr, langButton } from '../lang.js';
 import * as G from './game.js';
 import * as H from '../hop.js';
 import * as T from '../tally/tally.js';
@@ -47,7 +48,7 @@ function onDoc(raw) {
   if (s.room && g && s.room.g !== g) clearWarnings();
   keep(); draw();
 }
-const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].join('\n'))}">Send on WhatsApp</a>`;
+const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].map(tr).join('\n'))}">Send on WhatsApp</a>`;
 async function connect(code, state) {
   seen.clear(); watch = Date.now(); chief = null; orphan = 0;
   net?.close(); net = null; links = 0; late = slow = false;
@@ -76,7 +77,7 @@ let watch = Date.now(), chief = null, orphan = 0;
 const VERSION = 8, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../tally/tally.js'];
+const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -369,7 +370,7 @@ const act = {
   home: leaveGame,
   invite,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
@@ -405,7 +406,7 @@ const act = {
   back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
   here: () => push(G.takeOver(s, s.me, DEV)),
   async share(link) {
-    try { if (navigator.share) return await navigator.share({ title: 'Poker chips', text: 'Join my poker chips game', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { if (navigator.share) return await navigator.share({ title: 'Poker chips', text: tr('Join my poker chips game'), url: link }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }
   },
 };

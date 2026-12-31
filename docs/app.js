@@ -1,3 +1,4 @@
+import { tr, langButton } from './lang.js';
 import * as G from './game.js';
 import * as H from './hop.js';
 
@@ -150,7 +151,7 @@ function choose() {
     <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
     <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Trade chips with up to 20 phones</a>
     <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a>
-    <a class="btn alt" href="tally/index.html">Running tally</a></div></div>`;
+    <a class="btn alt" href="tally/index.html">Running tally</a>${langButton('alt')}</div></div>`;
 }
 
 function home() {
@@ -523,7 +524,7 @@ const A = {
   },
   async share() {
     const url = location.href.split('#')[0] + '#' + game.code;
-    if (navigator.share) try { return await navigator.share({ title: 'Flip 7', text: `Join our Flip 7 game, code ${game.code}`, url }); } catch (e) { if (e.name === 'AbortError') return; }
+    if (navigator.share) try { return await navigator.share({ title: 'Flip 7', text: tr(`Join our Flip 7 game, code ${game.code}`), url }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast(url); }
   },
   iam: id => enter(id),

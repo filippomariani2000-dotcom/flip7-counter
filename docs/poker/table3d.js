@@ -204,7 +204,7 @@ export function create(box, { onLost }) {
       wonKey = s.won.key;
     } else if (!s.won && wonKey === null) wonKey = '';
     const b = s.seats.find(p => p.button); dealer.visible = !!b && spots.has(b.id);
-    if (dealer.visible) { const a = spots.get(b.id), v = a === 0 ? new T.Vector3(-1.45, 0.03, RZ * 0.68) : at(a + 0.16, 0.74, 0.03); dealer.position.copy(v); }
+    if (dealer.visible) { const a = spots.get(b.id), v = a === 0 ? new T.Vector3(-1.45, 0.03, RZ * 0.68) : at(a + (n > 4 ? 0.7 * Math.PI / (n - 1) : 0.36), n > 4 ? 0.7 : 0.86, 0.03); dealer.position.copy(v); }
     const turn = others.find(p => p.turn); spot.visible = !!turn; if (turn) { spot.position.copy(at(spots.get(turn.id), 0.86, 0.008)); }
     view++;
   }

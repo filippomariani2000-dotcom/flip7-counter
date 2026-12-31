@@ -1,3 +1,4 @@
+import { tr, langButton } from '../lang.js';
 import * as T from './tally.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -43,9 +44,9 @@ function draw() {
   };
   app.innerHTML = `<div class="felt"><div class="wrap"><div class="top"><b>Running tally</b><button data-do="backup">Back up</button></div><h1>${esc(v.name)}</h1></div></div>
     <div class="wrap sec"><h2>Balances</h2>${bs.length ? `<ul class="moves bal">${bs.map(b => `<li><span>${esc(b.name)}</span>${gain(b.cents)}</li>`).join('')}</ul>` : '<p class="note">No games in it yet.</p>'}
-    ${bs.length ? `<h2 class="pay-t">Who pays whom</h2>${pay.length ? `<ul class="moves pay">${pay.map((p, i) => `<li><span><b>${esc(p.from)}</b> pays <b>${esc(p.to)}</b> ${euro(p.cents)}</span>${btn_('askpaid', 'Paid', i)}</li>`).join('')}</ul><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([`${v.name}: who pays whom`, ...pay.map(p => `${p.from} pays ${p.to} ${euro(p.cents)}`)].join('\n'))}">Send on WhatsApp</a>` : '<p>Nobody owes anything.</p>'}` : ''}
+    ${bs.length ? `<h2 class="pay-t">Who pays whom</h2>${pay.length ? `<ul class="moves pay">${pay.map((p, i) => `<li><span><b>${esc(p.from)}</b> pays <b>${esc(p.to)}</b> ${euro(p.cents)}</span>${btn_('askpaid', 'Paid', i)}</li>`).join('')}</ul><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([`${v.name}: who pays whom`, ...pay.map(p => `${p.from} pays ${p.to} ${euro(p.cents)}`)].map(tr).join('\n'))}">Send on WhatsApp</a>` : '<p>Nobody owes anything.</p>'}` : ''}
     ${notes.length ? `<h2 class="pay-t">History</h2><p class="note">Nothing is ever deleted. You can undo every step.</p><ul class="moves">${notes.map(line).join('')}</ul>` : ''}
-    <div class="stack actions">${bs.length > 1 ? btn('names', 'Two names, same person', 'soft') : ''}${btn('list', 'Other tallies', 'soft')}<p class="note"><a href="../">Games</a></p></div></div>`;
+    <div class="stack actions">${bs.length > 1 ? btn('names', 'Two names, same person', 'soft') : ''}${btn('list', 'Other tallies', 'soft')}${langButton('soft')}<p class="note"><a href="../">Games</a></p></div></div>`;
 }
 const btn_ = (act, label, arg) => `<button type="button" data-do="${act}" data-arg="${esc(arg)}">${label}</button>`;
 function show(next) {
@@ -71,7 +72,7 @@ const act = {
   join() { const from = $('#from').value, to = $('#to').value; if (T.keyOf(from) === T.keyOf(to)) return toast('Choose two different names'); closeSheet(); add(T.note('same', { from, to })); },
   async backup() {
     const v = T.get(id), url = new URL('index.html', import.meta.url).href + '#b' + await T.pack(v);
-    sheet('Back up', `<p>The whole tally is inside this link. Send it to your group: opening it puts the tally back on any phone.</p><p class="note">Anyone with the link can see the tally.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${v.name}, tally backup ${new Date().toLocaleDateString()}\n${url}`)}">Send on WhatsApp</a>${btn('copy', 'Copy the link', 'soft', url)}`);
+    sheet('Back up', `<p>The whole tally is inside this link. Send it to your group: opening it puts the tally back on any phone.</p><p class="note">Anyone with the link can see the tally.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${tr(`${v.name}, tally backup ${new Date().toLocaleDateString()}`)}\n${url}`)}">Send on WhatsApp</a>${btn('copy', 'Copy the link', 'soft', url)}`);
   },
   async copy(t) { try { await navigator.clipboard.writeText(t); toast('Link copied'); } catch { toast('Could not copy. Use WhatsApp instead.'); } },
 };
