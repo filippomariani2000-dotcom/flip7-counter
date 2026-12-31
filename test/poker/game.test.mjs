@@ -101,3 +101,8 @@ test('prizes by places: the pool is shared, ties split, and it still settles to 
  const m=Object.fromEntries(G.results(s).map(r=>[r.id,r.money]));assert.deepEqual([m[id(0)],m[id(2)],m[id(3)],m[id(1)]],[1000,200,-200,-1000]);
  s.table.bal={[id(0)]:0,[id(1)]:0,[id(2)]:0,[id(3)]:0};assert(G.setSplit(s,[67,33]));assert.equal(G.results(s).reduce((a,r)=>a+r.money,0),0);assert(G.results(s).every(r=>r.money===0));
  assert(G.setSplit(s,null));});
+test('blinds double after the set minutes, never past the buy-in, and a new game restores them',()=>{const ph=world(2,{up:10,start:100}),s=ph[0];
+ assert(G.deal(s,undefined,1000));assert.equal(s.table.rules.bb,2);G.act(s,'fold')||G.act(ph[1],'fold');mix(ph);
+ assert(G.deal(s,undefined,1000+9*60000));assert.equal(s.table.rules.bb,2);s.table.hand=null;
+ assert(G.deal(s,undefined,1000+10*60000));assert.deepEqual([s.table.rules.sb,s.table.rules.bb],[2,4]);assert(G.clean(s.table));s.table.hand=null;
+ G.end(s);G.again(s);assert.deepEqual([s.table.rules.sb,s.table.rules.bb],[1,2]);});

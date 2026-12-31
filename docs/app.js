@@ -1,4 +1,5 @@
 import * as G from './game.js';
+import * as H from './hop.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -371,6 +372,7 @@ function menu() {
     ${L && game.room.round > 1 ? b('prev', `Go back to round ${game.room.round - 1}`) : ''}
     ${b('target', `Play to ${game.room.target} points`)}
     ${f && !f.del ? b('askdel', `Remove ${esc(f.name)}`, f.id) : ''}
+    ${L && game.host ? b('newgame', 'Move everyone to another game') : ''}
     ${b('asknew', 'New game or other version')}${b('home', 'Home, keep this game')}${b('askquit', L ? 'Leave this game' : 'End this game')}</div>`);
 }
 function history() {
@@ -537,8 +539,8 @@ const F = {
   },
   create() {
     const name = G.cleanName($('#me').value); store.set('me', name);
-    const ver = verRead(app) ?? 0; disconnect(); game = { mode: 'live', code: G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET, v: ver }, players: {} };
-    const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); invite();
+    const ver = verRead(app) ?? 0; disconnect(); game = { mode: 'live', host: 1, code: preset || G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET, v: ver }, players: {} };
+    const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); if (!preset) invite(); preset = '';
   },
   code() { const c = G.cleanCode($('#code').value); if (c.length !== G.CODE_LEN) return toast(`The code has ${G.CODE_LEN} letters and numbers`); startJoin(c); },
   join() {
@@ -548,6 +550,44 @@ const F = {
   },
   addhere() { const p = mkPlayer($('#nn').value, Date.now()); game.players[p.id] = p; closeSheet(); focus = p.id; commit(p); },
 };
+/* ---------- moving the table to another game ---------- */
+let preset = '', prompted = 0;
+A.newgame = () => sheet(`${head('Move to another game')}<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== 'flip7').map(k => btn('hop', H.NAMES[k], 'alt', k)).join('')}`);
+A.hop = to => {
+  closeSheet(); const n = Date.now(), name = game.players[game.me]?.name || store.get('me') || 'Player';
+  game.room.go = { to, n }; commit(game.room); toast(`Moving to ${H.NAMES[to]}…`);
+  setTimeout(() => H.goTo(to, game.code, name, true, n), 1200);
+};
+A.follow = to => H.goTo(to, game.code, game.players[game.me]?.name || store.get('me') || 'Player', false, prompted);
+setInterval(() => {
+  const go = view === 'live' && game?.room.go;
+  if (!go || go.n === prompted || !H.isNew(game.code, go, 'flip7')) return;
+  prompted = go.n;
+  sheet(`${head(`The table moved to ${H.NAMES[go.to]}`)}${btn('follow', `Go to ${H.NAMES[go.to]}`, '', go.to)}${btn('close', 'Stay here', 'alt')}`);
+}, 700);
+function arrive(a) {
+  store.set('me', a.name);
+  const known = store.get('live')?.code === a.code;
+  if (known) {
+    openGame('live'); if (!a.lead) return;
+    game.host = 1; game.room.go = { to: 'flip7', n: a.n }; commit(game.room);
+  } else if (a.lead) {
+    preset = a.code; game = null; go('create');
+  } else {
+    startJoin(a.code);
+    const wait = setInterval(() => {
+      if (!join || game?.code !== a.code) return clearInterval(wait);
+      if (!game.room.rev) return;
+      clearInterval(wait);
+      setTimeout(() => { // give the other players a moment to arrive
+        if (!join) return;
+        const old = G.seats(game).find(p => p.name === a.name);
+        if (old) return enter(old.id);
+        const p = mkPlayer(a.name, Date.now()); game.players[p.id] = p; join = null; enter(p.id); commit(p);
+      }, 1500);
+    }, 300);
+  }
+}
 A.startsolo = () => { closeSheet(); F.sure = true; F.solo(); };
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) A[b.dataset.do]?.(b.dataset.arg || ''); });
@@ -566,5 +606,6 @@ addEventListener('hashchange', () => { const c = fromHash(); if (c && c !== game
 
 const c = fromHash();
 let open = null; try { open = sessionStorage.getItem('f7.open'); } catch {}
-if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go(framed ? 'home' : 'choose'); // a reload returns to the same screen
+const arrived = c && H.arrival('flip7', c);
+if (arrived) arrive(arrived); else if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go(framed ? 'home' : 'choose'); // a reload returns to the same screen
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});

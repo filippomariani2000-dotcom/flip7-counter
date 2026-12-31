@@ -1,3 +1,5 @@
+:root{--felt:#1f3f8f;--deep:#152c68}
+.pay li.mine,.pl.me{background:#e6ecf8}
 .start .felt .suits{display:block;font-size:56px;line-height:1;margin-bottom:14px;letter-spacing:6px}
 .rules select{min-height:48px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;padding:0 10px;width:100%}
 .rules .wide{grid-column:1/-1}

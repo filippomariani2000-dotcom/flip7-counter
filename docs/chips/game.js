@@ -2,6 +2,8 @@
 // Each phone writes only its own player's document, and every number in it only grows
 // (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
+import { cleanGo } from '../hop.js';
+
 export const MAX_PLAYERS = 20;
 // chip: euro cents per chip. start: chips everyone buys in with. min/max: chips in one send or request.
 export const DEFAULTS = { chip: 10, start: 20, min: 1, max: 4 };
@@ -30,7 +32,7 @@ export function clean(d) {
   const rules = d.rules && int(d.rules.v) && validRules(d.rules) ? { v: d.rules.v, chip: d.rules.chip, start: d.rules.start, min: d.rules.min, max: d.rules.max } : null;
   const pass = d.pass && ID.test(d.pass.to) && int(d.pass.n) ? { to: d.pass.to, n: Math.min(d.pass.n, 1e6) } : null;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }), ...(pass && { pass }) };
+    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }), ...(pass && { pass }), ...(cleanGo(d.go) && { go: cleanGo(d.go) }) };
 }
 
 /** Merges a clean document into the state. Returns false when it held nothing new. */
@@ -54,6 +56,7 @@ export function receive(s, d) {
     }
     if (low.rules && !(out.rules?.v >= low.rules.v)) out.rules = low.rules;
     if (low.pass && !(out.pass?.n >= low.pass.n)) out.pass = low.pass;
+    if (low.go && !(out.go?.n >= low.go.n)) out.go = low.go;
     for (const k in low.done) { out.done ||= {}; out.done[k] = Math.max(out.done[k] || 0, low.done[k]); }
   }
   if (JSON.stringify(out) === JSON.stringify(old)) return false;
@@ -92,6 +95,9 @@ export const hasLeader = s => claims(s).length > 0;
 export const leader = s => claims(s)[0]?.id || successor(s);
 export const nominate = (s, to, dev) => (isLeader(s) && to !== s.me && active(s).some(p => p.id === to) ? mine(s, dev, p => { p.pass = { to, n: topLead(s) + 1 }; }) : null);
 export const isLeader = s => !!s.me && leader(s) === s.me;
+/** The latest note that the table moved to another game. */
+export const moved = s => Object.values(s.players).map(p => p.go).filter(Boolean).sort((a, b) => b.n - a.n)[0] || null;
+export const moveTable = (s, to, n, dev) => (isLeader(s) ? mine(s, dev, p => { p.go = { to, n }; }) : null);
 /* Requests. The asker numbers each one; the other player answers by writing that number down. */
 const pending = (a, b) => { const q = a?.asks?.[b.id]; return q && q.n && q.k > (b.done?.[a.id] || 0) ? q.n : 0; };
 const pair = (s, from, to) => { const ps = active(s), a = ps.find(p => p.id === from), b = ps.find(p => p.id === to); return a && b ? [a, b] : null; };

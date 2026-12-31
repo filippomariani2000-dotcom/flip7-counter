@@ -1,5 +1,6 @@
 import * as G from './game.js';
 import * as C from './cards.js';
+import * as H from '../hop.js';
 import { joinRoom } from '../chips/net.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -23,6 +24,8 @@ const face = (c, sm = '') => {
 
 let s = null, net = null, links = 0, late = false, slow = false, sheetLive = null, screen = '';
 let key = load('key'), hole = null, peek = true, picks = [];
+
+const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].join('\n'))}">Send on WhatsApp</a>`;
 
 /* ---------- state and network ---------- */
 const ownPhone = () => !!s?.me && s.players[s.me]?.dev === DEV;
@@ -89,11 +92,11 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 2, here = location.pathname;
+const VERSION = 3, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js'];
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -151,7 +154,7 @@ const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(titl
 const who = id => s.players[id]?.name || 'Someone';
 
 /* ---------- rules ---------- */
-const FIELDS = { chip: 'Value of a chip, in cents', start: 'Chips to buy in', sb: 'Small blind', bb: 'Big blind' };
+const FIELDS = { chip: 'Value of a chip, in cents', start: 'Chips to buy in', sb: 'Small blind', bb: 'Big blind', up: 'Minutes until blinds double (0 = never)', clock: 'Seconds to act (0 = no limit)' };
 const ruleFields = (r, keys) => `<div class="two rules">${keys.map(k => k === 'cards'
   ? `<label class="wide">Cards<select id="r-cards"><option value="0"${r.cards ? '' : ' selected'}>Real cards on the table</option><option value="1"${r.cards ? ' selected' : ''}>Virtual cards on the phones</option></select></label>`
   : `<label>${FIELDS[k]}<input id="r-${k}" inputmode="numeric" autocomplete="off" value="${r[k]}"></label>`).join('')}</div>`;
@@ -205,12 +208,12 @@ function play() {
   put($('#my'), `${esc(s.players[s.me].name)}${boss ? ' · leader' : ''}`);
   put($('#count'), `<strong>${G.stack(s, s.me)}</strong><span>chips</span><small>${euro(G.money(s, s.me))} ${G.money(s, s.me) > 0 ? 'won' : G.money(s, s.me) < 0 ? 'lost' : 'even'}</small>`);
   const cardsNow = h ? h.board != null : virtual;
-  put($('#where'), h ? `Hand ${t.n} · ${h.show ? 'Showdown' : G.STREETS[h.street]}${!cardsNow && !h.show ? ['', ': deal the flop', ': deal the turn', ': deal the river'][h.street] : ''}` : `Blinds ${t.rules.sb} and ${t.rules.bb} · ${virtual ? 'virtual cards' : 'real cards'}`);
+  put($('#where'), h ? `Hand ${t.n} · ${t.rules.up ? `blinds ${t.rules.sb}/${t.rules.bb} · ` : ''}${h.show ? 'Showdown' : G.STREETS[h.street]}${!cardsNow && !h.show ? ['', ': deal the flop', ': deal the turn', ': deal the river'][h.street] : ''}` : `Blinds ${t.rules.sb} and ${t.rules.bb} · ${virtual ? 'virtual cards' : 'real cards'}`);
   put($('#pot'), h ? `Pot ${G.pot(s)}` : '');
   const up = G.faceUp(h);
   put($('#board'), h?.board ? `<div class="cards">${[0, 1, 2, 3, 4].map(i => (i < up ? face(h.board[i]) : '<span class="pc gap"></span>')).join('')}</div>` : '');
   const inHand = h?.board && h.in.includes(s.me), mineCards = inHand && hole?.tag === s.code + h.hole[s.me] ? hole.cards : null;
-  put($('#mine'), inHand ? `<button type="button" class="hole ${h.folded.includes(s.me) ? 'folded' : ''}" data-do="peek" aria-label="Your cards, tap to hide or show">${mineCards && peek ? mineCards.map(c => face(c)).join('') : face(null) + face(null)}</button>${hole && !hole.cards && hole.tag === s.code + h.hole[s.me] ? '<p class="where">This phone can\'t open these cards. You get new ones next hand.</p>' : ''}` : '');
+  put($('#mine'), inHand ? `<button type="button" class="hole ${h.folded.includes(s.me) ? 'folded' : ''}" data-do="peek" aria-label="Your cards, tap to hide or show">${mineCards && peek ? mineCards.map(c => face(c)).join('') : face(null) + face(null)}</button>${hole && !hole.cards && hole.tag === s.code + h.hole[s.me] ? '<p class="where">This phone can\'t open these cards. You get new ones next hand.</p>' : ''}${mineCards && peek && !h.folded.includes(s.me) ? best(mineCards, h.board.slice(0, up)) : ''}` : '');
   put($('#players'), `<ul class="list">${ps.map(p => {
     const inIt = h?.in.includes(p.id), folded = h?.folded.includes(p.id), stack = G.stack(s, p.id);
     const state = !h ? (stack ? '' : 'out of chips') : !inIt ? 'waiting for the next hand' : folded ? 'folded' : !stack ? 'all in' : h.bet[p.id] ? `bet ${h.bet[p.id]}` : h.acted.includes(p.id) ? 'checked' : '';
@@ -229,9 +232,26 @@ function play() {
   const turn = h?.turn, my = turn === s.me;
   $('#bar').hidden = !turn || (!my && !boss);
   if (!turn) return put($('#actions'), '');
-  if (!my) return put($('#actions'), boss ? btn('actfor', `Act for ${esc(who(turn))}`, 'soft') : '');
-  put($('#actions'), `<p>Your turn${G.toCall(s, s.me) ? `: ${G.toCall(s, s.me)} to call` : ''}</p>${actionButtons(turn)}`);
+  if (!my) return put($('#actions'), boss ? `<p><span class="secs"></span></p>` + btn('actfor', `Act for ${esc(who(turn))}`, 'soft') : '');
+  put($('#actions'), `<p>Your turn${G.toCall(s, s.me) ? `: ${G.toCall(s, s.me)} to call` : ''} <span class="secs"></span></p>${actionButtons(turn)}`);
 }
+function best(mine, board) {
+  const name = board.length >= 3 ? C.handName(C.score([...mine, ...board])) : mine[0] >> 2 === mine[1] >> 2 ? 'Pair' : '';
+  return name ? `<p class="where">You have: ${name.toLowerCase()}</p>` : '';
+}
+// The turn clock runs on each phone from the moment it sees the turn; only the player's own phone acts on it.
+let turnKey = '', turnAt = 0;
+setInterval(() => {
+  const t = s?.table, h = t?.hand;
+  const k = h?.turn ? [t.g, t.n, h.street, h.turn, h.high].join() : '';
+  if (k !== turnKey) { turnKey = k; turnAt = Date.now(); }
+  if (!k || !t.rules.clock || !seated()) return;
+  const left = Math.max(0, Math.ceil(t.rules.clock - (Date.now() - turnAt) / 1000)), e = $('#actions .secs');
+  if (e) e.textContent = `${h.turn === s.me ? '' : `${who(h.turn)}: `}${left}s`;
+  if (!left && h.turn === s.me && document.visibilityState === 'visible') {
+    closeSheet(); if (push(G.act(s, G.toCall(s, s.me) ? 'fold' : 'check'))) toast('Time was up');
+  }
+}, 400);
 function actionButtons(id) {
   const h = s.table.hand, call = G.toCall(s, id);
   return `<div class="three">${btn('move', 'Fold', 'red', 'fold')}${call ? btn('move', `Call ${call}`, '', 'call') : btn('move', 'Check', '', 'check')}${G.canRaise(s, id) ? btn('raise', h.high ? 'Raise' : 'Bet', 'sun') : '<span></span>'}</div>`;
@@ -259,7 +279,7 @@ function finalScore() {
   put($('#won'), rows.length ? `${best.map(r => esc(r.name)).join(' and ')} ${best.length > 1 ? 'finish' : 'finishes'} on top` : '');
   put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Chips</th><th>Bought</th><th>Money</th></tr></thead><tbody>${rows.map((r, i) =>
     `<tr class="${r.money === rows[0].money ? 'win' : ''}"><td>${1 + rows.findIndex(o => o.money === r.money)}</td><td>${esc(r.name)}${r.left ? ' (left)' : ''}</td><td>${r.chips}</td><td>${r.bought}</td><td>${gain(r.money)}</td></tr>`).join('')}</tbody></table>`);
-  put($('#pay'), `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}`);
+  put($('#pay'), `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}${list.length ? whatsapp('Poker: who pays whom', list.map(p => `${who(p.from)} pays ${who(p.to)} ${euro(p.cents)}`)) : ''}`);
   put($('#again'), l === s.me ? btn('askagain', 'New game, same players') : `<p class="note">${esc(who(l))} can start a new game.</p>`);
 }
 
@@ -276,8 +296,8 @@ function raiseSheet() {
 }
 function rulesSheet() {
   const t = s.table, r = t.rules, boss = G.isLeader(s) && !t.hand;
-  sheet('Rules', `<p>One chip is ${euro(r.chip)}. The buy-in is ${chip(r.start)}. Blinds ${r.sb} and ${r.bb}. ${r.cards ? 'Virtual cards' : 'Real cards'}.</p>${boss
-    ? `${ruleFields(r, ['cards', 'sb', 'bb', ...(t.n ? [] : ['chip', 'start'])])}${btn('saverules', 'Change the rules')}` : `<p class="note">The leader can change blinds and cards between hands.</p>`}`);
+  sheet('Rules', `<p>One chip is ${euro(r.chip)}. The buy-in is ${chip(r.start)}. Blinds ${r.sb} and ${r.bb}. ${r.cards ? 'Virtual cards' : 'Real cards'}.${r.up ? ` Blinds double every ${r.up} minutes.` : ''}${r.clock ? ` ${r.clock} seconds to act.` : ''}</p>${boss
+    ? `${ruleFields(r, ['cards', 'sb', 'bb', 'up', 'clock', ...(t.n ? [] : ['chip', 'start'])])}${btn('saverules', 'Change the rules')}` : `<p class="note">The leader can change blinds and cards between hands.</p>`}`);
 }
 function seatsSheet() {
   sheet('Seats', `<p class="note">Put the names in the order you sit, going left.</p><div id="seats" class="stack"></div>`, () => {
@@ -313,6 +333,35 @@ function leaderSheet() {
   sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 }
 
+/* ---------- moving the table to another game ---------- */
+const HERE = 'poker', arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
+let preset = '', joinAs = '', announce = 0, prompted = 0;
+function follow() {
+  if (!s?.code) return;
+  if (joinAs && s.table && !s.table.ended && !s.me) {
+    const name = joinAs; joinAs = '';
+    setTimeout(() => { // give the other documents a moment to arrive
+      if (!s || s.me) return;
+      const old = Object.values(s.players).find(p => p.dev === DEV);
+      push(old ? G.takeOver(s, old.id, DEV) : G.join(s, rid(), name, DEV, Date.now()));
+    }, 1500);
+  }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); } }
+  const go = s.table?.go;
+  if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
+    prompted = go.n;
+    sheet(`The table moved to ${H.NAMES[go.to]}`, `${btn('follow', `Go to ${H.NAMES[go.to]}`, '', go.to)}${btn('close', 'Stay here', 'soft')}`);
+  }
+}
+setInterval(follow, 700);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k], 'soft', k)).join('')}`);
+function hop(to) {
+  closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n);
+  if (!d) return;
+  push(d); toast(`Moving to ${H.NAMES[to]}…`);
+  setTimeout(() => H.goTo(to, s.code, s.players[s.me].name, true, n), 1200);
+}
+
 /* ---------- taps ---------- */
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 async function dealHand() {
@@ -324,11 +373,13 @@ async function dealHand() {
   push(G.deal(s, { board: deck.slice(2 * ids.length, 2 * ids.length + 5), hole: holes }));
 }
 const act = {
+  newgame: moveSheet, hop,
+  follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet, seen: clearWarnings, byplace: splitSheet, newleader: leaderSheet,
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
@@ -375,14 +426,20 @@ document.addEventListener('submit', e => {
   if (f === 'create') {
     const rules = { ...G.DEFAULTS, ...readRules() };
     if (!G.validRules(rules)) return toast(badRules);
-    const st = G.newState(newCode()); st.table = G.newTable(rules); G.join(st, rid(), name, DEV, Date.now()); G.claim(st);
-    connect(st.code, st); keep(); render(); invite();
+    const moved_ = !!preset;
+    const st = G.newState(preset || newCode()); st.table = G.newTable(rules); G.join(st, rid(), name, DEV, Date.now()); G.claim(st);
+    connect(st.code, st); keep(); render(); preset = ''; if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this table');
 });
 
 /* ---------- start ---------- */
 function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
+  if (arrived) {
+    save('name', arrived.name);
+    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; history.replaceState(null, '', location.pathname); return draw(); }
+    if (arrived.lead) announce = arrived.n; else if (!(old?.code === code && old.me)) joinAs = arrived.name;
+  }
   if (code) connect(code, old?.code === code ? old : null);
   else if (old?.code && old.me && !old.table?.ended && Date.now() - (old.t || 0) < 864e5) connect(old.code, old);
   else draw();

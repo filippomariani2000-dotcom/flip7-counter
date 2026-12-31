@@ -1,4 +1,5 @@
 import * as G from './game.js';
+import * as H from '../hop.js';
 import { joinRoom } from './net.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -45,6 +46,7 @@ function onDoc(raw) {
   if (s.room && g && s.room.g !== g) clearWarnings();
   keep(); draw();
 }
+const whatsapp = (title, lines) => `<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([title, ...lines].join('\n'))}">Send on WhatsApp</a>`;
 async function connect(code, state) {
   seen.clear(); watch = Date.now(); chief = null; orphan = 0;
   net?.close(); net = null; links = 0; late = slow = false;
@@ -70,10 +72,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 6, here = location.pathname;
+const VERSION = 7, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js'];
+const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -242,7 +244,7 @@ function results() {
 
 const payments = () => {
   const list = G.settle(s);
-  return `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}`;
+  return `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}${list.length ? whatsapp('Poker chips: who pays whom', list.map(p => `${who(p.from)} pays ${who(p.to)} ${euro(p.cents)}`)) : ''}`;
 };
 
 /* ---------- sheets ---------- */
@@ -300,9 +302,41 @@ async function invite() {
 }
 const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
 
+/* ---------- moving the table to another game ---------- */
+const seated = () => ownPhone() && !!s.room && !s.players[s.me].left;
+const HERE = 'chips', arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
+let preset = '', joinAs = '', announce = 0, prompted = 0;
+function follow() {
+  if (!s?.code) return;
+  if (joinAs && s.room && !s.room.end && !s.me) {
+    const name = joinAs; joinAs = '';
+    setTimeout(() => { // give the other documents a moment to arrive
+      if (!s || s.me) return;
+      const old = Object.values(s.players).find(p => p.dev === DEV);
+      push(old ? G.takeOver(s, old.id, DEV) : G.join(s, rid(), name, DEV, Date.now()));
+    }, 1500);
+  }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); } }
+  const go = G.moved(s);
+  if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
+    prompted = go.n;
+    sheet(`The table moved to ${H.NAMES[go.to]}`, `${btn('follow', `Go to ${H.NAMES[go.to]}`, '', go.to)}${btn('close', 'Stay here', 'soft')}`);
+  }
+}
+setInterval(follow, 700);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k], 'soft', k)).join('')}`);
+function hop(to) {
+  closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
+  if (!d) return;
+  push(d); toast(`Moving to ${H.NAMES[to]}…`);
+  setTimeout(() => H.goTo(to, s.code, s.players[s.me].name, true, n), 1200);
+}
+
 /* ---------- taps ---------- */
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 const act = {
+  newgame: moveSheet, hop,
+  follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet,
   seen: clearWarnings,
   update(url) { if (!isCopy(url)) return; if (url === location.origin + here) return reloadFresh(); location.assign(url + '#' + s.code); },
@@ -310,7 +344,7 @@ const act = {
   home: leaveGame,
   invite,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.CHIP_CENTS)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
@@ -360,14 +394,20 @@ document.addEventListener('submit', async e => {
   if (f === 'create') {
     const next = readRules(Object.keys(RULES));
     if (!G.validRules(next)) return toast(badRules);
-    const st = G.newState(newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV); G.openRules(st, next, DEV);
-    connect(st.code, st); keep(); render(); invite();
+    const moved_ = !!preset;
+    const st = G.newState(preset || newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV); G.openRules(st, next, DEV);
+    connect(st.code, st); keep(); render(); preset = ''; if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this game');
 });
 
 /* ---------- start ---------- */
 function boot() {
   const code = codeOf(location.hash.slice(1)), old = load('game');
+  if (arrived) {
+    save('name', arrived.name);
+    if (arrived.lead && !(old?.code === code && old.me)) { preset = code; history.replaceState(null, '', location.pathname); return draw(); }
+    if (arrived.lead) announce = arrived.n; else if (!(old?.code === code && old.me)) joinAs = arrived.name;
+  }
   if (code) connect(code, old?.code === code ? old : null);
   // Without a code, only a game that is still going is worth reopening.
   else if (old?.code && old.me && !old.room?.end && Date.now() - (old.t || 0) < 864e5) connect(old.code, old);

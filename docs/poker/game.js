@@ -3,12 +3,14 @@
 // One 'table' document holds the hand; only the player whose turn it is (or the leader) writes it,
 // so there is no server and no phone has to stay open for the others to play.
 import { score } from './cards.js';
+import { cleanGo } from '../hop.js';
 
 export const MAX_PLAYERS = 20;
 export const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River'];
-export const DEFAULTS = { chip: 10, start: 100, sb: 1, bb: 2, cards: 0 }; // cards: 0 real ones on the table, 1 on the phones
+export const DEFAULTS = { chip: 10, start: 100, sb: 1, bb: 2, cards: 0, up: 0, clock: 0 }; // cards: 0 real ones on the table, 1 on the phones
+// up: minutes between doublings of the blinds. clock: seconds to act. 0 means never.
 const TOP = { chip: 10000, start: 100000, sb: 10000, bb: 10000 };
-export const validRules = r => Object.keys(TOP).every(k => Number.isInteger(r[k]) && r[k] >= 1 && r[k] <= TOP[k]) && r.sb <= r.bb && r.bb <= r.start && (r.cards === 0 || r.cards === 1);
+export const validRules = r => Object.keys(TOP).every(k => Number.isInteger(r[k]) && r[k] >= 1 && r[k] <= TOP[k]) && r.sb <= r.bb && r.bb <= r.start && (r.cards === 0 || r.cards === 1) && [[r.up ?? 0, 240], [r.clock ?? 0, 600]].every(([v, top]) => Number.isInteger(v) && v >= 0 && v <= top);
 
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -32,7 +34,8 @@ function cleanHand(h) {
 export const validSplit = a => Array.isArray(a) && a.length > 0 && a.length <= MAX_PLAYERS && a.every(v => Number.isInteger(v) && v > 0) && a.reduce((x, y) => x + y, 0) === 100;
 function cleanTable(d, deep = true) {
   if (!d?.rules || !validRules(d.rules) || !nat(d.g)) return null;
-  return { id: 'table', rev: nat(d.rev), g: d.g, rules: { chip: d.rules.chip, start: d.rules.start, sb: d.rules.sb, bb: d.rules.bb, cards: d.rules.cards },
+  return { id: 'table', rev: nat(d.rev), g: d.g, rules: { chip: d.rules.chip, start: d.rules.start, sb: d.rules.sb, bb: d.rules.bb, cards: d.rules.cards, up: d.rules.up || 0, clock: d.rules.clock || 0 },
+    since: nat(d.since), base: d.base && nat(d.base.sb) && nat(d.base.bb) ? { sb: d.base.sb, bb: d.base.bb } : null, go: cleanGo(d.go),
     host: ID.test(d.host) ? d.host : null, order: ids(d.order), button: ID.test(d.button) ? d.button : null, n: nat(d.n), bal: map(d.bal, whole),
     hand: cleanHand(d.hand), ended: d.ended ? 1 : 0, split: validSplit(d.split) ? [...d.split] : null,
     past: (Array.isArray(d.past) ? d.past : []).slice(0, 30).map(p => ({ n: nat(p?.n), won: map(p?.won, nat), board: cardList(p?.board, 5), seen: nat(p?.seen), hands: map(p?.hands, c => cardList(c, 2)) })),
@@ -92,7 +95,10 @@ export const claim = s => change(s, t => { t.host = s.me; }, false);
 export function setRules(s, rules) {
   if (!isLeader(s) || s.table.hand) return null;
   const next = { ...s.table.rules, ...rules, start: s.table.n ? s.table.rules.start : rules.start ?? s.table.rules.start };
-  return validRules(next) ? change(s, t => { t.rules = next; }, false) : null;
+  return validRules(next) ? change(s, t => {
+    if (next.sb !== t.rules.sb || next.bb !== t.rules.bb || next.up !== t.rules.up) { t.since = 0; t.base = null; }
+    t.rules = next;
+  }, false) : null;
 }
 export function move(s, id, by) {
   const o = seats(s).map(p => p.id), i = o.indexOf(id), j = i + by;
@@ -104,13 +110,20 @@ const after = (list, id) => { const i = list.indexOf(id); return [...list.slice(
 export const canDeal = s => !!s.table && !s.table.hand && !s.table.ended && seats(s).filter(p => stack(s, p.id) > 0).length > 1;
 export const playing = s => seats(s).map(p => p.id).filter(id => stack(s, id) > 0);
 /** `deck` is {board, hole: {id: locked cards}} when the cards are on the phones. */
-export function deal(s, deck) {
+export function deal(s, deck, time = Date.now()) {
   if (!isLeader(s) || !canDeal(s) || (s.table.rules.cards && !deck)) return null;
   const order = seats(s).map(p => p.id), playing = order.filter(id => stack(s, id) > 0), stacks = Object.fromEntries(playing.map(id => [id, stack(s, id)]));
   return change(s, t => {
     // The button moves to the next seated player who still has chips.
     const button = t.button && order.includes(t.button) ? after(order, t.button).find(id => playing.includes(id)) : playing[0];
     const ring = after(playing, button), two = playing.length === 2;
+    // Rising blinds: the level is timed from the first hand, and doubles between hands.
+    if (t.rules.up && t.since && time - t.since >= t.rules.up * 60000 && t.rules.bb < t.rules.start) {
+      t.base ||= { sb: t.rules.sb, bb: t.rules.bb };
+      const bb = Math.min(t.rules.bb * 2, t.rules.start);
+      t.rules = { ...t.rules, sb: Math.min(t.rules.sb * 2, bb), bb }; t.since = time;
+    }
+    if (!t.since) t.since = time;
     const sb = two ? button : ring[0], bb = two ? ring[0] : ring[1];
     const h = { in: playing, put: {}, bet: {}, folded: [], acted: [], street: 0, turn: null, high: t.rules.bb, step: t.rules.bb, show: 0, sb, bb, board: s.table.rules.cards ? deck.board : null, hole: s.table.rules.cards ? deck.hole : {} };
     for (const [id, v] of [[sb, t.rules.sb], [bb, t.rules.bb]]) h.put[id] = h.bet[id] = Math.min(v, stacks[id]);
@@ -220,10 +233,12 @@ export function undo(s) {
 }
 /** The leader hands the role to another seated player, at any time. */
 export const nominate = (s, id) => (isLeader(s) && id !== s.me && seats(s).some(p => p.id === id) ? change(s, t => { t.host = id; }, false) : null);
+/** Leaves a note that the table has moved to another game. */
+export const moveTable = (s, to, n) => (isLeader(s) ? change(s, t => { t.go = { to, n }; }, false) : null);
 /** At the end the leader may share the pool by places instead of by chips. */
 export const setSplit = (s, split) => (isLeader(s) && s.table.ended && (split === null || (validSplit(split) && split.length <= seats(s).length)) ? change(s, t => { t.split = split; }, false) : null);
 export const end = s => (isLeader(s) && !s.table.hand && !s.table.ended ? change(s, t => { t.ended = 1; }, false) : null);
-export const again = s => (isLeader(s) && s.table.ended ? change(s, t => { Object.assign(t, { ended: 0, g: t.g + 1, n: 0, bal: {}, past: [], button: null, split: null }); }, false) : null);
+export const again = s => (isLeader(s) && s.table.ended ? change(s, t => { Object.assign(t, { ended: 0, g: t.g + 1, n: 0, bal: {}, past: [], button: null, split: null, since: 0, base: null, rules: { ...t.rules, ...t.base } }); }, false) : null);
 
 /* ---------- one's own document ---------- */
 function mine(s, dev, fn) {

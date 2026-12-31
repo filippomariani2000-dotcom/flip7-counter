@@ -1,3 +1,4 @@
+import { cleanGo } from './hop.js';
 // Pure Flip 7 rules and state. No DOM, no network: tested in test/game.test.mjs.
 // Version of the game, chosen when a game starts and stored as room.v.
 export const ORIGINAL = 0, VENGEANCE = 1, BRUTAL = 2;
@@ -109,7 +110,7 @@ export function cleanDoc(d) {
   if (!d || typeof d !== 'object') return null;
   const rev = int(d.rev, 1, 1e9, 0), by = str(d.by, 12), g = int(d.g, 1, 1e6, 0);
   if (!rev || !by || !g) return null;
-  if (d.id === 'room') return { id: 'room', rev, by, g, round: int(d.round, 1, 500, 1), target: int(d.target, 20, 2000, TARGET), v: int(d.v, 0, 2, ORIGINAL) };
+  if (d.id === 'room') return { id: 'room', rev, by, g, round: int(d.round, 1, 500, 1), target: int(d.target, 20, 2000, TARGET), v: int(d.v, 0, 2, ORIGINAL), ...(cleanGo(d.go) && { go: cleanGo(d.go) }) };
   if (!ID.test(d.id || '')) return null;
   const rounds = {};
   if (d.rounds && typeof d.rounds === 'object')
