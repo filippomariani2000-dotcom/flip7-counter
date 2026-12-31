@@ -44,7 +44,7 @@ export async function run(game) {
   while ((await table(a)).st.ph === 'play' && moves < 45) { await move(); const t = await table(a); if (t.st.ev?.got.length && shots < 1 && moves > 3) { shots++; await same(); await a.waitForTimeout(500); await shot(a, 'taken'); } if (t.st.ev?.k === 'steal' && !stolen) { stolen = true; await same(); await shot(ps[1], 'steal'); } }
   await same(); await a.waitForTimeout(600);
   ok((await table(a)).st.ph === 'over', 'the round ends');
-  ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#body table.sum').count()))).every(n => n > 0)), 'the summary is on every phone');
+  ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#body table.scores').count()))).every(n => n > 0)), 'the summary is on every phone');
   await shot(a, 'over'); await a.evaluate(() => scrollTo(0, 9999)); await shot(a, 'over-bottom'); await shot(ps[2], 'over-guest');
   await tap(a, 'menu'); await tap(a, 'record'); await a.waitForTimeout(200); ok((await a.locator('#rec li').count()) > 5, 'the record has lines'); await shot(a, 'record'); await tap(a, 'close');
   await a.waitForTimeout(400); await tap(a, 'begin'); await until(async () => (await table(a)).st.n === 2); await same();
