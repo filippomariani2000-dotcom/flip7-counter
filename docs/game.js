@@ -127,7 +127,8 @@ export function newCode() {
     if (b < 248 && s.length < CODE_LEN) s += ABC[b % 31];
   return s;
 }
-export const cleanCode = v => [...String(v || '').toUpperCase()].filter(c => ABC.includes(c)).join('').slice(0, CODE_LEN);
+// The other games also use L in their codes, and a table that moves here keeps its code.
+export const cleanCode = v => [...String(v || '').toUpperCase()].filter(c => c === 'L' || ABC.includes(c)).join('').slice(0, CODE_LEN);
 
 /** Columns that make n tiles as large and evenly shaped as possible in w x h. */
 export function bestGrid(n, w, h) {
