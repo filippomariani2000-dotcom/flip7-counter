@@ -1,6 +1,6 @@
 import { tr, langButton } from './lang.js';
 import * as G from './game.js';
-import { badge, more } from './players.js';
+import { badge, count as many, more } from './players.js';
 import * as H from './hop.js';
 import { rulebook } from './rules.js';
 import RULES from './rules/flip7.js';
@@ -151,13 +151,13 @@ function choose() {
   if (app.firstChild) return;
   const party = [['bus', '🚌', 'Ride the Bus', 'Guess cards, give out sips'], ['horses', '🏇', 'Horse race', 'Bet sips on an ace'], ['likely', '👉', 'Most likely to', 'Vote, the chosen one drinks'], ['impostor', '🕵️', 'Impostor', 'One does not know the word'], ['werewolf', '🐺', 'Werewolf', 'Secret roles and votes'], ['forehead', '🤔', 'Word on your forehead', 'Friends give you clues']];
   const italian = [['scopa', '🧹', 'Scopa', 'Sweep the table, first to 11'], ['briscola', '🃏', 'Briscola', 'Trumps, pairs or a secret partner'], ['scala', '🪜', 'Scala 40', 'Rummy, open with 40 points'], ['ruba', '🫳', 'Rubamazzetto', 'Steal the pile of the others']], more = [['battleship', '🚢', 'Battleship', 'Find and sink the hidden fleet'], ['dice', '🎲', "Liar's dice", 'Bid, bluff and call the liar'], ['memory', '🧠', 'Memory', 'Find the pairs together']];
-  const tiles = l => l.map(([id, icon, name, text]) => `<a class="mode ${id}" href="${id}/"><i aria-hidden="true">${icon}</i><b>${name}</b>${text}</a>`).join('');
+  const tiles = l => l.map(([id, icon, name, text]) => `<a class="mode ${id}" href="${id}/"><i aria-hidden="true">${icon}</i><b>${name}</b>${text}${many(id)}</a>`).join('');
   app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1><h2>Cards and chips</h2><div class="games">
-    <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
-    <a class="mode flip" href="flip/"><svg viewBox="8 0 74 70" aria-hidden="true"><rect x="12" y="8" width="38" height="56" rx="7" fill="#6fc3ff" stroke="#fff8e6" stroke-width="4" transform="rotate(-9 31 36)"/><rect x="38" y="6" width="38" height="56" rx="7" fill="#ff8468" stroke="#fff8e6" stroke-width="4" transform="rotate(7 57 34)"/><text x="57" y="47" text-anchor="middle" font-family="Lilita,sans-serif" font-size="36" fill="#27163f" transform="rotate(7 57 34)">7</text></svg><b>Flip 7 virtual</b>Original or Vengeance, cards on the phones</a>
-    <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Real cards, or 7 e ½ with virtual cards</a>
-    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a></div><h2>Italian cards and rummy</h2><div class="games">${tiles(italian)}</div><h2>Table games</h2><div class="games">${tiles(more)}</div><h2>Party games</h2><div class="games">
-    ${party.map(([id, icon, name, text]) => `<a class="mode ${id}" href="${id}/"><i aria-hidden="true">${icon}</i><b>${name}</b>${text}</a>`).join('')}</div>
+    <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game${many('flip7')}</button>
+    <a class="mode flip" href="flip/"><svg viewBox="8 0 74 70" aria-hidden="true"><rect x="12" y="8" width="38" height="56" rx="7" fill="#6fc3ff" stroke="#fff8e6" stroke-width="4" transform="rotate(-9 31 36)"/><rect x="38" y="6" width="38" height="56" rx="7" fill="#ff8468" stroke="#fff8e6" stroke-width="4" transform="rotate(7 57 34)"/><text x="57" y="47" text-anchor="middle" font-family="Lilita,sans-serif" font-size="36" fill="#27163f" transform="rotate(7 57 34)">7</text></svg><b>Flip 7 virtual</b>Original or Vengeance, cards on the phones${many('flip')}</a>
+    <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Real cards, or 7 e ½ with virtual cards${many('chips')}</a>
+    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards${many('poker')}</a></div><h2>Italian cards and rummy</h2><div class="games">${tiles(italian)}</div><h2>Table games</h2><div class="games">${tiles(more)}</div><h2>Party games</h2><div class="games">
+    ${party.map(([id, icon, name, text]) => `<a class="mode ${id}" href="${id}/"><i aria-hidden="true">${icon}</i><b>${name}</b>${text}${many(id)}</a>`).join('')}</div>
     <a class="btn alt" href="tally/index.html">Running tally</a>${langButton('alt')}</div></div>`;
 }
 
@@ -569,7 +569,7 @@ const F = {
 };
 /* ---------- moving the table to another game ---------- */
 let preset = '', prompted = 0;
-A.newgame = () => sheet(`${head('Move to another game')}<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== 'flip7').map(k => btn('hop', H.NAMES[k], 'alt', k)).join('')}`);
+A.newgame = () => sheet(`${head('Move to another game')}<p class="note">Everyone is asked to follow. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== 'flip7').map(k => btn('hop', `<span>${H.NAMES[k]}${many(k)}</span>`, 'alt', k)).join('')}`);
 A.hop = to => {
   closeSheet(); const n = Date.now(), name = game.players[game.me]?.name || store.get('me') || 'Player';
   game.room.go = { to, n }; commit(game.room); toast(`Moving to ${H.NAMES[to]}…`);

@@ -1,7 +1,8 @@
 // How many players each game is best with, and what happens at a bigger table. The games take their number
 // of packs from here too, so what the info button says is what they do. No DOM, no network.
 export const MOST = 60; // only so that a table still fits through the relays
-export const BEST = { flip7: [3, 18], flip: [3, 18], chips: [2, 10], sette: [3, 10], poker: [2, 10], pokerreal: [2, 10], bus: [3, 8], horses: [2, 12], likely: [4, 12], impostor: [4, 12], werewolf: [8, 15], forehead: [3, 10] };
+export const BEST = { flip7: [3, 18], flip: [3, 18], chips: [2, 10], sette: [3, 10], poker: [2, 10], pokerreal: [2, 10], bus: [3, 8], horses: [2, 12], likely: [4, 12], impostor: [4, 12], werewolf: [8, 15], forehead: [3, 10],
+  scopa: [2, 4], briscola: [2, 5], scala: [2, 6], ruba: [2, 4], battleship: [2, 4], dice: [2, 6], memory: [2, 6] }; // these bring their own text
 export const packs = {
   flip: n => Math.max(1, Math.ceil(n / 18)), // the rulebook: a second deck above 18
   sette: n => Math.max(1, Math.ceil(n / 10)),
@@ -29,6 +30,8 @@ const MORE = {
 /** A game that brings its own numbers and text: [least, most] and a list of sentences. */
 export const add = (g, range, lines) => { BEST[g] = range; MORE[g] = lines; };
 export const best = g => `Best with ${BEST[g][0]} to ${BEST[g][1]} players`;
+/** For the menus where a game is chosen. */
+export const count = g => `<small class="many">${BEST[g][0]}–${BEST[g][1]} players</small>`;
 export const isOver = (g, n) => n > BEST[g][1];
 /** What the info button opens: a title and the text. */
 export const more = g => [`More than ${BEST[g][1]} players`, `<p>There is no need to stop at ${BEST[g][1]}. This is how the game handles more:</p><ul class="how">${MORE[g].map(l => `<li>${l}</li>`).join('')}</ul>`];

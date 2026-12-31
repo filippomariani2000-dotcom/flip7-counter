@@ -148,7 +148,10 @@ test('leader: hand over, successor, undo after that, new game', () => {
 
 /* ---------- more players than suggested ---------- */
 const N = await import('../../docs/players.js');
-test('every game has a suggestion and a text, and the numbers it promises', () => {
+test('every game has a suggestion and a text, and the numbers it promises', async () => {
+  const { NAMES } = await import('../../docs/hop.js');
+  for (const g of ['scopa', 'briscola', 'scala', 'ruba', 'battleship', 'dice', 'memory']) { const m = await import(`../../docs/${g}/game.js`); assert.deepEqual(N.BEST[g], m.SUGGESTED, g + ' says the same in the menu'); N.add(g, m.SUGGESTED, m.EXTRA); }
+  for (const g of Object.keys(NAMES)) assert.match(N.count(g), /\d–\d+ players/);
   for (const g of Object.keys(N.BEST)) { const [t, html] = N.more(g); assert.match(t, /^More than \d+ players$/); assert.ok(html.includes('<li>')); assert.ok(!N.badge(g, N.BEST[g][1]).includes('button') && N.badge(g, N.BEST[g][1] + 1).includes('button') && N.badge(g).includes('button')); }
   assert.deepEqual([18, 19, 36, 37].map(N.packs.flip), [1, 2, 2, 3]); assert.deepEqual([9, 10, 22, 23].map(N.packs.bus), [1, 2, 2, 3]);
   assert.deepEqual([3, 6, 7, 12, 13, 16, 17].map(n => G.impostor.impostors(n, 0)), [1, 1, 2, 2, 3, 3, 4]); assert.equal(G.impostor.impostors(20, 1), 1);
