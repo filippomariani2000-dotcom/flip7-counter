@@ -73,6 +73,9 @@ function person(look) {
   return { root, body, head, arms, eyes, mouth, cool, sweat, ko, stars, brows, down: 0 };
 }
 
+/** The same characters for a scene of a game's own. */
+export { person };
+
 /* ---------- cards and chips ---------- */
 const tex = new Map();
 function picture(key, canvas, make = m => new T.MeshBasicMaterial({ map: m, toneMapped: false })) {

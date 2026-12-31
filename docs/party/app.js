@@ -190,6 +190,7 @@ function lobby() {
 const better = (a, b) => (view.low ? (s.table.score[a.id] || 0) - (s.table.score[b.id] || 0) : (s.table.score[b.id] || 0) - (s.table.score[a.id] || 0)); // `low`: the fewest points win
 function ranking() { return C.seats(s).sort(better); }
 function scoreboard(ranked) {
+  const own = view.board?.(x, ranked); if (own != null) return own; // a game may draw its own
   const ps = ranked ? ranking() : C.seats(s), lead = C.leader(s), v = id => s.table.score[id] || 0, st = s.table.st;
   return `<h2>${view.unit === 'sips' ? 'Sips drunk' : 'Points'}</h2><ul class="list">${ps.map(p => {
     const n = (st && view.note?.(x, p.id)) || {};
@@ -202,10 +203,11 @@ function listen() { const t = s.table, was = heard; heard = t; if (was && was !=
 function finalScore() {
   show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><span id="undo2"></span><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div><div class="wrap"><div id="table"></div><div id="share"></div><div class="actions" id="again"></div></div>`);
   const v = id => s.table.score[id] || 0, rows = ranking().concat(Object.values(s.players).filter(p => p.left && v(p.id))).sort(better), most = v(rows[0]?.id), played = rows.some(p => v(p.id)), top = rows.filter(p => v(p.id) === most && played), names = top.map(p => esc(p.name)).join(' and ');
+  const own = view.final?.(x); // a game may bring its own title, table and lines to share
   put($('#undo2'), undoBtn());
-  put($('#won'), !top.length ? 'Nobody scored' : view.unit === 'sips' ? `${names} drank the most` : `${names} ${top.length > 1 ? 'win' : 'wins'}`);
-  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>${view.unit === 'sips' ? 'Sips' : 'Points'}</th></tr></thead><tbody>${rows.map(p => `<tr class="${v(p.id) === most && played ? 'win' : ''}"><td>${1 + rows.findIndex(o => v(o.id) === v(p.id))}</td><td>${esc(p.name)}${p.left ? ' (left)' : ''}</td><td>${v(p.id)}</td></tr>`).join('')}</tbody></table>`);
-  put($('#share'), played ? whatsapp(`${tr(view.title)}: ${tr('Final score')}`, rows.map((p, i) => `${i + 1}. ${p.name} ${v(p.id)}`)) : '');
+  put($('#won'), own ? own.won : !top.length ? 'Nobody scored' : view.unit === 'sips' ? `${names} drank the most` : `${names} ${top.length > 1 ? 'win' : 'wins'}`);
+  put($('#table'), own ? own.table : `<table><thead><tr><th></th><th>Player</th><th>${view.unit === 'sips' ? 'Sips' : 'Points'}</th></tr></thead><tbody>${rows.map(p => `<tr class="${v(p.id) === most && played ? 'win' : ''}"><td>${1 + rows.findIndex(o => v(o.id) === v(p.id))}</td><td>${esc(p.name)}${p.left ? ' (left)' : ''}</td><td>${v(p.id)}</td></tr>`).join('')}</tbody></table>`);
+  put($('#share'), played ? whatsapp(`${tr(view.title)}: ${tr('Final score')}`, own ? own.share : rows.map((p, i) => `${i + 1}. ${p.name} ${v(p.id)}`)) : '');
   put($('#again'), x.boss ? btn('askagain', 'New game, same players') : `<p class="note">${esc(who(C.leader(s)))} can start a new game.</p>`);
 }
 
