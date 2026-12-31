@@ -60,3 +60,8 @@ test('whole games by auto, 2 to 12 players and 40', () => {
   }
   assert.ok(games > 100);
 });
+test('what a count is made of: the face itself and the wild ones', () => {
+  const all = [1, 2, 2, 3, 5, 1, 1, 2, 3, 4]; // two 3s and three 1s, seen at a real table
+  assert.deepEqual(G.parts(1, all, 3), [2, 3]); assert.deepEqual(G.parts(0, all, 3), [2, 0]); assert.deepEqual(G.parts(1, all, 1), [3, 0]);
+  for (let f = 1; f <= 6; f++) for (const wild of [0, 1]) assert.equal(G.parts(wild, all, f).reduce((a, b) => a + b), all.filter(v => G.counts({ wild }, v, f)).length);
+});

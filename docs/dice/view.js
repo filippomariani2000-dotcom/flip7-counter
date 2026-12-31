@@ -1,6 +1,6 @@
 // The screens of Liar's dice, inside the shell of the party games.
 import { playFor, away, gone } from '../table/view.js';
-import { dice, count, kept, total, alive, living, counts, least, turn } from './game.js';
+import { dice, count, kept, total, alive, living, counts, parts, least, turn } from './game.js';
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const at = i => [27 + (i % 3) * 23, 27 + Math.floor(i / 3) * 23];
@@ -10,6 +10,9 @@ const WORDS = 'no one two three four five six seven eight nine ten eleven twelve
 const word = n => WORDS[n] || String(n);
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const many = (q, f) => `${word(q)} ${f}${q === 1 ? '' : 's'}`;
+
+/** "Two 3s + three 1s (wild) = five 3s"; empty when no wild one is in the count. */
+const sum = (wild, all, f) => { const [n, ones] = parts(wild, all, f); return ones ? `${cap(many(n, f))} + ${many(ones, 1)} (wild) = ${many(n + ones, f)}` : ''; };
 
 /* ---------- the record: every cup of a call, as [id, "135", id, …] ---------- */
 function shown(x, [k, , , q, f, have, , cups, wild]) {
@@ -22,7 +25,7 @@ function shown(x, [k, , , q, f, have, , cups, wild]) {
     if (vs.length) cards += `<span class="ev" style="flex-basis:100%"><b>${x.who(all[i])}</b>${vs.map(v => die(v, hit(v) ? 'hit' : 'miss').replace('<svg ', '<svg style="width:26px;height:26px" ')).join('')}</span>`;
   }
   return { cards, why: [`The bid was ${q} and the count is ${have}: ${have >= q ? 'the bid was true, so the caller loses a die' : 'the bid was false, so the bidder loses a die'}.`,
-    wild && f > 1 ? 'Ones are wild: they count too.' : '', few ? 'Only the dice that count are shown.' : ''] };
+    sum(wild, all.filter((_, i) => i % 2).flatMap(l => [...l].map(Number)), f), few ? 'Only the dice that count are shown.' : ''] };
 }
 
 /* ---------- the bid being built on my phone ---------- */
@@ -38,6 +41,7 @@ function controls(x) {
   const p = chosen(x);
   return `<div class="bidder"><button type="button" data-do="qty" data-arg="-1" aria-label="One less" ${p.q <= low ? 'disabled' : ''}>−</button><b>${p.q}<i>×</i>${die(p.f)}</b><button type="button" data-do="qty" data-arg="1" aria-label="One more" ${p.q >= max ? 'disabled' : ''}>+</button></div>
     <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button type="button" data-do="face" data-arg="${f}" aria-pressed="${p.f === f}" ${least(st, f) > max ? 'disabled' : ''}>${die(f)}</button>`).join('')}</div>
+    ${st.wild ? `<p class="tip">${p.f === 1 ? 'A bid on 1s counts only 1s' : '1s count as any number'}</p>` : ''}
     <div class="${liar ? 'two' : ''}">${x.btn('bidit', `Bid ${many(p.q, p.f)}`)}${liar}</div>`;
 }
 /** "There are six 5s: Bea was right, Anna loses a die" */
@@ -45,6 +49,7 @@ function verdict(x) {
   const r = x.st.res, right = r.have >= r.q ? r.on : r.by;
   return `There ${r.have === 1 ? 'is' : 'are'} ${many(r.have, r.f)}: ${x.who(right)} was right, ${x.who(r.lost)} loses a die`;
 }
+const made = x => { const st = x.st, t = sum(st.wild, st.order.flatMap(id => dice(x.s, id)), st.res.f); return t && `<p class="made">${t}</p>`; };
 function reveal(x) {
   const st = x.st, r = st.res;
   return `<div class="reveal">${st.order.filter(id => count(st, id)).map(id => `<div class="${r.lost === id ? 'lost' : ''}"><span>${x.who(id)}</span><span class="dice">${dice(x.s, id).map(v => die(v, counts(st, v, r.f) ? 'hit' : 'miss')).join('')}</span></div>`).join('')}</div>`;
@@ -58,16 +63,16 @@ const prompt = x => {
 
 export default {
   title: 'Liar\'s dice', emblem: '🎲', unit: 'points', begin: 'Roll the dice', about: 'Bid on all the hidden dice, bluff, and call the liar.',
-  how: ['Everybody rolls their dice under a cup and looks only at their own.', 'In turn, bid how many dice of one face there are on the whole table, for example "four 5s".', 'Each bid must be higher: more dice of any face, or the same number of a higher face.', 'If you do not believe the last bid, call "Liar!". All dice are shown. If there are at least as many as bid, the caller loses a die, otherwise the bidder does.', 'With wild ones, ones count as every face. A bid on ones counts only the ones.', 'No dice left: you are out. The last player with dice wins the point.'],
+  how: ['Everybody rolls their dice under a cup and looks only at their own.', 'In turn, bid how many dice of one face there are on the whole table, for example "four 5s".', 'Each bid must be higher: more dice of any face, or the same number of a higher face.', 'If you do not believe the last bid, call "Liar!". All dice are shown. If there are at least as many as bid, the caller loses a die, otherwise the bidder does.', '1s count as any number, unless the leader turns that off: two 3s and three 1s make five 3s. A bid on 1s counts only the 1s.', 'No dice left: you are out. The last player with dice wins the point.'],
   once: ['bidit', 'liar', 'roll'],
   head(x) {
     const st = x.st, b = st.bid;
     const top = st.ph === 'bid' ? (b ? `<div class="bidnow">${die(b[1])}<div><h1>${cap(many(b[0], b[1]))}</h1><p>${b[2] === x.me ? 'Your bid' : `Bid by ${x.who(b[2])}`}</p></div></div>` : '<h1>No bid yet</h1>') : '';
-    return `<p class="where">${total(st)} dice on the table${st.wild ? ' · ones are wild' : ''}</p>${top}<p class="now">${prompt(x)}</p>`;
+    return `<p class="where">${total(st)} dice on the table${st.wild ? ' · 1s count as any number' : ' · 1s are just 1s'}</p>${top}<p class="now">${prompt(x)}</p>`;
   },
   body(x) {
     const st = x.st, me = st.order.includes(x.me);
-    if (st.ph !== 'bid') return `${st.res ? `<div class="say"><p>${verdict(x)}</p></div>` : ''}${st.ph === 'over' ? `<p class="big">${x.who(st.champ)} gets 1 point</p>` : ''}${st.res ? `<div class="hide3">${reveal(x)}</div>` : ''}`;
+    if (st.ph !== 'bid') return `${st.res ? `<div class="say">${made(x)}<p>${verdict(x)}</p></div>` : ''}${st.ph === 'over' ? `<p class="big">${x.who(st.champ)} gets 1 point</p>` : ''}${st.res ? `<div class="hide3">${reveal(x)}</div>` : ''}`;
     if (!me) return '<p>You play from the next game.</p>';
     if (!count(st, x.me)) return '<p>You have no dice left. Watch the others.</p>';
     return `<div class="hide3"><p class="where">Your dice</p><div class="dice mine">${dice(x.s, x.me).map(v => die(v, st.bid && counts(st, v, st.bid[1]) ? 'hit' : '')).join('')}</div></div>`;
@@ -80,7 +85,7 @@ export default {
     if (id === x.me) return controls(x);
     return `${x.flat ? '' : `<p>${x.who(id)}'s turn</p>`}${playFor(x, id)}`;
   },
-  hud(x) { const b = x.st.bid; return [prompt(x), x.st.ph === 'bid' && b ? cap(many(b[0], b[1])) : `${total(x.st)} dice on the table`]; },
+  hud(x) { const b = x.st.bid; return [prompt(x), x.st.ph === 'bid' && b ? `${cap(many(b[0], b[1]))}${x.st.wild && b[1] > 1 ? ' · 1s count too' : ''}` : `${total(x.st)} dice on the table`]; },
   note(x, id) {
     const st = x.st; if (!st.order.includes(id)) return { text: 'waiting for the next game' };
     const n = kept(st, id); return { turn: turn(x.s) === id && st.ph === 'bid', out: !n, text: n ? (n === 1 ? '1 die' : `${n} dice`) : 'out' };
@@ -108,7 +113,8 @@ export default {
   three: {
     people: true, room: () => ({ game: 'dice', cube: true, ratio: 1, paint, signs: SIGNS }),
     state(x) {
-      const st = x.st, id = turn(x.s), r = st.res, open = st.ph !== 'bid' && !!r;
+      const st = x.st, id = turn(x.s), r = st.res, open = st.ph !== 'bid' && !!r, face = open ? r.f : st.bid?.[1];
+      const mark = v => (face && counts(st, v, face) ? v + 10 : open ? v + 20 : v); // see paint
       return { me: x.me, hand: `${x.t.g}.${st.seed.slice(0, 12)}.${st.n}`, live: true, pot: 0, nopack: true,
         rows: st.ph === 'bid' && st.bid ? [Array(Math.min(3, st.bid[0])).fill(st.bid[1])] : [],
         won: st.ph === 'over' ? { key: st.seed, by: { [st.champ]: 1 }, plain: 1 } : null,
@@ -116,17 +122,18 @@ export default {
           const inGame = st.order.includes(p.id), mine = inGame && (p.id === x.me || open) ? dice(x.s, p.id) : null, n = inGame ? kept(st, p.id) : 0;
           return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: inGame ? (n === 1 ? '1 die' : `${n} dice`) : '', bet: 0, ko: inGame && !n ? 'OUT' : '', away: !inGame,
             turn: id === p.id && st.ph === 'bid', state: open && r.lost === p.id ? 'loses a die' : '', cup: st.ph === 'bid' && inGame && count(st, p.id) && p.id !== x.me ? 1 : 0,
-            cards: mine?.length ? mine : null, picked: open && mine ? mine.flatMap((v, i) => (counts(st, v, r.f) ? [i] : [])) : [] };
+            cards: mine?.length ? mine.map(mark) : null };
         }) };
     },
   },
 };
 
-/** A die face for the 3D table: ivory with dark pips, or a dark face. */
+/** A die face for the 3D table: ivory with dark pips, or a dark face. 11-16 are dice that count (yellow), 21-26 those that do not (grey);
+    10 and 20 are their sides, left blank so that only the number on top is read. */
 function paint(v) {
   const e = document.createElement('canvas'); e.width = e.height = 200; const c = e.getContext('2d');
-  c.fillStyle = v ? '#f7f0dc' : '#2e2e35'; c.fillRect(0, 0, 200, 200); c.strokeStyle = v ? '#cdbf9a' : '#c9a24a'; c.lineWidth = 8; c.strokeRect(8, 8, 184, 184);
-  c.fillStyle = '#1d1d24'; for (const i of PIPS[v || 0]) { const [x, y] = at(i); c.beginPath(); c.arc(x * 2, y * 2, 19, 0, 7); c.fill(); }
+  c.fillStyle = v ? ['#f7f0dc', '#ffcf3f', '#98938a'][Math.floor(v / 10)] : '#2e2e35'; c.fillRect(0, 0, 200, 200); c.strokeStyle = v ? ['#cdbf9a', '#8a5a00', '#78736a'][Math.floor(v / 10)] : '#c9a24a'; c.lineWidth = 8; c.strokeRect(8, 8, 184, 184);
+  c.fillStyle = '#1d1d24'; for (const i of PIPS[(v || 0) % 10]) { const [x, y] = at(i); c.beginPath(); c.arc(x * 2, y * 2, 19, 0, 7); c.fill(); }
   return e;
 }
 const SIGNS = [1, 5, 3, 6].map(v => c => {

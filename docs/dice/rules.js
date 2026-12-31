@@ -10,7 +10,7 @@ export default {
         'Bid how many dice of one face there are on the whole table, for example "four 5s".',
         'The next bid must be higher: more dice of any face, or the same number of a higher face.',
         'Instead of bidding you can tap Liar! against the last bid.',
-        'With Ones count as every face, ones count for any face. A bid on ones counts only ones.',
+        '1s count as any number, unless the leader has chosen 1s are just 1s in the options. A bid on 1s counts only 1s.',
       ]],
       ['After Liar!', [
         'All dice are shown.',
@@ -23,6 +23,7 @@ export default {
       ]],
     ],
     doubts: [
+      ['I see only two 3s on the table. Why does the game count five?', 'Because the 1s count too: two 3s and three 1s make five 3s. The dice that count turn yellow. The leader can turn this off in the options.'],
       ['The bid is four 5s and there are exactly four. Who loses?', 'The player who called Liar!. "At least as many" means the bid is true.'],
       ['After "four 5s", can I bid "five 2s"?', 'Yes, more dice can be of any face.'],
       ['After "four 5s", can I bid "four 6s" or "four 3s"?', 'Four 6s yes, because the face is higher. Four 3s no.'],
@@ -46,7 +47,7 @@ export default {
         'Dichiara quanti dadi di una faccia ci sono su tutto il tavolo, per esempio "quattro 5".',
         'La puntata dopo deve essere più alta: più dadi di una faccia qualsiasi, oppure lo stesso numero di una faccia più alta.',
         'Invece di puntare puoi toccare Bugiardo! contro l\'ultima puntata.',
-        'Con Gli uno valgono come tutte le facce, l\'uno vale per qualsiasi faccia. Una puntata sugli uno conta solo gli uno.',
+        'Gli 1 valgono come qualsiasi numero, se il leader non ha scelto Gli 1 valgono solo 1 nelle opzioni. Una puntata sugli 1 conta solo gli 1.',
       ]],
       ['Dopo Bugiardo!', [
         'Si scoprono tutti i dadi.',
@@ -59,6 +60,7 @@ export default {
       ]],
     ],
     doubts: [
+      ['Sul tavolo vedo solo due 3. Perché il gioco ne conta cinque?', 'Perché contano anche gli 1: due 3 e tre 1 fanno cinque 3. I dadi che contano diventano gialli. Il leader può toglierlo nelle opzioni.'],
       ['La puntata è quattro 5 e ce ne sono esattamente quattro. Chi perde?', 'Chi ha detto Bugiardo!. "Almeno quanti dichiarati" vuol dire che la puntata è vera.'],
       ['Dopo "quattro 5" posso puntare "cinque 2"?', 'Sì, con più dadi la faccia è libera.'],
       ['Dopo "quattro 5" posso puntare "quattro 6" o "quattro 3"?', 'Quattro 6 sì, perché la faccia è più alta. Quattro 3 no.'],
