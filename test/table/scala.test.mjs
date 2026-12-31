@@ -151,7 +151,7 @@ test('whole games with auto, 2 to 12 players', () => {
 });
 test('a player who leaves does not block', () => { for (const n of [3, 4, 7]) game(n, { leave: true }); });
 test('the biggest table the shell seats, and packs for more', () => {
-  const s = table(40); G.start(s); const n = s.table.st.order.length; assert.equal(n, C.MAX_PLAYERS); assert.equal(s.table.st.packs, Math.ceil(n / 3)); check(s);
+  const s = table(40); G.start(s); const n = s.table.st.order.length; assert.equal(n, Math.min(40, C.MAX_PLAYERS)); assert.equal(s.table.st.packs, Math.ceil(n / 3)); check(s);
   assert.ok(JSON.stringify(s.table).length < 45000); wire(s); game(40, { check_: true });
 });
 test('round after round stays small and deals sealed chunks', () => { const s = table(20); G.start(s); assert.ok(s.table.st.deck.length >= 1); assert.equal(G.deckOf(s).length, s.table.st.left); });

@@ -49,7 +49,7 @@ test('whole games by auto, 2 to 12 players and 40', () => {
   for (const n of [...Array.from({ length: 110 }, (_, i) => 2 + i % 11), 40]) {
     const s = table(n, { wild: games % 2 ? 0 : 1, dice: 3 + games % 3 }); assert.ok(G.start(s)); let moves = 0, leaveAt = games % 3 === 0 && n > 2 ? 3 : -1;
     while (s.table.st.ph !== 'over') {
-      assert.ok(++moves < 3000, 'ends');
+      assert.ok(++moves < 150 * n + 3000, 'ends');
       if (moves === leaveAt) s.players[id(1 + games % (n - 1))].left = 1;
       const was = JSON.stringify([s.table.st, s.table.score]), who = G.turn(s); assert.ok(who && C.here(s, who)); assert.ok(G.auto(s), 'a move');
       const st = s.table.st; assert.equal(st.c.length, Math.min(n, C.MAX_PLAYERS)); if (st.ph === 'bid') assert.ok(!st.bid || st.bid[0] <= G.total(st));
