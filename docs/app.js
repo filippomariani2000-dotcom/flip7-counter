@@ -1,5 +1,6 @@
 import { tr, langButton } from './lang.js';
 import * as G from './game.js';
+import { badge, more } from './players.js';
 import * as H from './hop.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
@@ -165,6 +166,7 @@ function home() {
   app.innerHTML = `<div class="page"><div>
     <div class="hero"><svg viewBox="-60 10 520 300" aria-hidden="true">${fan}</svg></div>
     <h1>Flip 7 score counter</h1>
+    ${badge('flip7')}
     ${l ? btn('resume', `Back to live game ${esc(l.code)}`, 'alt', 'live') : ''}
     ${s ? btn('resume', `Back to round ${s.room.round} on this phone`, 'alt', 'solo') : ''}
     <button class="mode" data-do="setup"><b>One phone</b>Type each player's total after the round</button>
@@ -175,9 +177,10 @@ function home() {
   </div></div>`;
 }
 
+const SEATS = 24; // on one phone
 function setup() {
   if (app.firstChild) return;
-  draft ??= (store.get('names') || ['', '', '']).slice(0, 8);
+  draft ??= (store.get('names') || ['', '', '']).slice(0, SEATS);
   app.innerHTML = `<div class="page"><form id="f" data-form="solo" autocomplete="off"><div class="row"><h1 class="grow">Who's playing?</h1><button type="button" class="ico" data-do="home" aria-label="Back">${I.close}</button></div>
     ${verPick(verLast())}<div id="seats" style="display:grid;gap:8px"></div>
     <button type="button" class="btn alt" id="add" data-do="addseat">Add player</button><div class="grow"></div>
@@ -186,10 +189,10 @@ function setup() {
   seatRows();
 }
 function seatRows() {
-  $('#seats').innerHTML = draft.map((n, i) => `<div class="seat" style="--c:${PALETTE[i]}"><span class="dot">${i + 1}</span>
+  $('#seats').innerHTML = draft.map((n, i) => `<div class="seat" style="--c:${PALETTE[i % 8]}"><span class="dot">${i + 1}</span>
     <input type="text" id="n${i}" data-seat="${i}" maxlength="14" value="${esc(n)}" placeholder="Player ${i + 1}" aria-label="Name of player ${i + 1}" enterkeyhint="next" autocapitalize="words">
     ${draft.length > 2 ? `<button type="button" class="x" data-do="delseat" data-arg="${i}" aria-label="Remove player ${i + 1}">×</button>` : '<i></i>'}</div>`).join('');
-  $('#add').hidden = draft.length >= 8; $('#add').style.display = draft.length >= 8 ? 'none' : '';
+  $('#add').hidden = draft.length >= SEATS; $('#add').style.display = draft.length >= SEATS ? 'none' : '';
 }
 
 const formPage = (title, body, form) => `<div class="page"><div><div class="row"><h1 class="grow">${title}</h1><button class="ico" data-do="home" aria-label="Back">${I.close}</button></div>
@@ -242,8 +245,11 @@ function solo() {
 function layout() {
   const el = $('.tiles'); if (!el) return;
   const n = el.children.length; if (!n) return;
-  const c = G.bestGrid(n, el.clientWidth, el.clientHeight), rest = n % c || c, unit = c * rest;
-  el.style.gridTemplateColumns = `repeat(${unit},minmax(0,1fr))`; el.style.gridAutoRows = 'minmax(0,1fr)';
+  let c = G.bestGrid(n, el.clientWidth, el.clientHeight);
+  const tight = el.clientHeight / Math.ceil(n / c) < 92; // too many to fit: readable tiles that scroll
+  if (tight) c = Math.max(1, Math.floor(el.clientWidth / 120));
+  const rest = n % c || c, unit = c * rest;
+  el.style.gridTemplateColumns = `repeat(${unit},minmax(0,1fr))`; el.style.gridAutoRows = tight ? 'minmax(92px,1fr)' : 'minmax(0,1fr)';
   [...el.children].forEach((t, i) => { t.style.gridColumn = `span ${i >= n - rest ? unit / rest : unit / c}`; });
 }
 const ro = new ResizeObserver(layout);
@@ -366,8 +372,9 @@ async function invite() {
     qr = `<div class="qr"><svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="${d}" fill="#27163f"/></svg></div>`;
   } catch {}
   const count = () => { const n = G.seats(game).length; return `${n} ${n === 1 ? 'player' : 'players'} in: ${G.seats(game).map(p => esc(p.name)).join(', ')}`; };
-  sheet(`${head('Invite players')}${qr || previewNote()}<div class="bigcode">${esc(game.code)}</div><p id="cnt" style="text-align:center">${count()}</p>
-    ${link ? btn('share', 'Send the link') : ''}${btn('addhere', 'Add someone without a phone', 'alt')}${btn('close', 'Done', 'alt')}`, { live: () => put($('#cnt'), count()) });
+  const crowd = () => badge('flip7', G.seats(game).length);
+  sheet(`${head('Invite players')}${qr || previewNote()}<div class="bigcode">${esc(game.code)}</div><p id="cnt" style="text-align:center">${count()}</p><div id="crowd" style="text-align:center">${crowd()}</div>
+    ${link ? btn('share', 'Send the link') : ''}${btn('addhere', 'Add someone without a phone', 'alt')}${btn('close', 'Done', 'alt')}`, { live: () => { put($('#cnt'), count()); put($('#crowd'), crowd()); } });
 }
 function menu() {
   const L = game.mode === 'live', b = (a, t, x = '') => `<button data-do="${a}" data-arg="${x}">${t}</button>`, f = L && game.players[focus];
@@ -462,6 +469,7 @@ const A = {
   addseat() { draft.push(''); seatRows(); $(`#n${draft.length - 1}`).focus(); },
   delseat(i) { draft.splice(+i, 1); seatRows(); },
   close: closeSheet, menu, history, invite, results,
+  bigtable(g) { const [title, html] = more(g); sheet(head(title) + html); },
   enter: id => keypad(id),
   key(k) {
     if (k === 'bust') return savePad('0', true);

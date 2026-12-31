@@ -4,8 +4,9 @@
 // can't be lost or doubled, whatever order the messages arrive in.
 import { cleanGo } from '../hop.js';
 import { cleanLink } from '../tally/tally.js';
+import { MOST as MAX_PLAYERS } from '../players.js';
 
-export const MAX_PLAYERS = 20;
+export { MAX_PLAYERS };
 // chip: euro cents per chip. start: chips everyone buys in with. min/max: chips in one send or request.
 export const DEFAULTS = { chip: 10, start: 20, min: 1, max: 4 };
 const TOP = { chip: 10000, start: 1000, min: 1000, max: 1000 };
@@ -71,7 +72,7 @@ export function receive(s, d) {
 const now = (s, p) => (p.g === s.room?.g ? p : { ...p, bought: 0, sent: {}, asks: {}, done: {}, log: [] });
 const all = s => Object.values(s.players).map(p => now(s, p)).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
 
-/** Players holding one of the 20 places. */
+/** Players holding one of the places. */
 export const active = s => all(s).filter(p => !p.left).slice(0, MAX_PLAYERS);
 export const received = (s, id) => all(s).reduce((n, p) => n + (p.sent[id] || 0), 0);
 export const given = p => Object.values(p.sent).reduce((a, b) => a + b, 0);

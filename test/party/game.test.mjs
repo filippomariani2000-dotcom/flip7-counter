@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 Object.assign(globalThis, { localStorage: { getItem: () => 'en' }, document: { addEventListener() {} } });
 const C = await import('../../docs/party/core.js'), W = await import('../../docs/party/words.js'), P = await import('../../docs/party/prompts.js');
 const G = Object.fromEntries(await Promise.all(['bus', 'horses', 'likely', 'impostor', 'werewolf', 'forehead'].map(async k => [k, await import(`../../docs/${k}/game.js`)])));
-const id = i => 'player' + 'abcdefghijklmnopqrstuvwxyz'[i] + 'a';
+const id = i => 'player' + 'abcdefghijklmnopqrstuvwxyz'[i % 26] + 'abc'[Math.floor(i / 26)];
 /** A table seen by its leader, player 0. */
 function table(g, n, opts = {}) {
   const s = C.newState('ABC234'); s.table = C.newTable(G[g].OPTS, opts);
@@ -11,7 +11,7 @@ function table(g, n, opts = {}) {
 }
 const as = (s, i, f) => { const me = s.me; s.me = id(i); const r = f(); s.me = me; return r; };
 const put = (s, i, v) => as(s, i, () => C.put(s, v, 'dev' + i));
-const wire = (s, g) => { const d = JSON.parse(JSON.stringify(s.table)); assert.ok(JSON.stringify(d).length < 45000, 'fits a relay'); assert.deepEqual(C.clean(d, G[g].OPTS), d, 'survives the network unchanged'); };
+const wire = (s, g) => { const d = JSON.parse(JSON.stringify(s.table)); assert.ok(JSON.stringify(d).length < 55000, 'fits a relay'); assert.deepEqual(C.clean(d, G[g].OPTS), d, 'survives the network unchanged'); };
 
 test('the word database', () => {
   for (let l = 0; l < 3; l++) {
@@ -48,7 +48,7 @@ test('bus: what counts as right', () => {
   assert.ok(R(3, [], c(7, 3), '3') && !R(3, [], c(7, 3), '0'));
   assert.deepEqual([...Array(10).keys()].map(G.bus.rowOf), [1, 1, 1, 1, 2, 2, 2, 3, 3, 4]);
 });
-for (const [n, pyramid, stops] of [[1, 1, 3], [4, 1, 4], [20, 1, 5], [5, 0, 4]]) test(`bus: a whole game with ${n} players, pyramid ${pyramid}`, () => {
+for (const [n, pyramid, stops] of [[1, 1, 3], [4, 1, 4], [20, 1, 5], [5, 0, 4], [60, 1, 3], [60, 0, 5]]) test(`bus: a whole game with ${n} players, pyramid ${pyramid}`, () => {
   const s = table('bus', n, { pyramid, stops }); assert.ok(G.bus.start(s)); let sips = 0;
   while (s.table.st.ph === 'guess') { const q = s.table.st.q; assert.ok(G.bus.guess(s, G.bus.CHOICES[q][C.rand(G.bus.CHOICES[q].length)])); if (!s.table.st.last.ok) sips += s.table.st.last.n; }
   assert.ok(Object.values(s.table.st.hands).every(h => h.length === 4));
@@ -144,4 +144,21 @@ test('leader: hand over, successor, undo after that, new game', () => {
   const s = table('likely', 4); C.nominate(s, id(2)); assert.equal(C.leader(s), id(2)); assert.equal(C.nominate(s, id(1)), null);
   as(s, 2, () => { G.likely.start(s); assert.ok(C.undo(s)); assert.equal(C.leader(s), id(2)); G.likely.start(s); C.end(s); C.again(s); assert.equal(s.table.g, 2); assert.equal(s.table.st, null); C.leave(s, 'x'); });
   assert.ok(C.leader(s) && C.leader(s) !== id(2));
+});
+
+/* ---------- more players than suggested ---------- */
+const N = await import('../../docs/players.js');
+test('every game has a suggestion and a text, and the numbers it promises', () => {
+  for (const g of Object.keys(N.BEST)) { const [t, html] = N.more(g); assert.match(t, /^More than \d+ players$/); assert.ok(html.includes('<li>')); assert.ok(!N.badge(g, N.BEST[g][1]).includes('button') && N.badge(g, N.BEST[g][1] + 1).includes('button') && N.badge(g).includes('button')); }
+  assert.deepEqual([18, 19, 36, 37].map(N.packs.flip), [1, 2, 2, 3]); assert.deepEqual([9, 10, 22, 23].map(N.packs.bus), [1, 2, 2, 3]);
+  assert.deepEqual([3, 6, 7, 12, 13, 16, 17].map(n => G.impostor.impostors(n, 0)), [1, 1, 2, 2, 3, 3, 4]); assert.equal(G.impostor.impostors(20, 1), 1);
+  assert.deepEqual([4, 7, 8, 15, 16, 19, 20].map(n => G.werewolf.wolfCount(n, 0)), [1, 1, 2, 2, 3, 3, 4]);
+});
+test('60 players: nobody is left out and the table still fits', () => {
+  const all = Array.from({ length: 60 }, (_, i) => i);
+  const h = table('horses', 60); G.horses.open(h); for (const i of all) put(h, i, { h: i % 4, n: 1 + i % 10 }); G.horses.go(h); assert.equal(Object.keys(h.table.st.bets).length, 60); while (h.table.st.ph === 'race') assert.ok(G.horses.step(h)); wire(h, 'horses');
+  const l = table('likely', 60); for (let r = 0; r < 12; r++) { G.likely.start(l); for (const i of all) put(l, i, id((i * 7 + r) % 60)); assert.ok(G.likely.show(l)); } wire(l, 'likely');
+  const m = table('impostor', 60); G.impostor.start(m); assert.equal(G.impostor.secret(m).imp.length, 14); G.impostor.openVote(m); for (const i of all) put(m, i, id((i + 1) % 60)); assert.equal(Object.keys(G.impostor.votes(m)).length, 60); assert.ok(G.impostor.close(m)); wire(m, 'impostor');
+  const w = table('werewolf', 60, { nar: 0 }); G.werewolf.start(w); assert.equal(Object.keys(G.werewolf.roles(w)).length, 60); assert.equal(w.table.st.wolves, 14); G.werewolf.night(w); G.werewolf.dawn(w); wire(w, 'werewolf');
+  assert.equal(C.join(w, id(61), 'late', 'dev', 9999), null);
 });

@@ -88,6 +88,42 @@ Nobody can use {}|Nessuno può usare {}
 {} gets {}|{} riceve {}
 {} stays|{} sta
 {} ({})|{} ({})
+i|i
+The rulebook asks for a second deck above 18 players: shuffle the two together. Add one more for every 18 players.|Il regolamento vuole un secondo mazzo sopra i 18 giocatori: mescolali insieme. Aggiungine un altro ogni 18 giocatori.
+When the deck runs out, shuffle the discarded cards into a new one. The cards in front of the players stay where they are.|Quando il mazzo finisce, le carte scartate si mescolano in un mazzo nuovo. Le carte davanti ai giocatori restano dove sono.
+The points are counted in the same way.|I punti si contano nello stesso modo.
+The rulebook asks for a second deck above 18 players. The phones shuffle in one more for every 18 players, from the next round.|Il regolamento vuole un secondo mazzo sopra i 18 giocatori. I telefoni ne aggiungono uno ogni 18 giocatori, dal round successivo.
+When the deck runs out, the discarded cards are shuffled into a new one. The cards in front of the players stay where they are.|Quando il mazzo finisce, le carte scartate si mescolano in un mazzo nuovo. Le carte davanti ai giocatori restano dove sono.
+The chips never run out: everybody who joins gets the same number.|Le fiches non finiscono mai: chi entra riceve lo stesso numero.
+With real cards, use one more pack for every 10 players at 7 e ½. At poker one pack is enough for 22 players.|Con le carte vere, usa un mazzo in più ogni 10 giocatori a 7 e ½. A poker un mazzo basta per 22 giocatori.
+The phones use one pack of 40 cards for every 10 players, all shuffled together at every round.|I telefoni usano un mazzo da 40 carte ogni 10 giocatori, tutti mescolati insieme a ogni round.
+If the cards run out during a round, another pack is shuffled in.|Se le carte finiscono durante un round, si aggiunge un altro mazzo mescolato.
+Every pack has its king of coins. If you get two of them, only one is wild.|Ogni mazzo ha il suo re di denari. Se ne hai due, solo uno fa da matta.
+Poker tables usually stop at 10, because everybody waits longer for their turn. A time limit in the rules helps.|I tavoli di poker di solito si fermano a 10, perché in tanti si aspetta troppo il proprio turno. Un limite di tempo nelle regole aiuta.
+One pack is enough for 22 players. From 23 the phones shuffle in a second one, from 49 a third.|Un mazzo basta per 22 giocatori. Da 23 i telefoni ne aggiungono un secondo, da 49 un terzo.
+With more packs the same card can come out twice, and five of a kind beats a straight flush.|Con più mazzi la stessa carta può uscire due volte, e cinque uguali battono la scala colore.
+One pack is enough for 22 players. From 23, shuffle two packs together: five of a kind then beats a straight flush.|Un mazzo basta per 22 giocatori. Da 23 mescola insieme due mazzi: così cinque uguali battono la scala colore.
+Each player needs four cards and the pyramid ten. One pack is enough for 9 players, then the phones shuffle in one more for every 13.|Ogni giocatore ha bisogno di quattro carte e la piramide di dieci. Un mazzo basta per 9 giocatori, poi i telefoni ne aggiungono uno ogni 13.
+With more packs the same card can come out twice.|Con più mazzi la stessa carta può uscire due volte.
+The bus always runs on a full pack of its own.|L'autobus usa sempre un mazzo intero tutto suo.
+There are always four horses: more players simply bet on the same one, and all of them win or drink.|I cavalli sono sempre quattro: se siete in tanti, più giocatori puntano sullo stesso e vincono o bevono tutti.
+If the cards run out before the finish, the ones already drawn are shuffled again.|Se le carte finiscono prima del traguardo, quelle già pescate si rimescolano.
+Nothing changes: everybody votes at the same time, so a big table is not slower.|Non cambia niente: tutti votano nello stesso momento, quindi un tavolo grande non è più lento.
+If there is a tie, everybody at the top drinks.|In caso di parità, bevono tutti quelli in testa.
+With Automatic there is 1 impostor up to 6 players, 2 up to 12, then one more for every 4 players.|Con Automatico c'è 1 impostore fino a 6 giocatori, 2 fino a 12, poi uno in più ogni 4 giocatori.
+The clues take longer, so keep them to a single word.|Gli indizi richiedono più tempo, quindi tienili a una sola parola.
+With Automatic there are 2 werewolves from 8 to 15 players, then one more for every 4 players above 15. The narrator does not count as a player.|Con Automatico ci sono 2 lupi mannari da 8 a 15 giocatori, poi uno in più ogni 4 giocatori sopra 15. Il narratore non conta come giocatore.
+There is always one seer and one doctor, if you play with them. Everybody else is a villager.|C'è sempre un veggente e un dottore, se li usate. Tutti gli altri sono villici.
+One player guesses at a time and all the others give clues, so the wait for your turn is longer. Shorter turns help.|Un giocatore indovina alla volta e tutti gli altri danno indizi, quindi il tuo turno arriva più tardi. Turni più brevi aiutano.
+The next one to guess is always whoever has had the fewest turns.|Il prossimo a indovinare è sempre chi ha fatto meno turni.
+Best with # to # players|Ideale da # a # giocatori
+More than # players|Più di # giocatori
+There is no need to stop at #. This is how the game handles more:|Non serve fermarsi a #. Ecco come il gioco gestisce chi c'è in più:
+How more players are handled|Come si gestiscono più giocatori
+# players in|# giocatori
+# player in|# giocatore
+More players|Più giocatori
+Five of a kind|Cinque uguali
 Party games
 Party games|Giochi da festa
 Cards and chips|Carte e fiches
@@ -874,7 +910,6 @@ Choose a game|Scegli un gioco
 Flip 7 counter|Contapunti Flip 7
 Flip 7 score counter|Contapunti Flip 7
 Keep the score of your card game|Tieni i punti del gioco di carte
-Trade chips with up to 20 phones|Scambia fiches con fino a 20 telefoni
 Texas Hold'em, with real or virtual cards|Texas Hold'em, con carte vere o virtuali
 Back to live game {}|Torna alla partita {}
 Back to round # on this phone|Torna al round # su questo telefono

@@ -3,8 +3,10 @@
 // Each player writes only their own document; `put` in it is their answer to the open question
 // (a vote, a bet, a choice at night), marked with the key of that question so an old one never counts.
 import { cleanGo } from '../hop.js';
+import { MOST as MAX_PLAYERS } from '../players.js';
 
-export const MAX_PLAYERS = 20, UNDO = 10, LOG = 200;
+export { MAX_PLAYERS };
+export const UNDO = 10, LOG = 200;
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 14);

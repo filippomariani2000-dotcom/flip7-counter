@@ -2,6 +2,7 @@
 // with the most cards rides the bus. Cards are 0..51 as in poker (rank = c >> 2, suit = c & 3).
 // A card is drawn only when somebody guesses, so nobody can know it before.
 import * as C from '../party/core.js';
+import { packs } from '../players.js';
 export const MIN = 1;
 export const OPTS = {
   pyramid: { label: 'Pyramid', def: 1, vals: [[1, 'With the pyramid'], [0, 'Straight to the bus']] },
@@ -30,7 +31,7 @@ export function start(s) {
   const ids = C.seats(s).map(p => p.id); if (!C.isLeader(s) || ids.length < MIN) return null;
   return C.change(s, t => {
     const first = C.rand(ids.length), order = [...ids.slice(first), ...ids.slice(0, first)];
-    t.st = { ph: 'guess', q: 0, i: 0, order, hands: Object.fromEntries(ids.map(id => [id, []])), decks: Math.ceil((ids.length * 4 + PYRAMID + 6) / 52), gone: [], last: null };
+    t.st = { ph: 'guess', q: 0, i: 0, order, hands: Object.fromEntries(ids.map(id => [id, []])), decks: packs.bus(ids.length), gone: [], last: null };
     C.note(t, 'start');
   });
 }

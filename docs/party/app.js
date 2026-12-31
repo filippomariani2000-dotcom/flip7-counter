@@ -3,11 +3,14 @@
 import { tr, langButton } from '../lang.js';
 import * as C from './core.js';
 import * as H from '../hop.js';
+import { add, badge, isOver, more } from '../players.js';
 import { joinRoom } from '../chips/net.js';
 import { play as sound, soundButton } from '../sound.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
 
 const HERE = document.documentElement.dataset.game, [{ default: view }, G] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`)]);
+if (G.SUGGESTED) add(HERE, G.SUGGESTED, G.EXTRA); // a game may bring its own numbers and text
+const crowded = () => isOver(HERE, C.seats(s).length), crowd = () => (crowded() ? badge(HERE, C.seats(s).length) : '');
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -64,10 +67,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 3, here = location.pathname;
+const VERSION = 4, here = location.pathname;
 const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
+const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -150,7 +153,7 @@ function render() {
 const start = (title, body) => () => `<div class="start"><div class="felt"><div class="wrap"><span class="emblem" aria-hidden="true">${view.emblem}</span><h1>${title}</h1></div></div>${body}</div>`;
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(myName())}" required>`;
 function home() {
-  show('home', start(view.title, `<form class="wrap stack" data-form="create"><p>${view.about}</p>${nameField()}
+  show('home', start(view.title, `<form class="wrap stack" data-form="create"><p>${view.about}</p>${badge(HERE)}${nameField()}
     <h2>Options</h2>${optFields(load('opts') || {})}
     <button class="btn">Create a table</button><details><summary>How to play</summary>${howTo()}</details></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
@@ -185,12 +188,12 @@ function play() {
     listen();
   } catch (e) { console.error(e); body = `<p>Something went wrong in this round.</p>${x.boss ? btn('reset', 'Start the round again') : ''}`; }
   put($('#head'), head); put($('#body'), body); put($('#actions'), bar); $('#bar').hidden = !bar;
-  put($('#players'), scoreboard()); put($('#tools'), `<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>${has3d() ? '<button type="button" data-do="view">3D view</button>' : ''}`);
+  put($('#players'), (s.table.st ? crowd() : '') + scoreboard()); put($('#tools'), `<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>${has3d() ? '<button type="button" data-do="view">3D view</button>' : ''}`);
   view.after?.(x);
 }
 function lobby() {
   const n = C.seats(s).length, need = G.MIN + (s.table.opts.nar ? 1 : 0), ok = n >= need;
-  return [`<h1>${view.title}</h1><p class="where">Table ${esc(s.code)}</p>`, `${ok ? '' : `<p>You need at least ${need} players.</p>`}${btn('invite', 'Show QR code', 'soft')}<details ${ok ? '' : 'open'}><summary>How to play</summary>${howTo()}</details>`,
+  return [`<h1>${view.title}</h1><p class="where">Table ${esc(s.code)}</p>`, `${ok ? '' : `<p>You need at least ${need} players.</p>`}${badge(HERE, n)}${btn('invite', 'Show QR code', 'soft')}<details ${ok ? '' : 'open'}><summary>How to play</summary>${howTo()}</details>`,
     x.boss ? `<button type="button" class="btn" data-do="begin" ${ok ? '' : 'disabled'}>${view.begin}</button>` : `<p>${esc(who(C.leader(s)))} starts the game.</p>`];
 }
 function ranking() { return C.seats(s).sort((a, b) => (s.table.score[b.id] || 0) - (s.table.score[a.id] || 0)); }
@@ -223,13 +226,13 @@ async function invite() {
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let i = 0; i < n; i++) if (q.isDark(y, i)) d += `M${i} ${y}h1v1h-1z`;
   sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the table"><path d="${d}" fill="#102a3a"/></svg></div>
-    <p class="code">${esc(s.code)}</p><p id="in" style="text-align:center"></p><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
-    () => put($('#in'), `${C.seats(s).length} seated`));
+    <p class="code">${esc(s.code)}</p><div id="in" style="text-align:center"></div><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
+    () => put($('#in'), `<p>${C.seats(s).length} seated</p>${crowd()}`));
 }
 const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 const menuSheet = () => {
   const boss = x.boss, end = s.table.ended, many = C.seats(s).length > 1;
-  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('record', 'Record')}${btn('howto', 'How to play', 'soft')}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
+  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('record', 'Record')}${btn('howto', 'How to play', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
 };
 
 /* ---------- 3D ---------- */
@@ -277,7 +280,7 @@ const act = {
   reset() { push(C.lobby(s)); },
   options: () => sheet('Options', `<p class="note">They count from the next round.</p>${optFields(s.table.opts)}${btn('saveopts', 'Save')}`),
   saveopts() { const o = readOpts(); closeSheet(); save('opts', o); if (push(C.setOpts(s, G.OPTS, o))) toast('Options changed'); },
-  howto: () => sheet('How to play', howTo()), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
+  bigtable: g => sheet(...more(g)), howto: () => sheet('How to play', howTo()), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet, home: leaveGame,
   nominate(id) { closeSheet(); if (push(C.nominate(s, id))) toast(`${who(id)} is the leader now`); },

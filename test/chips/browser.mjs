@@ -22,7 +22,7 @@ const lead = await create(); await shot(lead, 'qr'); const link = lead.url();
 const names = ['Marco','Giulia','Luca','Sara','Paolo','Elena','Matteo','Chiara','Davide','Francesca','Andrea','Martina','Simone','Valentina','Stefano','Laura','Roberto','Silvia','Alessandromar'];
 const t0 = Date.now(), ps = [lead, ...await Promise.all(names.map(n => enter(link, n)))];
 ok(await until(async () => (await Promise.all(ps.map(p => p.locator('#ptitle').textContent()))).every(t => t === 'Players (20)'), 30000), `20 phones see 20 players (${Date.now() - t0} ms)`);
-const late = await phone(); await late.goto(link); ok(await until(async () => (await late.textContent('#found')).includes('full')), '21st phone is told the game is full'); await shot(late, 'full');
+const late = await phone(); await late.goto(link); ok(await until(async () => (await late.locator('#joinb:enabled').count()) === 1), 'a 21st phone may still join'); await shot(late, 'full');
 await tap(lead, 'close');
 async function give(p, to, n) { await p.locator('.pl', { hasText: to }).locator('[data-do=give]').click(); await p.fill('#amount', String(n)); if (n === 7) await shot(p, 'send'); await p.locator('#sendb').click(); }
 const t1 = Date.now(); await give(lead, 'Marco', 7);

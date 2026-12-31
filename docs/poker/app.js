@@ -1,6 +1,7 @@
 import { tr, langButton } from '../lang.js';
 import * as G from './game.js';
 import * as C from './cards.js';
+import { badge, isOver, more, packs } from '../players.js';
 import * as H from '../hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from '../chips/net.js';
@@ -98,11 +99,11 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 9, here = location.pathname;
+const VERSION = 10, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', ...FILES3D];
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -113,6 +114,9 @@ function offerUpdate(o) {
   offered = o.v;
   sheet('New version of the game', `<p>Update now to get the new features. You keep your chips and your seat.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
 }
+const kind = () => (s.table.rules.cards ? 'poker' : 'pokerreal');
+const crowded = () => isOver(kind(), G.seats(s).length);
+const crowd = () => (crowded() ? badge(kind(), G.seats(s).length) : '');
 const beat = () => { if (seated() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
 setInterval(beat, BEAT);
 setInterval(() => {
@@ -184,7 +188,7 @@ function render() {
 const start = (title, body) => () => `<div class="start"><div class="felt"><div class="wrap"><span class="suits" aria-hidden="true">♠♥♦♣</span><h1>${title}</h1></div></div>${body}</div>`;
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
 function home() {
-  show('home', start('Poker table', `<form class="wrap stack" data-form="create">${nameField()}
+  show('home', start('Poker table', `<form class="wrap stack" data-form="create">${badge('poker')}${nameField()}
     <h2>Rules</h2>${ruleFields(G.DEFAULTS, ['cards', ...Object.keys(FIELDS)])}
     <button class="btn">Create a table</button><p class="note">Texas Hold'em. Friends scan the QR code and sit down from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
@@ -222,7 +226,7 @@ function play() {
   put($('#board'), h?.board ? `<div class="cards">${[0, 1, 2, 3, 4].map(i => (i < up ? face(h.board[i], i >= [0, 0, 3, 4][h.street] ? 'deal' : '') : '<span class="pc gap"></span>')).join('')}</div>` : '');
   const inHand = h?.board && h.in.includes(s.me), mineCards = inHand && hole?.tag === s.code + h.hole[s.me] ? hole.cards : null;
   put($('#mine'), inHand ? `<button type="button" class="hole ${h.folded.includes(s.me) ? 'folded' : ''}" data-do="peek" aria-label="Your cards, tap to hide or show">${mineCards && peek ? mineCards.map(c => face(c, 'deal')).join('') : face(null, 'deal') + face(null, 'deal')}</button>${hole && !hole.cards && hole.tag === s.code + h.hole[s.me] ? '<p class="where">This phone can\'t open these cards. You get new ones next hand.</p>' : ''}${mineCards && peek && !h.folded.includes(s.me) ? best(mineCards, h.board.slice(0, up)) : ''}` : '');
-  put($('#players'), scoreboard());
+  put($('#players'), crowd() + scoreboard());
   if (wide) draw3d(h, ps, up, mineCards);
   listen(h);
   put($('#tools'), virtual ? V.tools() : '<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>');
@@ -392,8 +396,8 @@ async function invite() {
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
   sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the table"><path d="${d}" fill="#102a3a"/></svg></div>
-    <p class="code">${esc(s.code)}</p><p id="in" style="text-align:center"></p><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
-    () => put($('#in'), `${G.seats(s).length} seated`));
+    <p class="code">${esc(s.code)}</p><div id="in" style="text-align:center"></div><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
+    () => put($('#in'), `<p>${G.seats(s).length} seated</p>${crowd()}`));
 }
 
 const SPLITS = [[100], [65, 35], [50, 30, 20], [40, 30, 20, 10]];
@@ -486,7 +490,7 @@ function hop(to) {
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 async function dealHand() {
   if (!s.table.rules.cards) return push(G.deal(s));
-  const ids = G.playing(s), deck = C.shuffle(), holes = {};
+  const ids = G.playing(s), deck = C.shuffle(packs.poker(ids.length)), holes = {};
   const missing = ids.filter(id => !s.players[id].pub);
   if (missing.length) return toast(`Waiting for ${missing.map(who).join(', ')}'s phone to be ready`);
   try { for (let i = 0; i < ids.length; i++) holes[ids[i]] = await C.lock(s.players[ids[i]].pub, deck.slice(2 * i, 2 * i + 2)); } catch { return toast('The cards could not be dealt'); }
@@ -496,6 +500,7 @@ const act = {
   give: giveSheet,
   givewho: () => sheet('Send chips', `<p class="note">${G.spare(s, s.me) ? 'Who gets them?' : 'You can send chips when you are not in a hand.'}</p>${G.spare(s, s.me) ? G.seats(s).filter(p => p.id !== s.me).map(p => btn('give', esc(p.name), 'soft', p.id)).join('') : ''}`),
   dogive(id) { const n = parseInt($('#amount').value.replace(/\D/g, ''), 10); closeSheet(); toast(push(G.gift(s, id, n, DEV)) ? `You sent ${chip(n)} to ${who(id)}` : 'That could not be sent'); },
+  bigtable: g => sheet(...more(g)),
   ...V.act, scores: () => sheet('Scoreboard', '<div id="board3"></div>', () => put($('#board3'), scoreboard(true))),
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
@@ -505,7 +510,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,

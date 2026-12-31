@@ -4,6 +4,7 @@ import * as H from '../hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from './net.js';
 import * as S from './sette.js';
+import { badge, isOver, more } from '../players.js';
 import { virtual } from './virtual.js';
 import { soundButton, play as sound } from '../sound.js';
 import { FILES as FILES3D } from '../room3d/panel.js';
@@ -86,10 +87,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 14, here = location.pathname;
+const VERSION = 15, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', ...FILES3D];
+const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -105,6 +106,9 @@ function offerUpdate(o) {
   sheet('New version of the game', `<p>Update now to get the new features. You keep your chips and stay in this game.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
 }
 const playing = () => ownPhone() && s.room && !s.players[s.me].left && G.active(s).some(p => p.id === s.me);
+const kind = () => (S.isOn(s) ? 'sette' : 'chips');
+const crowded = () => isOver(kind(), G.active(s).length);
+const crowd = () => (crowded() ? badge(kind(), G.active(s).length) : '');
 const beat = () => { if (playing() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
 setInterval(beat, BEAT);
 setInterval(() => {
@@ -191,11 +195,12 @@ const start = (title, body) => () => `<div class="start"><div class="felt"><div 
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
 
 function home() {
-  show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${nameField()}
+  show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${badge('chips')}${nameField()}
     <h2>Rules</h2>${cardFields(0, 1, 0)}${ruleFields(G.DEFAULTS)}
     <button class="btn">Create a game</button><p class="note">You get a QR code. Friends scan it and play from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
+const playersIn = n => `${n} ${n === 1 ? 'player' : 'players'} in`;
 function joining() {
   show('join', start('Join the game', `<div class="wrap stack"><p id="found"></p>
     <form class="stack" data-form="join">${nameField()}<button class="btn" id="joinb">Join</button></form><div id="known" class="stack"></div>${btn('home', 'Start a different game', 'soft')}</div>`));
@@ -204,7 +209,7 @@ function joining() {
   const isFull = ps.length >= G.MAX_PLAYERS, end = s.room?.end;
   $('#joinb').disabled = !ok || isFull || !!end;
   put($('#found'), !ok ? (slow ? `No answer from game <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for game <b>${esc(s.code)}</b>…`)
-    : end ? 'This game has already ended. You can join when the others start a new one.' : isFull ? `The game is full: ${G.MAX_PLAYERS} players are in.` : `Game <b>${esc(s.code)}</b>, ${ps.length} of ${G.MAX_PLAYERS} players in.`);
+    : end ? 'This game has already ended. You can join when the others start a new one.' : isFull ? `The game is full: ${G.MAX_PLAYERS} players are in.` : `Game <b>${esc(s.code)}</b>, ${playersIn(ps.length)}.`);
   const back = isFull ? ps : [...ps, ...gone];
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your chips back.</p><ul class="list">${back.map(p =>
     `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.chips(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
@@ -240,7 +245,7 @@ function play() {
     <div class="two">${[['no', 'No', 'soft', 0], ['give', `Give ${r.n}`, '', r.n], ['back', `Ask back ${r.n}`, 'alt', 0], ['double', `Double: give ${2 * r.n}`, 'alt', 2 * r.n]].map(([how, label, cls, pay]) =>
       `<button type="button" class="btn ${cls}" data-do="reply" data-arg="${r.from} ${r.k} ${how}" ${pay > n || (how === 'back' && (r.n < G.rules(s).min || r.n > G.rules(s).max)) ? 'disabled' : ''}>${label}</button>`).join('')}</div></div>`).join(''));
   put($('#ptitle'), ps.length > 1 ? `Players (${ps.length})` : 'No one else is here yet');
-  put($('#players'), scoreboard());
+  put($('#players'), crowd() + scoreboard());
   put($('#lead'), ps.length < 2 ? '' : chiefId === s.me ? `<p class="note">You are the leader, so you decide when the game ends.</p>${btn('askend', 'End the game', 'red')}` : `<p class="note">${esc(s.players[chiefId].name)} is the leader and decides when the game ends.</p>`);
   if (seven) V.fill();
 }
@@ -329,8 +334,8 @@ async function invite() {
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
   sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the game"><path d="${d}" fill="#102a3a"/></svg></div>
-    <p class="code">${esc(s.code)}</p><p id="in" style="text-align:center"></p><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
-    () => put($('#in'), `${G.active(s).length} of ${G.MAX_PLAYERS} players in`));
+    <p class="code">${esc(s.code)}</p><div id="in" style="text-align:center"></div><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
+    () => put($('#in'), `<p>${playersIn(G.active(s).length)}</p>${crowd()}`));
 }
 const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
 
@@ -400,8 +405,9 @@ const act = {
   refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(); },
   home: leaveGame,
   invite,
+  bigtable: g => sheet(...more(g)),
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const n = net, out = S.drop(s, s.me); if (out) n?.publish(out); const d = G.leave(s, DEV); keep(); n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
