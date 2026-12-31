@@ -47,3 +47,33 @@ li.pl.out{opacity:.45}
 .tale .net{text-align:right;min-width:62px}
 .moves li .pc,.moves li .pc span,.rec .pc,.rec .pc span{flex:none}
 em.plus{color:#0b6b45}
+#tools{display:flex;justify-content:center;gap:8px;margin-top:10px}
+#tools button{min-height:44px;min-width:52px;padding:4px 14px;border:0;border-radius:10px;background:var(--deep);color:#fff;font-weight:800}
+.in3d #board,.in3d .hole{display:none}
+.in3d .stackline strong{font-size:30px}
+.in3d .where{margin-top:2px}
+#t3{position:relative;margin:4px -16px 0;height:clamp(330px,calc(100dvh - 380px),600px);overflow:hidden;touch-action:manipulation}
+#t3[hidden]{display:none}
+#t3 canvas{display:block;width:100%;height:100%}
+.tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tags>*{position:absolute;left:0;top:0;white-space:nowrap}
+.tag3{display:grid;justify-items:center;padding:2px 8px;border-radius:9px;background:#fff;color:var(--ink);font-size:13px;line-height:1.2;font-weight:800;max-width:104px}
+.tag3 b{max-width:92px;overflow:hidden;text-overflow:ellipsis;font-weight:900}
+.tag3 em{color:var(--red);font-size:12px}
+.tag3.on{background:var(--sun)}
+.tag3.dim{background:#c9d2ea}
+.tag3.tiny{font-size:10.5px;padding:1px 5px;max-width:70px}
+.tag3.tiny b{max-width:60px}.tag3.tiny em{font-size:10px}
+.bet3{padding:0 6px;border-radius:8px;background:#0c3d2a;color:#fff;font-size:12px;font-weight:900}
+.emo3{font-size:44px;line-height:1;z-index:4;pointer-events:none}
+.emo3 span{display:block;animation:emo 2.6s ease-out both}
+.emo3.flat{position:fixed;transform:translate(-50%,-50%)}
+@keyframes emo{0%{transform:scale(0)}12%{transform:scale(1.35)}22%{transform:scale(1)}75%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.emo3 span{animation:none}}
+.emos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.emos button{min-height:64px;border:0;border-radius:12px;background:var(--soft);font-size:32px}
+#face3{width:200px;height:200px;margin:auto;border-radius:16px;background:#e6ecf8}
+.seat span{text-align:left}
+#dlg .seat button[data-do=lookstep]{font-size:24px}#dlg .seat:has([data-do=lookstep]) span{text-align:center}
+.tag3.tiny.dim em{display:none}
+.tag3 .up{color:#0b6b45}

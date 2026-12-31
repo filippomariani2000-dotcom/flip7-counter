@@ -56,6 +56,7 @@ export function clean(d) {
   }
   if (!ID.test(d?.id) || !nat(d.rev)) return null;
   return { id: d.id, rev: d.rev, g: nat(d.g), dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player', at: nat(d.at), extra: nat(d.extra), buys: (Array.isArray(d.buys) ? d.buys : []).filter(b => nat(b?.[0]) && nat(b?.[1])).slice(-200).map(b => [b[0], b[1]]), left: d.left ? 1 : 0,
+    look: Array.isArray(d.look) && d.look.length === 5 && d.look.every(v => Number.isInteger(v) && v >= 0 && v < 100) ? [...d.look] : null,
     pub: text(d.pub), shown: d.shown && cardList(d.shown.c, 2) ? { g: nat(d.shown.g), n: nat(d.shown.n), c: cardList(d.shown.c, 2) } : null };
 }
 /** Keeps the newer copy. Returns false when the document held nothing new. */
@@ -284,6 +285,8 @@ export const takeOver = (s, id, dev) => { s.me = id; return mine(s, dev, p => { 
 export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; });
 /** At a showdown each phone still in the hand turns its cards over by itself. */
 export const reveal = (s, cards, dev) => mine(s, dev, p => { p.shown = { g: s.table.g, n: s.table.n, c: cards }; });
+/** How this player's character looks on the 3D table. */
+export const setLook = (s, look, dev) => mine(s, dev, p => { p.look = look; });
 export const setKey = (s, pub, dev) => mine(s, dev, p => { p.pub = pub; });
 /** Not while holding cards: chips can't be added in the middle of a hand. */
 export const canRebuy = s => { const h = s.table?.hand; return !!s.table && !s.table.ended && !!s.players[s.me] && (!h || !h.in.includes(s.me) || h.folded.includes(s.me)); };

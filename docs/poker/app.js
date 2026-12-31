@@ -82,7 +82,7 @@ async function connect(code, state) {
     const game = s, n = await joinRoom('POKER-' + code, {
       docs: () => (game.table ? [game.table, ...Object.values(game.players), ...Object.values(game.hands || {}).filter(h => h.g === game.table.g)] : []),
       onDoc: d => { if (game === s) onDoc(d); },
-      onBeat: o => { if (game === s) { seen.set(String(o?.id), Date.now()); offerUpdate(o); } },
+      onBeat: o => { if (game === s) { seen.set(String(o?.id), Date.now()); offerUpdate(o); if (o?.e) emote(String(o.id), o.e); } },
       onStatus: k => { if (game === s) { if (!links && k) setTimeout(beat, 1500); links = k; draw(); } },
     });
     if (game !== s) n.close(); else net = n;
@@ -94,11 +94,11 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 4, here = location.pathname;
+const VERSION = 5, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js'];
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', 'table3d.js'];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -166,7 +166,7 @@ const badRules = 'Use whole numbers, with small blind ≤ big blind ≤ buy-in';
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
-function show(name, html) { if (screen === name) return; screen = name; app.innerHTML = html(); scrollTo(0, 0); awake(); }
+function show(name, html) { if (screen === name) return; drop3d(); screen = name; app.innerHTML = html(); scrollTo(0, 0); awake(); }
 function render() {
   if (!s) home();
   else if (!s.me) joining();
@@ -202,7 +202,7 @@ function elsewhere() {
 }
 function play() {
   show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="stackline" id="count"></div><p class="where" id="where"></p><p class="potline" id="pot"></p><div id="board"></div><div id="mine"></div></div></div>
+    <div class="stackline" id="count"></div><p class="where" id="where"></p><p class="potline" id="pot"></p><div id="board"></div><div id="t3" data-do="peek" hidden></div><div id="mine"></div><div id="tools"></div></div></div>
     <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are sent when you are back online.</div></div>
     <div class="wrap" id="showdown"></div><div class="wrap sec"><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap stack tail" id="tail"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`);
   const t = s.table, h = t.hand, ps = G.seats(s), lead = G.leader(s), boss = lead === s.me, virtual = !!t.rules.cards;
@@ -221,8 +221,10 @@ function play() {
     const state = !h ? (stack ? '' : 'out of chips') : !inIt ? 'waiting for the next hand' : folded ? 'folded' : !stack ? 'all in' : h.bet[p.id] ? `bet ${h.bet[p.id]}` : h.acted.includes(p.id) ? 'checked' : '';
     const marks = [p.id === t.button && 'D', p.id === h?.sb && 'SB', p.id === h?.bb && 'BB'].filter(Boolean).map(m => `<span class="d">${m}</span>`).join('');
     const open = h?.board && h.show && inIt && !folded && G.shown(s, p.id);
-    return `<li class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}"><span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small></span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span></li>`;
+    return `<li data-id="${p.id}" class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}"><span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small></span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span></li>`;
   }).join('')}</ul>`);
+  draw3d(h, ps, up, mineCards);
+  put($('#tools'), `<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>${virtual ? `<button type="button" data-do="view">${in3d ? 'Normal view' : '3D table'}</button>` : ''}`);
   showdown(h, boss);
   const last = !h && t.past[0];
   put($('#last'), last ? `<div class="last"><b>Hand ${last.n}</b>${Object.entries(last.won).filter(([, v]) => v).map(([id, v]) => {
@@ -360,6 +362,56 @@ function leaderSheet() {
   sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 }
 
+/* ---------- the 3D table, only for virtual cards ---------- */
+let in3d = !!load('view3d'), t3 = null, opening = false;
+function drop3d() { t3?.dispose(); t3 = null; $('#app')?.classList.remove('in3d'); }
+function flat(why) { drop3d(); in3d = false; if (why) toast(why); draw(); }
+async function open3d(box) {
+  opening = true;
+  try {
+    const m = await import('./table3d.js'); await document.fonts?.load('900 100px Nunito').catch(() => {});
+    if (in3d && box.isConnected && !t3) { box.hidden = false; app.classList.add('in3d'); t3 = m.create(box, { onLost: () => flat('This phone closed the 3D table. You are back in the normal view.') }); }
+  } catch { box.hidden = true; flat('This phone cannot show the 3D table'); }
+  opening = false; draw();
+}
+function draw3d(h, ps, up, own) {
+  const box = $('#t3'), t = s.table;
+  if (!in3d || !t.rules.cards || (h && !h.board)) { if (t3) drop3d(); box.hidden = true; return; }
+  if (!t3) { if (!opening) open3d(box); return; }
+  const last = h ? null : t.past[0], seen_ = last && s.mine?.[`hand.${t.g}.${last.n}`];
+  t3.update({
+    me: s.me, hand: `${t.g}.${h ? t.n : last?.n || 0}`, live: !!h, pot: G.pot(s), board: h ? (h.board || []).slice(0, up) : last?.board || [],
+    won: last ? { key: `${t.g}.${last.n}`, by: last.won } : null,
+    seats: ps.map(p => {
+      const me = p.id === s.me, chips = G.stack(s, p.id), inIt = h ? h.in.includes(p.id) : !!last && p.id in last.put;
+      const folded = h ? h.folded.includes(p.id) : inIt && last.log.some(e => e[0] === p.id && e[1] === 'f');
+      const open = h ? h.show && !folded && G.shown(s, p.id) : last?.hands[p.id];
+      const allin = !!h && inIt && !folded && !chips, won = last?.won[p.id];
+      return { id: p.id, html: esc(p.name), look: p.look, chips, bet: h?.bet[p.id] || 0, folded, allin, away: !!h && !inIt, turn: h?.turn === p.id, button: p.id === t.button,
+        state: won ? `<span class="up">+${won}</span>` : allin ? 'all in' : folded ? 'folded' : h?.acted.includes(p.id) && !h.bet[p.id] ? 'checked' : '',
+        cards: !inIt ? null : (me && peek && (own || seen_)) || open || [null, null] };
+    }),
+  });
+}
+const EMOJI = ['😂', '😎', '😱', '😭', '😡', '🤔', '👏', '🍀', '🐟', '💸', '🔥', '❤️'];
+const lastEmo = new Map();
+function emote(id, e) {
+  if (!EMOJI.includes(e) || !s?.players[id] || screen !== 'game' || Date.now() - (lastEmo.get(id) || 0) < 600) return;
+  lastEmo.set(id, Date.now());
+  if (t3) return t3.emoji(id, e);
+  const row = document.querySelector(`#players li[data-id="${id}"]`); if (!row) return;
+  const b = row.getBoundingClientRect(), el = document.createElement('div'); el.className = 'emo3 flat'; el.innerHTML = '<span></span>'; el.firstChild.textContent = e;
+  el.style.cssText = `left:${b.left + b.width * 0.55}px;top:${b.top + b.height / 2}px`; document.body.append(el); setTimeout(() => el.remove(), 2600);
+}
+let look = null, face3 = null;
+async function lookSheet() {
+  const m = await import('./table3d.js').catch(() => null); if (!m) return toast('This phone cannot show the 3D table');
+  look = m.lookOf(s.players[s.me]);
+  sheet('My character', `<canvas id="face3"></canvas>${['Skin', 'Hair color', 'Shirt', 'Hair or hat', 'Face'].map((n, i) => `<div class="seat"><button data-do="lookstep" data-arg="${i} -1" aria-label="${n}, previous">‹</button><span>${n}</span><button data-do="lookstep" data-arg="${i} 1" aria-label="${n}, next">›</button></div>`).join('')}${btn('lookrandom', 'Surprise me', 'soft')}${btn('looksave', 'Done')}`);
+  act.parts = m.PARTS; try { face3 = m.portrait($('#face3'), look); } catch { closeSheet(); toast('This phone cannot show the 3D table'); }
+}
+dlg.addEventListener('close', () => { face3?.dispose(); face3 = null; });
+
 /* ---------- running tally ---------- */
 const tally = T.watcher();
 const tallyLink = () => s.table?.tally || null, tallyEntry = () => (s.table?.ended ? T.gameNote(`poker.${s.code}.${s.table.g}`, s.table.rev, s.table.past[0]?.t || 1, 'poker', G.results(s)) : null);
@@ -421,6 +473,12 @@ async function dealHand() {
   push(G.deal(s, { board: deck.slice(2 * ids.length, 2 * ids.length + 5), hole: holes }));
 }
 const act = {
+  view() { in3d = !in3d; save('view3d', in3d); closeSheet(); if (!in3d) drop3d(); draw(); }, look: lookSheet,
+  lookstep(a) { const [i, d] = a.split(' ').map(Number); look[i] = (look[i] + d + act.parts[i]) % act.parts[i]; face3?.set(look); },
+  lookrandom() { look = act.parts.map(n => Math.floor(Math.random() * n)); face3?.set(look); },
+  looksave() { closeSheet(); push(G.setLook(s, [...look], DEV)); },
+  emojis: () => sheet('Send a reaction', `<div class="emos">${EMOJI.map(e => `<button data-do="emoji" data-arg="${e}">${e}</button>`).join('')}</div>`),
+  emoji(e) { closeSheet(); emote(s.me, e); net?.beat({ id: s.me, v: VERSION, url: location.origin + here, e }); },
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,
@@ -429,7 +487,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', in3d ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
