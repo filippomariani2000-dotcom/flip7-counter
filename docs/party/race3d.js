@@ -38,7 +38,7 @@ export function create(box, { paint, onLost, onTap = () => {} }) {
     rider.add(orb('#f2bd92', 0, 0.86, -0.3, 0.17), orb(silk, 0, 0.93, -0.28, 0.2, 0.16, 0.21), mesh(new T.BoxGeometry(0.22, 0.03, 0.16), silk, 0, 0.9, -0.5));
     for (const s of [-1, 1]) { const a = mesh(new T.CapsuleGeometry(0.06, 0.34, 4, 8), silk, s * 0.2, 0.42, -0.36); a.rotation.x = -1.15; const l = mesh(new T.CapsuleGeometry(0.085, 0.34, 4, 8), '#ffffff', s * 0.27, 0.06, -0.05); l.rotation.x = 0.5; rider.add(a, l, mesh(new T.BoxGeometry(0.12, 0.13, 0.26), '#1b1b1f', s * 0.3, -0.2, -0.02)); }
     body.add(rider); const tag = document.createElement('div'); tag.className = 'tag3'; tags.append(tag);
-    root.position.x = laneX(h); scene.add(root); return { root, body, legs, neck, tail, rider, tag, z: 0, goal: 0, speed: 0, beat: h * 1.7 };
+    root.position.x = laneX(h); scene.add(root); return { root, body, legs, neck, tail, rider, tag, z: 0, goal: 0, speed: 0, beat: h * 1.7, p: h * 1.7 };
   }
   const horses = [0, 1, 2, 3].map(horse);
 
@@ -61,7 +61,8 @@ export function create(box, { paint, onLost, onTap = () => {} }) {
     for (let k = 0; k < 4; k++) { course.add(mesh(new T.BoxGeometry(1.2, 0.7 * (k + 1), L * 0.8), k % 2 ? '#b9c3cc' : '#cfd8de', W / 2 + 2.6 + k * 1.2, 0.35 * (k + 1), mid - 2, false)); for (let i = 0; i < L * 0.8 / 0.85; i++) if ((i * 7 + k * 5) % 6) seats.push([W / 2 + 2.6 + k * 1.2, 0.7 * (k + 1), mid - 2 - L * 0.4 + 0.5 + i * 0.85, COL[(i * 3 + k * 2) % 7]]); }
     const bodies = new T.InstancedMesh(new T.CapsuleGeometry(0.2, 0.3, 3, 8), new T.MeshLambertMaterial({}), seats.length), heads = new T.InstancedMesh(new T.SphereGeometry(0.17, 10, 8), new T.MeshLambertMaterial({ color: '#f2bd92' }), seats.length), d = new T.Object3D();
     seats.forEach(([x, y, z, c], i) => { d.position.set(x, y + 0.35, z); d.updateMatrix(); bodies.setMatrixAt(i, d.matrix); bodies.setColorAt(i, new T.Color(c)); d.position.y += 0.52; d.updateMatrix(); heads.setMatrixAt(i, d.matrix); }); course.add(bodies, heads); crowd = [bodies, heads];
-    course.add(mesh(new T.BoxGeometry(6, 0.2, L * 0.82), '#d63b2f', W / 2 + 4.6, 5.3, mid - 2, false)); for (let i = 0; i < 4; i++) course.add(mesh(new T.CylinderGeometry(0.09, 0.09, 5.3, 8), '#ffffff', W / 2 + 2, 2.65, mid - 2 + (i - 1.5) * L * 0.25, false));
+    const roof = picture(8, 64, (x, w, h) => { x.fillStyle = '#d63b2f'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff4e6'; x.fillRect(0, 0, w, h / 2); }, true); roof.map.wrapT = T.RepeatWrapping; roof.map.repeat.y = Math.round(L / 2.4);
+    course.add(mesh(new T.BoxGeometry(6, 0.2, L * 0.82), roof, W / 2 + 4.6, 5.3, mid - 2, false)); for (let i = 0; i < 4; i++) course.add(mesh(new T.CylinderGeometry(0.09, 0.09, 5.3, 8), '#ffffff', W / 2 + 2, 2.65, mid - 2 + (i - 1.5) * L * 0.25, false));
     for (let i = 0; i < 16; i++) { const x = -W / 2 - 5.5 - (i * 5 % 7) * 1.3, z = 9 - i * (L / 14), k = 0.9 + (i * 3 % 5) * 0.16; course.add(mesh(new T.CylinderGeometry(0.16, 0.22, 1.5, 8), '#6b4423', x, 0.7, z, false)); const a = orb('#2f7d4f', x, 2.1 * k, z, 1.05 * k, 1.25 * k, 1.05 * k), c = orb('#3c9159', x + 0.4, 2.8 * k, z + 0.2, 0.75 * k); a.castShadow = c.castShadow = false; course.add(a, c); }
     for (let i = 0; i < 9; i++) { const c = orb(new T.MeshBasicMaterial({ color: '#ffffff' }), (i - 4) * 9, 13 + (i * 7 % 4) * 1.6, end - 34, 3 + i % 3, 0.9, 1); c.castShadow = false; course.add(c); }
     for (let i = 0; i < n; i++) { const g = new T.Group(), c = card(null); g.position.set(-W / 2 - 1.15, 0.98, -(i + 1) * STEP - 0.2); g.rotation.set(-0.12, 0.42, 0, 'YXZ'); c.rotation.y = Math.PI; c.castShadow = true; g.add(c, mesh(new T.CylinderGeometry(0.05, 0.05, 1, 8), '#6b4423', 0, -0.6, -0.1)); course.add(g); links.push({ g, c, up: false, turn: 0 }); }
@@ -90,13 +91,14 @@ export function create(box, { paint, onLost, onTap = () => {} }) {
   function update(x) {
     const st = x.st, pos = st.pos || [0, 0, 0, 0]; if (x.len !== len) build(x.len);
     horses.forEach((o, h) => {
-      o.goal = -pos[h] * STEP; if (first) o.z = o.goal;
+      o.goal = -pos[h] * STEP - (pos[h] > len ? 1.9 : 0); /* the winner right over the line */ if (first) o.z = o.goal;
       const by = Object.entries(x.bets).filter(e => e[1].h === h).length, html = `<b>${x.mine === h ? '★ ' : ''}${SIGN[h]}\uFE0E</b>${by ? `<span>× ${by}</span>` : ''}`; if (o.html !== html) { o.html = html; o.tag.innerHTML = html; }
       o.tag.className = `tag3${x.mine === h ? ' on' : ''}`; o.tag.style.color = h === 1 || h === 2 ? '#d63b2f' : '';
     });
     links.forEach((l, i) => { const c = st.links?.[i]; if (c == null) { l.up = false; return; } if (l.v !== c) { l.v = c; l.c.material[4] = faceMat(c); } l.up = true; });
     showCard(st.last?.c, st.last ? `${st.drawn.length}.${st.last.c}` : '');
     if (st.ph === 'over' && now?.st.ph !== 'over') won = { h: st.win, t: clock() + (first ? -2 : 0.5) }; if (st.ph !== 'over') won = null;
+    if (st.ph === 'bet' && now && now.st.ph !== 'bet') { set = false; for (const o of horses) { o.z = o.goal; o.speed = 0; } } // back at the start for the next race
     now = x; first = false;
   }
 
@@ -106,25 +108,34 @@ export function create(box, { paint, onLost, onTap = () => {} }) {
 
   /* ---------- every picture ---------- */
   const eye = new T.Vector3(3, 5, 8), look = new T.Vector3(0, 1, -2), E = new T.Vector3(), L = new T.Vector3(); let raf = 0, prev = 0, tick = 0, slow = 0, level = 0, set = false;
+  // Steps back until these horses, their riders and their names are in the free part of the screen.
+  const inside = (x, y, z) => { P.set(x, y, z).project(cam); const u = (1 - P.y) / 2 * size.h; return P.z < 1 && Math.abs(P.x) < 0.98 && u > size.top + 4 && u < size.h - size.bottom - 4; };
+  function fit(list) {
+    const dir = E.clone().sub(L);
+    for (let k = 1; k < 3; k += 0.06) {
+      E.copy(L).addScaledVector(dir, k); cam.position.copy(E); cam.lookAt(L); cam.updateMatrixWorld();
+      if (list.every(o => { const x = o.root.position.x; return inside(x, 3.25, o.z) && inside(x - 0.35, 0, o.z + 0.75) && inside(x + 0.35, 0, o.z + 0.75) && inside(x, 0, o.z - 0.9); })) return;
+    }
+  }
   function pace(ms) { if (tick < 20 || ms > 400) return; slow = slow * 0.95 + (ms > 52 ? 1 : 0) * 0.05; if (slow > 0.6 && level < 3) { level++; slow = 0; tick = 0; if (level === 1) r.setPixelRatio(1.4); if (level === 2) sun.castShadow = false; if (level === 3) r.setPixelRatio(1); r.setSize(size.w, size.h, false); } }
   function frame(ms) {
     raf = requestAnimationFrame(frame); if (dead || !now || ms - prev < 24) return; pace(ms - prev); const dt = Math.min(0.1, (ms - prev) / 1000), t = clock(), soft = k => 1 - Math.exp(-dt * k); prev = ms; tick++;
     const party = won && t > won.t;
     horses.forEach((o, h) => {
       const gone = o.goal - o.z; o.z += gone * soft(3.2); if (Math.abs(gone) < 0.01) o.z = o.goal; o.speed += (Math.min(1, Math.abs(gone) * 1.4) - o.speed) * soft(8);
-      const back = gone > 0.02, run = o.speed, p = t * (9 + run * 6) * (back ? -0.5 : 1) + o.beat, hop = party && won.h === h && !calm; o.root.position.z = o.z;
+      const back = gone > 0.02, run = o.speed, p = o.p += dt * (9 + run * 6) * (back ? -0.5 : 1), hop = party && won.h === h && !calm; o.root.position.z = o.z;
       o.body.position.y = calm ? 0 : Math.abs(Math.sin(p)) * 0.16 * run + (hop ? Math.abs(Math.sin(t * 5)) * 0.2 : Math.sin(t * 1.6 + o.beat) * 0.012); o.body.rotation.x = calm ? 0 : Math.sin(p) * 0.07 * run + (hop ? 0.12 + Math.sin(t * 5) * 0.08 : 0);
       o.legs.forEach((g, i) => { g.rotation.x = Math.sin(p + (i < 2 ? 0 : 2.4) + (i % 2) * 0.5) * 0.85 * run; }); o.neck.rotation.x = -0.62 - run * 0.22 + Math.sin(p + 1) * 0.1 * run + (run < 0.1 ? Math.sin(t * 0.9 + o.beat) * 0.05 : 0);
       o.tail.rotation.x = -run * 0.9; o.tail.rotation.z = calm ? 0 : Math.sin(t * 2.2 + o.beat) * 0.22; o.rider.position.y = 1.5 + (calm ? 0 : Math.abs(Math.sin(p + 0.7)) * 0.09 * run); o.rider.rotation.x = hop ? 0.35 : 0;
     });
     links.forEach(l => { l.turn += ((l.up ? 1 : 0) - l.turn) * soft(5); l.c.rotation.y = Math.PI * (1 - l.turn); l.c.position.y = Math.sin(Math.PI * l.turn) * 0.35; });
     const zs = horses.map(o => o.z), lead = Math.min(...zs), rear = Math.max(...zs), tall = size.w < size.h, spread = rear - lead;
-    if (party) { const o = horses[won.h], a = (won.h > 1 ? -2.6 : 2.6) + (calm ? 0 : Math.sin(t * 0.4) * 0.5) + side; E.set(o.root.position.x + Math.sin(a) * 4.4, 2.3, o.z + Math.cos(a) * 4.4 - 0.3); L.set(o.root.position.x, 1.45, o.z - 0.2); }
-    else { E.set((tall ? 2.1 : 3.4) + side * 6, (tall ? 4.9 : 3.7) + spread * 0.3, rear + (tall ? 6.6 : 5.6) + spread * 0.12); L.set(side * 1.5 - 0.45, 0.7, (lead + rear) / 2 - 2.4); }
+    if (party) { const o = horses[won.h], a = (won.h > 1 ? -2.6 : 2.6) + (calm ? 0 : Math.sin(t * 0.4) * 0.5) + side; E.set(o.root.position.x + Math.sin(a) * 4.4, 2.3, o.z + Math.cos(a) * 4.4 - 0.3); L.set(o.root.position.x, 1.45, o.z - 0.2); fit([o]); }
+    else { E.set((tall ? 2.1 : 1.7) + side * 6, (tall ? 4.9 : 3.7) + spread * (tall ? 0.3 : 0.16), rear + (tall ? 6.6 : 5.6) + spread * 0.12); L.set(side * 1.5, 0.7, (lead + rear) / 2 - 2.4); fit(horses); }
     const k = set ? soft(party ? 1.6 : 2.4) : 1; set = true; eye.lerp(E, k); look.lerp(L, k); cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld();
     if (!grab) side *= 1 - soft(0.35);
     sun.position.set(-7, 13, look.z + 6); sun.target.position.set(0, 0, look.z);
-    if (drawn) { const q = ease(Math.min(1, (t - drawn.userData.t) / 0.6)), half = 4 * Math.tan(cam.fov * Math.PI / 360), w = half * cam.aspect, s = tall ? 0.5 : 0.62, top = half - 2 * half * (size.top + 12) / size.h - (size.bottom - size.top) / size.h * half; drawn.position.set(w - 0.62 * s - 0.12, top - 0.75 * s - (1 - q) * 2.5, -4); drawn.rotation.set(0, Math.PI * (1 - q), (1 - q) * 0.5); drawn.scale.setScalar(s); }
+    if (drawn) { const q = ease(Math.min(1, (t - drawn.userData.t) / 0.6)), half = 4 * Math.tan(cam.fov * Math.PI / 360), w = half * cam.aspect, s = tall ? 0.42 : 0.62, top = half - 2 * half * (size.top + 12) / size.h - (size.bottom - size.top) / size.h * half; drawn.position.set(w - 0.62 * s - 0.12, top - 0.75 * s - (1 - q) * 2.5, -4); drawn.rotation.set(0, Math.PI * (1 - q), (1 - q) * 0.5); drawn.scale.setScalar(s); }
     if (drawn) drawn.visible = !party;
     bits.visible = !!party && !calm; if (bits.visible) { const o = horses[won.h]; rain.forEach(([x, y, z, q], i) => { const f = 5.2 - ((t - won.t) * 1.3 + y) % 5; dummy.position.set(o.root.position.x + x, f, o.z + z); dummy.rotation.set(q + t * 4, q + t * 3, q); dummy.updateMatrix(); bits.setMatrixAt(i, dummy.matrix); }); bits.instanceMatrix.needsUpdate = true; }
     if (!calm) for (const c of crowd) c.position.y = Math.abs(Math.sin(t * (party ? 7 : 2.5))) * (party ? 0.22 : 0.05);

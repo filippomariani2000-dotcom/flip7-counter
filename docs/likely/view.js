@@ -3,7 +3,7 @@ import { votes, vote } from './game.js';
 export default {
   title: 'Most likely to', emblem: '👉', unit: 'sips', begin: 'First question', about: 'Everyone votes, the chosen one drinks.',
   how: ['A question appears on every phone: who is most likely to do it?', 'Everyone votes for one player. You may vote for yourself, and change your mind until the result is shown.', 'Whoever gets the most votes drinks.'],
-  once: ['show'],
+  once: ['show', 'begin'],
   head: x => `<p class="where">Who is most likely to…</p><h1 class="q">${x.esc(prompt(x.st.q))}?</h1>`,
   body(x) {
     const st = x.st;

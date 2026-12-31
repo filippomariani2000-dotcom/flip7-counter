@@ -28,7 +28,7 @@ ok(await until(async () => (await a.locator('#last').textContent()).includes('wo
 // poker -> flip 7
 await move('flip7');
 ok(await until(async () => (await z.textContent('dialog')).includes('moved to Flip 7')), 'asked to follow to Flip 7');
-ok(await until(async () => (await a.locator('#f input, form[data-form=create] #me').count()) > 0), 'the leader lands on the Flip 7 form');
+ok(await until(async () => (await a.locator('form[data-form=create]').count()) > 0), 'the leader lands on the Flip 7 form');
 await a.click('form[data-form=create] button.btn'); await a.locator('.board .pl').first().waitFor();
 await tap(z, 'follow', 'flip7');
 ok(await until(async () => (await a.locator('.board .pl').count()) === 2), 'both are in the Flip 7 game');
@@ -39,6 +39,14 @@ await tap(z, 'follow', 'chips');
 ok(await until(async () => (await z.textContent('#players')).includes('Anna') && (await a.textContent('#players')).includes('Bea')), 'the chips game is resumed');
 await a.waitForTimeout(3000);
 ok(!(await a.locator('dialog[open]').count()) && !(await z.locator('dialog[open]').count()), 'no stray prompts afterwards');
+// chips -> a party game and back
+await move('impostor'); ok(await until(async () => (await z.textContent('dialog')).includes('moved to Impostor')), 'asked to follow to a party game');
+await a.locator('form[data-form=create]').waitFor(); await a.click('form[data-form=create] button.btn'); await a.locator('#players').waitFor(); await tap(z, 'follow', 'impostor');
+ok(await until(async () => (await a.locator('#players li').count()) === 2 && (await z.locator('#players li').count()) === 2), 'both are at the party table'); await a.waitForTimeout(1500);
+await move('chips'); ok(await until(async () => (await z.textContent('dialog')).includes('moved to Poker chips')), 'and asked back'); await tap(z, 'follow', 'chips'); await until(async () => (await a.textContent('#players')).includes('Bea') && (await z.textContent('#players')).includes('Anna')); await a.waitForTimeout(3000);
+// one character for each phone, in every game
+const look = p => p.evaluate(() => localStorage.getItem('look')), sent = (p, g) => p.evaluate(g => { const s = JSON.parse(localStorage.getItem(g + '.game')); return JSON.stringify(s.players[s.me].look); }, g);
+const face_ = await look(z); ok(!!face_ && face_ === await sent(z, 'impostor') && face_ === await sent(z, 'poker') && face_ !== await look(a), 'the same character in poker and in the party game');
 // end screen offers WhatsApp
 await tap(a, 'askend'); await tap(a, 'end');
 ok(await until(async () => (await z.locator('#count, .pay-t').count()) > 0), 'the chips game ends');

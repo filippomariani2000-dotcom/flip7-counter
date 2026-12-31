@@ -5,19 +5,25 @@ import { points, LEAD } from './game.js';
 let turnId = null, t0 = 0, watched = false, late = 0;
 function left(x) {
   const st = x.st; if (st.ph !== 'go') { watched = st.ph === 'ready'; return 0; }
-  if (turnId !== st.id) { turnId = st.id; late = 0; t0 = watched ? Date.now() + LEAD : st.t0; }
+  if (turnId !== st.id) { turnId = st.id; late = 0; const old = x.load('turn'); t0 = old?.id === st.id ? old.t0 : watched ? Date.now() + LEAD : Math.min(st.t0, Date.now() + LEAD); x.save('turn', { id: st.id, t0 }); }
   return st.secs - (Date.now() - t0) / 1000;
 }
 const secs = x => { const l = left(x), s = x.st.secs; return l > s ? Math.ceil(l - s) : Math.max(0, Math.ceil(l)); };
 const lifting = x => left(x) > x.st.secs;
 const apart = x => !!(x.st?.apart ?? x.t.opts.apart), mine = x => x.st.who === x.me;
-let full = null, shown = '';
+let full = null, shown = '', sumAt = 0;
+const gone = x => !x.C.here(x.s, x.st.who);
 function fullScreen(x) { // the phone on the forehead: only the word, as large as it can be, sideways
   const on = x.st?.ph === 'go' && mine(x) && !apart(x);
   if (!on) { full?.remove(); full = null; shown = ''; return; }
-  if (!full) { full = document.createElement('div'); full.id = 'full'; (x.$('#app') || document.body).append(full); shown = ''; }
-  const up = lifting(x), w = up ? 'Phone on your forehead!' : word(x.st.w), long = Math.max(...w.split(' ').map(p => p.length), w.length / 2.2), size = Math.min(34, 150 / Math.max(4, long));
-  const html = `<div><b style="--s:min(${size}vmax,42vmin)">${x.esc(w)}</b><small>${secs(x)}</small></div>`; if (html !== shown) { shown = html; full.innerHTML = html; }
+  if (!full?.isConnected) { full = document.createElement('div'); full.id = 'full'; (x.$('#app') || document.body).append(full); shown = ''; }
+  const up = lifting(x), w = up ? 'Phone on your forehead!' : word(x.st.w), key = [w, innerWidth, innerHeight, document.fonts?.status].join();
+  if (key !== shown) { // the largest letters that fit, whatever the word and the phone; the time stays below
+    shown = key; full.innerHTML = `<div><b>${x.esc(w)}</b><small style="position:absolute;bottom:8px;line-height:1"></small></div>`;
+    const box = full.firstChild, b = box.firstChild, fits = () => b.offsetWidth <= box.clientWidth - 40 && b.offsetHeight <= box.clientHeight - 96;
+    let size = Math.min(innerWidth, innerHeight) * 0.7; do { b.style.fontSize = `${size}px`; size *= 0.95; } while (size > 16 && !fits());
+  }
+  full.querySelector('small').textContent = secs(x);
 }
 export default {
   title: 'Word on your forehead', emblem: '🤔', unit: 'points', begin: 'Start', about: 'Friends give clues, you guess the word on your forehead.',
@@ -47,13 +53,16 @@ export default {
   hear(x, a, b) { if (!b) return; if (b.ph === 'go' && a?.ph === 'go') x.sound(points(b) > points(a) ? 'win' : 'card'); else if (b.ph === 'sum' && a?.ph === 'go') x.sound('shout'); else if (b.ph !== a?.ph) x.sound('turn'); },
   after(x) { if (x.st) { clockwork(x); if (apart(x) && x.load('view3d') == null) x.V.act.view(); } else fullScreen(x); },
   tick(x) {
-    clockwork(x); if (x.st.ph !== 'go' || left(x) > 0) return;
+    clockwork(x);
+    if (x.boss && gone(x)) { if (x.st.ph === 'ready') return x.push(x.G.pass(x.s)); if (x.st.ph === 'go') return x.push(x.G.stop(x.s)); }
+    if (x.st.ph !== 'go' || left(x) > 0) return;
     // The guesser's phone ends the turn; the leader's does it if that one is gone.
     late ||= Date.now(); if (mine(x) || Date.now() - late > 2500) x.push(x.G.stop(x.s));
   },
   act: {
-    go: x => x.push(x.G.begin(x.s)), pass: x => x.push(x.G.pass(x.s)), done: x => x.push(x.G.done(x.s)), flipword: (x, i) => x.push(x.G.flip(x.s, +i)),
-    mark(x, ok) { if (!lifting(x)) x.push(x.G.mark(x.s, +ok)); },
+    go: x => x.push(x.G.begin(x.s)), pass: x => x.push(x.G.pass(x.s)), done: x => { if (!(Date.now() - sumAt < 350)) x.push(x.G.done(x.s)); }, flipword: (x, i) => x.push(x.G.flip(x.s, +i)),
+    mark(x, ok) { // two friends tapping for the same word count it once
+      if (!lifting(x) && Date.now() - wordAt > 350) x.push(x.G.mark(x.s, +ok)); },
   },
   three: {
     people: true, when: apart, room: () => ({ game: 'forehead', ratio: 1.4, paint, signs: SIGNS }),
@@ -63,9 +72,11 @@ export default {
     },
   },
 };
-let wasUp = false;
+let wasUp = false, wordAt = 0, wordKey = '';
 function clockwork(x) {
+  if (x.st.ph !== 'sum') sumAt = 0; else sumAt ||= Date.now();
   if (x.st.ph !== 'go') { left(x); wasUp = false; return fullScreen(x); }
+  const k = x.st.id + '.' + x.st.got.length; if (k !== wordKey) { wordKey = k; wordAt = Date.now(); }
   const n = secs(x), up = lifting(x), text = up ? 'Get ready…' : mine(x) ? '?' : word(x.st.w);
   for (const e of document.querySelectorAll('.secs')) if (e.textContent !== String(n)) e.textContent = n;
   for (const e of document.querySelectorAll('[data-word]')) if (e.textContent !== text) e.textContent = text;

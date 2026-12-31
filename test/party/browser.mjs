@@ -11,7 +11,8 @@ async function phone(lang) {
   await c.addInitScript(l => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); localStorage.setItem('lang', l); }, lang);
   const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.text().startsWith('MISSING')) missing.add(m.text().slice(8)); else if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); }); return p;
 }
-const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}:enabled`).last().click();
+// Two quick taps count as a slip, so the test taps at the pace of a person.
+const tap = async (p, act, arg) => { await p.waitForTimeout(360); return p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}:enabled`).last().click(); };
 const shot = (p, n) => p.screenshot({ path: `/tmp/shots/${n}.png` });
 const text = (p, q = '#app') => p.locator(q).textContent();
 const all = (ps, f, m) => until(async () => (await Promise.all(ps.map(f))).every(Boolean)).then(v => ok(v, m));
@@ -70,7 +71,7 @@ const G = {
     const ps = await table('forehead', { secs: 30 }, 3), [a, z, c] = ps; await sees([z], 'You will see the word'); await tap(a, 'go'); await all([a], async p => (await p.locator('#full').count()) === 1, 'the word fills the phone of the guesser'); await a.waitForTimeout(3400);
     const w = await z.locator('[data-word]').first().textContent(); await a.waitForTimeout(300); ok((await text(a, '#full b')) === w && w !== 'Get ready…', `the forehead shows what the friends see (${w})`); await shot(a, 'forehead-full'); await shot(z, 'forehead-friend');
     await tap(z, 'mark', 1); await all(ps, async p => (await state(p)).table.st.got.length === 1, 'got it'); await c.waitForTimeout(400); const was = (await state(c)).table.st; await tap(c, 'mark', 0); await all(ps, async p => (await state(p)).table.st.got.length === 2, 'skipped'); await undoWorks(ps, c, was, 'a wrong tap can be taken back'); await c.waitForTimeout(400); await tap(c, 'mark', 1);
-    ok(await until(async () => (await state(a)).table.st.ph === 'sum', 40000), 'the time ends the turn'); await sees(ps, 'guessed 2', 'the count on every phone'); await shot(a, 'forehead-sum'); await tap(a, 'flipword', 0); await sees(ps, 'guessed 1', 'the leader corrects a word'); await a.waitForTimeout(300); await tap(a, 'done'); await sees([z], 'It is your turn'); await close(ps, 'forehead');
+    ok(await until(async () => (await state(a)).table.st.ph === 'sum', 40000), 'the time ends the turn'); await sees(ps, 'guessed 2', 'the count on every phone'); await shot(a, 'forehead-sum'); await tap(a, 'flipword', 0); await sees(ps, 'guessed 1', 'the leader corrects a word'); await a.waitForTimeout(300); await tap(a, 'done'); ok(await until(async () => (await text(z)).includes('It is your turn') !== (await text(c)).includes('It is your turn')), 'the next player is asked'); await close(ps, 'forehead');
   },
 };
 for (const g of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(G)) await G[g]().catch(e => { ok(false, `${g}: ${e.message.slice(0, 300)}`); });

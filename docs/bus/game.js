@@ -37,14 +37,15 @@ export function start(s) {
 export const turn = s => { const st = s.table?.st; return st?.ph === 'guess' ? st.order[st.i] : st?.ph === 'bus' ? st.rider : null; };
 const mayAct = s => !!turn(s) && (turn(s) === s.me || C.isLeader(s));
 function toBus(s, t) {
-  const st = t.st, here = st.order.filter(id => C.here(s, id)); if (!here.length) return;
+  const st = t.st, here = st.order.filter(id => C.here(s, id)); if (!here.length) { t.st = null; return; } // all who played this round have gone
   // The most cards left rides; without the pyramid, whoever has drunk the most in this round.
   const v = id => (t.opts.pyramid ? st.hands[id].length : st.drank?.[id] || 0), top = Math.max(...here.map(v)), who = here.filter(id => v(id) === top);
   Object.assign(st, { ph: 'bus', rider: C.oneOf(who), tied: who.length, row: [], bad: null, tries: 1, last: st.last?.id ? st.last : null }); C.note(t, 'rider', st.rider);
 }
+const pass = st => { st.hands[st.order[st.i]].push(draw(st.decks, held(st))); }; // a card without a guess: the next questions need it
 function advance(s, t) {
-  const st = t.st; let guard = 100;
-  do { st.i++; if (st.i >= st.order.length) { st.i = 0; st.q++; } } while (st.q < 4 && !C.here(s, st.order[st.i]) && guard--);
+  const st = t.st; if (!st.order.some(id => C.here(s, id))) { t.st = null; return; }
+  for (;;) { st.i++; if (st.i >= st.order.length) { st.i = 0; st.q++; } if (st.q >= 4 || C.here(s, st.order[st.i])) break; pass(st); }
   if (st.q >= 4) { st.q = 4; if (t.opts.pyramid) { st.ph = 'pyramid'; st.pyr = []; } else toBus(s, t); }
 }
 export function guess(s, g) {
@@ -66,7 +67,7 @@ export function guess(s, g) {
   });
 }
 /** Somebody has gone, or is taking too long: the next one plays. */
-export const skip = s => (C.isLeader(s) && s.table.st?.ph === 'guess' ? C.change(s, t => { t.st.last = null; advance(s, t); }) : null);
+export const skip = s => (C.isLeader(s) && s.table.st?.ph === 'guess' ? C.change(s, t => { t.st.last = null; pass(t.st); advance(s, t); }) : null);
 export function flip(s) {
   if (!C.isLeader(s) || s.table.st?.ph !== 'pyramid' || s.table.st.pyr.length >= PYRAMID) return null;
   return C.change(s, t => {
