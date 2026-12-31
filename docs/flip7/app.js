@@ -1,9 +1,9 @@
-import { tr, langButton } from './lang.js';
+import { tr, langButton } from '../shared/lang.js';
 import * as G from './game.js';
-import { badge, count as many, more } from './players.js';
-import * as H from './hop.js';
-import { rulebook } from './rules.js';
-import RULES from './rules/flip7.js';
+import { badge, count as many, more } from '../shared/players.js';
+import * as H from '../shared/hop.js';
+import { rulebook } from '../shared/rules.js';
+import RULES from './rules.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -370,7 +370,7 @@ async function invite() {
   const link = framed ? '' : location.href.split('#')[0] + '#' + game.code;
   let qr = '';
   if (link) try {
-    const m = await import('./qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
+    const m = await import('../shared/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
     const n = q.getModuleCount(); let d = '';
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
     qr = `<div class="qr"><svg viewBox="-1 -1 ${n + 2} ${n + 2}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="${d}" fill="#27163f"/></svg></div>`;

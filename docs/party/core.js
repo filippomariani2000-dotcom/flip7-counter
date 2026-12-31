@@ -2,8 +2,8 @@
 // One 'table' document holds the game and is written by the leader (or by whoever has the turn).
 // Each player writes only their own document; `put` in it is their answer to the open question
 // (a vote, a bet, a choice at night), marked with the key of that question so an old one never counts.
-import { cleanGo } from '../hop.js';
-import { MOST as MAX_PLAYERS } from '../players.js';
+import { cleanGo } from '../shared/hop.js';
+import { MOST as MAX_PLAYERS } from '../shared/players.js';
 
 export { MAX_PLAYERS };
 export const UNDO = 10, LOG = 200, LOG_BYTES = 18000;

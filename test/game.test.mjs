@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as G from '../docs/game.js';
+import * as G from '../docs/flip7/game.js';
 const e = (c, m = [], x = {}) => ({ ...G.emptyEntry(), c, m, ...x });
 const game = (mode, rounds, round = 1, target = 200) => ({ mode, room: { g: 1, round, target }, players: Object.fromEntries(rounds.map((r, i) => ['p' + i, { id: 'p' + i, at: i, g: 1, rounds: r }])) });
 test('scoring follows the official order', () => {

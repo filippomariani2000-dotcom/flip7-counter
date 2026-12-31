@@ -1,4 +1,4 @@
-import { tr, langButton } from '../lang.js';
+import { tr, langButton } from '../shared/lang.js';
 import * as T from './tally.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');

@@ -2,9 +2,9 @@
 // The rules follow the official rulebooks and FAQs of both games; points are counted by the score counter (../game.js).
 // A card is a short code: '0'..'13' numbers, U7 Unlucky 7, L13 Lucky 13, P2..P10 and X2 plus cards,
 // M2..M10 and H2 minus cards, FZ freeze, F3 F4 flip three or four, SC second chance, J1 just one more, SW swap, ST steal, DI discard.
-import { packs as packsFor } from '../players.js';
+import { packs as packsFor } from '../shared/players.js';
 import * as C from '../party/core.js';
-import { score, BRUTAL } from '../game.js';
+import { score, BRUTAL } from '../shared/flip7.js';
 export const MIN = 2;
 export const OPTS = {
   v: { label: 'Version', def: 0, vals: [[0, 'Original Flip 7'], [1, 'With a Vengeance'], [2, 'Vengeance, Brutal Mode']] },

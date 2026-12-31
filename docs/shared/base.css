@@ -1,4 +1,4 @@
-@font-face{font-family:Nunito;src:url(nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito.woff2) format('woff2');font-weight:200 1000;font-display:swap}
 :root{color-scheme:light;--felt:#0b6b45;--deep:#075236;--ink:#102a3a;--sun:#ffcf3f;--red:#d63b2f;--line:#d5dfe6;--soft:#eef3f6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}

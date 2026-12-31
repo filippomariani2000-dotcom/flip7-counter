@@ -2,9 +2,9 @@
 // Each phone writes only its own player's document, and every number in it only grows
 // (bought, sent to each player). A balance is worked out from all documents, so chips
 // can't be lost or doubled, whatever order the messages arrive in.
-import { cleanGo } from '../hop.js';
+import { cleanGo } from '../shared/hop.js';
 import { cleanLink } from '../tally/tally.js';
-import { MOST as MAX_PLAYERS } from '../players.js';
+import { MOST as MAX_PLAYERS } from '../shared/players.js';
 
 export { MAX_PLAYERS };
 // chip: euro cents per chip. start: chips everyone buys in with. min/max: chips in one send or request.

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 Object.assign(globalThis, { localStorage: { getItem: () => 'en' }, document: { addEventListener() {} } });
-const C = await import('../../docs/party/core.js'), W = await import('../../docs/party/words.js'), P = await import('../../docs/party/prompts.js');
+const C = await import('../../docs/party/core.js'), W = await import('../../docs/party/words.js'), P = await import('../../docs/likely/prompts.js');
 const G = Object.fromEntries(await Promise.all(['bus', 'horses', 'likely', 'impostor', 'werewolf', 'forehead'].map(async k => [k, await import(`../../docs/${k}/game.js`)])));
 const id = i => 'player' + 'abcdefghijklmnopqrstuvwxyz'[i % 26] + 'abc'[Math.floor(i / 26)];
 /** A table seen by its leader, player 0. */
@@ -147,9 +147,9 @@ test('leader: hand over, successor, undo after that, new game', () => {
 });
 
 /* ---------- more players than suggested ---------- */
-const N = await import('../../docs/players.js');
+const N = await import('../../docs/shared/players.js');
 test('every game has a suggestion and a text, and the numbers it promises', async () => {
-  const { NAMES } = await import('../../docs/hop.js');
+  const { NAMES } = await import('../../docs/shared/hop.js');
   for (const g of ['scopa', 'briscola', 'scala', 'ruba', 'battleship', 'dice', 'memory']) { const m = await import(`../../docs/${g}/game.js`); assert.deepEqual(N.BEST[g], m.SUGGESTED, g + ' says the same in the menu'); N.add(g, m.SUGGESTED, m.EXTRA); }
   for (const g of Object.keys(NAMES)) assert.match(N.count(g), /\d–\d+ players/);
   for (const g of Object.keys(N.BEST)) { const [t, html] = N.more(g); assert.match(t, /^More than \d+ players$/); assert.ok(html.includes('<li>')); assert.ok(!N.badge(g, N.BEST[g][1]).includes('button') && N.badge(g, N.BEST[g][1] + 1).includes('button') && N.badge(g).includes('button')); }

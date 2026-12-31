@@ -1,6 +1,6 @@
 // Impostor. Everyone gets the same secret word except the impostor. One clue each, then a vote.
 import * as C from '../party/core.js';
-import { impostors as usual } from '../players.js';
+import { impostors as usual } from '../shared/players.js';
 import { wordsFor, CATS, LEVELS, WORDS } from '../party/words.js';
 export const MIN = 3;
 export const OPTS = {

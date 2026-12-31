@@ -1,9 +1,9 @@
 // The screens of 7 e 1/2 with cards on the phones, inside the chips game. app.js lends its helpers as `x`.
 import * as G from './game.js';
 import * as S from './sette.js';
-import * as K from './carte.js';
+import * as K from '../shared/italian.js';
 import * as Y from './why.js';
-import { play as sound } from '../sound.js';
+import { play as sound } from '../shared/sound.js';
 import { panel, moods } from '../room3d/panel.js';
 
 export function virtual(x) {

@@ -1,6 +1,6 @@
 // Cards drawn as HTML for the flat screens, and as pictures for the 3D room.
-import { RANKS, SUITS, paint as paintCard, SIGNS } from '../poker/cards.js';
-import { tr } from '../lang.js';
+import { RANKS, SUITS, paint as paintCard, SIGNS } from '../shared/french.js';
+import { tr } from '../shared/lang.js';
 export { SIGNS, SUITS };
 const red = c => [1, 2].includes(c & 3);
 export const suit = h => `<span class="suit ${h === 1 || h === 2 ? 'red' : ''}">${SUITS[h]}\uFE0E</span>`;

@@ -3,9 +3,9 @@
 // One 'table' document holds the hand; only the player whose turn it is (or the leader) writes it,
 // so there is no server and no phone has to stay open for the others to play.
 import { score } from './cards.js';
-import { cleanGo } from '../hop.js';
+import { cleanGo } from '../shared/hop.js';
 import { cleanLink } from '../tally/tally.js';
-import { MOST as MAX_PLAYERS } from '../players.js';
+import { MOST as MAX_PLAYERS } from '../shared/players.js';
 
 export { MAX_PLAYERS };
 export const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River'];

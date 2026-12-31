@@ -1,5 +1,5 @@
 // Pieces of screen the table games share: a hand to tap, playing for somebody who is away, rows for the 3D table.
-import { html as it, paint, SIGNS } from '../chips/carte.js';
+import { html as it, paint, SIGNS } from '../shared/italian.js';
 export { it, paint, SIGNS };
 /** Files to fetch again on an update; a game adds its own as '../<game>/<file>'. */
 export const FILES = ['../table/common.js', '../table/view.js', '../table/style.css', '../chips/carte.js', '../chips/sette.js', `../table/it/${globalThis.document?.documentElement?.dataset?.game}.js`];

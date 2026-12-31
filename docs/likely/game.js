@@ -1,6 +1,6 @@
 // Most likely to: everybody votes for the person a sentence fits best, and the chosen one drinks.
 import * as C from '../party/core.js';
-import { promptsFor } from '../party/prompts.js';
+import { promptsFor } from './prompts.js';
 export const MIN = 3;
 export const OPTS = {
   set: { label: 'Questions', def: 2, vals: [[0, 'For everyone'], [1, 'Spicy'], [2, 'Both']] },

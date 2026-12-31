@@ -1,6 +1,6 @@
 // The screens of Scala 40, inside the shell of the party games.
 import { face, cardName, paint as paintCard, SIGNS, SUITS } from '../party/cards.js';
-import { RANKS } from '../poker/cards.js';
+import { RANKS } from '../shared/french.js';
 import { FILES, playFor, away, gone } from '../table/view.js';
 import { JOKER, OPENING, meld, total, exchange, read, handOf, turn, why } from './game.js';
 

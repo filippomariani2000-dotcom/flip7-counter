@@ -1,7 +1,7 @@
 // The word database of Impostor and Forehead: ten categories, three levels, every word in English|Italian.
 // A word is known by its place in the list, so phones in different languages share it. Add new words at the
 // END of a line only if no game is running on an older version.
-import { lang } from '../lang.js';
+import { lang } from '../shared/lang.js';
 export const CATS = ['Animals', 'Food and drink', 'Places', 'Jobs', 'Objects', 'Sports and games', 'Nature and science', 'People and characters', 'Clothes and body', 'Ideas and actions'];
 export const LEVELS = ['Easy', 'Medium', 'Hard'];
 const DB = [

@@ -1,12 +1,12 @@
 // The shell of the six party games: rooms, joining, leader, menu, record, undo, 3D switch and updates.
 // Each game brings its rules (../<game>/game.js) and its screens (../<game>/view.js).
-import { tr, langButton } from '../lang.js';
+import { tr, langButton } from '../shared/lang.js';
 import * as C from './core.js';
-import * as H from '../hop.js';
-import { add, badge, count as many, isOver, more } from '../players.js';
-import { rulebook } from '../rules.js';
-import { joinRoom } from '../chips/net.js';
-import { play as sound, soundButton } from '../sound.js';
+import * as H from '../shared/hop.js';
+import { add, badge, count as many, isOver, more } from '../shared/players.js';
+import { rulebook } from '../shared/rules.js';
+import { joinRoom } from '../shared/net.js';
+import { play as sound, soundButton } from '../shared/sound.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
 
 const HERE = document.documentElement.dataset.game, [{ default: view }, G, { default: RULES }] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`), import(`../rules/${HERE}.js`)]);
@@ -231,7 +231,7 @@ const event = e => {
 const recordSheet = () => sheet('Record', '<div id="rec"></div>', () => put($('#rec'), s.table.log.length ? `<ul class="moves">${[...s.table.log].reverse().map(e => { const l = event(e.slice(1)); return l ? `<li><time>${clock_(e[0])}</time><span>${l}</span></li>` : ''; }).join('')}</ul>` : '<p class="note">Nothing has happened yet.</p>'));
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
-  const m = await import('../chips/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
+  const m = await import('../shared/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let i = 0; i < n; i++) if (q.isDark(y, i)) d += `M${i} ${y}h1v1h-1z`;
   sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the table"><path d="${d}" fill="#102a3a"/></svg></div>

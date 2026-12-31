@@ -1,6 +1,6 @@
 // Suits show as symbols: no text on screen may name one.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync } from 'node:fs';
-import { bare, italian, suitWords } from '../../docs/suits.js';
+import { bare, italian, suitWords } from '../../docs/shared/suits.js';
 test('cards as text and as words', () => {
   assert.equal(italian(16), '7[coins]'); assert.equal(italian(19), 'R[coins]'); assert.equal(italian(0), '1[cups]'); assert.equal(italian(38), 'C[clubs]');
   assert.equal(suitWords('Il R[coins] e 7[cups]', 'it'), 'Il re di denari e 7 di coppe'); assert.equal(suitWords('most [coins]', 'en'), 'most coins'); assert.equal(bare('7[coins]'), '');

@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 const el = { nodeType: 3, data: '' };
 Object.assign(globalThis, { localStorage: { getItem: () => 'it' }, document: { addEventListener() {}, documentElement: {}, body: el, title: 'Poker table' }, MutationObserver: class { observe() {} } });
-const { tr } = await import('../docs/lang.js');
+const { tr } = await import('../docs/shared/lang.js');
 test('phrases, names, numbers and joined parts', () => {
   assert.equal(document.title, 'Tavolo da poker');
   for (const [en, it] of [['Blinds 1 and 2 · virtual cards', 'Bui 1 e 2 · carte virtuali'], [' · bet 1 · leader', ' · puntato 1 · leader'], ['Hand 3 · blinds 2/4 · Flop', 'Mano 3 · bui 2/4 · Flop'], ['Anna · leader', 'Anna · leader'],

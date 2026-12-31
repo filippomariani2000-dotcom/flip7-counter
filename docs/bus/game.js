@@ -2,7 +2,7 @@
 // with the most cards rides the bus. Cards are 0..51 as in poker (rank = c >> 2, suit = c & 3).
 // A card is drawn only when somebody guesses, so nobody can know it before.
 import * as C from '../party/core.js';
-import { packs } from '../players.js';
+import { packs } from '../shared/players.js';
 export const MIN = 1;
 export const OPTS = {
   pyramid: { label: 'Pyramid', def: 1, vals: [[1, 'With the pyramid'], [0, 'Straight to the bus']] },

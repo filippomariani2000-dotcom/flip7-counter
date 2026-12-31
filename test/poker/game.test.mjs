@@ -73,7 +73,7 @@ test('random games never create or lose chips, and always finish', () => {
   }
 });
 import * as C from '../../docs/poker/cards.js';
-import { packs } from '../../docs/players.js';
+import { packs } from '../../docs/shared/players.js';
 const c = t => t.split(' ').map(x => '23456789TJQKA'.indexOf(x[0]) * 4 + 'shdc'.indexOf(x[1]));
 test('hand ranking', () => {
   const order = ['As Kd 9h 7c 3s', '2s 2d 9h 7c 3s', '2s 2d 3h 3c 9s', '2s 2d 2h 7c 3s', 'As 2d 3h 4c 5s', '2s 3d 4h 5c 6s', '2s 4s 6s 8s Ts', '2s 2d 2h 3c 3s', '2s 2d 2h 2c 3s', 'As 2s 3s 4s 5s', 'Ts Js Qs Ks As'].map(x => C.score(c(x)));

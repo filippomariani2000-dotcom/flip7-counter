@@ -1,7 +1,7 @@
 // Werewolf. The phones deal the roles and take the choices of the night; the leader runs the village,
 // either as a narrator who sees everything or as an ordinary player who only taps "next".
 import * as C from '../party/core.js';
-import { wolves } from '../players.js';
+import { wolves } from '../shared/players.js';
 export const MIN = 4;
 export const OPTS = {
   nar: { label: 'The leader', def: 1, vals: [[1, 'Narrates and sees everything'], [0, 'Plays too']] },

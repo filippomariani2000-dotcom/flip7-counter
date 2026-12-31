@@ -1,6 +1,6 @@
 // The screens of briscola, inside the shell of the party games.
 import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores, fan } from '../table/view.js';
-import { cardName } from '../chips/sette.js';
+import { cardName } from '../shared/italian.js';
 import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
 const SUITS = ['[cups]', '[coins]', '[swords]', '[clubs]'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];

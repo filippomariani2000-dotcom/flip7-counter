@@ -1,5 +1,5 @@
 // The cards of virtual Flip 7, our own drawing: as HTML for the flat screens and as pictures for the 3D room.
-import { tr } from '../lang.js';
+import { tr } from '../shared/lang.js';
 import { value } from './game.js';
 const HUES = ['#d8cfe6', '#ffd23f', '#ff9a4d', '#ff7f9f', '#6fc3ff', '#5fd3a5', '#c39bff', '#ff8468', '#a9dc62', '#ffb35c', '#ff9fcb', '#66d0dc', '#b8b0ff', '#ff6f61'], INK = '#27163f', PAPER = '#fff8e6';
 // what is written big, and the name underneath

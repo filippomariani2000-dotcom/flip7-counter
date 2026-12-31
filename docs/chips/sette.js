@@ -3,8 +3,8 @@
 // Wins and losses are kept as a balance per player that always adds up to zero, on top of the chips
 // everybody bought, sent and received. A card is 0..39: suit = c / 10, 0..6 are ace to seven, 7 8 9 the figures.
 import * as G from './game.js';
-import { packs } from '../players.js';
-import { italian } from '../suits.js';
+import { packs } from '../shared/players.js';
+import { italian } from '../shared/suits.js';
 
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);

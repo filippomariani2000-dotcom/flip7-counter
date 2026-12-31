@@ -1,5 +1,6 @@
 // Italian cards drawn in code: 40 faces and a back, 200 by 320. Used by the normal view and the 3D table.
-import { cardName } from './sette.js';
+import { italian as cardName } from './suits.js';
+export { cardName };
 const W = 200, H = 320, INK = '#1d2733', GOLD = '#f2b51d', RED = '#d1352b', BLUE = '#2567b0', GREEN = '#2f8f46', WOOD = '#8a5429';
 const SHOW = ['1', '2', '3', '4', '5', '6', '7', 'F', 'C', 'R'];
 

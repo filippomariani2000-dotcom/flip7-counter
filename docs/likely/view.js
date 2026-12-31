@@ -1,4 +1,4 @@
-import { prompt } from '../party/prompts.js';
+import { prompt } from './prompts.js';
 import { votes, vote } from './game.js';
 export default {
   title: 'Most likely to', emblem: '👉', unit: 'sips', begin: 'First question', about: 'Everyone votes, the chosen one drinks.',

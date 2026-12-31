@@ -1,5 +1,5 @@
 // "Who is most likely to…", in English|Italian. The first list is for everybody, the second is spicier.
-import { lang } from '../lang.js';
+import { lang } from '../shared/lang.js';
 const CLASSIC = `fall asleep first tonight|addormentarsi per primo stasera
 become famous|diventare famoso
 become a millionaire|diventare milionario

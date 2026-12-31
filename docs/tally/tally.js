@@ -1,7 +1,7 @@
 // The running tally: what everybody owes across many games. Nothing is ever deleted. It is a pile
 // of small notes (a game, a payment, a correction); a correction can be switched off again.
 // Every phone in the group keeps the whole pile, and phones that meet swap what the other lacks.
-import { joinRoom } from '../chips/net.js';
+import { joinRoom } from '../shared/net.js';
 
 const ID = /^[a-z2-7]{20}$/, NOTE = /^[A-Za-z0-9.-]{4,40}$/;
 const pick = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');

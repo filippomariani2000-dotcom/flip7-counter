@@ -1,15 +1,15 @@
-import { tr, langButton } from '../lang.js';
+import { tr, langButton } from '../shared/lang.js';
 import * as G from './game.js';
-import * as H from '../hop.js';
+import * as H from '../shared/hop.js';
 import * as T from '../tally/tally.js';
-import { joinRoom } from './net.js';
+import { joinRoom } from '../shared/net.js';
 import * as S from './sette.js';
-import { rulebook } from '../rules.js';
-import CHIPS from '../rules/chips.js';
-import SETTE from '../rules/sette.js';
-import { badge, count as many, isOver, more } from '../players.js';
+import { rulebook } from '../shared/rules.js';
+import CHIPS from './rules.js';
+import SETTE from './sette-rules.js';
+import { badge, count as many, isOver, more } from '../shared/players.js';
 import { virtual } from './virtual.js';
-import { soundButton, play as sound } from '../sound.js';
+import { soundButton, play as sound } from '../shared/sound.js';
 import { FILES as FILES3D } from '../room3d/panel.js';
 
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -334,7 +334,7 @@ function rulesSheet() {
 
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
-  const m = await import('./qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
+  const m = await import('../shared/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
   const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
   sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the game"><path d="${d}" fill="#102a3a"/></svg></div>

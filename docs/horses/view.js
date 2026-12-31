@@ -53,5 +53,5 @@ export default {
     horse: (x, h) => send(x, { ...mine(x), h: +h }), more: (x, d) => { const b = mine(x); send(x, { ...b, n: Math.max(1, Math.min(TOP, b.n + +d)) }); },
     go(x) { auto = false; x.push(x.G.go(x.s)); }, step(x) { x.push(x.G.step(x.s)); next = Date.now() + 1700; }, next(x) { if (Date.now() >= hold) x.push(x.G.start(x.s)); }, auto(x) { auto = !auto; next = 0; x.draw(); },
   },
-  three: { room: async () => ({ module: await import('../party/race3d.js'), paint }), state: x => ({ st: x.st, mine: (x.st.bets?.[x.me] || bet(x.s, x.me))?.h ?? null, len: x.st.len || x.t.opts.len, bets: bets(x.s) }) },
+  three: { room: async () => ({ module: await import('./race3d.js'), paint }), state: x => ({ st: x.st, mine: (x.st.bets?.[x.me] || bet(x.s, x.me))?.h ?? null, len: x.st.len || x.t.opts.len, bets: bets(x.s) }) },
 };

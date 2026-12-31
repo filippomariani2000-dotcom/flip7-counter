@@ -14,7 +14,7 @@ function pictures() {
   if (styled) return; styled = true;
   const sheet = document.head.appendChild(document.createElement('style'));
   sheet.append('.su{white-space:nowrap}.su i{display:inline-block;width:1.15em;height:1.15em;margin:0 .04em;vertical-align:-.22em;background:center/contain no-repeat}');
-  import('./chips/carte.js').then(({ SIGNS }) => SIGNS.forEach((draw, i) => {
+  import('./italian.js').then(({ SIGNS }) => SIGNS.forEach((draw, i) => {
     const c = document.createElement('canvas'); c.width = c.height = 132; const x = c.getContext('2d'); x.translate(66, 66); draw(x);
     sheet.append(`.su-${KEYS[i]}{background-image:url(${c.toDataURL()})!important}`);
   })).catch(() => { styled = false; });

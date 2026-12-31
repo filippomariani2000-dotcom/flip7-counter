@@ -1,5 +1,5 @@
-@font-face{font-family:Lilita;src:url(fonts/lilita.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
+@font-face{font-family:Lilita;src:url(../fonts/lilita.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;src:url(../fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
 :root{color-scheme:light;--sun:#ffc62b;--ink:#27163f;--paper:#fff8e6;--soft:#f3e6c4;--red:#c9213a;--teal:#0f7f86;
 --big:Lilita,"Arial Rounded MT Bold",system-ui,sans-serif;
 --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}

@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 const el = { nodeType: 3, data: '' };
 Object.assign(globalThis, { localStorage: { getItem: () => 'it' }, document: { addEventListener() {}, documentElement: {}, body: el, title: 'Horse race' }, MutationObserver: class { observe() {} } });
-const { tr } = await import('../../docs/lang.js'), { NAMES } = await import('../../docs/hop.js');
+const { tr } = await import('../../docs/shared/lang.js'), { NAMES } = await import('../../docs/shared/hop.js');
 const { ROLES } = await import('../../docs/werewolf/game.js');
 const same = list => { for (const [en, it] of list) assert.equal(tr(en), it); };
 const has = t => assert.ok(!/[A-Za-z]/.test(t) || t === 'No' || tr(t) !== t, `no Italian for "${t}"`);
