@@ -98,7 +98,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 7, here = location.pathname;
+const VERSION = 8, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
@@ -425,7 +425,7 @@ function draw3d(h, ps, up, own) {
       const folded = h ? h.folded.includes(p.id) : inIt && last.log.some(e => e[0] === p.id && e[1] === 'f');
       const open = h ? h.show && !folded && G.shown(s, p.id) : last?.hands[p.id];
       const allin = !!h && inIt && !folded && !chips, won = last?.won[p.id];
-      return { id: p.id, html: esc(p.name), look: p.look, chips, bet: h?.bet[p.id] || 0, folded, allin, away: !!h && !inIt, turn: h?.turn === p.id, button: p.id === t.button, cool: mood.cool === p.id, sweat: mood.sweat === p.id,
+      return { id: p.id, ko: !chips && (!h || !inIt || folded) ? 'OUT' : '', html: esc(p.name), look: p.look, chips, bet: h?.bet[p.id] || 0, folded, allin, away: !!h && !inIt, turn: h?.turn === p.id, button: p.id === t.button, cool: mood.cool === p.id, sweat: mood.sweat === p.id,
         state: won ? `<span class="up">+${won}</span>` : allin ? 'all in' : folded ? 'folded' : h?.acted.includes(p.id) && !h.bet[p.id] ? 'checked' : '',
         cards: !inIt ? null : (me && peek && (own || seen_)) || (!me && open) || [null, null] };
     }),
