@@ -1,0 +1,14 @@
+// Suits show as symbols: no text on screen may name one.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync } from 'node:fs';
+import { bare, italian, suitWords } from '../../docs/suits.js';
+test('cards as text and as words', () => {
+  assert.equal(italian(16), '7[coins]'); assert.equal(italian(19), 'R[coins]'); assert.equal(italian(0), '1[cups]'); assert.equal(italian(38), 'C[clubs]');
+  assert.equal(suitWords('Il R[coins] e 7[cups]', 'it'), 'Il re di denari e 7 di coppe'); assert.equal(suitWords('most [coins]', 'en'), 'most coins'); assert.equal(bare('7[coins]'), '');
+});
+test('the rules pages name a suit only right beside its symbol', async () => {
+  const it = /\b(picche|cuori|quadri|fiori|coppe|denari|spade|bastoni)\b/, en = /\b(spades|hearts|diamonds|clubs|cups|coins|swords)\b/;
+  for (const f of readdirSync(new URL('../../docs/rules/', import.meta.url))) {
+    const r = (await import(`../../docs/rules/${f}`)).default;
+    for (const [l, no] of [['it', it], ['en', en]]) for (const t of [r[l].goal, ...r[l].parts.flat(2), ...r[l].doubts.flat()]) assert.ok(!no.test(t.replace(/\[(\w+)\] \w+/g, '').replace(/\[\w+\]( \((king of coins|re di denari)\))?/g, '')), `${f}: ${t}`);
+  }
+});

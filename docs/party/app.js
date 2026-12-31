@@ -68,10 +68,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 10, here = location.pathname;
+const VERSION = 11, here = location.pathname;
 const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', `../rules/${HERE}.js`, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
+const FILES = [here, '../rules.js', `../rules/${HERE}.js`, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../suits.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {

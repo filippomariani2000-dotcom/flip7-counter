@@ -5,9 +5,9 @@ export default {
       [`Setting up`, [
         `Choose "7 e ½, virtual cards on the phones" when you create the game. The leader can also change it between rounds, in "Options".`,
         `The least and most to ask for are also the smallest and biggest bet.`,
-        `The leader chooses if the king of coins is "Wild (matta)" or a "Normal card", and the seconds to play (0 = no limit).`,
+        `The leader chooses if the R[coins] is "Wild (matta)" or a "Normal card", and the seconds to play (0 = no limit).`,
         `The person who leads the game starts with the bank. The leader can set the order with "Change seats".`,
-        `There are 40 cards: ace to 7, jack, knight and king, in cups, coins, swords and clubs.`,
+        `There are 40 cards: ace to 7, jack, knight and king, in [cups] cups, [coins] coins, [swords] swords and [clubs] clubs. The figures are F (jack), C (knight) and R (king).`,
       ]],
       [`A round`, [
         `The bank or the leader deals. Everyone gets one card, hidden from the others.`,
@@ -20,7 +20,7 @@ export default {
       ]],
       [`Card values and winning`, [
         `Ace to 7 are worth their number. Jack, knight and king are worth ½.`,
-        `The wild king of coins takes the best value for you, from 1 to 7 or ½. Alone it is worth ½.`,
+        `The wild R[coins] takes the best value for you, from 1 to 7 or ½. Alone it is worth ½.`,
         `More than the bank: you win your bet. Less or equal: you lose it. The bank wins ties.`,
         `If the bank busts, everyone who did not bust wins.`,
         `A 7½ that beats the bank is paid double, with any number of cards.`,
@@ -45,8 +45,8 @@ export default {
       [`The bank and I have the same total. Who wins?`, `The bank, always. Even if you both have 7½.`],
       [`Two players make 7½. What happens?`, `Both are paid double if they beat the bank. The one with fewer cards takes the bank, or the first to play if equal.`],
       [`I make 7½ but the bank does too. Do I still take the bank?`, `Yes. You lose your normal bet, and you are the bank from the next round.`],
-      [`Is the king of coins alone worth 7½?`, `No, alone it is worth ½. With one figure it makes 7½, and with a 7 too.`],
-      [`Can I hold two wild kings of coins?`, `Only when more than one deck is in play, above 10 players or if the cards run out. Only one is wild, the other is worth ½.`],
+      [`Is the R[coins] alone worth 7½?`, `No, alone it is worth ½. With one figure it makes 7½, and with a 7 too.`],
+      [`Can I hold two wild R[coins]?`, `Only when more than one deck is in play, above 10 players or if the cards run out. Only one is wild, the other is worth ½.`],
       [`The bank busts after I busted. Do I win?`, `No. If you busted, your bet is lost.`],
       [`Can I raise my bet after seeing more cards?`, `No. The bet is fixed when you first tap "Card" or "Stay".`],
       [`Can I see the other cards before betting?`, `You see the face-up cards of others, never their first card while the round goes on, unless they bust or make 7½.`],
@@ -64,9 +64,9 @@ export default {
       [`Preparazione`, [
         `Scegli "7 e ½, carte virtuali sui telefoni" quando crei la partita. Il leader può cambiarlo anche tra un giro e l'altro, in "Opzioni".`,
         `Il minimo e il massimo da chiedere sono anche la puntata minima e massima.`,
-        `Il leader sceglie se il re di denari è "Matta" o "Carta normale", e i secondi per giocare (0 = nessun limite).`,
+        `Il leader sceglie se il R[coins] è "Matta" o "Carta normale", e i secondi per giocare (0 = nessun limite).`,
         `Chi guida la partita inizia col banco. Il leader può decidere l'ordine con "Cambia i posti".`,
-        `Le carte sono 40: dall'asso al 7, fante, cavallo e re, di coppe, denari, spade e bastoni.`,
+        `Le carte sono 40: dall'asso al 7, fante, cavallo e re, di [cups] coppe, [coins] denari, [swords] spade e [clubs] bastoni. Le figure sono F (fante), C (cavallo) e R (re).`,
       ]],
       [`Un giro`, [
         `Il banco o il leader dà le carte. Ognuno riceve una carta, nascosta agli altri.`,
@@ -79,7 +79,7 @@ export default {
       ]],
       [`Valore delle carte e vincite`, [
         `Dall'asso al 7 valgono il loro numero. Fante, cavallo e re valgono ½.`,
-        `Il re di denari matta prende il valore migliore per te, da 1 a 7 oppure ½. Da solo vale ½.`,
+        `Il R[coins] matta prende il valore migliore per te, da 1 a 7 oppure ½. Da solo vale ½.`,
         `Più del banco: vinci la puntata. Meno o uguale: la perdi. A parità vince il banco.`,
         `Se il banco sballa, vince chiunque non abbia sballato.`,
         `Un 7½ che batte il banco è pagato doppio, con qualsiasi numero di carte.`,
@@ -104,8 +104,8 @@ export default {
       [`Io e il banco abbiamo lo stesso totale. Chi vince?`, `Il banco, sempre. Anche se avete tutti e due 7½.`],
       [`Due giocatori fanno 7½. Cosa succede?`, `Sono pagati doppio tutti e due se battono il banco. Il banco va a chi ha meno carte, o al primo che ha giocato se sono pari.`],
       [`Faccio 7½ ma lo fa anche il banco. Prendo comunque il banco?`, `Sì. Perdi la puntata normale e hai il banco dal giro successivo.`],
-      [`Il re di denari da solo vale 7½?`, `No, da solo vale ½. Con una figura fa 7½, e anche con un 7.`],
-      [`Posso avere due re di denari matti?`, `Solo se c'è più di un mazzo, oltre i 10 giocatori o se le carte finiscono. Uno solo fa da matta, l'altro vale ½.`],
+      [`Il R[coins] da solo vale 7½?`, `No, da solo vale ½. Con una figura fa 7½, e anche con un 7.`],
+      [`Posso avere due R[coins] matti?`, `Solo se c'è più di un mazzo, oltre i 10 giocatori o se le carte finiscono. Uno solo fa da matta, l'altro vale ½.`],
       [`Il banco sballa dopo che ho sballato io. Vinco?`, `No. Se hai sballato, la puntata è persa.`],
       [`Posso alzare la puntata dopo aver visto altre carte?`, `No. La puntata si blocca al primo tocco su "Carta" o "Sto".`],
       [`Posso vedere le carte degli altri prima di puntare?`, `Vedi le loro carte scoperte, mai la prima finché il giro è in corso, a meno che sballino o facciano 7½.`],

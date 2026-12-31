@@ -3,7 +3,7 @@ export default {
     goal: `Bet sips on the winning horse. If it wins you give sips out, if not you drink them.`,
     parts: [
       [`Bets`, [
-        `The four horses are the four aces: spades, hearts, diamonds and clubs.`,
+        `The four horses are the four aces: A♠, A♥, A♦ and A♣.`,
         `The leader opens the bets. Choose one horse and from 1 to 10 sips.`,
         `You can change your bet until the leader starts the race.`,
         `The track is 4, 6 or 8 cards long, with one face-down card beside each step.`,
@@ -37,7 +37,7 @@ export default {
     goal: `Punta sorsi sul cavallo vincente. Se vince li distribuisci, se perde li bevi.`,
     parts: [
       [`Le puntate`, [
-        `I quattro cavalli sono i quattro assi: picche, cuori, quadri e fiori.`,
+        `I quattro cavalli sono i quattro assi: A♠, A♥, A♦ e A♣.`,
         `Il leader apre le puntate. Scegli un cavallo e da 1 a 10 sorsi.`,
         `Puoi cambiare puntata finché il leader non fa partire la corsa.`,
         `La pista è lunga 4, 6 o 8 carte, con una carta coperta accanto a ogni passo.`,

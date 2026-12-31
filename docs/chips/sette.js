@@ -4,6 +4,7 @@
 // everybody bought, sent and received. A card is 0..39: suit = c / 10, 0..6 are ace to seven, 7 8 9 the figures.
 import * as G from './game.js';
 import { packs } from '../players.js';
+import { italian } from '../suits.js';
 
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -15,8 +16,8 @@ const list = a => (Array.isArray(a) ? a.filter(isCard).slice(0, 400) : []);
 const HOW = ['stay', 'bust', 'mezzo', 'out'];
 
 export const WILD = 19; // the king of coins
-export const SUITS = ['cups', 'coins', 'swords', 'clubs'], NAMES = ['Ace', '2', '3', '4', '5', '6', '7', 'Jack', 'Knight', 'King'];
-export const cardName = c => `${NAMES[c % 10]} of ${SUITS[Math.floor(c / 10)]}`;
+/** Any Italian card as text, for the record and the messages. */
+export const cardName = italian;
 export const points = c => (c % 10 < 7 ? c % 10 + 1 : 0.5);
 /** What the cards are worth. The king of coins, when wild, takes whatever value helps most; alone it counts one half. */
 export function value(cards, wild = 1) {
