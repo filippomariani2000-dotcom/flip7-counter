@@ -160,6 +160,11 @@ Doctor|Medico
 Night #|Notte #
 Nobody|Nessuno
 narrator|narra la storia
+With more than two|Se siete più di due
+Two teams|Due squadre
+Winner stays on|Chi vince resta
+plays next|gioca dopo
+waiting|in attesa
 waiting for the next game|aspetta la prossima partita
 dead|fuori gioco
 ready|ha fatto

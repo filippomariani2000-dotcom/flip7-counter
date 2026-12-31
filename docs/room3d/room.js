@@ -133,6 +133,10 @@ const LOOKS = {
   ruba: { felt: '#b23f60', edge: '#f3b3c4', wall: '#3f6c78', low: '#4a2a1a', floor: '#8a5a36', rug: '#6a1f37' },
   dice: { felt: '#34343b', edge: '#c9a24a', wall: '#6a4a2a', low: '#2f1e14', floor: '#54382a', rug: '#7a1f1f' },
   memory: { felt: '#0a74ae', edge: '#a5dcf7', wall: '#e0b65f', low: '#6b4a2a', floor: '#8a5a36', rug: '#b5542a' },
+  dama: { felt: '#6d1a2d', edge: '#e6a9b4', wall: '#c9a25c', low: '#4a2a1a', floor: '#7a4c2c', rug: '#3b0a16' },
+  reversi: { felt: '#1b6b38', edge: '#a6dcb4', wall: '#d8b98a', low: '#5b3720', floor: '#8a5a36', rug: '#7a3a1f' },
+  code: { felt: '#8a2496', edge: '#edb4f3', wall: '#4d5a78', low: '#2b2238', floor: '#5e3f2e', rug: '#4a1052' },
+  gin: { felt: '#7d5070', edge: '#e3bcd6', wall: '#4f7480', low: '#3f2a30', floor: '#7a4c2c', rug: '#46263c' },
   sette: { felt: '#a33a1c', edge: '#f0b46c', wall: '#d8a45e', low: '#6b3a1e', floor: '#8a5a36', rug: '#2f5d47' },
 };
 function decorate(scene, look, signs) {
@@ -167,8 +171,10 @@ function renderer(canvas) {
   r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); return r;
 }
 /** `paint(card or null)` gives a canvas with a face or the back, `signs` are four small drawings for the walls,
-    `ratio` is the height of a card over its width; `one` is the colour of the chips when they are all alike. */
-export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D', one = null, cube = false }) {
+    `ratio` is the height of a card over its width; `one` is the colour of the chips when they are all alike.
+    `prop` puts something else on the table, such as a board: a function (T, tools) that gives { update(state.prop, room), fit(room), frame(t), hit(ray), point(i) },
+    with room = { width, deep } of the free middle. The camera then sits higher. */
+export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D', one = null, cube = false, prop = null }) {
   box.innerHTML = '<canvas></canvas><div class="shade3"></div><div class="tags"></div>';
   const look = LOOKS[game], canvas = box.firstChild, tags = box.lastChild, r = renderer(canvas), scene = new T.Scene(), front = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, 0.1, 60), hold = new T.PerspectiveCamera(40, 1, 0.1, 20);
   scene.background = new T.Color('#1a120d'); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.autoClear = false;
@@ -207,6 +213,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   else { const m = cast(part(tube('dealer', 0.17, 0.17, 0.05), '#ffffff', 0, 0.03)), f = new T.Mesh(new T.CircleGeometry(0.155, 28), picture('dealer', () => board_(96, 96, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#102a3a'; x.font = '900 70px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaque, 48, 52); }))); f.rotation.x = -Math.PI / 2; f.position.y = 0.058; sign.add(m, f); }
   const pack = new T.Group(); for (let i = 0; i < 7; i++) { const c = cardMesh(); c.rotation.set(Math.PI, i * 0.03 - 0.1, 0); c.position.y = 0.02 + i * 0.016; pack.add(c); } pack.scale.setScalar(0.62); scene.add(pack);
 
+  const thing = prop?.(T, { scene, mat, clock: () => performance.now() / 1000, calm: matchMedia('(prefers-reduced-motion:reduce)').matches });
   let own_ = null; const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), heaps = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
   const clock = () => performance.now() / 1000, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // I sit at the front; the others share the far side, wider apart when there are more of them.
@@ -231,11 +238,13 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     cam.fov = w < h ? 70 : 50; seatMe();
   }
   function seatMe() {
-    const tall = size.w < size.h, z = RZ + (tall ? 2.35 : 1.7), y = tall ? 2.5 : 2.0; cam.position.set(0, y, z);
+    const tall = size.w < size.h, z = RZ + (prop ? (tall ? 1.7 : 1.2) : tall ? 2.35 : 1.7), y = prop ? (tall ? 3.5 : 2.9) : tall ? 2.5 : 2.0; cam.position.set(0, y, z);
     // Look so that the table is in the part of the screen the buttons leave free.
     base = -Math.atan2(y - (tall ? 0.2 : 0.45), z + (tall ? 0.2 : 0.6)) - (size.bottom - size.top) / 2 / size.h * cam.fov * Math.PI / 180;
-    cam.updateProjectionMatrix(); hold.updateProjectionMatrix(); fan();
+    cam.updateProjectionMatrix(); hold.updateProjectionMatrix(); fan(); thing?.fit(free());
   }
+  /** The middle of the table that is free and in sight, for a prop. */
+  const free = () => ({ width: Math.min(RX * 1.5, 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * Math.hypot(cam.position.z - RZ * 0.55, cam.position.y) * 0.95), deep: RZ * 1.5 });
   let grab = null;
   canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, dy: gaze.dy, dp: gaze.dp, far: 0 }; gaze.held = true; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!grab) return; const x = e.clientX - grab.x, y = e.clientY - grab.y; grab.far = Math.max(grab.far, Math.hypot(x, y)); if (grab.far < 8) return; gaze.dy = Math.max(-2, Math.min(2, grab.dy + x * 0.0042)); gaze.dp = Math.max(-0.5, Math.min(0.75, grab.dp + y * 0.003)); });
@@ -251,8 +260,10 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function hitAt(e) {
     const q = canvas.getBoundingClientRect(), x = (e.clientX - q.left) / q.width * 2 - 1, y = 1 - (e.clientY - q.top) / q.height * 2;
     const h = nearest(own, x, y, hold, CW, CH, 0.05); if (h) return { hand: own.indexOf(h) };
+    const on = thing?.hit((o, up) => { o.updateWorldMatrix(true, false); const back_ = o.matrixWorld.clone().invert(); from.set(x, y, -1).unproject(cam).applyMatrix4(back_); to.set(x, y, 1).unproject(cam).applyMatrix4(back_).sub(from); const k = (up - from.y) / to.y; return k > 0 ? from.clone().addScaledVector(to, k) : null; }); if (on) return on;
     const c = nearest([...cards.values()].filter(o => o.userData.at), x, y, cam, cube ? DIE : CW, cube ? DIE : 0.06, cube ? DIE : CH); return c ? { ...c.userData.at } : null;
   }
+  canvas.propPoint = i => { const v = thing?.point(i), q = canvas.getBoundingClientRect(), p = v && project(v); return p && { x: q.left + p.x, y: q.top + p.y }; }; // for the tests
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
 
   /* ---------- things that glide to their place instead of jumping ---------- */
@@ -341,6 +352,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     if (me?.ko) { own_ ||= tagFor('ko me3'); text(own_, me.ko); } else if (own_) { own_.remove(); own_ = null; }
     for (const [id, o] of people) if (!spots.has(id)) { scene.remove(o.root); o.tag.remove(); people.delete(id); }
 
+    thing?.update(s.prop, free());
     // cards: hidden ones are held up by their owner, open ones lie tilted towards me
     if (newHand) { for (const c of cards.values()) scene.remove(c); cards.clear(); }
     for (const c of cards.values()) c.userData.used = false;
@@ -520,6 +532,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       o.stars.children.forEach((q, i) => { const a = i * Math.PI / 2 + (calm ? 0 : t * 2.6); q.position.set(Math.cos(a) * 0.5, Math.sin(a * 2) * 0.05, Math.sin(a) * 0.5); q.lookAt(cam.position); });
     }
     peeking(t);
+    thing?.frame(t);
     for (const c of cards.values()) step(c, t);
     for (const b of bets.values()) step(b.g, t);
     for (let i = moving.length - 1; i >= 0; i--) { step(moving[i], t); if (!moving[i].parent) moving.splice(i, 1); }
