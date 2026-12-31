@@ -61,3 +61,7 @@ test('rules: limits, double beyond the limit, start and chip value, leader only'
  assert(G.send(s1,id(0),12,'d1'));assert(G.ask(s1,id(0),9,'d1'));assert.deepEqual([G.rules(s1).chip,G.rules(s1).start,G.rules(s1).min,G.rules(s1).max],[25,50,3,9]);
  G.leave(s0,'d0');mix(ph);G.claim(s1,'d1');assert.equal(G.rules(s1).max,9);assert(G.setLimits(s1,1,2,'d1'));});
 test('a game saved before the rules existed gets the defaults',()=>{const s=G.newState('ABCDEF');assert.deepEqual([G.rules(s).chip,G.rules(s).start,G.rules(s).min,G.rules(s).max],[10,20,1,4]);});
+test('the leader can name another, who can name back',()=>{const ph=world(3),[a,b,c]=ph;
+ assert.equal(G.nominate(b,id(2),'d1'),null);assert(G.nominate(a,id(2),'d0'));mix(ph);assert(ph.every(s=>G.leader(s)===id(2)));assert(G.finish(a)===null);
+ assert(G.nominate(c,id(0),'d2'));mix(ph);assert(ph.every(s=>G.leader(s)===id(0)));
+ G.nominate(a,id(1),'d0');mix(ph);G.leave(b,'d1');mix(ph);assert(ph.every(s=>G.leader(s)!==id(1)));});

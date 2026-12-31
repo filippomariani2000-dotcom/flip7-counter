@@ -32,7 +32,8 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .mode{display:grid;gap:2px;text-align:left;padding:16px 18px;border-radius:20px;background:var(--ink);color:#fff}
 .mode b{font:400 25px/1.1 var(--big)}
 .mode.two{background:var(--teal)}
-.choose{justify-content:center}.choose .mode{padding:22px;text-decoration:none}.choose .mode svg{height:84px;justify-self:start;margin-bottom:8px}.mode.felt{background:#0b6b45}
+.choose{justify-content:center}.choose .mode{padding:22px;text-decoration:none}.choose .mode svg{height:84px;justify-self:start;margin-bottom:8px}.mode.felt{background:#0b6b45}.mode.poker{background:#8a1033}
+.choose .mode{padding-block:14px}.choose .mode svg{height:56px;margin-bottom:4px}
 .seat{display:grid;grid-template-columns:40px 1fr 44px;gap:8px;align-items:center}
 .dot{width:40px;height:52px;border-radius:9px;border:3px solid var(--ink);display:grid;place-items:center;font:400 20px var(--big);background:var(--c)}
 .x{width:44px;height:44px;font:400 24px var(--big)}

@@ -1,0 +1,387 @@
+import * as G from './game.js';
+import * as C from './cards.js';
+import { joinRoom } from '../chips/net.js';
+
+const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const load = k => { try { return JSON.parse(localStorage.getItem('poker.' + k)); } catch { return null; } };
+const save = (k, v) => { try { localStorage.setItem('poker.' + k, JSON.stringify(v)); } catch {} };
+const pick = (abc, n) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => abc[b % abc.length]).join('');
+const rid = () => pick('abcdefghijklmnopqrstuvwxyz234567', 8);
+const newCode = () => pick('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 6);
+const codeOf = t => { const c = String(t).toUpperCase().replace(/[^A-Z0-9]/g, ''); return c.length === 6 ? c : ''; };
+const DEV = load('dev') || rid(); save('dev', DEV);
+const chip = n => `${n} ${n === 1 ? 'chip' : 'chips'}`;
+const euro = c => `€${(Math.abs(c) / 100).toFixed(2)}`;
+const gain = c => `<em class="${c > 0 ? 'plus' : c < 0 ? 'minus' : ''}">${c > 0 ? '+' : c < 0 ? '−' : ''}${euro(c)}</em>`;
+const btn = (act, label, cls = '', arg = '') => `<button type="button" class="btn ${cls}" data-do="${act}" data-arg="${esc(arg)}">${label}</button>`;
+const face = (c, sm = '') => {
+  if (c == null) return `<span class="pc back ${sm}" aria-label="Hidden card"></span>`;
+  const red = [1, 2].includes(c & 3);
+  return `<span class="pc ${red ? 'red' : ''} ${sm}">${C.RANKS[c >> 2]}<span>${C.SUITS[c & 3]}</span></span>`;
+};
+
+let s = null, net = null, links = 0, late = false, slow = false, sheetLive = null, screen = '';
+let key = load('key'), hole = null, peek = true, picks = [];
+
+/* ---------- state and network ---------- */
+const ownPhone = () => !!s?.me && s.players[s.me]?.dev === DEV;
+const seated = () => ownPhone() && !!s.table && !s.players[s.me].left;
+const keep = () => { if (s) save('game', { ...s, t: Date.now() }); };
+function push(doc) {
+  if (!doc) return false;
+  keep(); net?.publish(doc); after(); draw(); return true;
+}
+function onDoc(raw) {
+  const d = G.clean(raw); if (!d) return;
+  const mine = seated(), t = s.table, before = d.id === 'table' ? null : s.players[d.id];
+  const had = before ? G.extra(s, d.id) : 0;
+  if (!G.receive(s, d)) return;
+  if (mine && d.id !== s.me && before) {
+    const more = G.extra(s, d.id) - had;
+    if (more > 0) warn(`${d.name} bought in ${chip(more)} more`);
+  }
+  if (d.id === 'table' && t) {
+    if (t.hand?.turn !== s.table.hand?.turn || !!t.ended !== !!s.table.ended) closeSheet();
+    const a = t.rules, b = s.table.rules;
+    if (mine && (a.sb !== b.sb || a.bb !== b.bb || a.cards !== b.cards)) warn(`Rules changed: blinds ${b.sb} and ${b.bb}, ${b.cards ? 'cards on the phones' : 'real cards'}`);
+    if (mine && t.host !== s.table.host && s.table.host === s.me) toast('You are the leader now');
+    if (mine && s.table.hand?.turn === s.me && t.hand?.turn !== s.me) { try { navigator.vibrate?.(80); } catch {} }
+  }
+  after(); keep(); draw();
+}
+// Things this phone does by itself after any change: hand over the lead, open its cards, turn them over.
+async function after() {
+  if (!seated()) return;
+  const h = s.table.hand, box = h?.hole?.[s.me], tag = box ? s.code + box : '';
+  if (s.table.rules.cards && !key) { key = await C.newKey(); save('key', key); }
+  if (key && s.players[s.me].pub !== key.pub && seated()) { const d = G.setKey(s, key.pub, DEV); keep(); net?.publish(d); }
+  if (tag && hole?.tag !== tag && key) {
+    const cards = await C.unlock(key.priv, box);
+    hole = { tag, cards }; draw();
+  }
+  const now = s?.table?.hand;
+  if (now?.show && now.board && hole?.cards && hole.tag === s.code + now.hole[s.me] && G.contenders(now).includes(s.me) && !G.shown(s, s.me)) {
+    const d = G.reveal(s, hole.cards, DEV); keep(); net?.publish(d); draw();
+  }
+}
+async function connect(code, state) {
+  seen.clear(); watch = Date.now(); hole = null; picks = [];
+  net?.close(); net = null; links = 0; late = slow = false;
+  s = state || G.newState(code);
+  if (location.hash !== '#' + code) history.replaceState(null, '', '#' + code);
+  after(); draw();
+  setTimeout(() => { late = true; draw(); }, 5000);
+  setTimeout(() => { slow = true; draw(); }, 9000);
+  try {
+    const game = s, n = await joinRoom('POKER-' + code, {
+      docs: () => (game.table ? [game.table, ...Object.values(game.players)] : []),
+      onDoc: d => { if (game === s) onDoc(d); },
+      onBeat: o => { if (game === s) { seen.set(String(o?.id), Date.now()); offerUpdate(o); } },
+      onStatus: k => { if (game === s) { if (!links && k) setTimeout(beat, 1500); links = k; draw(); } },
+    });
+    if (game !== s) n.close(); else net = n;
+  } catch { toast('This browser is too old for the game. Try Chrome or Safari.'); }
+}
+
+/* ---------- leader and updates ---------- */
+const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
+const seen = new Map();
+let watch = Date.now(), orphan = 0;
+// Raise VERSION with every release: open phones on an older one are then offered the newer address.
+const VERSION = 1, here = location.pathname;
+const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
+const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
+let offered = VERSION;
+function isCopy(url) {
+  try { const u = new URL(url); return u.origin === location.origin && u.pathname.startsWith(base) && PAGE.test(u.pathname.slice(base.length)) && !u.search && !u.hash; } catch { return false; }
+}
+function offerUpdate(o) {
+  if (!(o?.v > offered) || !isCopy(o.url) || !ownPhone()) return;
+  offered = o.v;
+  sheet('New version of the game', `<p>Update now to get the new features. You keep your chips and your seat.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
+}
+const beat = () => { if (seated() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
+setInterval(beat, BEAT);
+setInterval(() => {
+  if (!seated() || !links || document.visibilityState !== 'visible') { watch = Date.now(); orphan = 0; return; }
+  if (!G.seats(s).some(p => p.id === s.table.host)) { // the leader left; look twice, in case a document is still on its way
+    if (++orphan > 1 && G.isLeader(s)) push(G.claim(s));
+    return;
+  }
+  orphan = 0;
+  const l = s.table.host, t = Date.now(); if (l === s.me || t - Math.max(watch, seen.get(l) || 0) < GONE) return;
+  const awake_ = G.seats(s).filter(p => p.id !== l && (p.id === s.me || t - (seen.get(p.id) || 0) < BEAT * 3));
+  if (G.successor(s, awake_) === s.me) push(G.claim(s));
+}, 1500);
+document.addEventListener('visibilitychange', () => { watch = Date.now(); beat(); awake(); });
+let lock_ = null;
+async function awake() {
+  if (screen !== 'game' || document.visibilityState !== 'visible' || (lock_ && !lock_.released)) return;
+  try { lock_ = await navigator.wakeLock.request('screen'); } catch {}
+}
+
+/* ---------- small helpers ---------- */
+let tt;
+function toast(t) {
+  const e = $('#toast'); e.textContent = t; (dlg.open ? dlg : document.body).append(e);
+  e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3500);
+}
+let warnings = [];
+function drawWarnings() {
+  const e = $('#alert'); e.hidden = !warnings.length; (dlg.open ? dlg : document.body).append(e);
+  e.innerHTML = warnings.length ? `<div>${warnings.slice(-4).map(t => `<p>⚠ ${esc(t)}</p>`).join('')}</div><button type="button" data-do="seen">OK</button>` : '';
+}
+function warn(t) { warnings.push(t); drawWarnings(); try { navigator.vibrate?.([120, 60, 120]); } catch {} }
+const clearWarnings = () => { if (warnings.length) { warnings = []; drawWarnings(); } };
+const shownHtml = new WeakMap();
+function put(el, html) { if (el && shownHtml.get(el) !== html) { shownHtml.set(el, html); el.innerHTML = html; } }
+function sheet(title, html, live = null) {
+  document.body.append($('#toast'), $('#alert'));
+  dlg.innerHTML = `<div class="stack"><div class="head"><h2>${title}</h2><button data-do="close" aria-label="Close">×</button></div>${html}</div>`;
+  sheetLive = live; live?.(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; drawWarnings();
+}
+const closeSheet = () => { if (dlg.open) dlg.close(); };
+dlg.addEventListener('close', () => { sheetLive = null; document.body.append($('#toast'), $('#alert')); });
+dlg.addEventListener('click', e => { if (e.target === dlg) closeSheet(); });
+const confirmSheet = (title, text, act, label, cls = '', arg = '') => sheet(title, `<p>${text}</p>${btn(act, label, cls, arg)}${btn('close', 'Cancel', 'soft')}`);
+const who = id => s.players[id]?.name || 'Someone';
+
+/* ---------- rules ---------- */
+const FIELDS = { chip: 'Value of a chip, in cents', start: 'Chips to buy in', sb: 'Small blind', bb: 'Big blind' };
+const ruleFields = (r, keys) => `<div class="two rules">${keys.map(k => k === 'cards'
+  ? `<label class="wide">Cards<select id="r-cards"><option value="0"${r.cards ? '' : ' selected'}>Real cards on the table</option><option value="1"${r.cards ? ' selected' : ''}>Virtual cards on the phones</option></select></label>`
+  : `<label>${FIELDS[k]}<input id="r-${k}" inputmode="numeric" autocomplete="off" value="${r[k]}"></label>`).join('')}</div>`;
+const readRules = () => Object.fromEntries([...Object.keys(FIELDS), 'cards'].filter(k => $('#r-' + k)).map(k => [k, Number($('#r-' + k).value.trim())]));
+const badRules = 'Use whole numbers, with small blind ≤ big blind ≤ buy-in';
+
+/* ---------- screens ---------- */
+let queued = 0;
+function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
+function show(name, html) { if (screen === name) return; screen = name; app.innerHTML = html(); scrollTo(0, 0); awake(); }
+function render() {
+  if (!s) home();
+  else if (!s.me) joining();
+  else if (!ownPhone()) elsewhere();
+  else if (s.players[s.me].left) joining();
+  else if (!s.table) joining();
+  else if (s.table.ended) finalScore();
+  else play();
+  sheetLive?.();
+}
+const start = (title, body) => () => `<div class="start"><div class="felt"><div class="wrap"><span class="suits" aria-hidden="true">♠♥♦♣</span><h1>${title}</h1></div></div>${body}</div>`;
+const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
+function home() {
+  show('home', start('Poker table', `<form class="wrap stack" data-form="create">${nameField()}
+    <h2>Rules</h2>${ruleFields(G.DEFAULTS, ['cards', ...Object.keys(FIELDS)])}
+    <button class="btn">Create a table</button><p class="note">Texas Hold'em. Friends scan the QR code and sit down from their own phone.</p></form>
+    <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
+}
+function joining() {
+  show('join', start('Sit at the table', `<div class="wrap stack"><p id="found"></p>
+    <form class="stack" data-form="join">${nameField()}<button class="btn" id="joinb">Join</button></form><div id="known" class="stack"></div>${btn('home', 'Start a different table', 'soft')}</div>`));
+  const ok = !!s.table, ps = ok ? G.seats(s) : [], full = ps.length >= G.MAX_PLAYERS, ended = s.table?.ended;
+  $('#joinb').disabled = !ok || full || !!ended;
+  put($('#found'), !ok ? (slow ? `No answer from table <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for table <b>${esc(s.code)}</b>…`)
+    : ended ? 'This game has ended. You can join when a new one starts.' : full ? 'The table is full.' : `Table <b>${esc(s.code)}</b>, ${ps.length} seated.`);
+  const back = ok ? Object.values(s.players) : [];
+  put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your seat back.</p><ul class="list">${back.map(p =>
+    `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.stack(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
+}
+function elsewhere() {
+  show('elsewhere', start('Playing on another phone', `<div class="wrap stack"><p id="who"></p>${btn('here', 'Play on this phone')}${btn('home', 'Start a different table', 'soft')}</div>`));
+  put($('#who'), `${esc(s.players[s.me].name)} is now being played from another phone or browser.`);
+}
+function play() {
+  show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
+    <div class="stackline" id="count"></div><p class="where" id="where"></p><p class="potline" id="pot"></p><div id="board"></div><div id="mine"></div></div></div>
+    <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are sent when you are back online.</div></div>
+    <div class="wrap" id="showdown"></div><div class="wrap sec"><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap stack tail" id="tail"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`);
+  const t = s.table, h = t.hand, ps = G.seats(s), lead = G.leader(s), boss = lead === s.me, virtual = !!t.rules.cards;
+  $('#warn').hidden = !!links || !late;
+  put($('#my'), `${esc(s.players[s.me].name)}${boss ? ' · leader' : ''}`);
+  put($('#count'), `<strong>${G.stack(s, s.me)}</strong><span>chips</span><small>${euro(G.money(s, s.me))} ${G.money(s, s.me) > 0 ? 'won' : G.money(s, s.me) < 0 ? 'lost' : 'even'}</small>`);
+  const cardsNow = h ? h.board != null : virtual;
+  put($('#where'), h ? `Hand ${t.n} · ${h.show ? 'Showdown' : G.STREETS[h.street]}${!cardsNow && !h.show ? ['', ': deal the flop', ': deal the turn', ': deal the river'][h.street] : ''}` : `Blinds ${t.rules.sb} and ${t.rules.bb} · ${virtual ? 'virtual cards' : 'real cards'}`);
+  put($('#pot'), h ? `Pot ${G.pot(s)}` : '');
+  const up = G.faceUp(h);
+  put($('#board'), h?.board ? `<div class="cards">${[0, 1, 2, 3, 4].map(i => (i < up ? face(h.board[i]) : '<span class="pc gap"></span>')).join('')}</div>` : '');
+  const inHand = h?.board && h.in.includes(s.me), mineCards = inHand && hole?.tag === s.code + h.hole[s.me] ? hole.cards : null;
+  put($('#mine'), inHand ? `<button type="button" class="hole ${h.folded.includes(s.me) ? 'folded' : ''}" data-do="peek" aria-label="Your cards, tap to hide or show">${mineCards && peek ? mineCards.map(c => face(c)).join('') : face(null) + face(null)}</button>${hole && !hole.cards && hole.tag === s.code + h.hole[s.me] ? '<p class="where">This phone can\'t open these cards. You get new ones next hand.</p>' : ''}` : '');
+  put($('#players'), `<ul class="list">${ps.map(p => {
+    const inIt = h?.in.includes(p.id), folded = h?.folded.includes(p.id), stack = G.stack(s, p.id);
+    const state = !h ? (stack ? '' : 'out of chips') : !inIt ? 'waiting for the next hand' : folded ? 'folded' : !stack ? 'all in' : h.bet[p.id] ? `bet ${h.bet[p.id]}` : h.acted.includes(p.id) ? 'checked' : '';
+    const marks = [p.id === t.button && 'D', p.id === h?.sb && 'SB', p.id === h?.bb && 'BB'].filter(Boolean).map(m => `<span class="d">${m}</span>`).join('');
+    const open = h?.board && h.show && inIt && !folded && G.shown(s, p.id);
+    return `<li class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}"><span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small></span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span></li>`;
+  }).join('')}</ul>`);
+  showdown(h, boss);
+  const last = !h && t.past[0];
+  put($('#last'), last ? `<div class="last"><b>Hand ${last.n}</b>${Object.entries(last.won).filter(([, v]) => v).map(([id, v]) => {
+    const cards = last.hands[id];
+    return `<p>${esc(who(id))} won ${chip(v)}${cards && last.board ? ` with ${C.handName(C.score([...last.board, ...cards])).toLowerCase()}` : ''}</p>`;
+  }).join('')}${last.seen ? `<div class="cards">${last.board.map(c => face(c, 'sm')).join('')}</div>${Object.entries(last.hands).map(([id, cs]) => `<p>${esc(who(id))} ${cs.map(c => face(c, 'sm')).join(' ')}</p>`).join('')}` : ''}</div>` : '');
+  const canBuy = G.canRebuy(s);
+  put($('#tail'), `${!h && boss ? (G.canDeal(s) ? btn('deal', `Deal hand ${t.n + 1}`) : `<p class="note">You need two players with chips to deal.</p>`) : ''}${!h && !boss ? `<p class="note">${esc(who(lead))} is the leader and deals the next hand.</p>` : ''}${canBuy ? btn('askbuy', `Buy in ${t.rules.start} more (${euro(t.rules.start * t.rules.chip)})`, 'sun') : ''}${ps.length < 2 ? btn('invite', 'Show QR code', 'soft') : ''}`);
+  const turn = h?.turn, my = turn === s.me;
+  $('#bar').hidden = !turn || (!my && !boss);
+  if (!turn) return put($('#actions'), '');
+  if (!my) return put($('#actions'), boss ? btn('actfor', `Act for ${esc(who(turn))}`, 'soft') : '');
+  put($('#actions'), `<p>Your turn${G.toCall(s, s.me) ? `: ${G.toCall(s, s.me)} to call` : ''}</p>${actionButtons(turn)}`);
+}
+function actionButtons(id) {
+  const h = s.table.hand, call = G.toCall(s, id);
+  return `<div class="three">${btn('move', 'Fold', 'red', 'fold')}${call ? btn('move', `Call ${call}`, '', 'call') : btn('move', 'Check', '', 'check')}${G.canRaise(s, id) ? btn('raise', h.high ? 'Raise' : 'Bet', 'sun') : '<span></span>'}</div>`;
+}
+function showdown(h, boss) {
+  const el = $('#showdown');
+  if (!h?.show) { picks = []; return put(el, ''); }
+  const all = G.pots(h), name = i => (all.length === 1 ? 'Pot' : i === 0 ? 'Main pot' : `Side pot ${i}`);
+  if (h.board) {
+    const win = G.winners(s), missing = G.contenders(h).filter(id => !G.shown(s, id));
+    return put(el, `<div class="pick">${win ? all.map((p, i) => `<p><b>${name(i)} ${p.size}:</b> ${win[i].map(id => esc(who(id))).join(' and ')}${p.who.length > 1 ? ` with ${C.handName(C.score([...h.board, ...G.shown(s, win[i][0])])).toLowerCase()}` : ''}</p>`).join('') + (boss ? btn('payout', 'Pay the winners') : '<p>The leader pays out.</p>')
+      : `<p>Waiting for the cards of ${missing.map(id => esc(who(id))).join(', ')}.</p>${boss ? missing.map(id => btn('muck', `Fold ${esc(who(id))}'s hand`, 'soft', id)).join('') : ''}`}</div>`);
+  }
+  if (!boss) return put(el, `<div class="pick"><p><b>Showdown.</b> ${esc(who(G.leader(s)))} picks the winner.</p></div>`);
+  put(el, `<div class="pick">${all.map((p, i) => (p.who.length === 1 ? `<p><b>${name(i)} ${p.size}</b> goes back to ${esc(who(p.who[0]))}.</p>` : `<p><b>${name(i)} ${p.size}:</b> who won? Tap two for a tie.</p><div class="who">${p.who.map(id => `<button type="button" data-do="choose" data-arg="${i} ${id}" aria-pressed="${!!picks[i]?.includes(id)}">${esc(who(id))}</button>`).join('')}</div>`)).join('')}
+    <button type="button" class="btn" data-do="payout" ${all.every((p, i) => p.who.length === 1 || picks[i]?.length) ? '' : 'disabled'}>Pay out</button></div>`);
+}
+function finalScore() {
+  show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div>
+    <div class="wrap"><div id="how"></div><div id="table"></div><div id="pay"></div><div class="actions" id="again"></div></div>`);
+  const rows = G.results(s), best = rows.filter(r => r.money === rows[0]?.money), list = G.settle(s), l = G.leader(s);
+  const split = s.table.split, pool = rows.reduce((n, r) => n + r.bought * s.table.rules.chip, 0);
+  const places = split ? split.map((p, i) => `${i + 1}. ${p}%`).join(', ') : '';
+  put($('#how'), `<p class="where">${split ? `Pool ${euro(pool)} shared by places: ${places}` : 'Everyone is paid for the chips they hold.'}</p>${l === s.me ? `<div class="two">${btn('bychips', 'By chips', split ? 'soft' : '')}${btn('byplace', 'Prizes for places', split ? '' : 'soft')}</div>` : ''}`);
+  put($('#won'), rows.length ? `${best.map(r => esc(r.name)).join(' and ')} ${best.length > 1 ? 'finish' : 'finishes'} on top` : '');
+  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>Chips</th><th>Bought</th><th>Money</th></tr></thead><tbody>${rows.map((r, i) =>
+    `<tr class="${r.money === rows[0].money ? 'win' : ''}"><td>${1 + rows.findIndex(o => o.money === r.money)}</td><td>${esc(r.name)}${r.left ? ' (left)' : ''}</td><td>${r.chips}</td><td>${r.bought}</td><td>${gain(r.money)}</td></tr>`).join('')}</tbody></table>`);
+  put($('#pay'), `<h2 class="pay-t">Who pays whom</h2>${list.length ? `<ul class="moves pay">${list.map(p => `<li${p.from === s.me || p.to === s.me ? ' class="mine"' : ''}><span><b>${esc(who(p.from))}</b> pays <b>${esc(who(p.to))}</b></span><b>${euro(p.cents)}</b></li>`).join('')}</ul>` : '<p>Nobody owes anything.</p>'}`);
+  put($('#again'), l === s.me ? btn('askagain', 'New game, same players') : `<p class="note">${esc(who(l))} can start a new game.</p>`);
+}
+
+/* ---------- sheets ---------- */
+function raiseSheet() {
+  const id = s.table.hand.turn, h = s.table.hand, { min, max } = G.raiseRange(s, id), clamp = n => Math.max(min, Math.min(max, n));
+  const full = G.pot(s) + G.toCall(s, id), presets = [['Min', min], ['½ pot', clamp(h.high + Math.ceil(full / 2))], ['Pot', clamp(h.high + full)], ['All in', max]];
+  const value = () => parseInt($('#amount').value.replace(/\D/g, ''), 10) || 0;
+  sheet(h.high ? 'Raise to' : 'Bet', `<div class="step"><button data-do="step" data-arg="-1" aria-label="One less">−</button><input id="amount" inputmode="numeric" autocomplete="off" value="${min}" aria-label="Total bet"><button data-do="step" data-arg="1" aria-label="One more">+</button></div>
+    <div class="chips">${presets.map(([n, v]) => `<button data-do="set" data-arg="${v}">${n}</button>`).join('')}</div><button class="btn" id="raiseb" data-do="doraise"></button>`, () => {
+    const n = value(), ok = n >= min && n <= max;
+    put($('#raiseb'), ok ? `${n === max ? 'All in' : h.high ? 'Raise to' : 'Bet'} ${n}` : `Between ${min} and ${max}`); $('#raiseb').disabled = !ok;
+  });
+}
+function rulesSheet() {
+  const t = s.table, r = t.rules, boss = G.isLeader(s) && !t.hand;
+  sheet('Rules', `<p>One chip is ${euro(r.chip)}. The buy-in is ${chip(r.start)}. Blinds ${r.sb} and ${r.bb}. ${r.cards ? 'Virtual cards' : 'Real cards'}.</p>${boss
+    ? `${ruleFields(r, ['cards', 'sb', 'bb', ...(t.n ? [] : ['chip', 'start'])])}${btn('saverules', 'Change the rules')}` : `<p class="note">The leader can change blinds and cards between hands.</p>`}`);
+}
+function seatsSheet() {
+  sheet('Seats', `<p class="note">Put the names in the order you sit, going left.</p><div id="seats" class="stack"></div>`, () => {
+    put($('#seats'), G.seats(s).map(p => `<div class="seat"><span>${esc(p.name)}</span><button data-do="up" data-arg="${p.id}" aria-label="Move ${esc(p.name)} up">↑</button><button data-do="down" data-arg="${p.id}" aria-label="Move ${esc(p.name)} down">↓</button></div>`).join(''));
+  });
+}
+function historySheet() {
+  sheet('Hand history', s.table.past.length ? `<ul class="moves">${s.table.past.map(p => `<li><time>${p.n}</time><span>${Object.entries(p.won).filter(([, v]) => v).map(([id, v]) => `${esc(who(id))} won ${v}`).join(', ')}</span></li>`).join('')}</ul>` : '<p class="note">No hands played yet.</p>');
+}
+async function invite() {
+  const link = location.href.split('#')[0] + '#' + s.code;
+  const m = await import('../chips/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
+  const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+  sheet('Scan to join', `<div class="qr"><svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges" role="img" aria-label="QR code to join the table"><path d="${d}" fill="#102a3a"/></svg></div>
+    <p class="code">${esc(s.code)}</p><p id="in" style="text-align:center"></p><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
+    () => put($('#in'), `${G.seats(s).length} seated`));
+}
+
+const SPLITS = [[100], [65, 35], [50, 30, 20], [40, 30, 20, 10]];
+const usual = n => SPLITS[n - 1] || Array.from({ length: n }, (_, i) => Math.floor(100 / n) + (i < 100 % n ? 1 : 0));
+const percents = () => [...dlg.querySelectorAll('.pct')].map(e => Number(e.value.trim()));
+function splitSheet() {
+  const max = G.seats(s).length, now = s.table.split || usual(Math.min(3, max));
+  sheet('Prizes for places', `<p class="note">The first places by chips left share everything paid in.</p><label for="places">How many players are paid</label><input id="places" inputmode="numeric" autocomplete="off" value="${now.length}"><div id="pcts" class="two rules"></div><button class="btn" id="splitb" data-do="savesplit"></button>`, () => {
+    const n = Math.max(1, Math.min(max, parseInt($('#places').value, 10) || 1)), box = $('#pcts');
+    if (box.children.length !== n) box.innerHTML = (n === now.length ? now : usual(n)).map((v, i) => `<label>Place ${i + 1}, %<input class="pct" inputmode="numeric" autocomplete="off" value="${v}"></label>`).join('');
+    const p = percents(), sum = p.reduce((a, b) => a + (b || 0), 0), ok = G.validSplit(p);
+    put($('#splitb'), ok ? 'Share the money' : sum === 100 ? 'Every place needs a percentage' : `Adds up to ${sum}%, needs 100%`); $('#splitb').disabled = !ok;
+  });
+}
+function leaderSheet() {
+  sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
+}
+
+/* ---------- taps ---------- */
+const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
+async function dealHand() {
+  if (!s.table.rules.cards) return push(G.deal(s));
+  const ids = G.playing(s), deck = C.shuffle(), holes = {};
+  const missing = ids.filter(id => !s.players[id].pub);
+  if (missing.length) return toast(`Waiting for ${missing.map(who).join(', ')}'s phone to be ready`);
+  try { for (let i = 0; i < ids.length; i++) holes[ids[i]] = await C.lock(s.players[ids[i]].pub, deck.slice(2 * i, 2 * i + 2)); } catch { return toast('The cards could not be dealt'); }
+  push(G.deal(s, { board: deck.slice(2 * ids.length, 2 * ids.length + 5), hole: holes }));
+}
+const act = {
+  close: closeSheet, seen: clearWarnings, byplace: splitSheet, newleader: leaderSheet,
+  bychips() { push(G.setSplit(s, null)); },
+  savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
+  nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet,
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
+  move(type) { push(G.act(s, type)); },
+  raise: raiseSheet,
+  step: d => { $('#amount').value = Math.max(0, (parseInt($('#amount').value, 10) || 0) + +d); sheetLive?.(); },
+  set: n => { $('#amount').value = n; sheetLive?.(); },
+  doraise() { const n = parseInt($('#amount').value.replace(/\D/g, ''), 10); closeSheet(); if (!push(G.act(s, 'raise', n))) toast('That raise is not possible'); },
+  actfor() { const id = s.table.hand.turn; sheet(`Act for ${esc(who(id))}`, `<p class="note">Use this only if they can't use their phone.</p>${actionButtons(id)}`); },
+  choose(a) { const [i, id] = a.split(' '); const set = new Set(picks[i] || []); set.has(id) ? set.delete(id) : set.add(id); picks[i] = [...set]; draw(); },
+  payout() { const h = s.table.hand, d = G.award(s, h.board ? G.winners(s) : picks); if (d) { picks = []; push(d); } },
+  muck: id => confirmSheet(`Fold ${esc(who(id))}'s hand?`, 'They lose this pot. Use it only if their phone is gone.', 'domuck', 'Fold the hand', 'red', id),
+  domuck(id) { closeSheet(); push(G.drop(s, id)); },
+  peek() { peek = !peek; draw(); },
+  undo() { closeSheet(); if (push(G.undo(s))) toast('Undone'); },
+  askbuy: () => confirmSheet(`Buy in ${chip(s.table.rules.start)} more?`, `It costs ${euro(s.table.rules.start * s.table.rules.chip)} and is counted in the final score.`, 'buy', 'Buy in', 'sun'),
+  buy() { closeSheet(); if (push(G.rebuy(s, DEV))) warn(`You bought in ${chip(s.table.rules.start)} more`); },
+  up(id) { push(G.move(s, id, -1)); }, down(id) { push(G.move(s, id, 1)); },
+  saverules() { const d = G.setRules(s, readRules()); if (!d) return toast(badRules); closeSheet(); push(d); toast('Rules changed, everyone is told'); },
+  askend: () => confirmSheet('End the game?', 'Everyone sees the final score and who pays whom.', 'end', 'End the game', 'red'),
+  end() { closeSheet(); push(G.end(s)); },
+  askagain: () => confirmSheet('Start a new game?', 'Everyone goes back to the buy-in, and this score disappears from every phone.', 'again', 'Start new game'),
+  again() { closeSheet(); clearWarnings(); push(G.again(s)); },
+  askleave: () => confirmSheet('Leave this table?', `${s.table.hand?.in.includes(s.me) ? 'Your hand is folded. ' : ''}${G.isLeader(s) ? 'Another player becomes the leader. ' : ''}Your result stays in the final score.`, 'leave', 'Leave', 'red'),
+  leave() {
+    const n = net, fold = G.drop(s, s.me); if (fold) n?.publish(fold);
+    const d = G.leave(s, DEV); if (d) n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame();
+  },
+  askback: id => confirmSheet(`Are you ${esc(who(id))}?`, 'You continue in this seat on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
+  back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
+  here: () => push(G.takeOver(s, s.me, DEV)),
+  update(url) { if (isCopy(url)) location.assign(url + '#' + s.code); },
+  async share(link) {
+    try { if (navigator.share) return await navigator.share({ title: 'Poker table', text: 'Join my poker table', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }
+  },
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) act[b.dataset.do]?.(b.dataset.arg); });
+document.addEventListener('input', e => { if (e.target.id === 'amount' || e.target.id === 'places' || e.target.classList.contains('pct')) sheetLive?.(); });
+document.addEventListener('submit', e => {
+  e.preventDefault(); const f = e.target.dataset.form, name = G.cleanName(e.target.querySelector('#me')?.value);
+  if (f === 'code') { const c = codeOf($('#code').value); return c ? connect(c) : toast('A code has 6 letters or numbers'); }
+  if (!name) return toast('Type your name first');
+  save('name', name); document.activeElement?.blur();
+  if (f === 'create') {
+    const rules = { ...G.DEFAULTS, ...readRules() };
+    if (!G.validRules(rules)) return toast(badRules);
+    const st = G.newState(newCode()); st.table = G.newTable(rules); G.join(st, rid(), name, DEV, Date.now()); G.claim(st);
+    connect(st.code, st); keep(); render(); invite();
+  } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this table');
+});
+
+/* ---------- start ---------- */
+function boot() {
+  const code = codeOf(location.hash.slice(1)), old = load('game');
+  if (code) connect(code, old?.code === code ? old : null);
+  else if (old?.code && old.me && !old.table?.ended && Date.now() - (old.t || 0) < 864e5) connect(old.code, old);
+  else draw();
+}
+addEventListener('hashchange', () => location.reload());
+boot();

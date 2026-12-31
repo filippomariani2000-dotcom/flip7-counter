@@ -70,7 +70,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 4, here = location.pathname;
+const VERSION = 5, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -306,7 +306,7 @@ const act = {
   home: leaveGame,
   invite,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${btn('askleave', 'Leave this game', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Chip history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${btn('askleave', 'Leave this game', 'soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const d = G.leave(s, DEV); keep(); const n = net; n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.CHIP_CENTS)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
@@ -322,6 +322,8 @@ const act = {
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
   rules: rulesSheet,
+  newleader: () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.active(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`),
+  nominate(id) { closeSheet(); if (push(G.nominate(s, id, DEV))) toast(`${who(id)} is the leader now`); },
   saverules() {
     const { min, max } = readRules(['min', 'max']), d = G.setLimits(s, min, max, DEV);
     if (!d) return toast(badRules);

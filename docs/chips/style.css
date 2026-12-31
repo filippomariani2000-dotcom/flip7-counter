@@ -126,3 +126,4 @@ td:nth-child(3){white-space:nowrap}
 body:has(#alert:not([hidden])) #toast{top:calc(96px + env(safe-area-inset-top))}
 .rules label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px;line-height:1.25}
 .rules input{min-height:48px}
+#toast:not(.on){visibility:hidden}

@@ -21,6 +21,11 @@ each game (`room.v`); games without it are the original.
 Mosquitto brokers with websockets on ports 9001 and 9002.
 `docs/qrcode.js` is [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Fonts: Lilita One and Nunito (SIL OFL).
 
+## Poker table
+
+`docs/poker/` is served at `/poker/`: Texas Hold'em for up to 20 phones, with real or virtual cards. Rules in `docs/poker/game.js`,
+cards in `docs/poker/cards.js`, tested by `node --test test/poker/game.test.mjs`. It reuses the sync code of the chips game.
+
 ## Poker chips
 
 The site opens on a choice between the two games. `docs/chips/` is served at `/chips/`: up to 20 phones trade chips, the leader ends the game.

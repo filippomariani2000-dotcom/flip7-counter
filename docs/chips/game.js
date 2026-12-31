@@ -28,8 +28,9 @@ export function clean(d) {
   // [time, receiver ('' for a purchase), chips]
   const log = (Array.isArray(d.log) ? d.log : []).filter(e => Array.isArray(e) && int(e[0]) && (e[1] === '' || ID.test(e[1])) && int(e[2])).slice(-LOG).map(e => e.slice(0, 3));
   const rules = d.rules && int(d.rules.v) && validRules(d.rules) ? { v: d.rules.v, chip: d.rules.chip, start: d.rules.start, min: d.rules.min, max: d.rules.max } : null;
+  const pass = d.pass && ID.test(d.pass.to) && int(d.pass.n) ? { to: d.pass.to, n: Math.min(d.pass.n, 1e6) } : null;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }) };
+    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }), ...(pass && { pass }) };
 }
 
 /** Merges a clean document into the state. Returns false when it held nothing new. */
@@ -52,6 +53,7 @@ export function receive(s, d) {
       out.log = [...seen.values()].sort((a, b) => a[0] - b[0]).slice(-LOG);
     }
     if (low.rules && !(out.rules?.v >= low.rules.v)) out.rules = low.rules;
+    if (low.pass && !(out.pass?.n >= low.pass.n)) out.pass = low.pass;
     for (const k in low.done) { out.done ||= {}; out.done[k] = Math.max(out.done[k] || 0, low.done[k]); }
   }
   if (JSON.stringify(out) === JSON.stringify(old)) return false;
@@ -75,16 +77,20 @@ export const bought = (s, id) => (s.players[id] ? now(s, s.players[id]).bought :
 /* The leader is the player in the game with the highest `lead`. When the leader leaves, a random
    other player follows: every phone draws the same lots, so all agree without asking around. */
 const lot = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const topLead = s => Math.max(0, ...Object.values(s.players).map(p => p.lead));
+const topLead = s => Math.max(0, ...Object.values(s.players).map(p => Math.max(p.lead, p.pass?.n || 0)));
 export function successor(s, among = active(s)) {
   const t = topLead(s), w = p => lot(p.id + t);
   return [...among].sort((a, b) => w(a) - w(b) || (a.id < b.id ? -1 : 1))[0]?.id || null;
 }
-export const hasLeader = s => active(s).some(p => p.lead);
-export function leader(s) {
-  const l = active(s).filter(p => p.lead).sort((a, b) => b.lead - a.lead || (a.id < b.id ? -1 : 1))[0];
-  return l ? l.id : successor(s);
+// A player leads by their own claim, or because a leader named them. The highest number wins.
+function claims(s) {
+  const here = new Set(active(s).map(p => p.id));
+  return Object.values(s.players).flatMap(p => [p.lead && { id: p.id, n: p.lead }, p.pass && { id: p.pass.to, n: p.pass.n }])
+    .filter(c => c && here.has(c.id)).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1));
 }
+export const hasLeader = s => claims(s).length > 0;
+export const leader = s => claims(s)[0]?.id || successor(s);
+export const nominate = (s, to, dev) => (isLeader(s) && to !== s.me && active(s).some(p => p.id === to) ? mine(s, dev, p => { p.pass = { to, n: topLead(s) + 1 }; }) : null);
 export const isLeader = s => !!s.me && leader(s) === s.me;
 /* Requests. The asker numbers each one; the other player answers by writing that number down. */
 const pending = (a, b) => { const q = a?.asks?.[b.id]; return q && q.n && q.k > (b.done?.[a.id] || 0) ? q.n : 0; };
