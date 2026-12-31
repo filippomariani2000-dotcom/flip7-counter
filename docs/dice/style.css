@@ -33,3 +33,8 @@
 [data-game=dice] .faces .die{width:100%;height:auto;max-width:46px;margin:auto}
 [data-game=dice] .dock .bidder b{color:#fff}
 [data-game=dice] .bar .two{gap:8px}
+[data-game=dice] .tip{margin:0;text-align:center;font-size:15px;font-weight:800}
+[data-game=dice] .made{font-weight:900}[data-game=dice] .made+p{font-size:17px}
+[data-game=dice] .die.wild rect,[data-game=dice] .die.wild.hit rect{fill:#d63b2f;stroke:#8f1d15}
+[data-game=dice] .die.wild circle{fill:#fff;r:15px}
+[data-game=dice] .die.wild.hit rect{stroke:var(--sun);stroke-width:9}

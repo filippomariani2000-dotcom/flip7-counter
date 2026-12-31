@@ -6,7 +6,7 @@ import { seal, open, seating, after, may } from '../table/common.js';
 export const MIN = 2;
 export const OPTS = {
   dice: { label: 'Dice each', def: 5, vals: [[3, '3 dice'], [4, '4 dice'], [5, '5 dice']] },
-  wild: { label: 'Ones', def: 1, vals: [[1, 'Ones count as every face'], [0, 'Ones are just ones']] },
+  wild: { label: 'Ones', def: 1, vals: [[1, '1s count as any number'], [0, '1s are just 1s']] },
 };
 
 function die(seed, n, id, i) { // the i-th die of a player in round n
@@ -25,6 +25,8 @@ export const alive = (s, id) => C.here(s, id) && kept(s.table.st, id) > 0;
 export const living = s => s.table.st.order.filter(id => alive(s, id));
 /** Does a die showing v count for a bid on face f? */
 export const counts = (st, v, f) => v === f || (!!st.wild && v === 1);
+/** What a count is made of: [dice showing f itself, wild ones added to them]. */
+export const parts = (wild, all, f) => [all.filter(v => v === f).length, wild && f > 1 ? all.filter(v => v === 1).length : 0];
 /** The lowest number of dice that may be bid on face f now. */
 export const least = (st, f) => (!st.bid ? 1 : f > st.bid[1] ? st.bid[0] : st.bid[0] + 1);
 export const legal = (st, q, f) => Number.isInteger(q) && Number.isInteger(f) && f >= 1 && f <= 6 && q >= least(st, f) && q <= total(st);
