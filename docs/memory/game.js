@@ -8,7 +8,7 @@ export const OPTS = {
   set: { label: 'Cards', def: 0, vals: [[0, 'Animals'], [1, 'Food'], [2, 'Mixed emoji'], [3, 'Italian cards']] },
 };
 export const SUGGESTED = [2, 6];
-export const EXTRA = 'With more players the grid gets bigger automatically, up to 30 pairs, and everybody takes turns.';
+export const EXTRA = ['With more players the grid gets bigger automatically, up to 30 pairs, and everybody takes turns.'];
 export const PICTURES = [
   '🐶 🐱 🐭 🐰 🦊 🐻 🐼 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦆 🐴 🦄 🐝 🦋 🐌 🐞 🐢 🐍 🐙 🦀 🐠 🐳 🐘 🦒 🦓 🐊 🦔 🐫',
   '🍎 🍌 🍇 🍉 🍓 🍒 🍍 🥝 🍋 🍐 🥑 🍆 🥕 🌽 🥦 🍄 🥜 🍞 🥐 🧀 🍕 🍔 🍟 🌭 🌮 🍿 🥚 🍩 🍪 🎂 🍫 🍭 🍦 🥨 🍣',

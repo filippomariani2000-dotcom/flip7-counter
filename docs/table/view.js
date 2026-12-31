@@ -2,7 +2,7 @@
 import { html as it, paint, SIGNS } from '../chips/carte.js';
 export { it, paint, SIGNS };
 /** Files to fetch again on an update; a game adds its own as '../<game>/<file>'. */
-export const FILES = ['../table/common.js', '../table/view.js', '../table/style.css', '../chips/carte.js', '../chips/sette.js'];
+export const FILES = ['../table/common.js', '../table/view.js', '../table/style.css', '../chips/carte.js', '../chips/sette.js', `../table/it/${globalThis.document?.documentElement?.dataset?.game}.js`];
 /** Cards as buttons. `on` are the chosen positions, off(i) greys one out, draw(card, cls) makes the picture. */
 export const hand = (cards, act, { on = [], off = () => false, draw = it, cls = '' } = {}) => `<div class="deck ${cards.length > 7 ? 'many' : ''} ${cls}">${cards.map((c, i) => `<button type="button" data-do="${act}" data-arg="${i}" aria-pressed="${on.includes(i)}" ${off(i) ? 'disabled' : ''}>${draw(c)}</button>`).join('')}</div>`;
 /** Cut a list into rows for the 3D table. */

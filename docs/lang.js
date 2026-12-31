@@ -4,6 +4,22 @@ const saved = (() => { try { return localStorage.getItem('lang'); } catch { retu
 export const lang = saved || ((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
 
 const IT = `
+Briscola|Briscola
+Scopa|Scopa
+Scala 40|Scala 40
+Rubamazzetto|Rubamazzetto
+Battleship|Battaglia navale
+Liar's dice|Dadi bugiardi
+Memory|Memory
+Sweep the table, first to 11|Fai piazza pulita, vince chi arriva a 11
+Trumps, pairs or a secret partner|Da soli, a coppie o con il compagno segreto
+Rummy, open with 40 points|Si apre con 40 punti
+Steal the pile of the others|Ruba il mazzetto agli altri
+Find and sink the hidden fleet|Trova e affonda la flotta nascosta
+Bid, bluff and call the liar|Punta, bluffa e scopri il bugiardo
+Find the pairs together|Trova le coppie di carte
+Italian cards and rummy|Carte italiane e Scala 40
+Table games|Giochi da tavolo
 Flip 7 virtual|Flip 7 virtuale
 Original or Vengeance, cards on the phones|Originale o Vengeance, carte sui telefoni
 Virtual cards|Carte virtuali
@@ -1095,9 +1111,11 @@ clubs|bastoni
 const exact = new Map(), rules = [];
 const rx = s => s.replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '(.+?)').replace(/#/g, '([−+-]?[\\d.,]+)');
 const check = lang === 'check', on = check || lang === 'it'; // 'check' is for tests: stays English, reports untranslated phrases
-if (on) for (const line of IT.split('\n')) {
+// The table games bring their own words: "clubs" are bastoni in Briscola and fiori in poker.
+const GAME = globalThis.document?.documentElement?.dataset?.game, OWN = on && ['scopa', 'briscola', 'scala', 'ruba', 'battleship', 'dice', 'memory'].includes(GAME) ? (await import(`./table/it/${GAME}.js`).catch(() => ({}))).default || '' : '';
+if (on) for (const line of `${OWN}\n${IT}`.split('\n')) {
   const i = line.indexOf('|'); if (i < 0) continue; const en = line.slice(0, i), it = line.slice(i + 1);
-  if (/\{\}|#/.test(en)) rules.push([new RegExp(`^${rx(en)}$`, 's'), it, en.replace(/\{\}|#/g, '').length]); else exact.set(en, it);
+  if (/\{\}|#/.test(en)) rules.push([new RegExp(`^${rx(en)}$`, 's'), it, en.replace(/\{\}|#/g, '').length]); else if (!exact.has(en)) exact.set(en, it);
 }
 rules.sort((a, b) => b[2] - a[2]); // the pattern with the most fixed text goes first, so {} is {} never takes a longer one
 function find(t) {

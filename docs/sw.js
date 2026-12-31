@@ -1,5 +1,5 @@
 // Opens instantly and works offline: answer from cache, bump C with every release.
-const C = 'flip7-v9';
+const C = 'flip7-v10';
 const FILES = ['./', 'style.css', 'app.js', 'game.js', 'hop.js', 'lang.js', 'net.js', 'qrcode.js', 'manifest.webmanifest', 'fonts/lilita.woff2', 'fonts/nunito.woff2', 'icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {

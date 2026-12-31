@@ -3,7 +3,7 @@
 import * as C from '../party/core.js';
 import { seal, open, rank, suit, pack40, seating, teams, after, may } from '../table/common.js';
 export const MIN = 2, SUGGESTED = [2, 5];
-export const EXTRA = 'With 3 players one 2 is left out, and with more than 6 more packs are shuffled together, leaving out some 2s (then 4s) so that everybody gets as many cards. Of two identical cards the first one played wins.';
+export const EXTRA = ['With 3 players one 2 is left out, and with more than 6 more packs are shuffled together, leaving out some 2s (then 4s) so that everybody gets as many cards.', 'Of two identical cards the first one played wins.'];
 export const OPTS = {
   goal: { label: 'Rounds to win', def: 3, vals: [[1, '1 round'], [2, '2 rounds'], [3, '3 rounds'], [5, '5 rounds']] },
   teams: { label: 'Teams', def: 1, vals: [[1, 'Two teams when even'], [0, 'Everyone alone']] },
@@ -91,7 +91,7 @@ export function play(s, i, id = s.me) {
     if (deck.length) { // the winner draws first
       const k = st.order.indexOf(w);
       for (const p of [...st.order.slice(k), ...st.order.slice(0, k)]) if (deck.length) st.hands[p] = seal(s, [...open(s, st.hands[p]), deck.shift()]);
-      st.deck = seal(s, deck); st.n = deck.length; st.fixed = 1; // cards have been seen: no way back
+      st.deck = seal(s, deck); st.n = deck.length;
     }
     if (st.order.every(p => !open(s, st.hands[p]).length)) finish(s, t, pts);
   });

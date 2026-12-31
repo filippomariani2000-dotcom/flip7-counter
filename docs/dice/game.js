@@ -9,7 +9,7 @@ export const OPTS = {
   wild: { label: 'Ones', def: 1, vals: [[1, 'Ones count as every face'], [0, 'Ones are just ones']] },
 };
 export const SUGGESTED = [2, 6];
-export const EXTRA = 'With more players nothing changes: everybody just brings more dice and the bids go higher.';
+export const EXTRA = ['With more players nothing changes: everybody just brings more dice and the bids go higher.'];
 
 function die(seed, n, id, i) { // the i-th die of a player in round n
   let h = 2166136261; for (const c of `${seed}.${n}.${id}.${i}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);

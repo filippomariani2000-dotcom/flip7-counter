@@ -3,10 +3,10 @@
 // from low to high, so the place of the jolly says which card it stands for.
 import * as C from '../party/core.js';
 import { seal, open as unseal, seating, after, may } from '../table/common.js';
-export const MIN = 2, JOKER = 52, OPENING = 40, CHUNK = 400;
+export const MIN = 2, JOKER = 52, OPENING = 40, CHUNK = 400, WORN = 8;
 export const OPTS = { goal: { label: 'Players are out', def: 101, vals: [[101, 'Over 101 points'], [201, 'Over 201 points']] } };
 export const SUGGESTED = [2, 6];
-export const EXTRA = 'With more than 6 players more packs are used, one for every 3 players, each with 2 jollies. Turns take longer to come round.';
+export const EXTRA = ['With more than 6 players more packs are used, one for every 3 players, each with 2 jollies.', 'Turns take longer to come round.'];
 
 const rank = c => c >> 2, suit = c => c & 3;
 /** Points of a card left in the hand. */
@@ -182,6 +182,7 @@ const RULES = {
     if (st.drawn) return 'You have already drawn';
     return t => {
       const x = t.st; let deck = deckOf(s);
+      if (!deck.length && x.shuffles >= WORN) return finish(s, t, null); // nobody manages to close: everybody counts their cards
       if (!deck.length) { deck = mixed(x.pile.slice(0, -1), x.seed + x.shuffles++); x.pile = x.pile.slice(-1); C.note(t, 'shuffle'); }
       const c = deck.pop(); x.deck = chunks(s, deck); x.left = deck.length;
       hold(s, x, x.turn, [...handOf(s, x.turn), c]); x.drawn = 1; x.ev = ['draw', x.turn];
@@ -252,7 +253,7 @@ const RULES = {
   },
 };
 function finish(s, t, closer) {
-  const st = t.st; C.note(t, 'close', closer);
+  const st = t.st; C.note(t, closer ? 'close' : 'worn', closer);
   st.ph = 'over'; st.closer = closer; st.res = {}; st.shown = {};
   for (const id of st.order) {
     const hand = unseal(s, st.hands[id]) || [], n = sum(hand.map(points)), was = t.score[id] || 0;
@@ -260,7 +261,7 @@ function finish(s, t, closer) {
     if (was <= st.goal && was + n > st.goal) C.note(t, 'out', id);
   }
   let in_ = st.order.filter(id => (t.score[id] || 0) <= st.goal && C.here(s, id));
-  if (!in_.length) in_ = [closer];
+  if (!in_.length) in_ = [closer || [...st.order].sort((a, b) => t.score[a] - t.score[b])[0]];
   if (in_.length === 1) { st.win = [in_[0]]; C.note(t, 'win', in_[0]); }
 }
 /** Why this move is not possible right now, or '' when it is. */
@@ -306,7 +307,7 @@ export function auto(s) {
   }
   const can = hand.filter(c => !why(s, 'discard', c));
   if (!can.length) return null;
-  const value = c => use(c, hand) * 100 - points(c) + C.rand(20);
+  const value = c => use(c, hand) * 100 - points(c) + C.rand(st.shuffles > 2 ? 900 : 20); // a round that goes in circles needs some luck
   const ranked = can.map(c => [value(c), c]).sort((a, b) => a[0] - b[0]);
   return discard(s, ranked[0][1]);
 }

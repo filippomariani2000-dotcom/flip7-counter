@@ -40,12 +40,12 @@ test('the deal: three cards, the briscola under the deck', () => {
   assert.equal(st.ph, 'play'); assert.equal(st.n, 34); assert.equal(d.at(-1), st.top); assert.equal(st.br, Math.floor(st.top / 10)); assert.equal(st.turn, st.order[0]); assert.equal(st.dealer, st.order[1]);
   assert.equal(G.start(s), null, 'not in the middle of a round'); assert.equal(C.canUndo(s), false, 'no new deal by undo');
 });
-test('a trick: points, the winner draws first, undo stops where cards were seen', () => {
+test('a trick: points, the winner draws first, undo also after new cards', () => {
   const s = table(3); G.start(s); const A = card(0, 0), K = card(9, 0), low = card(1, 2), o = rig(s, [[A, card(3, 2), card(4, 2)], [K, card(5, 2), card(6, 2)], [low, card(7, 3), card(8, 3)]], { br: 2, deck: [card(0, 3), card(2, 3), card(9, 3)] });
   playAll(s, [0]); const before = structuredClone(s.table.st); playAll(s, [0]); assert.ok(C.undo(s)); assert.deepEqual(s.table.st, before); playAll(s, [0, 0]);
   const st = s.table.st; assert.equal(st.last.w, o[2], 'the 2 of briscola'); assert.equal(open(s, st.pts)[o[2]], 15); assert.equal(st.turn, o[2]); assert.equal(st.n, 0);
-  assert.deepEqual([o[2], o[0], o[1]].map(p => G.handOf(s, p).at(-1)), [card(0, 3), card(2, 3), card(9, 3)]); assert.equal(C.canUndo(s), false);
-  playAll(s, [0]); assert.ok(C.undo(s)); assert.equal(s.table.st.trick.length, 0); assert.equal(C.canUndo(s), false);
+  assert.deepEqual([o[2], o[0], o[1]].map(p => G.handOf(s, p).at(-1)), [card(0, 3), card(2, 3), card(9, 3)]);
+  assert.ok(C.undo(s)); assert.equal(s.table.st.trick.length, 2); playAll(s, [0]); assert.deepEqual([o[2], o[0], o[1]].map(p => G.handOf(s, p).at(-1)), [card(0, 3), card(2, 3), card(9, 3)], 'the same cards again');
 });
 test('a round in two teams: the pair with more points gets it, a tie gives nothing', () => {
   for (const [a, b, won] of [[card(0, 0), card(2, 0), 0], [card(1, 0), card(1, 1), -1]]) {

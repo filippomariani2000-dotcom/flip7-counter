@@ -10,7 +10,7 @@ export const OPTS = {
   sums: { label: 'Taking by sum', def: 0, vals: [[0, 'Same value only'], [1, 'Sums too']] },
 };
 export const SUGGESTED = [2, 4];
-export const EXTRA = 'From 7 players there is one more pack every 6 players. If the last cards cannot be shared equally, the spare ones go on the table.';
+export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
 export const top = (st, id) => st.piles[id]?.at(-1);
 export function start(s) {
   if (!C.isLeader(s) || C.seats(s).length < MIN || s.table.st?.ph === 'play') return null;

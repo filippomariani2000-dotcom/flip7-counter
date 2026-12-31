@@ -80,12 +80,6 @@ async function main() {
   // The 3D table: tap one of my cards, then a meld.
   const st = (await tbl(a)).st;
   await rig(anna, { [anna]: [K(8), K(2, 1), K(2, 2), K(10, 3), K('A', 3), K(3), K(4, 2), K(6, 1), K('J', 1), K('Q', 2), K(9, 3), K(5, 2), K(3, 1)] }, { opened: { [anna]: 1 }, drawn: 1, table: [[K(9, 0), J, K(9, 2)], [K(5), K(6), K(7)], [K('K', 0), K('K', 1), K('K', 2)], [K('A', 1), K(2, 1), K(3, 1), K(4, 1)]], pile: [K(3, 3)] });
-  // The bundled three.js may lack the Raycaster room.js taps with: then this test stands one in, and says so.
-  if (!(await a.evaluate(async () => !!(await import('/room3d/three-r180.js')).Raycaster))) {
-    console.log('NOTE three-r180.js has no Raycaster: the 3D room cannot open without a shared fix; testing with a stand-in');
-    await a.route('**/room3d/room.js', async r => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace('const ray = new T.Raycaster(), spotAt = new T.Vector2();', 'const spotAt = { set(x, y) { this.x = x; this.y = y; return this; } }, ray = { setFromCamera(p, cam) { this.p = p; this.cam = cam; }, intersectObjects(list) { return list.map(o => { o.updateWorldMatrix(true, false); const v = o.position.clone().setFromMatrixPosition(o.matrixWorld).project(this.cam); return { object: o, d: Math.hypot(v.x - this.p.x, (v.y - this.p.y) * 2) }; }).filter(h => h.d < 0.12).sort((x, y) => x.d - y.d); } };') }); });
-    await a.reload(); await same();
-  }
   await sleep(600); await tap(a, 'view'); await a.locator('#t3 canvas').waitFor(); await sleep(4000); await shot(a, '3d');
   // tap about the hand until a card is chosen
   let hit = false; for (let y = 640; y > 250 && !hit; y -= 15) for (let x = 130; x <= 260 && !hit; x += 65) { await a.mouse.click(x, y); await sleep(150); hit = await a.locator('.dock [data-do=drop]').count() > 0; }

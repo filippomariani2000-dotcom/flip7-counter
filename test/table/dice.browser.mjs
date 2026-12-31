@@ -8,8 +8,6 @@ const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now()
 const NAMES = ['Annaqq', 'Beaqq', 'Carloqq'];
 async function phone(lang) {
   const c = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  // While the three.js build has no Raycaster, the 3D room cannot open: a stand-in lets the pictures be checked.
-  if (!/\bRaycaster\b/.test(await (await fetch('http://localhost:8080/room3d/three-r180.js')).text())) await c.route('**/room3d/room.js', async r => { console.log('WARN three-r180.js lacks Raycaster, using a stand-in'); const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('new T.Raycaster()', '{ setFromCamera() {}, intersectObjects: () => [] }').replace('new T.Vector2()', '{ set() {} }') }); });
   await c.addInitScript(l => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); localStorage.setItem('lang', l); }, lang);
   const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.text().startsWith('MISSING')) missing.add(m.text().slice(8)); else if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); }); return p;
 }

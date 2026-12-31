@@ -88,7 +88,7 @@ function actions(x, m) {
 }
 function results(x) {
   const st = x.st, ids = [...st.order].sort((a, b) => (x.t.score[a] || 0) - (x.t.score[b] || 0));
-  return `<p class="big">${x.who(st.closer)} closes</p><table class="sum res"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${ids.map(id => `<tr class="${out(x, id) ? 'gone' : ''}"><td>${x.who(id)}${out(x, id) ? ' <em>out</em>' : ''}${st.shown[id] ? `<span class="left">${[...st.shown[id]].sort(bySuit).map(c => card(c, 'sm')).join('')}</span>` : ''}</td><td>${st.res[id] ? `+${st.res[id]}` : '0'}</td><td>${x.t.score[id] || 0}</td></tr>`).join('')}</tbody></table>`;
+  return `<p class="big">${st.closer ? `${x.who(st.closer)} closes` : 'Nobody could close: everybody counts their cards'}</p><table class="sum res"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${ids.map(id => `<tr class="${out(x, id) ? 'gone' : ''}"><td>${x.who(id)}${out(x, id) ? ' <em>out</em>' : ''}${st.shown[id] ? `<span class="left">${[...st.shown[id]].sort(bySuit).map(c => card(c, 'sm')).join('')}</span>` : ''}</td><td>${st.res[id] ? `+${st.res[id]}` : '0'}</td><td>${x.t.score[id] || 0}</td></tr>`).join('')}</tbody></table>`;
 }
 /** Rows of the 3D table: the top discard first, then the melds with a gap between them. */
 function spread(st) {
@@ -160,7 +160,7 @@ export default {
   line: (x, [k, a, b, c]) => ({
     start: () => `Round ${a}, ${x.who(b)} deals`, shuffle: () => 'The discards become the new stock', take: () => `${x.who(a)} takes ${name(b)}`, discard: () => `${x.who(a)} discards ${name(b)}`,
     open: () => `${x.who(a)} opens with ${b} points`, lay: () => `${x.who(a)} lays down ${b.map(name).join(' ')}`, add: () => `${x.who(a)} adds ${b.map(name).join(' ')}`, swap: () => `${x.who(a)} takes a jolly with ${name(b)}`,
-    close: () => `${x.who(a)} closes`, out: () => `${x.who(a)} is out`, win: () => `${x.who(a)} wins the game!`,
+    worn: () => 'Nobody could close: everybody counts their cards', close: () => `${x.who(a)} closes`, out: () => `${x.who(a)} is out`, win: () => `${x.who(a)} wins the game!`,
   })[k]?.(),
   hear(x, a, b) {
     if (!b) return;
@@ -191,11 +191,11 @@ export default {
     state(x) {
       const st = x.st, m = st.hands[x.me] && st.ph === 'play' ? mine(x) : null, play = st.ph === 'play'; three_ = play ? spread(st) : null;
       return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, nopack: true, pot: 0, rows: three_ ? three_.rows : [],
-        won: play ? null : { key: `${x.t.g}.${st.n}`, by: { [st.closer]: 1 }, plain: 1 },
+        won: play ? null : { key: `${x.t.g}.${st.n}`, by: st.closer ? { [st.closer]: 1 } : {}, plain: 1 },
         seats: x.C.seats(x.s).map(p => {
           const has = !!st.hands[p.id], mineSeat = p.id === x.me;
-          return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: `${x.t.score[p.id] || 0}`, bet: 0, away: !has, folded: out(x, p.id), out: out(x, p.id) ? 1 : 0, turn: turn(x.s) === p.id,
-            state: out(x, p.id) ? 'out' : has && st.opened[p.id] ? '<span class="up">has opened</span>' : '',
+          return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: `${x.t.score[p.id] || 0}`, bet: 0, away: !has, ko: out(x, p.id) ? 'OUT' : '', turn: turn(x.s) === p.id,
+            state: has && st.opened[p.id] ? '<span class="up">has opened</span>' : '',
             cards: !has || !play ? null : mineSeat ? (m ? m.hand.map(e => e.c) : null) : Array(st.cnt[p.id]).fill(null), picked: mineSeat && m ? m.hand.flatMap((e, i) => (m.u.sel.has(e.k) ? [i] : [])) : [] };
         }) };
     },

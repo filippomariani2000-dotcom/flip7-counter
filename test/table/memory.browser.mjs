@@ -8,8 +8,6 @@ const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now()
 const NAMES = ['Annaqq', 'Beaqq', 'Carloqq'];
 async function phone(lang) {
   const c = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  // While the three.js build has no Raycaster, the 3D room cannot open: a stand-in lets the pictures be checked.
-  if (!/\bRaycaster\b/.test(await (await fetch('http://localhost:8080/room3d/three-r180.js')).text())) await c.route('**/room3d/room.js', async r => { console.log('WARN three-r180.js lacks Raycaster, using a stand-in'); const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('new T.Raycaster()', '{ setFromCamera() {}, intersectObjects: () => [] }').replace('new T.Vector2()', '{ set() {} }') }); });
   await c.addInitScript(l => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); localStorage.setItem('lang', l); }, lang);
   const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.text().startsWith('MISSING')) missing.add(m.text().slice(8)); else if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); }); return p;
 }
@@ -61,6 +59,7 @@ async function big(size, set) {
   if (size > 18) { ok(!(await a.locator('[data-do=view]').count()), `no 3D table with ${size} pairs`); await Promise.all(ps.map(x => x.context().close())); return; }
   await tap(a, 'view'); if (q !== a) await tap(q, 'view'); await q.locator('#t3 canvas').waitFor(); await a.locator('#t3 canvas').waitFor(); await q.waitForTimeout(5000); await shot(q, `3d${size}-${set}`);
   ok((await a.locator('.tag3').count()) === 2, 'the 3D table shows the others');
+  { const r0 = (await table(q)).rev; for (let y = 330; y < 620 && (await table(q)).rev === r0; y += 24) { await q.mouse.click(180, y); await q.waitForTimeout(300); } ok((await table(q)).rev !== r0, 'a tap on a 3D card turns it'); await q.waitForTimeout(900); await shot(q, `3d${size}-tapped`); }
   await Promise.all(ps.map(x => x.context().close()));
 }
 for (const [f, args] of [[game, [['check', 'check', 'it']]], [big, [8, 0]], [big, [12, 1]], [big, [24, 1]], [big, [18, 0]], [big, [30, 2]], [big, [30, 3]]]) await f(...args).catch(e => ok(false, e.message.slice(0, 1500)));

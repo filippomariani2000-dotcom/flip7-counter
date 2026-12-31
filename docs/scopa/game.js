@@ -8,7 +8,7 @@ export const OPTS = {
   teams: { label: 'Teams', def: 1, vals: [[1, 'Two teams'], [0, 'Everyone alone']] },
 };
 export const SUGGESTED = [2, 4];
-export const EXTRA = 'From 7 players there is one more pack every 6 players. If the last cards cannot be shared equally, the spare ones go on the table.';
+export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
 export const SETTEBELLO = 10 * COINS + 6;
 const PRIMIERA = [16, 12, 13, 14, 15, 18, 21, 10, 10, 10]; // by rank, ace first
 export const value = c => rank(c) + 1;

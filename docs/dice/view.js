@@ -100,7 +100,7 @@ export default {
         won: st.ph === 'over' ? { key: st.seed, by: { [st.champ]: 1 }, plain: 1 } : null,
         seats: x.C.seats(x.s).map(p => {
           const inGame = st.order.includes(p.id), mine = inGame && (p.id === x.me || open) ? dice(x.s, p.id) : null, n = inGame ? kept(st, p.id) : 0;
-          return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: inGame ? (n === 1 ? '1 die' : `${n} dice`) : '', bet: 0, folded: inGame && !n, out: inGame && !n ? 1 : 0, away: !inGame,
+          return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: inGame ? (n === 1 ? '1 die' : `${n} dice`) : '', bet: 0, ko: inGame && !n ? 'OUT' : '', away: !inGame,
             turn: id === p.id && st.ph === 'bid', state: open && r.lost === p.id ? 'loses a die' : '', cup: st.ph === 'bid' && inGame && count(st, p.id) && p.id !== x.me ? 1 : 0,
             cards: mine?.length ? mine : null, picked: open && mine ? mine.flatMap((v, i) => (counts(st, v, r.f) ? [i] : [])) : [] };
         }) };

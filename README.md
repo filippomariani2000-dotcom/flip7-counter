@@ -54,3 +54,9 @@ cards drawn in `carte.js`, tested by `test/chips/sette.test.mjs` and `test/chips
 `docs/flip/` is served at `/flip/`: the original Flip 7, With a Vengeance and Brutal Mode for up to 20 phones, on the shell of the party
 games (`docs/party/`). Rules in `game.js` after the official rulebooks and FAQs, points counted by `docs/game.js`, our own cards in `cards.js`.
 Tested by `node --test test/flip/game.test.mjs` and, with whole games on four phones, `node test/flip/browser.mjs`.
+
+## Table games
+
+`docs/scopa/`, `briscola/`, `scala/`, `ruba/`, `battleship/`, `dice/` and `memory/` run on the shell of the party games. `docs/table/` holds
+what they share: sealed hands, the Italian pack, teams, the leader playing for somebody who is away, and one file of Italian words per game
+(`docs/table/it/`). Tests: `node --test test/table/*.test.mjs` and, on simulated phones, `test/table/*.browser.mjs`.
