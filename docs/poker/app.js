@@ -99,7 +99,7 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 10, here = location.pathname;
+const VERSION = 11, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
@@ -259,9 +259,9 @@ function scoreboard(ranked) {
 // Sounds, and the bubble when somebody goes all in, from what changed since the last drawing.
 let heard = null;
 function listen(h) {
-  const t = s.table, up = G.faceUp(h), now = { g: t.g, n: t.n, live: !!h, turn: h?.turn, pot: G.pot(s), up, all: h ? h.in.filter(id => !h.folded.includes(id) && !G.stack(s, id)) : [] }, was = heard; heard = now;
+  const t = s.table, up = G.faceUp(h), now = { g: t.g, n: t.n, live: !!h, turn: h?.turn, pot: G.pot(s), up, out: h?.folded.length || 0, all: h ? h.in.filter(id => !h.folded.includes(id) && !G.stack(s, id)) : [] }, was = heard; heard = now;
   if (!was || was.g !== now.g || !seated()) return;
-  if (now.live && !was.live) sound('deal'); else if (up > was.up) sound(up - was.up > 1 ? 'deal' : 'card'); else if (now.live && now.pot > was.pot) sound('chips');
+  if (now.live && !was.live) sound('deal'); else if (up > was.up) sound(up - was.up > 1 ? 'deal' : 'card'); else if (now.live && now.pot > was.pot) sound('chips'); else if (now.live && now.out > was.out) setTimeout(() => sound('card'), V ? 340 : 0);
   if (was.live && !now.live && now.n === was.n && t.past[0]?.n === now.n) sound(t.past[0].won[s.me] ? 'win' : 'chips');
   for (const id of now.all) if (!(was.n === now.n && was.all.includes(id))) { V.shout(id, 'ALL IN!'); sound('shout'); }
   if (now.turn === s.me && was.turn !== s.me) setTimeout(() => sound('turn'), 180);
