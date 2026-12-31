@@ -76,7 +76,7 @@ export function virtual(x) {
   function show3d({ s, t, h, last, seats }) {
     const mood = moods(seats, id => G.money(s, id));
     P.update({ me: mine(), hand: `${t.g}.${t.n}`, live: !!h, pot: 0, banker: true, board: [], won: last ? { key: `${t.g}.${last.n}`, by: last.won, bank: last.bank } : null,
-      seats: seats.map(p => ({ id: p.id, html: esc(p.p.name), look: p.p.look, chips: p.chips - (h ? p.bet : 0), bet: h ? p.bet : 0, folded: p.how === 'bust' || p.how === 'out', allin: false, away: !!h && !p.in, turn: p.turn, button: p.bank, badge: p.bank ? 'BANK' : '',
+      seats: seats.map(p => ({ id: p.id, ko: p.how === 'bust' || p.how === 'out' || (!p.in && p.chips <= 0) ? 'OUT' : '', html: esc(p.p.name), look: p.p.look, chips: p.chips - (h ? p.bet : 0), bet: h ? p.bet : 0, folded: p.how === 'bust' || p.how === 'out', allin: false, away: !!h && !p.in, turn: p.turn, button: p.bank, badge: p.bank ? 'BANK' : '',
         cool: mood.cool === p.id, sweat: mood.sweat === p.id, state: p.net ? `<span class="${p.net > 0 ? 'up' : ''}">${p.net > 0 ? '+' : '−'}${Math.abs(p.net)}</span>` : p.how === 'mezzo' ? '7½!' : p.how === 'bust' ? 'bust' : p.how === 'stay' && h ? 'stays' : '',
         cards: !p.in ? null : p.id === mine() && !peek && h ? p.cards.map(() => null) : p.cards })) });
   }

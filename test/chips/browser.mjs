@@ -9,7 +9,7 @@ async function phone(gone) {
   await c.addInitScript(g => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); if (g) localStorage.setItem('chips.gone', g); }, gone);
   const p = await c.newPage(); p.on('pageerror', e => p.url().startsWith('http') && errs.push(step + ' ' + e.message)); return p;
 }
-const URL_ = 'http://localhost:8080/', shot = (p, n) => p.screenshot({ path: `/tmp/shots/${n}.png` });
+const URL_ = 'http://localhost:8080/chips/', shot = (p, n) => p.screenshot({ path: `/tmp/shots/${n}.png` });
 const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}`).last().click();
 const count = async p => +(await p.locator('#count strong').textContent());
 const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f().catch(() => 0)) return true; await new Promise(r => setTimeout(r, 100)); } return false; };

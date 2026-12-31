@@ -64,10 +64,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 1, here = location.pathname;
+const VERSION = 3, here = location.pathname;
 const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), ...(view.files || []), '../hop.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D];
+const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -83,7 +83,9 @@ setInterval(beat, BEAT);
 setInterval(() => {
   if (!seated() || !links || document.visibilityState !== 'visible') { watch = Date.now(); orphan = 0; return; }
   if (!C.here(s, s.table.host)) { // the leader left; look twice, in case a document is still on its way
-    if (++orphan > 1 && C.isLeader(s)) push(C.claim(s));
+    // The one who should follow may have their phone off: then somebody who is awake does.
+    const t = Date.now(), up = C.seats(s).filter(p => p.id === s.me || t - (seen.get(p.id) || 0) < BEAT * 3);
+    if (++orphan > 1 && (C.isLeader(s) || (orphan > 10 && C.successor(s, up) === s.me))) push(C.claim(s));
     return;
   }
   orphan = 0;
@@ -297,10 +299,10 @@ const act = {
   },
 };
 // The same button may change its meaning after a tap: a second tap right after the first is a slip.
-let lastTap = { act: '', t: 0 };
+let lastTap = { act: '', t: -1e4 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]'); if (!b || b.disabled) return;
-  const k = b.dataset.do; if (view.once?.includes(k) || k === 'undo') { const t = performance.now(); if (lastTap.act === k && t - lastTap.t < 350) return; lastTap = { act: k, t }; }
+  const k = b.dataset.do; if (view.once?.includes(k) || k === 'undo' || k === 'begin') { const t = performance.now(); if (t - lastTap.t < 350 && (k !== 'undo' || lastTap.act === k)) return; lastTap = { act: k, t }; }
   act[k]?.(b.dataset.arg);
 });
 document.addEventListener('submit', e => {

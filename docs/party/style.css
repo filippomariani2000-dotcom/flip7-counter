@@ -93,3 +93,7 @@ th:nth-child(3),td:nth-child(3){text-align:right}
 .dock .names{width:100%}
 .hud-l .pill3{white-space:normal;max-width:calc(100vw - 232px)}.hud .pill3 strong{font-size:17px;line-height:1.2;display:block}
 @media(prefers-reduced-motion:reduce){.lane .run{transition:none}}
+.hud-l .pill3{overflow-wrap:anywhere}
+.dock{justify-content:flex-start}.dock::before{content:"";margin-top:auto}
+@media(max-height:480px) and (orientation:landscape){.hud-l{margin-top:50px}.hud-l .pill3{max-width:100%;padding-block:0}.dock{padding-top:102px;gap:6px}.dock::before{display:none}.dock #body{max-height:none;overflow:visible}.dock .bar{margin-top:auto!important;position:sticky;bottom:calc(-12px - env(safe-area-inset-bottom));background:#17110d;padding:6px 0 calc(12px + env(safe-area-inset-bottom));margin-bottom:calc(-12px - env(safe-area-inset-bottom))!important}
+.lane{height:36px}.lane .run{font-size:24px}.links{height:42px}.pyr{gap:3px}.pyr .pc{width:31px;font-size:13px;border-radius:5px}#head{padding-top:0}}

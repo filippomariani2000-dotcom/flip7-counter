@@ -30,6 +30,7 @@
 .tag3.dim{background:#cfd3d8}
 .tag3.tiny{font-size:11px;padding:1px 5px;max-width:74px}
 .tag3.tiny b{max-width:64px}.tag3.tiny em{font-size:10px}
+.tag3 i.ko,.ko.me3{padding:1px 7px;border-radius:6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.04em}.tag3 i.ko::before,.ko.me3::before{content:"💫 "}.ko.me3{padding:5px 14px;font-size:17px;z-index:3}
 .tag3 .up{color:#0b6b45}
 .bet3{padding:0 6px;border-radius:8px;background:#17110d;color:#fff;font-size:12px;font-weight:900}
 .emo3{font-size:46px;line-height:1;z-index:4;pointer-events:none}

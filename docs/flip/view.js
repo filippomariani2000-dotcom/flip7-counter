@@ -111,7 +111,7 @@ export default {
       const st = x.st, w = G.waiting(st), all = x.C.seats(x.s), best = Math.max(...all.map(p => x.t.score[p.id] || 0)), top = all.filter(p => (x.t.score[p.id] || 0) === best);
       return { me: x.me, hand: `${x.t.g}.${st.n}`, live: true, pot: 0, center: true, board: w && ['use', 'flip', 'take'].includes(w.k) ? [w.c] : [],
         won: st.ph === 'over' ? { key: `${x.t.g}.${st.n}`, by: Object.fromEntries(st.order.map(id => [id, st.win ? (id === st.win ? 1 : 0) : Math.max(0, G.points(st, id))])), plain: 1 } : null,
-        seats: all.map(p => { const h = st.hands[p.id], n = h ? G.points(st, p.id) : 0, s = h ? stateOf(st, p.id) : ''; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: `${plain(x.t.score[p.id] || 0)}${h && st.ph === 'play' && n ? ` ${signed(n)}` : ''}`, bet: 0, folded: st.is[p.id] === 'bust', away: !h, turn: w?.id === p.id,
+        seats: all.map(p => { const h = st.hands[p.id], n = h ? G.points(st, p.id) : 0, s = h ? stateOf(st, p.id) : ''; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: `${plain(x.t.score[p.id] || 0)}${h && st.ph === 'play' && n ? ` ${signed(n)}` : ''}`, bet: 0, folded: st.is[p.id] === 'bust', ko: st.is[p.id] === 'bust' ? 'BUST!' : '', away: !h, turn: w?.id === p.id,
           cool: best > 0 && top.length === 1 && top[0].id === p.id, sweat: st.is[p.id] === 'in' && G.numbers(h).length >= 5, state: s ? (st.flip === p.id ? `<span class="up">${s}</span>` : s) : '', cards: h?.length ? h : null }; }) };
     },
   },

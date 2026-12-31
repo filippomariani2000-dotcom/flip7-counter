@@ -11,7 +11,8 @@ async function phone(lang) {
   await c.addInitScript(l => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); localStorage.setItem('lang', l); }, lang);
   const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.text().startsWith('MISSING')) missing.add(m.text().slice(8)); else if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); }); return p;
 }
-const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}:enabled`).last().click();
+const tapped = new Map();
+const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}:enabled`).last().click().then(() => tapped.set(p, Date.now()));
 const shot = (p, n) => p.screenshot({ path: `/tmp/shots/flip-${n}.png` });
 const state = p => p.evaluate(() => JSON.parse(localStorage['flip.game']));
 const table_ = async p => (await state(p)).table;
@@ -23,7 +24,7 @@ async function table(v, goal, langs) {
 }
 const same = ps => until(async () => { const r = (await Promise.all(ps.map(table_))).map(t => t.rev); return r.every(x => x === r[0]); });
 /** One move by whoever has to act, on their own phone, with the buttons they see. */
-const seen = new Set(); const tapped = new Map();
+const seen = new Set();
 async function move(ps, ids, bold = 22) {
   const a = ps[0], t = await table_(a), st = t.st, q = st.q[0], id = q ? q.id : st.turn, p = ps[ids.indexOf(id)], rev = t.rev, name = q ? `${q.k}${q.c || ''}${st.v}` : 'turn';
   await until(async () => (await table_(p)).rev === rev); await p.waitForTimeout(Math.max(40, 400 - Date.now() + (tapped.get(p) || 0))); // a second tap right after the first is taken for a slip
@@ -40,7 +41,7 @@ async function game(v, goal, langs) {
   const ps = await table(v, goal, langs), a = ps[0], ids = await Promise.all(ps.map(async p => (await state(p)).me)); await until(async () => (await table_(a)).st);
   while ((await table_(a)).st.q.length) await move(ps, ids);
   { // undo by the player who moved
-    const st = (await table_(a)).st, p = ps[ids.indexOf(st.turn)]; await until(async () => (await table_(p)).st?.turn === st.turn); await p.locator('#actions [data-do=hit]').click(); await until(async () => (await table_(a)).st.deck.length < st.deck.length); await p.waitForTimeout(400);
+    const st = (await table_(a)).st, p = ps[ids.indexOf(st.turn)]; await until(async () => (await table_(p)).st?.turn === st.turn); await p.waitForTimeout(400); await p.locator('#actions [data-do=hit]').click(); await until(async () => (await table_(a)).st.deck.length < st.deck.length); await p.waitForTimeout(400);
     await p.locator('[data-do=undo]').click(); ok(await until(async () => (await Promise.all(ps.map(table_))).every(t => JSON.stringify(t.st) === JSON.stringify(st))), 'undo puts the card back on every phone'); await p.waitForTimeout(400);
   }
   let n = 0; for (;;) { await round(ps, ids, [22, 60, 30][n % 3]); await same(ps); const t = await table_(a); if (n < 2) { await a.waitForTimeout(300); await shot(ps[1], `over${v}${n}`); } if (t.st.win || n++ > 25) break; await a.waitForTimeout(360); await tap(a, 'begin'); await until(async () => (await table_(a)).st.n > t.st.n); }

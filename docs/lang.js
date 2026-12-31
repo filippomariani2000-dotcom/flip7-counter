@@ -10,7 +10,6 @@ Virtual cards|Carte virtuali
 No cards needed: the phones deal, in 2D or 3D|Senza carte vere: le danno i telefoni, in 2D o 3D
 Flip 7, virtual cards|Flip 7, carte virtuali
 Flip 7, virtual cards: Final score|Flip 7, carte virtuali: punteggio finale
-Flip 7 counter|Segnapunti Flip 7
 The phones deal the cards: the original Flip 7 or With a Vengeance.|I telefoni danno le carte: il Flip 7 originale oppure With a Vengeance.
 Original Flip 7|Flip 7 originale
 With a Vengeance|With a Vengeance
@@ -89,7 +88,366 @@ Nobody can use {}|Nessuno può usare {}
 {} gets {}|{} riceve {}
 {} stays|{} sta
 {} ({})|{} ({})
+Party games
+Party games|Giochi da festa
+Cards and chips|Carte e fiches
+Guess cards, give out sips|Indovina le carte, distribuisci sorsi
+Bet sips on an ace|Punta sorsi su un asso
+Vote, the chosen one drinks|Si vota, chi viene scelto beve
+One does not know the word|Uno non sa la parola
+Secret roles and votes|Ruoli segreti e votazioni
+Friends give you clues|Gli amici ti danno gli indizi
+This game needs JavaScript.|Questo gioco ha bisogno di JavaScript.
+Ride the Bus|Autobus
+Horse race|Corsa dei cavalli
+Most likely to|Chi potrebbe…
+Impostor|Impostore
+Werewolf|Lupo mannaro
+Word on your forehead|Parola in fronte
+Table {}|Tavolo {}
+{}: Final score|{}: Risultato finale
+Update now to get the new features. The game goes on from where it is.|Aggiorna ora per avere le novità. La partita riprende da dove eravate.
+Options|Opzioni
+How to play|Come si gioca
+↶ Undo|↶ Annulla
+Something went wrong in this round.|Qualcosa è andato storto in questo giro.
+Start the round again|Ricomincia il giro
+3D view|Vista 3D
+You need at least # players.|Servono almeno # giocatori.
+{} starts the game.|Fa partire il gioco {}.
+Sips drunk|Sorsi bevuti
+Sips|Sorsi
+Points|Punti
+Nobody scored|Nessuno ha fatto punti
+{} and {} drank the most|{} e {} hanno bevuto di più
+{} drank the most|{} ha bevuto di più
+{} wins the race!|{} vince la corsa!
+{} and {} win|{} e {} vincono
+{} wins|{} vince
+Nothing has happened yet.|Non è ancora successo niente.
+Not enough players|Non ci sono abbastanza giocatori
+They count from the next round.|Valgono dal prossimo giro.
+Options changed|Opzioni cambiate
+Everyone sees the final score.|Tutti vedono il risultato finale.
+The score goes back to zero on every phone.|Il punteggio torna a zero su tutti i telefoni.
+You can come back by scanning the QR code.|Puoi tornare inquadrando il codice QR.
+Another player becomes the leader. You can come back by scanning the QR code.|Un altro giocatore diventa leader. Puoi tornare inquadrando il codice QR.
+Join my table|Entra nel mio tavolo
+You join from the next round.|Entri dal prossimo giro.
+You join from the next game.|Entri dalla prossima partita.
+# sip|# sorso
+# sips|# sorsi
+# point|# punto
+# points|# punti
+# vote|# voto
+# votes|# voti
+# cards|# carte
+# seconds|# secondi
+# minutes|# minuti
+Red or black?|Rosso o nero?
+Higher or lower?|Più alta o più bassa?
+Inside or outside?|Dentro o fuori?
+Which suit?|Quale seme?
+{}: red or black?|{}: rosso o nero?
+{}: higher or lower?|{}: più alta o più bassa?
+{}: inside or outside?|{}: dentro o fuori?
+{}: which suit?|{}: quale seme?
+♥ ♦ Red|♥ ♦ Rosso
+♠ ♣ Black|♠ ♣ Nero
+▲ Higher|▲ Più alta
+▼ Lower|▼ Più bassa
+→ ← Inside|→ ← Dentro
+← → Outside|← → Fuori
+Nobody has this card|Nessuno ha questa carta
+Right!|Giusto!
+Right! Give out {}|Giusto! Distribuisci {}
+Wrong! Drink {}|Sbagliato! Bevi {}
+{} is right and gives out {} ({})|{} indovina e distribuisce {} ({})
+{} is right and gives out {}|{} indovina e distribuisce {}
+{} is wrong and drinks {} ({})|{} sbaglia e beve {} ({})
+{} is wrong and drinks {}|{} sbaglia e beve {}
+You give out {}!|Distribuisci {}!
+{} gives out {} ({})|{} distribuisce {} ({})
+{} gives out {}|{} distribuisce {}
+gives out #|distribuisce #
+You drink {}!|Bevi {}!
+You drink {}|Bevi {}
+{} drinks {}|{} beve {}
+drinks #|beve #
+Deal|Dai le carte
+Guess the cards, give out sips, and do not end up on the bus.|Indovina le carte, distribuisci sorsi e non finire sull'autobus.
+Everyone guesses four cards: red or black, higher or lower than the first, inside or outside the first two, and the suit.|Ognuno indovina quattro carte: rosso o nero, più alta o più bassa della prima, dentro o fuori dalle prime due, e il seme.
+Right: give out sips. Wrong: drink them. The first card is worth 1, the fourth 4. The same number again is always wrong.|Se indovini distribuisci sorsi, se sbagli li bevi. La prima carta vale 1, la quarta 4. Se esce lo stesso numero, è sempre sbagliato.
+Then the pyramid: who holds the card that is turned over gives out sips, more in the higher rows, and gets rid of it.|Poi la piramide: chi ha la carta che viene girata distribuisce sorsi, di più nelle file alte, e la scarta.
+Whoever has the most cards left rides the bus: guess them all in a row, or drink a sip and start again.|Chi resta con più carte sale sull'autobus: deve indovinarle tutte di fila, altrimenti beve un sorso e ricomincia.
+Card # of #|Carta # di #
+Card #|Carta #
+The pyramid|La piramide
+Pyramid|Piramide
+With the pyramid|Con la piramide
+Straight to the bus|Subito sull'autobus
+Bus stops|Fermate dell'autobus
+The bus has arrived|L'autobus è arrivato
+Try #|Tentativo #
+You ride the bus|Sei sull'autobus
+{} rides the bus|{} sale sull'autobus
+Who rides the bus?|Chi sale sull'autobus?
+{} may get off the bus|{} può scendere dall'autobus
+{} got off the bus after # try|{} scende dall'autobus dopo # tentativo
+{} got off the bus after # tries|{} scende dall'autobus dopo # tentativi
+Most cards left.|Ha più carte di tutti.
+Most cards left, chosen by chance among equals.|Ha più carte di tutti, a sorte tra i pari merito.
+Most sips drunk.|Ha bevuto più sorsi di tutti.
+Most sips drunk, chosen by chance among equals.|Ha bevuto più sorsi di tutti, a sorte tra i pari merito.
+Get off the bus|Scendi dall'autobus
+Let them off the bus|Fai scendere dall'autobus
+Turn a card, worth {}|Gira una carta, vale {}
+Skip this card|Salta questa carta
+on the bus|sull'autobus
+New round|Nuovo giro
+Spades|Picche
+Hearts|Cuori
+Diamonds|Quadri
+Clubs|Fiori
+{} moves forward|{} avanza
+{} steps back|{} torna indietro
+Nobody bet on the winner.|Nessuno ha puntato sul vincitore.
+Open the bets|Apri le puntate
+Bet your sips on an ace and cheer for your horse.|Punta i tuoi sorsi su un asso e tifa per il tuo cavallo.
+Everyone bets some sips on one of the four aces.|Ognuno punta dei sorsi su uno dei quattro assi.
+Each card drawn moves the horse of its suit one step.|Ogni carta pescata fa avanzare di un passo il cavallo del suo seme.
+When all four horses have passed a card beside the track, it is turned over and the horse of that suit steps back.|Quando tutti e quattro i cavalli hanno superato una carta a bordo pista, la carta si gira e il cavallo di quel seme torna indietro.
+The first horse over the line wins. Who bet on it gives out sips, everybody else drinks what they bet.|Vince il primo cavallo al traguardo. Chi ci ha puntato distribuisce sorsi, tutti gli altri bevono quelli che hanno puntato.
+Place your bets|Fate le vostre puntate
+Choose a horse and how many sips you bet.|Scegli un cavallo e quanti sorsi puntare.
+You bet {} on clubs. You can change it until the start.|Hai puntato {} su fiori. Puoi cambiare fino alla partenza.
+You bet {} on {}. You can change it until the start.|Hai puntato {} su {}. Puoi cambiare fino alla partenza.
+Your horse: clubs, {}|Il tuo cavallo: fiori, {}
+Your horse: {}, {}|Il tuo cavallo: {}, {}
+Spades, {}|Picche, {}
+Hearts, {}|Cuori, {}
+Diamonds, {}|Quadri, {}
+Clubs, {}|Fiori, {}
+You bet from the next race.|Punti dalla prossima corsa.
+Start the race (# of # have bet)|Via alla corsa (puntate: # su #)
+Next race|Prossima corsa
+Draw a card|Pesca una carta
+Pause|Pausa
+Run by itself|Vai in automatico
+has not bet yet|non ha ancora puntato
+The race starts with # bet|Si parte con # puntata
+The race starts with # bets|Si parte con # puntate
+Length of the track|Lunghezza della pista
+Short, 4 cards|Corta, 4 carte
+Normal, 6 cards|Normale, 6 carte
+Long, 8 cards|Lunga, 8 carte
+Winners give out|Chi vince distribuisce
+What they bet|Quello che ha puntato
+Double what they bet|Il doppio di quello che ha puntato
+First question|Prima domanda
+Everyone votes, the chosen one drinks.|Tutti votano, chi viene scelto beve.
+A question appears on every phone: who is most likely to do it?|Su ogni telefono appare una domanda: chi potrebbe farlo più degli altri?
+Everyone votes for one player. You may vote for yourself, and change your mind until the result is shown.|Ognuno vota una persona. Puoi votare anche te, e cambiare idea finché non esce il risultato.
+Whoever gets the most votes drinks.|Chi prende più voti beve.
+Who is most likely to…|Chi potrebbe…
+Next question|Prossima domanda
+Another question|Un'altra domanda
+Show the result (# of # have voted)|Mostra il risultato (voti: # su #)
+has voted|ha votato
+is thinking|ci sta pensando
+Questions|Domande
+For everyone|Per tutti
+Spicy|Piccanti
+Both|Tutte e due
+The chosen one drinks|Chi viene scelto beve
+One sip|Un sorso
+One sip for every vote|Un sorso per ogni voto
+Who voted for whom|Chi ha votato chi
+Shown|Visibile
+Secret|Segreto
+You are the impostor|L'impostore sei tu
+Tap to see your word|Tocca per vedere la tua parola
+Deal the words|Distribuisci le parole
+Everyone knows the secret word, except the impostor.|Tutti sanno la parola segreta, tranne l'impostore.
+Everyone gets the same secret word, except the impostor. Tap the card to see yours.|Tutti ricevono la stessa parola segreta, tranne l'impostore. Tocca la carta per vedere la tua.
+In turn, each player says one word about it out loud. Not too clear, or the impostor will understand.|A turno, ognuno dice ad alta voce una parola che c'entra. Non troppo chiara, o l'impostore capisce.
+Then everyone votes for who they think is the impostor. A tie saves the impostor.|Poi ognuno vota chi secondo lui è l'impostore. Il pareggio salva l'impostore.
+A caught impostor can still win by guessing the word.|Se viene scoperto, l'impostore può ancora vincere indovinando la parola.
+Points: impostor not caught 3, caught but guesses the word 2. Otherwise the others get 1, and 1 more if they voted right.|Punti: impostore non scoperto 3, scoperto ma indovina la parola 2. Altrimenti gli altri prendono 1 punto, più 1 se hanno votato giusto.
+{} was innocent|{} era innocente
+The vote was a tie|La votazione è finita in pareggio
+Caught, but guessed the word|Scoperto, ma ha indovinato la parola
+Caught!|Scoperto!
+The impostor loses|L'impostore perde
+The impostor wins|L'impostore vince
+The impostor has left|L'impostore se n'è andato
+Change the word?|Cambiare parola?
+Everyone gets a new word and the impostor is drawn again.|Tutti ricevono una nuova parola e l'impostore viene estratto di nuovo.
+The word was|La parola era
+You have been caught|Ti hanno scoperto
+{} is the impostor|L'impostore è {}
+Last chance: guess the word out loud|Ultima possibilità: indovina la parola ad alta voce
+Last chance|Ultima possibilità
+Who is the impostor?|Chi è l'impostore?
+Round # of clues|Giro di indizi #
+One clue each, in turn|Un indizio a testa, a turno
+You start|Inizi tu
+{} starts|Inizia {}
+starts with a clue|inizia con un indizio
+The impostors were {}|Gli impostori erano {}
+The impostor was {}|L'impostore era {}
+There are # impostors.|Ci sono # impostori.
+You can change your vote until it closes.|Puoi cambiare voto finché la votazione è aperta.
+Tap the table to turn your card|Tocca il tavolo per girare la tua carta
+Vote|Si vota
+More clues|Altri indizi
+Change the word|Cambia parola
+Close the vote (# of # have voted)|Chiudi la votazione (voti: # su #)
+Did they guess the word?|Ha indovinato la parola?
+Next word|Prossima parola
+{} was caught but guessed the word|Hanno scoperto {}, ma la parola è stata indovinata
+{} was caught|Hanno scoperto {}
+{} got away with it|{} l'ha fatta franca
+Difficulty|Difficoltà
+Easy|Facile
+Medium|Media
+Hard|Difficile
+All levels|Tutti i livelli
+Category|Categoria
+All categories|Tutte le categorie
+Animals|Animali
+Food and drink|Cibi e bevande
+Places|Luoghi
+Jobs|Lavori
+Objects|Oggetti
+Sports and games|Sport e giochi
+Nature and science|Natura e scienza
+People and characters|Persone e personaggi
+Clothes and body|Vestiti e corpo
+Ideas and actions|Idee e azioni
+Impostors|Impostori
+# (from # players)|# (da # giocatori in su)
+The impostor sees|L'impostore vede
+The category|La categoria
+Nothing|Niente
+Werewolves|Lupi mannari
+Seer|Veggente
+Doctor|Medico
+Villager|Contadino
+Every night, choose a victim with the other werewolves.|Ogni notte scegli una vittima con gli altri lupi mannari.
+Every night, find out if one player is a werewolf.|Ogni notte scopri se un giocatore è un lupo mannaro.
+Every night, protect one player, even yourself. Not the same one twice in a row.|Ogni notte proteggi un giocatore, anche te. Mai lo stesso due volte di fila.
+You have no special power. Find the werewolves by talking.|Non hai poteri speciali. Trova i lupi mannari parlando con gli altri.
+With you: {}|Con te: {}
+Tap to see your role|Tocca per vedere il tuo ruolo
+Read out: everyone, close your eyes. Werewolves, wake up and choose a victim.|Leggi ad alta voce: chiudete tutti gli occhi. Lupi mannari, svegliatevi e scegliete una vittima.
+Then the seer and the doctor.|Poi il veggente e il medico.
+Everyone taps a name on their phone, so nobody can hear who is awake.|Tutti toccano un nome sul telefono, così nessuno sente chi è sveglio.
+Choose a victim|Scegli una vittima
+{} is a werewolf!|{} è un lupo mannaro!
+{} is not a werewolf|{} non è un lupo mannaro
+Whose role do you want to see?|Di chi vuoi vedere il ruolo?
+Who do you protect?|Chi proteggi?
+Who do you suspect?|Di chi sospetti?
+This does nothing: it only hides who is awake.|Non cambia niente: serve solo a nascondere chi è sveglio.
+Keep it to yourself, or not.|Tienilo per te, oppure no.
+One player each night.|Un giocatore a notte.
+You can change until the night ends. If you disagree, chance decides.|Puoi cambiare fino alla fine della notte. Se non siete d'accordo, decide il caso.
+You can change until the night ends.|Puoi cambiare fino alla fine della notte.
+It is you. They were a werewolf!|Sei tu. Eri un lupo mannaro!
+It is you. They were: {}|Sei tu. Eri: {}
+It is you.|Sei tu.
+They were a werewolf!|Era un lupo mannaro!
+They were: {}|Era: {}
+Deal the roles|Distribuisci i ruoli
+Secret roles on every phone. Find the werewolves before they eat you all.|Ruoli segreti su ogni telefono. Trovate i lupi mannari prima che vi mangino tutti.
+Every phone gets a secret role: werewolf, seer, doctor or villager.|Ogni telefono riceve un ruolo segreto: lupo mannaro, veggente, medico o contadino.
+At night the werewolves choose a victim, the seer checks one player and the doctor protects one. Everyone taps a name, so nobody can tell who is awake.|Di notte i lupi mannari scelgono una vittima, il veggente controlla un giocatore e il medico ne protegge uno. Tutti toccano un nome, così nessuno capisce chi è sveglio.
+In the morning you find out who died. Talk, then vote: the player with the most votes is out. A tie saves everyone.|Al mattino scoprite chi è morto. Parlatene, poi votate: chi prende più voti è fuori. Il pareggio salva tutti.
+The village wins when no werewolf is left. The werewolves win when they are as many as the others.|Il villaggio vince quando non ci sono più lupi mannari. I lupi mannari vincono quando sono tanti quanti gli altri.
+The leader can narrate and see everything, or play too: choose it in the options.|Il leader può narrare e vedere tutto, oppure giocare anche lui: si sceglie nelle opzioni.
+Look at your role|Guarda il tuo ruolo
+Do not show it to anyone|Non farlo vedere a nessuno
+🌙 Night #|🌙 Notte #
+Night #|Notte #
+Day #|Giorno #
+Morning #|Mattina #
+Evening #|Sera #
+Everyone taps a name|Tutti toccano un nome
+{} did not survive the night|{} non ha superato la notte
+Nobody died tonight|Stanotte non è morto nessuno
+Who is a werewolf?|Chi è un lupo mannaro?
+Vote for someone to send away|Vota chi cacciare dal villaggio
+{} is sent away|Il villaggio caccia {}
+Nobody is sent away|Il villaggio non caccia nessuno
+🐺 The werewolves win|🐺 Vincono i lupi mannari
+The werewolves win|Vincono i lupi mannari
+The village wins|Vince il villaggio
+{} was the last to go|L'ultima persona a uscire: {}
+Nobody|Nessuno
+What only you see|Quello che vedi solo tu
+You are out. Watch, and do not tell what you know.|Sei fuori. Guarda, e non dire quello che sai.
+Ready. Wait for the others.|Fatto. Aspetta gli altri.
+I know my role|Ho visto il mio ruolo
+Talk about it: who is a werewolf?|Parlatene: chi è un lupo mannaro?
+Tap the table to see your role|Tocca il tavolo per vedere il tuo ruolo
+Start the night (# of # ready)|Inizia la notte (pronti: # su #)
+Wake up the village (# of # ready)|Sveglia il villaggio (pronti: # su #)
+Start the vote|Si vota
+Start the night|Inizia la notte
+Next game|Prossima partita
+narrator|narra la storia
+waiting for the next game|aspetta la prossima partita
+dead|fuori gioco
+ready|ha fatto
+New game: # players, # werewolf|Nuova partita: # giocatori, # lupo mannaro
+New game: # players, # werewolves|Nuova partita: # giocatori, # lupi mannari
+Check {}?|Controllare {}?
+You can check only one player each night.|Puoi controllare un solo giocatore a notte.
+Narrates and sees everything|Narra e vede tutto
+Plays too|Gioca anche lui
+Automatic|Automatico
+Role of the dead|Ruolo di chi muore
+Phone on your forehead!|Telefono sulla fronte!
+Start|Inizia
+Friends give clues, you guess the word on your forehead.|Gli amici danno indizi, tu indovini la parola che hai in fronte.
+Together: when it is your turn, hold the phone on your forehead with the screen towards your friends. It shows a word that you must not see.|Insieme: quando tocca a te, tieni il telefono sulla fronte con lo schermo verso gli amici. Mostra una parola che tu non devi vedere.
+Your friends give clues without saying the word. They tap "Got it" when you guess it, or "Skip".|Gli amici ti danno indizi senza dire la parola. Toccano "Indovinata" quando ci arrivi, oppure "Salta".
+Guess as many words as you can before the time is over. One point each.|Indovina più parole che puoi prima che scada il tempo. Un punto l'una.
+Far apart: get on a call and choose the 3D table in the options. The word is on the forehead of your character, and your own phone hides it.|A distanza: fate una chiamata e scegliete il tavolo 3D nelle opzioni. La parola è sulla fronte del tuo personaggio, e il tuo telefono la nasconde.
+Next to guess|Ora indovina
+It is your turn|Tocca a te
+Listen to your friends and guess|Ascolta gli amici e indovina
+Give clues to {}|Dai indizi a {}
+Time is over|Tempo scaduto
+You guessed 1|Ne hai indovinata 1
+You guessed #|Ne hai indovinate #
+{} guessed 1|{} ne ha indovinata 1
+{} guessed #|{} ne ha indovinate #
+The word will be on the forehead of your character. Only your friends see it.|La parola sarà sulla fronte del tuo personaggio. La vedono solo i tuoi amici.
+Hold the phone on your forehead, with the screen towards your friends. Do not look!|Tieni il telefono sulla fronte, con lo schermo verso gli amici. Non guardare!
+You will see the word on their forehead. Give clues without saying it.|Vedrai la parola sulla sua fronte. Dai indizi senza dirla.
+You will see the word here and on their forehead. Give clues without saying it.|Vedrai la parola qui e sulla sua fronte. Dai indizi senza dirla.
+Open the 3D table|Apri il tavolo 3D
+Words guessed: #|Parole indovinate: #
+Got it|Indovinata
+Skipped|Saltata
+Skip|Salta
+Tap a word to correct it.|Tocca una parola per correggerla.
+No words this time.|Nessuna parola stavolta.
+I am ready|Ci sono
+Start the time|Fai partire il tempo
+Skip this player|Salta questo giocatore
+Next player|Prossimo giocatore
+Get ready…|Preparati…
+How you play|Come giocate
+Together, phone on the forehead|Insieme, telefono sulla fronte
+Far apart, 3D table|A distanza, tavolo 3D
+The leader|Il leader
+Time for each turn|Tempo per ogni turno
+And the other games.
 OK|OK
+OUT|FUORI
 Close|Chiudi
 Cancel|Annulla
 Later|Più tardi
@@ -252,6 +610,10 @@ Use this only if they can't use their phone.|Usalo solo se non può usare il suo
 Pay the winners|Paga i vincitori
 Pay out|Paga
 The leader pays out.|Il leader paga.
+{} starts with the bank|{} inizia col banco
+{} took the bank with 7½|{} ha preso il banco con 7½
+Bust with {}|Sballato con {}
+Stopped with {}. Back in the round?|Fermo con {}. Torni in gioco?
 {} with {}|{} con {}
 Waiting for the cards of {}.|Aspetto le carte di {}.
 Fold {}'s hand?|Far passare {}?
@@ -574,7 +936,6 @@ Type the round total instead|Scrivi invece il totale del round
 Back to your cards|Torna alle tue carte
 Total set. Back in the round?|Totale scritto. Torni in gioco?
 Busted. Back in the round?|Sballato. Torni in gioco?
-Stopped with {}. Back in the round?|Fermo con {}. Torni in gioco?
 Stop, keep {}|Stop, tieni {}
 You got Flip 7! The others keep their points.|Hai fatto Flip 7! Gli altri tengono i loro punti.
 You got Flip 7! {} loses 15.|Hai fatto Flip 7! {} perde 15.
@@ -663,12 +1024,10 @@ You have the bank now|Ora il banco è tuo
 You have the bank|Hai il banco
 {} has the bank|{} ha il banco
 You start with the bank|Inizi tu col banco
-{} starts with the bank|{} inizia col banco
 The bank can be given between rounds|Il banco si cede tra un giro e l'altro
 The bank went bust|Il banco ha sballato
 You made 7½ and take the bank!|Hai fatto 7½ e prendi il banco!
 {} made 7½ and takes the bank|{} ha fatto 7½ e prende il banco
-{} took the bank with 7½|{} ha preso il banco con 7½
 Give the bank|Cedi il banco
 Choose who has the bank|Scegli chi ha il banco
 They hold the bank from the next round.|Ha il banco dal prossimo giro.
@@ -682,7 +1041,6 @@ Deal round #|Dai le carte, giro #
 The other players have no chips left.|Gli altri giocatori non hanno più fiches.
 You play from the next round.|Giochi dal prossimo giro.
 Tap to see your cards|Tocca per vedere le tue carte
-Bust with {}|Sballato con {}
 You have {}|Hai {}
 You had {}|Avevi {}
 had {}|aveva {}
@@ -739,8 +1097,9 @@ const rx = s => s.replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '(.+?)'
 const check = lang === 'check', on = check || lang === 'it'; // 'check' is for tests: stays English, reports untranslated phrases
 if (on) for (const line of IT.split('\n')) {
   const i = line.indexOf('|'); if (i < 0) continue; const en = line.slice(0, i), it = line.slice(i + 1);
-  if (/\{\}|#/.test(en)) rules.push([new RegExp(`^${rx(en)}$`, 's'), it]); else exact.set(en, it);
+  if (/\{\}|#/.test(en)) rules.push([new RegExp(`^${rx(en)}$`, 's'), it, en.replace(/\{\}|#/g, '').length]); else exact.set(en, it);
 }
+rules.sort((a, b) => b[2] - a[2]); // the pattern with the most fixed text goes first, so {} is {} never takes a longer one
 function find(t) {
   if (exact.has(t)) return exact.get(t);
   const up = t[0].toUpperCase() + t.slice(1); if (up !== t && exact.has(up)) return exact.get(up).toLowerCase();

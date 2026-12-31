@@ -12,7 +12,8 @@ function night(x) {
   const r = role(x.s, x.me), mine = choice(x.s, x.me), ids = alive(x.s), found = r === 's' && mine;
   const title = { w: 'Choose a victim', s: found ? (role(x.s, mine) === 'w' ? `${x.who(mine)} is a werewolf!` : `${x.who(mine)} is not a werewolf`) : 'Whose role do you want to see?', d: 'Who do you protect?', v: 'Who do you suspect?' }[r];
   const picks = r === 'w' ? Object.fromEntries(ids.filter(id => id !== x.me && role(x.s, id) === 'w').map(id => [id, choice(x.s, id)])) : {};
-  return `<p class="big">${ICON[r]} <span>${title}</span></p>${x.names('target', ids.filter(id => canPick(x.s, x.me, id) || (r === 'd' && id === x.st.guard)), { on: mine, off: id => !!found || !canPick(x.s, x.me, id), note: id => Object.entries(picks).filter(e => e[1] === id).map(e => `🐺 ${x.who(e[0])}`).join(', ') })}<p class="note">${r === 'v' ? 'This does nothing: it only hides who is awake.' : r === 's' ? (found ? 'Keep it to yourself, or not.' : 'One player each night.') : r === 'w' ? 'You can change until the night ends. If you disagree, chance decides.' : 'You can change until the night ends.'}</p>`;
+  // No icons, colours or faded names here: from a distance every phone looks the same.
+  return `<p class="big">${title}</p>${x.names('target', ids.filter(id => canPick(x.s, x.me, id) || (r === 'd' && id === x.st.guard)), { on: mine, off: id => !found && !canPick(x.s, x.me, id), note: id => Object.entries(picks).filter(e => e[1] === id).map(e => x.who(e[0])).join(', ') })}<p class="note">${r === 'v' ? 'This does nothing: it only hides who is awake.' : r === 's' ? (found ? 'Keep it to yourself, or not.' : 'One player each night.') : r === 'w' ? 'You can change until the night ends. If you disagree, chance decides.' : 'You can change until the night ends.'}</p>`;
 }
 const died = (x, id) => `${id === x.me ? 'It is you.' : ''} ${x.t.opts.show ? (role(x.s, id) === 'w' ? 'They were a werewolf!' : `They were: ${ROLES[role(x.s, id)].toLowerCase()}`) : ''}`;
 export default {
@@ -36,13 +37,13 @@ export default {
     const mine = choice(x.s, x.me);
     if (st.ph === 'cards') return `${roleCard(x)}${mine ? '<p class="big">Ready. Wait for the others.</p>' : x.btn('target', 'I know my role', '', 'ok')}`;
     if (st.ph === 'night') return night(x);
-    if (st.ph === 'vote') return `${x.names('target', alive(x.s).filter(id => id !== x.me), { on: mine })}${x.names('target', [], {})}<button type="button" class="btn ${mine === 'none' ? '' : 'soft'}" data-do="target" data-arg="none">Nobody</button><p class="note">You can change your vote until it closes.</p>`;
+    if (st.ph === 'vote') return `${x.names('target', alive(x.s).filter(id => id !== x.me), { on: mine })}<button type="button" class="btn ${mine === 'none' ? '' : 'soft'}" data-do="target" data-arg="none">Nobody</button><p class="note">You can change your vote until it closes.</p>`;
     return `${st.ph === 'dawn' ? '<p class="big">Talk about it: who is a werewolf?</p>' : votes}${roleCard(x)}`;
   },
   bar(x) {
-    const st = x.st, tapHint = !x.flat && isAlive(x.s, x.me) && st.ph !== 'over' ? (open ? `<p>${DUTY[role(x.s, x.me)]}</p>` : '<p>Tap the table to see your role</p>') : ''; if (!x.boss) return tapHint;
+    const st = x.st, tapHint = !x.flat && isAlive(x.s, x.me) && st.ph !== 'over' ? (open ? `<p>${DUTY[role(x.s, x.me)]}</p>${role(x.s, x.me) === 'w' && buddies(x) ? `<p>With you: ${buddies(x)}</p>` : ''}` : '<p>Tap the table to see your role</p>') : ''; if (!x.boss) return tapHint;
     const all = alive(x.s).length, n = all - waiting(x.s).length;
-    return { cards: x.btn('night', `Start the night (${n} of ${all} ready)`), night: x.btn('dawn', `Wake up the village (${n} of ${all} ready)`, n < all ? 'soft' : ''), dawn: x.btn('tovote', 'Start the vote'), vote: x.btn('closevote', `Close the vote (${n} of ${all} have voted)`, n < all ? 'soft' : ''), dusk: x.btn('night', 'Start the night'), over: x.btn('begin', 'Next game') }[st.ph];
+    return tapHint + { cards: x.btn('night', `Start the night (${n} of ${all} ready)`), night: x.btn('dawn', `Wake up the village (${n} of ${all} ready)`, n < all ? 'soft' : ''), dawn: x.btn('tovote', 'Start the vote'), vote: x.btn('closevote', `Close the vote (${n} of ${all} have voted)`, n < all ? 'soft' : ''), dusk: x.btn('night', 'Start the night'), over: x.btn('begin', 'Next game') }[st.ph];
   },
   hud(x) { const st = x.st, out = st.out && x.who(st.out); return [{ cards: 'Look at your role', night: `🌙 Night ${st.day}`, dawn: `Morning ${st.day}`, vote: 'Who is a werewolf?', dusk: `Evening ${st.day}`, over: st.win === 'w' ? 'The werewolves win' : 'The village wins' }[st.ph], st.ph === 'dawn' ? (out ? `${out} did not survive the night` : 'Nobody died tonight') : st.ph === 'dusk' ? (out ? `${out} is sent away` : 'Nobody is sent away') : '']; },
   note(x, id) {
@@ -58,7 +59,7 @@ export default {
     peek(x) { open = !open; x.draw(); }, night: x => x.push(x.G.night(x.s)), dawn: x => x.push(x.G.dawn(x.s)), tovote: x => x.push(x.G.openVote(x.s)), closevote: x => x.push(x.G.closeVote(x.s)),
     target(x, id) { // the seer's choice can't be taken back, so it is confirmed
       if (x.st.ph === 'cards') open = false;
-      if (x.st.ph === 'night' && role(x.s, x.me) === 's') return x.confirm(`Check ${x.who(id)}?`, '<span data-stale>You can check only one player each night.</span>', 'check', 'Check', '', id);
+      if (x.st.ph === 'night' && role(x.s, x.me) === 's') return choice(x.s, x.me) ? null : x.confirm(`Check ${x.who(id)}?`, '<span data-stale>You can check only one player each night.</span>', 'check', 'Check', '', id);
       x.say(id);
     },
     check(x, id) { x.closeSheet(); if (x.st.ph === 'night' && !choice(x.s, x.me)) x.say(id); },
@@ -69,7 +70,7 @@ export default {
     state(x) {
       const st = x.st, over = st.ph === 'over', tell = id => { const r = role(x.s, id); return `${ICON[r]}|${ROLES[r]}|${COLOR[r]}`; };
       return { me: x.me, hand: st.x.slice(0, 40), live: true, show: true, night: st.ph === 'night', pot: 0, board: [], won: over ? { key: st.x.slice(0, 20) + st.day, by: Object.fromEntries(st.in.map(id => [id, (role(x.s, id) === 'w') === (st.win === 'w') ? 1 : 0])), plain: 1 } : null,
-        seats: x.C.seats(x.s).map(p => { const on = st.in.includes(p.id), up = isAlive(x.s, p.id), n = st.ph === 'dusk' && st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: p.id === st.nar ? 'narrator' : on && !up ? 'dead' : '', bet: 0, folded: on && !up, away: !on, turn: ['dawn', 'dusk'].includes(st.ph) && st.out === p.id, cool: false, sweat: false,
+        seats: x.C.seats(x.s).map(p => { const on = st.in.includes(p.id), up = isAlive(x.s, p.id), n = st.ph === 'dusk' && st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, ko: on && !up ? 'OUT' : '', html: x.esc(p.name), look: p.look, chips: 0, label: p.id === st.nar ? 'narrator' : on && !up ? 'dead' : '', bet: 0, folded: on && !up, away: !on, turn: ['dawn', 'dusk'].includes(st.ph) && st.out === p.id, cool: false, sweat: false,
           state: n ? `${n} ${n === 1 ? 'vote' : 'votes'}` : ['cards', 'night', 'vote'].includes(st.ph) && up && choice(x.s, p.id) ? '<span class="up">ready</span>' : '', cards: !on ? null : over || (on && !up && x.t.opts.show) || (p.id === x.me && open) ? [tell(p.id)] : [null] }; }) };
     },
   },
