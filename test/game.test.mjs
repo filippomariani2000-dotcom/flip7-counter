@@ -44,6 +44,7 @@ test('every phone picks the same winner of a conflict', () => {
 test('codes and grid', () => {
   assert.match(G.newCode(), /^[2-9A-HJKMNP-Z]{6}$/);
   assert.equal(G.cleanCode(' ab-c 2o3x9'), 'ABC23X');
+  for (const c of 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') assert.equal(G.cleanCode(c + 'BC234'), c + 'BC234'); // every code of the other games
   for (let n = 1; n <= 8; n++) assert.ok(G.bestGrid(n, 390, 700) <= 2, 'portrait ' + n);
   assert.equal(G.bestGrid(8, 844, 340), 4);
 });
