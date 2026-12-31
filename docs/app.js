@@ -217,7 +217,7 @@ function joinPage() {
   if (!join) return;
   const ok = game?.room.rev > 0; $('#joinb').disabled = $('#watchb').disabled = !ok;
   put($('#found'), !ok
-    ? `<p>${join.slow ? `No answer from game <b>${esc(game.code)}</b> yet. Check the code, and keep the app open on the phone that started it.` : `Looking for game <b>${esc(game.code)}</b>…`}</p>`
+    ? `<p>${join.moved ? `Waiting for the leader to start ${H.NAMES.flip7}…` : join.slow ? `No answer from game <b>${esc(game.code)}</b> yet. Check the code, and keep the app open on the phone that started it.` : `Looking for game <b>${esc(game.code)}</b>…`}</p>${join.moved && join.slow ? `<p>Is nobody starting it?</p>${btn('starthere', 'Start it on this phone', 'alt')}` : ''}`
     : G.seats(game).length ? `<p>Game <b>${esc(game.code)}</b>, ${VERSIONS[G.version(game)]}. Already in? Tap your name.</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${G.seats(game).map(p =>
       `<button type="button" class="btn" style="width:auto;min-height:46px;background:${colorOf(p)};color:var(--ink)" data-do="iam" data-arg="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : `<p>Game <b>${esc(game.code)}</b> found, ${VERSIONS[G.version(game)]}.</p>`);
 }
@@ -466,7 +466,8 @@ function enter(me) {
 const cur = () => game.players[focus];
 const A = {
   choose: () => go('choose'),
-  home() { disconnect(); game = null; join = null; draft = null; setHash(''); go('home'); },
+  starthere() { const { code } = game; disconnect(); join = null; game = null; preset = code; go('create'); },
+  home() { H.landed(); preset = ''; disconnect(); game = null; join = null; draft = null; setHash(''); go('home'); },
   resume: openGame,
   setup: () => { draft = null; go('setup'); }, create: () => go('create'),
   joinpage() { join = null; go('join'); },
@@ -557,7 +558,7 @@ const F = {
   create() {
     const name = G.cleanName($('#me').value); store.set('me', name);
     const ver = verRead(app) ?? 0; disconnect(); game = { mode: 'live', host: 1, code: preset || G.newCode(), me: null, room: { id: 'room', rev: 1, by: DEV, g: 1, round: 1, target: G.TARGET, v: ver }, players: {} };
-    const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); if (!preset) invite(); preset = '';
+    const p = mkPlayer(name, Date.now()); stamp(p); game.players[p.id] = p; connect(); enter(p.id); H.landed(); if (!preset) invite(); preset = '';
   },
   code() { const c = G.cleanCode($('#code').value); if (c.length !== G.CODE_LEN) return toast(`The code has ${G.CODE_LEN} letters and numbers`); startJoin(c); },
   join() {
@@ -573,7 +574,9 @@ A.newgame = () => sheet(`${head('Move to another game')}<p class="note">Everyone
 A.hop = to => {
   closeSheet(); const n = Date.now(), name = game.players[game.me]?.name || store.get('me') || 'Player';
   game.room.go = { to, n }; commit(game.room); toast(`Moving to ${H.NAMES[to]}…`);
-  setTimeout(() => H.goTo(to, game.code, name, true, n), 1200);
+  prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
+  const { code, room } = game;
+  H.depart(() => !!net?.sent(room), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 };
 A.follow = to => H.goTo(to, game.code, game.players[game.me]?.name || store.get('me') || 'Player', false, prompted);
 setInterval(() => {
@@ -587,11 +590,11 @@ function arrive(a) {
   const known = store.get('live')?.code === a.code;
   if (known) {
     openGame('live'); if (!a.lead) return;
-    game.host = 1; game.room.go = { to: 'flip7', n: a.n }; commit(game.room);
+    game.host = 1; game.room.go = { to: 'flip7', n: a.n }; commit(game.room); H.landed();
   } else if (a.lead) {
     preset = a.code; game = null; go('create');
   } else {
-    startJoin(a.code);
+    startJoin(a.code); join.moved = true; draw();
     const wait = setInterval(() => {
       if (!join || game?.code !== a.code) return clearInterval(wait);
       if (!game.room.rev) return;
