@@ -1,12 +1,21 @@
 // The screens of briscola, inside the shell of the party games.
-import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone } from '../table/view.js';
+import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores } from '../table/view.js';
 import { cardName } from '../chips/sette.js';
-import { turn, handOf, sides, ORDER } from './game.js';
+import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
-const SUITS = ['Cups', 'Coins', 'Swords', 'Clubs'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
+const SUITS = ['[cups]', '[coins]', '[swords]', '[clubs]'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
 const signed = n => (n < 0 ? '−' + -n : '+' + n), total = x => String(x).replace('-', '−');
 const names = (x, ids) => (ids.length < 2 ? ids.map(x.who).join('') : `${ids.slice(0, -1).map(x.who).join(', ')} and ${x.who(ids.at(-1))}`);
 const tricks = n => `${n} ${n === 1 ? 'trick' : 'tricks'}`;
+const nCards = n => `${n} ${n === 1 ? 'card' : 'cards'}`;
+/** The piles of won tricks, face down: one for each player, or for each team. `at` is who has it before them on the 3D table. */
+const piles = x => {
+  const st = x.st, all = st.call ? st.order.map(id => [id]) : sides(st);
+  return all.map((ids, k) => {
+    const took = ids.reduce((n, id) => n + (st.took[id] || 0), 0), me = ids.includes(x.me);
+    return { at: me ? x.me : ids[0], who: ids.length > 2 ? `Team ${k + 1}` : ids.map(x.who).join(' + '), me, team: ids.length > 1, turn: ids.includes(turn(x.s)), n: took * st.order.length, text: `${nCards(took * st.order.length)} · ${tricks(took)}` };
+  });
+};
 const mine = x => !!x.st.hands[x.me];
 const mate = x => open(x.s, x.st.mate);
 /** What the last or current trick looks like: the finished one stays until somebody plays again. */
@@ -47,7 +56,10 @@ function trick(x) {
 }
 function summary(x) {
   const st = x.st, r = st.res; if (r.passed) return '<p class="big">No cards were played.</p>';
-  return `${st.call ? `<p>${caller(x)}</p><p>${st.shown === st.caller ? `${x.who(st.caller)} played alone` : `Partner: <b>${x.who(st.shown)}</b>`} · ${st.bid.need} points needed</p>` : ''}<table class="sum"><thead><tr><th>Player</th><th>Card points</th><th>Score</th></tr></thead><tbody>${[...r.s].sort((a, b) => b[1] - a[1]).map(([ids, p]) => `<tr><td>${names(x, ids)}</td><td>${p}</td><td>${ids.map(id => r.d[id] || 0).every(d => !d) ? '0' : [...new Set(ids.map(id => signed(r.d[id] || 0)))].join(' / ')}</td></tr>`).join('')}</tbody></table>`;
+  const cols = r.s.map(([ids, p], k) => ({ who: names(x, ids), p, won: ids.some(id => r.won.includes(id)), cards: r.c?.[k] || [], d: ids.map(id => r.d[id] || 0).every(d => !d) ? '0' : [...new Set(ids.map(id => signed(r.d[id] || 0)))].join(' / ') })).sort((a, b) => b.p - a.p);
+  const worth = (label, k) => [label, c => { const l = c.cards.filter(v => v % 10 === ORDER[k]); return { n: l.reduce((n, v) => n + points(v), 0), cards: l }; }];
+  const cards = r.c ? [worth('Aces, 11 points each', 0), worth('Threes, 10 points each', 1), worth('Kings, 4 points each', 2), worth('Knights, 3 points each', 3), worth('Jacks, 2 points each', 4), ['Other cards, no points', c => ({ n: 0, cards: c.cards.filter(v => !points(v)) })]] : [];
+  return `${st.call ? `<p>${caller(x)}</p><p>${st.shown === st.caller ? `${x.who(st.caller)} played alone` : `Partner: <b>${x.who(st.shown)}</b>`} · ${st.bid.need} points needed</p>` : ''}${scores(cols, [['Card points', c => ({ n: c.p, star: c.won }), 'all'], ...cards, ['Score', c => ({ n: c.d }), 'all']])}`;
 }
 function bids(x) {
   const b = x.st.bid;
@@ -69,7 +81,7 @@ export default {
     const st = x.st;
     if (st.ph === 'over') return summary(x);
     const three = !x.flat && st.ph === 'play' && table(st).length ? `<p class="order">On the table: ${table(st).map(p => x.who(p[0])).join(', ')}</p>` : '';
-    return `${three}${mine(x) ? '' : '<p>You join from the next round.</p>'}`;
+    return `${three}${st.ph === 'play' ? `<div class="hide3">${stacks(piles(x))}</div>` : ''}${mine(x) ? '' : '<p>You join from the next round.</p>'}`;
   },
   bar(x) {
     const st = x.st, id = turn(x.s);
@@ -108,12 +120,13 @@ export default {
     state(x) {
       const st = x.st, t = table(st), all = x.C.seats(x.s), seat = [...st.order.map(id => all.find(p => p.id === id)).filter(Boolean), ...all.filter(p => !st.order.includes(p.id))];
       const best = Math.max(...all.map(p => x.t.score[p.id] || 0)), top = all.filter(p => (x.t.score[p.id] || 0) === best), per = t.length > 5 ? Math.ceil(t.length / 2) : 5;
+      const heaps = st.ph === 'play' || st.ph === 'over' ? piles(x).filter(p => p.n) : [];
       const played = t.length ? rows(t.map(p => p[1]), per) : [[undefined]], w = done(st) && st.ph !== 'bid' ? t.findIndex(p => p[0] === st.last.w) : -1;
-      return { me: x.me, hand: `${x.t.g}.${st.r}`, live: true, nopack: true, pot: 0, rows: st.ph === 'bid' || st.ph === 'suit' ? [] : [[st.top != null && st.n ? st.top : undefined], ...played],
+      return { me: x.me, hand: `${x.t.g}.${st.r}`, live: true, nopack: true, pot: 0, heaps: 'rows', rows: st.ph === 'bid' || st.ph === 'suit' ? [] : [[st.top != null && st.n ? st.top : undefined], ...played],
         lifted: w < 0 ? [] : [`${1 + Math.floor(w / per)}.${w % per}`],
         won: st.ph === 'over' && !st.res.passed ? { key: `${x.t.g}.${st.r}`, by: Object.fromEntries(st.res.won.map(id => [id, 1])), plain: 1 } : null,
         seats: seat.map(p => { const h = st.hands[p.id] ? handOf(x.s, p.id) : null; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: total(x.t.score[p.id] || 0), bet: 0, away: !h, turn: turn(x.s) === p.id, cool: top.length === 1 && top[0].id === p.id && best > 0, sweat: false,
-          state: h && st.ph === 'play' && st.took[p.id] ? tricks(st.took[p.id]) : '', cards: h && st.ph !== 'over' ? (p.id === x.me ? h : h.map(() => null)) : null }; }) };
+          state: h && st.ph === 'play' && st.took[p.id] ? tricks(st.took[p.id]) : '', heap: heaps.filter(q => q.at === p.id).map(q => ({ n: q.n, c: null, html: heapTag(q) }))[0], cards: h && st.ph !== 'over' ? (p.id === x.me ? h : h.map(() => null)) : null }; }) };
     },
     tap(x, hit) { if (hit?.hand != null && x.st.ph === 'play' && turn(x.s) === x.me) x.push(x.G.play(x.s, hit.hand)); },
   },

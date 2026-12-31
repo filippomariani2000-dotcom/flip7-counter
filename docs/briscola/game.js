@@ -37,7 +37,7 @@ export function start(s) {
     for (const id of order) { const h = deck.splice(0, each); hands[id] = seal(s, call ? h.sort(bySuit) : h); }
     const top = call ? null : deck[0]; if (!call) deck.push(deck.shift()); // turned up, drawn last
     const st = t.st = { ph: call ? 'bid' : 'play', r: (was?.r || 0) + 1, order, dealer: order[n - 1], turn: order[0], hands, deck: seal(s, deck), n: deck.length, top, br: top == null ? -1 : suit(top),
-      tm: !call && t.opts.teams && teams(order) ? 1 : 0, call, trick: [], last: null, took: {}, pts: seal(s, {}), pile: seal(s, []), res: null, fixed: 1 };
+      tm: !call && t.opts.teams && teams(order) ? 1 : 0, call, trick: [], last: null, took: {}, pts: seal(s, {}), pile: seal(s, []), got: seal(s, {}), res: null, fixed: 1 };
     if (call) Object.assign(st, { bid: { pos: -1, by: null, need: 61, out: [] }, caller: null, mate: null, called: null, shown: null });
     C.note(t, 'start', st.r, st.dealer);
   });
@@ -86,6 +86,7 @@ export function play(s, i, id = s.me) {
     if (st.trick.length < st.order.length) { st.turn = st.order[(st.order.indexOf(id) + 1) % st.order.length]; return; }
     const w = winner(st.trick, st.br), cards = st.trick.map(p => p[1]), pts = open(s, st.pts);
     pts[w] = (pts[w] || 0) + total(cards); st.pts = seal(s, pts); st.took[w] = (st.took[w] || 0) + 1; st.pile = seal(s, [...open(s, st.pile), ...cards]);
+    const got = open(s, st.got) || {}; got[w] = [...(got[w] || []), ...cards]; st.got = seal(s, got);
     st.last = { t: st.trick, w }; st.trick = []; st.turn = w; C.note(t, 'trick', w);
     const deck = open(s, st.deck);
     if (deck.length) { // the winner draws first
@@ -109,6 +110,8 @@ function finish(s, t, pts) {
     for (const id of won) d[id] = 1;
     st.res = { s: list, d, won }; C.note(t, won.length ? 'won' : 'tie', won, best);
   }
+  // The cards of each side, to show what the points are made of (not for a round begun before they were kept).
+  const got = open(s, st.got) || {}, c = list.map(([ids]) => ids.flatMap(id => got[id] || [])); if (c.every((l, k) => total(l) === list[k][1])) st.res.c = c;
   for (const [id, n] of Object.entries(d)) C.add(t, id, n);
   const win = st.order.filter(id => (t.score[id] || 0) >= t.opts.goal);
   if (!st.call && st.res.won.length && win.length) st.win = win;

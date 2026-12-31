@@ -48,4 +48,11 @@ Points|Punti
 Table {}|Tavolo {}
 You need at least # players.|Servono almeno # giocatori.
 {} and {}|{} e {}
+Your pile|Il tuo mazzetto
+Your team|La tua squadra
+Pile of|Mazzetto di
+On the table|In tavola
+Team #|Squadra #
+# card|# carta
+# cards|# carte
 `;

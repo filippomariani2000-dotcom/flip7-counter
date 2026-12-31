@@ -47,7 +47,7 @@ async function three() {
   await move(ps, ids); await move(ps, ids); await a.waitForTimeout(400); await shot(a, 'two'); await move(ps, ids); await same(ps, (await table_(a)).rev); await a.waitForTimeout(400);
   ok((await Promise.all(ps.map(p => p.locator('.played .win').count()))).every(k => k === 1), 'every phone sees the finished trick'); await shot(a, 'took'); await shot(ps[2], 'took-it');
   await finishRound(ps, ids); await a.waitForTimeout(500); const st = (await table_(a)).st;
-  ok(st.ph === 'over' && (await Promise.all(ps.map(p => p.locator('.sum tr').count()))).every(k => k === 4), 'the round ends with a summary on every phone'); await shot(a, 'over'); await shot(ps[2], 'over-it');
+  ok(st.ph === 'over' && (await Promise.all(ps.map(p => p.locator('.scores thead th').count()))).every(k => k === 3), 'the round ends with a summary on every phone'); await shot(a, 'over'); await shot(ps[2], 'over-it');
   await tap(a, 'menu'); await tap(a, 'record'); await a.waitForTimeout(200); ok((await a.locator('#rec li').count()) > 10, 'the record has lines'); await shot(a, 'record'); await tap(a, 'close');
   await a.waitForTimeout(400); await tap(a, st.win ? 'finish' : 'begin'); ok(await until(async () => (await Promise.all(ps.map(table_))).every(t => (st.win ? t.ended : t.st.r === 2))), st.win ? 'the final score on every phone' : 'the next round after a tie');
   await Promise.all(ps.map(p => p.context().close()));

@@ -21,10 +21,19 @@ function play(s, packs) {
   while (s.table.st.ph === 'play') { assert.ok(guard--, 'the round ends'); whole(s, packs); assert.ok(T.open(s, s.table.st.hands[G.turn(s)]).length, 'the turn has cards'); assert.ok(G.auto(s)); }
 }
 
-test('all equal cards from the table go onto the pile, the played one on top', () => {
-  const s = fixed([[c(5, 0), c(2, 0)], [c(9, 0), c(9, 1)]], [c(5, 1), c(3, 0), c(5, 2)]);
-  assert.equal(G.ways(s, 0).length, 1); assert.ok(G.play(s, 0));
-  const st = s.table.st; assert.deepEqual(st.piles[id(0)], [c(5, 1), c(5, 2), c(5, 0)]); assert.deepEqual(st.table, [c(3, 0)]);
+test('only one equal card is taken; with more the player chooses, the seven of coins first', () => {
+  const s = fixed([[c(7, 0), c(2, 0)], [c(9, 0), c(9, 1)]], [c(7, 2), c(3, 0), c(7, 1)]);
+  assert.deepEqual(G.ways(s, 0), [{ take: [2] }, { take: [0] }]); assert.equal(G.play(s, 0), null, 'a choice is needed');
+  assert.ok(G.play(s, 0, 1)); const st = s.table.st; assert.deepEqual(st.piles[id(0)], [c(7, 2), c(7, 0)]); assert.deepEqual(st.table, [c(3, 0), c(7, 1)]);
+  const one = fixed([[c(5, 0)], [c(9, 0)]], [c(5, 1), c(3, 0)]); assert.equal(G.ways(one, 0).length, 1); assert.ok(G.play(one, 0));
+  const both = fixed([[c(5, 0)], [c(9, 0)]], [c(5, 1), c(5, 2)], { piles: [[], [c(5, 3)]] }); assert.equal(G.ways(both, 0).length, 3, 'either card or the pile');
+});
+test('the seven and the king of coins are worth a point each, set separately', () => {
+  for (const [opts, a, b] of [[{}, 2, 1], [{ seven: 0 }, 1, 1], [{ king: 0 }, 2, 0], [{ seven: 0, king: 0 }, 1, 0]]) {
+    const s = fixed([[c(2, 0)], [c(3, 0)]], [c(2, 1), c(3, 1)], { opts, piles: [[c(7, 1), c(4, 0), c(4, 1)], [c(10, 1)]] }); G.play(s, 0); G.play(s, 0);
+    assert.equal(s.table.st.ph, 'over'); assert.equal(s.table.score[id(0)] || 0, a); assert.equal(s.table.score[id(1)] || 0, b); assert.deepEqual(s.table.st.best, a > b ? [id(0)] : [id(0), id(1)]);
+  }
+  const s = fixed([[c(2, 0)], [c(3, 0)]], [], { piles: [[], [c(7, 1), c(10, 1), c(2, 1)]] }); G.play(s, 0); G.play(s, 0); assert.equal(s.table.score[id(0)], 3, 'the points go with a stolen pile');
 });
 test('a matching top card steals the whole pile; the player chooses', () => {
   const s = fixed([[c(5, 0), c(2, 0)], [c(9, 0)], [c(9, 1)]], [c(5, 1)], { piles: [[c(1, 0)], [c(8, 0), c(5, 2)], [c(5, 3)]] });

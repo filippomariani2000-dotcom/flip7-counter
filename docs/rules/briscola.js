@@ -3,7 +3,7 @@ export default {
     goal: "Win tricks that hold high cards. Play alone, in two teams, or five players with a secret partner.",
     parts: [
       ["Setup", [
-        "2 or more players. Everyone gets 3 cards and one more is turned up: its suit is briscola (trump).",
+        "2 or more players. Everyone gets 3 cards and one more is turned up: its suit is briscola (trump). The suits are [cups] cups, [coins] coins, [swords] swords and [clubs] clubs. The figures are F (Jack), C (Knight) and R (King).",
         "The turned card stays visible and is the last one drawn.",
         "With 3 players one 2 is left out. With more than 6, more packs are used, leaving out some 2s (then 4s) so everyone gets as many cards.",
         "The player after the dealer starts."
@@ -19,7 +19,8 @@ export default {
         "Ace = 11 points, three = 10, King = 4, Knight = 3, Jack = 2. All other cards = 0. One pack holds 120 points.",
         "The player or team with the most card points wins the round and scores 1 (each partner scores 1).",
         "If the top is tied, nobody scores.",
-        "The first to reach the number in Rounds to win wins the game."
+        "The first to reach the number in Rounds to win wins the game.",
+        "When the round ends, a table shows the cards each side took and what they are worth."
       ]],
       ["Five players, secret partner", [
         "Each player gets 8 cards. No card is turned up and nobody draws.",
@@ -54,7 +55,7 @@ export default {
     goal: "Vinci le prese che contengono le carte alte. Si gioca ognuno per sé, a due squadre o in cinque a chiamata.",
     parts: [
       ["Preparazione", [
-        "Si gioca in 2 o più. Ognuno riceve 3 carte e una si gira: il suo seme è la briscola.",
+        "Si gioca in 2 o più. Ognuno riceve 3 carte e una si gira: il suo seme è la briscola. I semi sono [cups] coppe, [coins] denari, [swords] spade e [clubs] bastoni. Le figure sono F (Fante), C (Cavallo) e R (Re).",
         "La carta girata resta visibile ed è l'ultima che si pesca.",
         "In tre si toglie un 2. In più di sei si usano più mazzi, togliendo alcuni 2 (poi dei 4) perché tutti abbiano le stesse carte.",
         "Comincia chi viene dopo il mazziere."
@@ -70,7 +71,8 @@ export default {
         "Asso = 11 punti, tre = 10, Re = 4, Cavallo = 3, Fante = 2. Le altre = 0. In un mazzo ci sono 120 punti.",
         "Il giocatore o la squadra con più punti vince la mano e segna 1 (1 per ogni compagno).",
         "Se il primo posto è pari, non segna nessuno.",
-        "Vince la partita chi arriva per primo al numero in Partite da vincere."
+        "Vince la partita chi arriva per primo al numero in Partite da vincere.",
+        "A fine mano una tabella mostra le carte prese da ogni parte e quanto valgono."
       ]],
       ["In cinque a chiamata", [
         "Ognuno riceve 8 carte. Non si gira nessuna carta e non si pesca.",
