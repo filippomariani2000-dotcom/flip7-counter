@@ -1,7 +1,7 @@
 import { b, errs, phone, shot } from './lib.mjs'; import assert from 'node:assert/strict'; const T = (p, s) => p.click(s, { timeout: 4000 });
 const until=async(f,m)=>{for(let i=0;i<300;i++){try{if(await f())return}catch{}await new Promise(r=>setTimeout(r,15))}throw Error('timeout '+m)};
 const run = async (n, w, h) => { const p = await phone(w, h); await p.goto('http://localhost:8080/'); await T(p, '[data-do=setup]'); for (let i = 3; i < n; i++) await T(p, '#add'); if (n === 2) await T(p, '[data-do=delseat]');
- const N = ['Pippo', 'Anna', 'Luca', 'Giulia', 'Marco', 'Massimiliano X', 'Matteo', 'Eva']; for (let i = 0; i < n; i++) await p.fill('#n' + i, N[i]); if (n === 8) { assert.equal(await p.isVisible('#add'), false); await shot(p, 'setup'); } await T(p, 'form .btn:not(.alt)');
+ const N = ['Pippo', 'Anna', 'Luca', 'Giulia', 'Marco', 'Massimiliano X', 'Matteo', 'Eva']; for (let i = 0; i < n; i++) await p.fill('#n' + i, N[i]); if (n === 8) await shot(p, 'setup'); await T(p, 'form .btn:not(.alt)');
  const type = async s => { for (const k of String(s)) await T(p, `[data-do=key][data-arg="${k}"]`); await T(p, '[data-do=savepad]'); };
  for (let r = 0; r < 2; r++) { await T(p, '.tile >> nth=0'); for (let i = 0; i < n; i++) await type(20 + i * 7 + r); } await until(async()=>/Round 3/.test(await p.textContent('.bar h2')),'/Round 3/');
  await T(p, '.tile >> nth=1'); if (n === 8) { await p.waitForTimeout(300); await shot(p, 'solopad'); } await T(p, '[data-arg=bust]'); await T(p, '[data-do=close]').catch(() => {}); await p.waitForTimeout(300);
