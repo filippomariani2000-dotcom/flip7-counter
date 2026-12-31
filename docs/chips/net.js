@@ -160,6 +160,8 @@ export async function joinRoom(code, { docs, onDoc, onStatus, onBeat }) {
   addEventListener('online', wake); addEventListener('pageshow', wake);
   return {
     async beat(o) { const b = await seal(o); list.forEach(r => r.send('beat', b, false)); },
+    /** True once a relay has this document or a newer one. */
+    sent: d => list.some(r => r.up && (r.seen.get(d.id) || 0) >= d.rev),
     async publish(doc) { const b = await seal(doc); list.forEach(r => r.send(doc.id, b, true)); },
     close() {
       clearInterval(tick); list.forEach(r => r.close());

@@ -12,10 +12,20 @@ export function goTo(to, code, name, lead, n) {
   set('n.' + code, n); set('in', { to, code, name, lead, n, t: Date.now() });
   location.assign(new URL(to === 'flip7' ? 'index.html' : `${to}/index.html`, new URL('.', import.meta.url)).href + '#' + code);
 }
-/** What this phone was doing when it landed here, once. */
+/** Leaves only once a relay has confirmed the note for the others: a phone that has gone cannot send it again. */
+let leaving = 0;
+export async function depart(sent, waiting, go) {
+  const mine = ++leaving, t = Date.now(); let told = false;
+  for (;;) {
+    await new Promise(r => setTimeout(r, 200)); if (mine !== leaving) return; // another game was chosen meanwhile
+    const d = Date.now() - t; if (d > 20000 || (d > 1200 && sent())) return go();
+    if (d > 4000 && !told) { told = true; waiting(); }
+  }
+}
+/** What this phone was doing when it landed here. Kept until landed(), so a reload in between loses nothing. */
 export function arrival(here, code) {
   const a = get('in');
   if (!a || a.to !== here || a.code !== code || Date.now() - a.t > 6e5) return null;
-  try { localStorage.removeItem('hop.in'); } catch {}
   return a;
 }
+export const landed = () => { try { localStorage.removeItem('hop.in'); } catch {} };
