@@ -1276,7 +1276,7 @@ if (globalThis.MutationObserver) { // not in the tests
     for (const n of all) n.nodeType === 3 ? node(n) : attrs(n);
   };
   // Runs before the screen is drawn, so the English is never seen.
-  new MutationObserver(list => { for (const m of list) m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'attributes' ? attrs(m.target) : node(m.target); })
+  if (globalThis.MutationObserver) new MutationObserver(list => { for (const m of list) m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'attributes' ? attrs(m.target) : node(m.target); })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
-  walk(document.body); document.title = tr(document.title);
+  if (document.body) walk(document.body); document.title = tr(document.title);
 }

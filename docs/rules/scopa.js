@@ -4,7 +4,7 @@ export default {
     parts: [
       ["Setup", [
         "2 or more players. Cards go from 1 (ace) to 10: Jack is 8, Knight is 9, King is 10.",
-        "The suits are [cups] cups, [coins] coins, [swords] swords and [clubs] clubs.",
+        "The suits are [cups] cups, [coins] coins, [swords] swords and [clubs] clubs. The figures are F (Jack), C (Knight) and R (King).",
         "Four cards go face up on the table and each player gets 3. When all hands are empty, new cards are dealt.",
         "From 7 players there is one more pack every 6 players.",
         "If the last cards cannot be shared equally, the spare ones go on the table."
@@ -57,7 +57,7 @@ export default {
     parts: [
       ["Preparazione", [
         "Si gioca in 2 o più. Le carte vanno da 1 (asso) a 10: il Fante vale 8, il Cavallo 9, il Re 10.",
-        "I semi sono [cups] coppe, [coins] denari, [swords] spade e [clubs] bastoni.",
+        "I semi sono [cups] coppe, [coins] denari, [swords] spade e [clubs] bastoni. Le figure sono F (Fante), C (Cavallo) e R (Re).",
         "Quattro carte vanno scoperte in tavola e ognuno ne riceve 3. Quando tutti le hanno giocate, se ne danno altre.",
         "Da 7 giocatori si aggiunge un mazzo ogni 6.",
         "Se le ultime carte non si dividono in parti uguali, quelle che avanzano vanno in tavola."

@@ -1,8 +1,6 @@
 // Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
 export default `
 Points to win|Punti per vincere
-7[coins]|7[coins]
-R[coins]|R[coins]
 No points|Nessun punto
 Player|Giocatore
 Cards|Carte

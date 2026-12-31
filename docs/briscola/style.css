@@ -18,3 +18,4 @@
 [data-game=briscola] .ranks.four{grid-template-columns:1fr 1fr}
 [data-game=briscola] .sum td:first-child{overflow-wrap:break-word;width:50%}
 [data-game=briscola] .dock .order{margin:0;text-align:center;font-weight:800;color:#fff}
+.ranks.four .btn{font-size:28px}

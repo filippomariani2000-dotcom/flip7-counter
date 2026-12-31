@@ -1,6 +1,6 @@
 export default {
   en: {
-    goal: "Take cards from the table and steal the other players' piles. Score points with the most cards and with the 7[coins] and the R[coins].",
+    goal: "Take cards from the table and steal the other players' piles. Score points with the most cards and with the 7[coins] and R[coins].",
     parts: [
       ["Setup", [
         "2 or more players, each playing alone. Four cards go face up on the table and each player gets 3.",
@@ -18,7 +18,7 @@ export default {
       ["End of a round", [
         "The cards left on the table go to the bottom of the pile of whoever took last.",
         "The player with the most cards gets 1 point.",
-        "The 7[coins] and the R[coins] give 1 extra point each to whoever has them in their pile."
+        "The 7[coins] and the R[coins] (king of coins) give 1 extra point each to whoever has them in their pile."
       ]],
       ["End of the game", [
         "The game ends when one player, alone at the top, has reached the Points to win."
@@ -31,7 +31,7 @@ export default {
       ]]
     ],
     doubts: [
-      ["There are two or three cards of my value on the table. Do I take just one?", "Yes, only one, and you choose which. The 7[coins] or the R[coins] is usually the better one, because of its extra point."],
+      ["There are two or three cards of my value on the table. Do I take just one?", "Yes, only one, and you choose which. The 7[coins] or R[coins] is usually the better one, because of its extra point."],
       ["Who gets the point for the 7[coins] or the R[coins]?", "Whoever has it in their pile when the round ends. If the pile is stolen, the point goes with it."],
       ["We play with more packs. Does each 7[coins] and R[coins] count?", "Yes, every one of them is worth its point."],
       ["My card matches the table and also a pile. Do I get both?", "No. You choose one of the two."],
@@ -66,7 +66,7 @@ export default {
       ["Fine della mano", [
         "Le carte rimaste in tavola vanno in fondo al mazzetto di chi ha preso per ultimo.",
         "Chi ha più carte prende 1 punto.",
-        "Il 7[coins] e il R[coins] danno 1 punto in più ciascuno a chi li ha nel mazzetto."
+        "Il 7[coins] e il R[coins] (re di denari) danno 1 punto in più ciascuno a chi li ha nel mazzetto."
       ]],
       ["Fine della partita", [
         "La partita finisce quando un giocatore, da solo in testa, ha raggiunto i Punti per vincere."
