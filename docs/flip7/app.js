@@ -625,5 +625,5 @@ addEventListener('hashchange', () => { const c = fromHash(); if (c && c !== game
 const c = fromHash();
 let open = null; try { open = sessionStorage.getItem('f7.open'); } catch {}
 const arrived = c && H.arrival('flip7', c);
-if (c && H.guard('flip7', c)); else if (arrived) arrive(arrived); else if (c) startJoin(c); else if (open && store.get(open)) openGame(open); else go(framed ? 'home' : 'choose'); // a reload returns to the same screen
+if (c && H.guard('flip7', c)); else if (arrived) arrive(arrived); else if (c) startJoin(c); else if (open && store.get(open) && !(open === 'live' && H.lock())) openGame(open); else go(framed ? 'home' : 'choose'); // a reload returns to the same screen
 if ('serviceWorker' in navigator && !framed) navigator.serviceWorker.register('sw.js').catch(() => {});

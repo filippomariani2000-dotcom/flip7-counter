@@ -50,9 +50,9 @@ jobs.leader = async () => {
   // the new leader moves twice, the second time back to a table led by the other one
   await tap(z, 'menu'); await tap(z, 'newgame'); await tap(z, 'hop', 'dice'); await z.waitForURL(/dice/);
   ok(await until(async () => a.url().includes('/dice/') && (await a.textContent('#found')).includes('Waiting for the leader')), 'the guest follows and waits');
-  await a.goBack(); ok(await until(async () => a.url() === url('dice', code) && !!await a.locator('#found').count()), 'Back does not get away from the wait'); await create(z);
+  await a.goBack(); ok(await until(async () => a.url() === url('dice', code) && !!await a.locator('#found').count()), 'Back does not get away from the wait'); ok(await still(a), 'and it says why'); await a.locator('dialog .btn[data-do=close]').click(); await create(z);
   ok(await until(async () => await people(a) === 2 && await people(z) === 2) && await held(a), 'both are there, the guest is held again');
-  await tap(z, 'menu'); await tap(z, 'nominate').catch(() => {}); await z.locator('dialog [data-do=newleader]').click(); await tap(z, 'nominate'); await held(z); await a.locator('dialog[open]').count();
+  await tap(z, 'menu'); await tap(z, 'newleader'); await tap(z, 'nominate'); await held(z);
   await tap(a, 'menu'); await tap(a, 'newgame'); await tap(a, 'hop', 'scopa');
   ok(await until(async () => a.url().includes('/scopa/') && z.url().includes('/scopa/') && (await a.textContent('#my')).includes('leader') && await people(z) === 2, 25000), 'whoever moves the table leads it there');
   ok(await free(a) && await held(z), 'and only the other one is held'); await a.context().close(); await z.context().close();
@@ -68,5 +68,5 @@ jobs.side = async () => {
   await z.goto(url('memory')); await z.waitForTimeout(1200); ok(z.url() === url('memory'), 'a table of hours ago holds nobody'); for (const p of [a, z, c]) await p.context().close();
 };
 const names = Object.keys(jobs).filter(k => !process.argv[2] || k === process.argv[2]);
-await Promise.all([0, 1, 2].map(async () => { for (let k; (k = names.shift());) await jobs[k]().catch(e => ok(false, k + ': ' + e.message.split('\n')[0])); }));
+await Promise.all([0, 1, 2].map(async () => { for (let k; (k = names.shift());) await jobs[k]().catch(e => ok(false, k + ': ' + e.message.slice(0, 600))); }));
 ok(!errs.length, 'no script errors ' + errs.join('; ')); await b.close();
