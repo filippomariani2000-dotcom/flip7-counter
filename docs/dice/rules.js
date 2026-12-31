@@ -23,7 +23,7 @@ export default {
       ]],
     ],
     doubts: [
-      ['I see only two 3s on the table. Why does the game count five?', 'Because the 1s count too: two 3s and three 1s make five 3s. The dice that count turn yellow. The leader can turn this off in the options.'],
+      ['I see only two 3s on the table. Why does the game count five?', 'Because the 1s count too: two 3s and three 1s make five 3s. The 1s are red, and the dice that count turn yellow or get a yellow edge. The leader can turn this off in the options.'],
       ['The bid is four 5s and there are exactly four. Who loses?', 'The player who called Liar!. "At least as many" means the bid is true.'],
       ['After "four 5s", can I bid "five 2s"?', 'Yes, more dice can be of any face.'],
       ['After "four 5s", can I bid "four 6s" or "four 3s"?', 'Four 6s yes, because the face is higher. Four 3s no.'],
@@ -60,7 +60,7 @@ export default {
       ]],
     ],
     doubts: [
-      ['Sul tavolo vedo solo due 3. Perché il gioco ne conta cinque?', 'Perché contano anche gli 1: due 3 e tre 1 fanno cinque 3. I dadi che contano diventano gialli. Il leader può toglierlo nelle opzioni.'],
+      ['Sul tavolo vedo solo due 3. Perché il gioco ne conta cinque?', 'Perché contano anche gli 1: due 3 e tre 1 fanno cinque 3. Gli 1 sono rossi, e i dadi che contano diventano gialli o hanno il bordo giallo. Il leader può toglierlo nelle opzioni.'],
       ['La puntata è quattro 5 e ce ne sono esattamente quattro. Chi perde?', 'Chi ha detto Bugiardo!. "Almeno quanti dichiarati" vuol dire che la puntata è vera.'],
       ['Dopo "quattro 5" posso puntare "cinque 2"?', 'Sì, con più dadi la faccia è libera.'],
       ['Dopo "quattro 5" posso puntare "quattro 6" o "quattro 3"?', 'Quattro 6 sì, perché la faccia è più alta. Quattro 3 no.'],

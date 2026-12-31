@@ -4,8 +4,8 @@ import { dice, count, kept, total, alive, living, counts, parts, least, turn } f
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
 const at = i => [27 + (i % 3) * 23, 27 + Math.floor(i / 3) * 23];
-/** One die as a picture; no value gives a die turned away. */
-const die = (v, cls = '') => `<svg class="die ${v ? '' : 'dark'} ${cls}" viewBox="0 0 100 100" role="img" aria-label="${v || '?'}"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIPS[v || 0].map(i => { const [x, y] = at(i); return `<circle cx="${x}" cy="${y}" r="9.5"/>`; }).join('')}</svg>`;
+/** One die as a picture; no value gives a die turned away. A 1 that counts as any number is red. */
+const die = (v, cls = '', wild = 0) => `<svg class="die ${v ? '' : 'dark'} ${wild && v === 1 ? 'wild' : ''} ${cls}" viewBox="0 0 100 100" role="img" aria-label="${v || '?'}"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIPS[v || 0].map(i => { const [x, y] = at(i); return `<circle cx="${x}" cy="${y}" r="9.5"/>`; }).join('')}</svg>`;
 const WORDS = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
 const word = n => WORDS[n] || String(n);
 const cap = t => t[0].toUpperCase() + t.slice(1);
@@ -22,7 +22,7 @@ function shown(x, [k, , , q, f, have, , cups, wild]) {
   let cards = '';
   for (let i = 0; i < all.length; i += 2) {
     const vs = [...all[i + 1]].map(Number).filter(v => !few || hit(v));
-    if (vs.length) cards += `<span class="ev" style="flex-basis:100%"><b>${x.who(all[i])}</b>${vs.map(v => die(v, hit(v) ? 'hit' : 'miss').replace('<svg ', '<svg style="width:26px;height:26px" ')).join('')}</span>`;
+    if (vs.length) cards += `<span class="ev" style="flex-basis:100%"><b>${x.who(all[i])}</b>${vs.map(v => die(v, hit(v) ? 'hit' : 'miss', wild).replace('<svg ', '<svg style="width:26px;height:26px" ')).join('')}</span>`;
   }
   return { cards, why: [`The bid was ${q} and the count is ${have}: ${have >= q ? 'the bid was true, so the caller loses a die' : 'the bid was false, so the bidder loses a die'}.`,
     sum(wild, all.filter((_, i) => i % 2).flatMap(l => [...l].map(Number)), f), few ? 'Only the dice that count are shown.' : ''] };
@@ -39,8 +39,8 @@ function controls(x) {
   const st = x.st, max = total(st), low = least(st, 6), liar = st.bid ? x.btn('liar', 'Liar!', 'red') : '';
   if (low > max) return liar; // nothing higher exists
   const p = chosen(x);
-  return `<div class="bidder"><button type="button" data-do="qty" data-arg="-1" aria-label="One less" ${p.q <= low ? 'disabled' : ''}>−</button><b>${p.q}<i>×</i>${die(p.f)}</b><button type="button" data-do="qty" data-arg="1" aria-label="One more" ${p.q >= max ? 'disabled' : ''}>+</button></div>
-    <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button type="button" data-do="face" data-arg="${f}" aria-pressed="${p.f === f}" ${least(st, f) > max ? 'disabled' : ''}>${die(f)}</button>`).join('')}</div>
+  return `<div class="bidder"><button type="button" data-do="qty" data-arg="-1" aria-label="One less" ${p.q <= low ? 'disabled' : ''}>−</button><b>${p.q}<i>×</i>${die(p.f, '', st.wild)}</b><button type="button" data-do="qty" data-arg="1" aria-label="One more" ${p.q >= max ? 'disabled' : ''}>+</button></div>
+    <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button type="button" data-do="face" data-arg="${f}" aria-pressed="${p.f === f}" ${least(st, f) > max ? 'disabled' : ''}>${die(f, '', st.wild)}</button>`).join('')}</div>
     ${st.wild ? `<p class="tip">${p.f === 1 ? 'A bid on 1s counts only 1s' : '1s count as any number'}</p>` : ''}
     <div class="${liar ? 'two' : ''}">${x.btn('bidit', `Bid ${many(p.q, p.f)}`)}${liar}</div>`;
 }
@@ -52,7 +52,7 @@ function verdict(x) {
 const made = x => { const st = x.st, t = sum(st.wild, st.order.flatMap(id => dice(x.s, id)), st.res.f); return t && `<p class="made">${t}</p>`; };
 function reveal(x) {
   const st = x.st, r = st.res;
-  return `<div class="reveal">${st.order.filter(id => count(st, id)).map(id => `<div class="${r.lost === id ? 'lost' : ''}"><span>${x.who(id)}</span><span class="dice">${dice(x.s, id).map(v => die(v, counts(st, v, r.f) ? 'hit' : 'miss')).join('')}</span></div>`).join('')}</div>`;
+  return `<div class="reveal">${st.order.filter(id => count(st, id)).map(id => `<div class="${r.lost === id ? 'lost' : ''}"><span>${x.who(id)}</span><span class="dice">${dice(x.s, id).map(v => die(v, counts(st, v, r.f) ? 'hit' : 'miss', st.wild)).join('')}</span></div>`).join('')}</div>`;
 }
 const prompt = x => {
   const st = x.st, id = turn(x.s);
@@ -67,7 +67,7 @@ export default {
   once: ['bidit', 'liar', 'roll'],
   head(x) {
     const st = x.st, b = st.bid;
-    const top = st.ph === 'bid' ? (b ? `<div class="bidnow">${die(b[1])}<div><h1>${cap(many(b[0], b[1]))}</h1><p>${b[2] === x.me ? 'Your bid' : `Bid by ${x.who(b[2])}`}</p></div></div>` : '<h1>No bid yet</h1>') : '';
+    const top = st.ph === 'bid' ? (b ? `<div class="bidnow">${die(b[1], '', st.wild)}<div><h1>${cap(many(b[0], b[1]))}</h1><p>${b[2] === x.me ? 'Your bid' : `Bid by ${x.who(b[2])}`}</p></div></div>` : '<h1>No bid yet</h1>') : '';
     return `<p class="where">${total(st)} dice on the table${st.wild ? ' · 1s count as any number' : ' · 1s are just 1s'}</p>${top}<p class="now">${prompt(x)}</p>`;
   },
   body(x) {
@@ -75,7 +75,7 @@ export default {
     if (st.ph !== 'bid') return `${st.res ? `<div class="say">${made(x)}<p>${verdict(x)}</p></div>` : ''}${st.ph === 'over' ? `<p class="big">${x.who(st.champ)} gets 1 point</p>` : ''}${st.res ? `<div class="hide3">${reveal(x)}</div>` : ''}`;
     if (!me) return '<p>You play from the next game.</p>';
     if (!count(st, x.me)) return '<p>You have no dice left. Watch the others.</p>';
-    return `<div class="hide3"><p class="where">Your dice</p><div class="dice mine">${dice(x.s, x.me).map(v => die(v, st.bid && counts(st, v, st.bid[1]) ? 'hit' : '')).join('')}</div></div>`;
+    return `<div class="hide3"><p class="where">Your dice</p><div class="dice mine">${dice(x.s, x.me).map(v => die(v, st.bid && counts(st, v, st.bid[1]) ? 'hit' : '', st.wild)).join('')}</div></div>`;
   },
   bar(x) {
     const st = x.st, id = turn(x.s);
@@ -114,9 +114,9 @@ export default {
     people: true, room: () => ({ game: 'dice', cube: true, ratio: 1, paint, signs: SIGNS }),
     state(x) {
       const st = x.st, id = turn(x.s), r = st.res, open = st.ph !== 'bid' && !!r, face = open ? r.f : st.bid?.[1];
-      const mark = v => (face && counts(st, v, face) ? v + 10 : open ? v + 20 : v); // see paint
+      const mark = v => { const hit = face && counts(st, v, face); return st.wild && v === 1 ? (hit || !open ? (hit ? 41 : 31) : 21) : hit ? v + 10 : open ? v + 20 : v; }; // see paint
       return { me: x.me, hand: `${x.t.g}.${st.seed.slice(0, 12)}.${st.n}`, live: true, pot: 0, nopack: true,
-        rows: st.ph === 'bid' && st.bid ? [Array(Math.min(3, st.bid[0])).fill(st.bid[1])] : [],
+        rows: st.ph === 'bid' && st.bid ? [Array(Math.min(3, st.bid[0])).fill(st.wild && st.bid[1] === 1 ? 31 : st.bid[1])] : [],
         won: st.ph === 'over' ? { key: st.seed, by: { [st.champ]: 1 }, plain: 1 } : null,
         seats: x.C.seats(x.s).map(p => {
           const inGame = st.order.includes(p.id), mine = inGame && (p.id === x.me || open) ? dice(x.s, p.id) : null, n = inGame ? kept(st, p.id) : 0;
@@ -128,12 +128,14 @@ export default {
   },
 };
 
-/** A die face for the 3D table: ivory with dark pips, or a dark face. 11-16 are dice that count (yellow), 21-26 those that do not (grey);
-    10 and 20 are their sides, left blank so that only the number on top is read. */
+/** A die face for the 3D table: ivory with dark pips, or a dark face. The tens say what the die is: 1 counts (yellow), 2 does not (grey),
+    3 is a 1 that stands for any number (red), 4 the same and it counts. From 100 up it is a side of that die: darker and faint, so the number itself stands out. */
+const LOOK = [['#f7f0dc', '#cdbf9a'], ['#ffcf3f', '#8a5a00'], ['#98938a', '#78736a'], ['#d63b2f', '#8f1d15'], ['#d63b2f', '#ffcf3f']];
 function paint(v) {
-  const e = document.createElement('canvas'); e.width = e.height = 200; const c = e.getContext('2d');
-  c.fillStyle = v ? ['#f7f0dc', '#ffcf3f', '#98938a'][Math.floor(v / 10)] : '#2e2e35'; c.fillRect(0, 0, 200, 200); c.strokeStyle = v ? ['#cdbf9a', '#8a5a00', '#78736a'][Math.floor(v / 10)] : '#c9a24a'; c.lineWidth = 8; c.strokeRect(8, 8, 184, 184);
-  c.fillStyle = '#1d1d24'; for (const i of PIPS[(v || 0) % 10]) { const [x, y] = at(i); c.beginPath(); c.arc(x * 2, y * 2, 19, 0, 7); c.fill(); }
+  const e = document.createElement('canvas'); e.width = e.height = 200; const c = e.getContext('2d'), side = v >= 100, t = Math.floor((v || 0) % 100 / 10), [face, edge] = v ? LOOK[t] : ['#2e2e35', '#c9a24a'];
+  c.fillStyle = face; c.fillRect(0, 0, 200, 200); c.lineWidth = t === 4 ? 22 : 8; c.strokeStyle = edge; c.strokeRect(c.lineWidth / 2 + 4, c.lineWidth / 2 + 4, 192 - c.lineWidth, 192 - c.lineWidth);
+  if (side) { c.fillStyle = 'rgb(40 25 10/.24)'; c.fillRect(0, 0, 200, 200); c.globalAlpha = 0.28; }
+  c.fillStyle = t > 2 ? '#fff' : '#1d1d24'; for (const i of PIPS[(v || 0) % 10]) { const [x, y] = at(i); c.beginPath(); c.arc(x * 2, y * 2, t > 2 && !side ? 32 : 19, 0, 7); c.fill(); }
   return e;
 }
 const SIGNS = [1, 5, 3, 6].map(v => c => {
