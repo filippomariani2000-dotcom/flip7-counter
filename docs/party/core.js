@@ -6,7 +6,7 @@ import { cleanGo } from '../hop.js';
 import { MOST as MAX_PLAYERS } from '../players.js';
 
 export { MAX_PLAYERS };
-export const UNDO = 10, LOG = 200;
+export const UNDO = 10, LOG = 200, LOG_BYTES = 18000;
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -71,6 +71,7 @@ export function change(s, fn, undoable = true) {
   if (!s.table) return null;
   const t = structuredClone(s.table);
   if (fn(t) === false) return null;
+  while (t.log.length > 40 && JSON.stringify(t.log).length > LOG_BYTES) t.log.shift(); // small enough for the relays
   if (undoable) {
     const { st, score, L, ended } = s.table; t.past = [...t.past, structuredClone({ st, score, L, ended })].slice(-UNDO); t.by = s.me;
     while (t.past.length > 1 && JSON.stringify(t.past).length > 24000) t.past.shift(); // small enough for the relays

@@ -159,7 +159,6 @@ const mine = (s, kinds) => { const w = waiting(s.table?.st); return !!w && kinds
 function act(s, fn, undoable = true) {
   return C.change(s, t => {
     t.st.ev = []; fn(t, t.st); run(t);
-    while (t.log.length > 40 && JSON.stringify(t.log).length > 18000) t.log.shift(); // small enough for the relays
   }, undoable);
 }
 export const hit = s => (mine(s, ['turn']) ? act(s, (t, st) => { st.next = 1; give(t, st.turn, draw(t)); }) : null);

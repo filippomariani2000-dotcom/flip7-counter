@@ -221,7 +221,13 @@ function finalScore() {
 
 /* ---------- sheets ---------- */
 const clock_ = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-const recordSheet = () => sheet('Record', '<div id="rec"></div>', () => put($('#rec'), s.table.log.length ? `<ul class="moves">${[...s.table.log].reverse().map(e => { let l = ''; try { l = view.line(x, e.slice(1)); } catch {} return l ? `<li><time>${clock_(e[0])}</time><span>${l}</span></li>` : ''; }).join('')}</ul>` : '<p class="note">Nothing has happened yet.</p>'));
+/** One line of the record: what happened, the cards behind it and why it counts (view.why gives { cards: html, why: text or texts }). */
+const event = e => {
+  let l = '', w = null; try { l = view.line(x, e); } catch {} if (!l) return '';
+  try { w = view.why?.(x, e); } catch {} // a move noted by an older version may lack the cards
+  return `${l}${w?.cards ? `<span class="ev">${w.cards}</span>` : ''}${[w?.why || []].flat().filter(Boolean).map(t => `<small class="why">${t}</small>`).join('')}`;
+};
+const recordSheet = () => sheet('Record', '<div id="rec"></div>', () => put($('#rec'), s.table.log.length ? `<ul class="moves">${[...s.table.log].reverse().map(e => { const l = event(e.slice(1)); return l ? `<li><time>${clock_(e[0])}</time><span>${l}</span></li>` : ''; }).join('')}</ul>` : '<p class="note">Nothing has happened yet.</p>'));
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;
   const m = await import('../chips/qrcode.js'), q = (m.default || m.qrcode)(0, 'M'); q.addData(link); q.make();
