@@ -45,3 +45,7 @@ li.pl.out{opacity:.45}
 .moves li .pc,.moves li .pc span,.rec .pc,.rec .pc span{flex:none}
 em.plus{color:#0b6b45}
 
+.why{font-weight:800;color:var(--felt)}
+.rec small.why{color:var(--felt)}
+.best5{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
+.best5 b{overflow-wrap:anywhere;min-width:0}

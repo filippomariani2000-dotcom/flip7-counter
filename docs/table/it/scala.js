@@ -104,4 +104,18 @@ This game needs JavaScript.|Questo gioco ha bisogno di JavaScript.
 {} takes {}|{} prende {}
 {} lays down {}|{} cala {}
 {} adds {}|{} attacca {}
+It was on top of the discard pile and goes into the hand.|Era in cima agli scarti e passa in mano.
+# points, at least # are needed to open.|# punti, per aprire ne servono almeno #.
+A run worth # points: cards on the table are not counted at the end.|Una scala da # punti: le carte in tavola alla fine non si contano.
+A set worth # points: cards on the table are not counted at the end.|Un tris o poker da # punti: le carte in tavola alla fine non si contano.
+Cards added to a meld are not counted at the end.|Le carte attaccate a un gioco alla fine non si contano.
+The jolly taken must be used again in the same turn.|Il jolly preso va riusato nello stesso turno.
+The stock was empty.|Il tallone era finito.
+The last card was discarded: the round is over.|Ha scartato l'ultima carta: il round è finito.
+The stock ran out too many times: the round is over.|Il tallone è finito troppe volte: il round è finito.
+Cards left in hand|Carte rimaste in mano
+Jolly 25, ace 11, figures 10, the other cards their number.|Jolly 25, asso 11, figure 10, le altre carte il loro numero.
+With no cards left you pay 0. The others pay every card in hand, even if they never opened.|Chi non ha più carte paga 0. Gli altri pagano tutte le carte in mano, anche se non hanno mai aperto.
+# points, over the limit of #: out of the game.|# punti, oltre il limite di #: fuori dalla partita.
+The last one still in wins the game.|L'ultimo rimasto vince la partita.
 `;

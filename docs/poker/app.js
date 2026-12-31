@@ -1,6 +1,7 @@
 import { tr, langButton } from '../lang.js';
 import * as G from './game.js';
 import * as C from './cards.js';
+import * as W from './why.js';
 import { badge, count as many, isOver, more, packs } from '../players.js';
 import * as H from '../hop.js';
 import { rulebook } from '../rules.js';
@@ -105,7 +106,7 @@ const VERSION = 15, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', '../rules/poker.js', 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', '../players.js', ...FILES3D];
+const FILES = [here, '../rules.js', '../rules/poker.js', 'app.js', 'game.js', 'cards.js', 'why.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -376,7 +377,10 @@ const clock_ = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute
 function historySheet() {
   sheet('Record', `<p class="note">Tap a hand to see everything that happened.</p><div id="rec"></div>`, () => {
     const cents = s.table.rules.chip, h = s.table.hand;
-    const all = [...G.record(s).map(p => ({ t: p.t, html: `<button data-do="hand" data-arg="${p.id}"><time>${clock_(p.t)}</time><span><b>Hand ${p.n}</b><small>${Object.entries(p.won).filter(([, v]) => v).map(([id, v]) => `${esc(who(id))} won ${v} (${euro(v * cents)})`).join(', ')}</small></span>${p.board?.length ? `<i>${small(p.board)}</i>` : ''}</button>` })),
+    const all = [...G.record(s).map(p => {
+      const w = W.explain(p), line = w.reasons.find(r => r.k === 'side') || w.reasons[0];
+      return { t: p.t, html: `<button data-do="hand" data-arg="${p.id}"><time>${clock_(p.t)}</time><span><b>Hand ${p.n}</b><small>${Object.entries(p.won || {}).filter(([id]) => w.winners.includes(id)).map(([id, v]) => `${esc(who(id))} won ${v} (${euro(v * cents)})`).join(', ')}</small>${line ? `<small class="why">${W.sentence(line)}</small>` : ''}</span>${p.board?.length ? `<i>${small(p.board)}</i>` : ''}</button>` };
+    }),
       ...G.giftList(s).map(b => ({ t: b.t, html: `<div><time>${clock_(b.t)}</time><span>${esc(who(b.id))} sent ${chip(b.n)} to ${esc(who(b.to))}</span></div>` })),
       ...G.buyIns(s).map(b => ({ t: b.t, html: `<div><time>${clock_(b.t)}</time><span>${esc(who(b.id))} bought ${chip(b.n)} (${euro(b.n * cents)})</span></div>` }))].sort((a, b) => b.t - a.t);
     put($('#rec'), `${h ? btn('hand', `Hand ${s.table.n}, so far`, 'soft', 'now') : ''}<ul class="rec">${all.map(e => `<li>${e.html}</li>`).join('')}</ul>${all.length ? '' : '<p class="note">No hands played yet.</p>'}`);
@@ -386,11 +390,13 @@ function handSheet(id) {
   const h = s.table.hand;
   if (id === 'now') return h && sheet(`Hand ${s.table.n}, so far`, `<div id="now" class="tale"></div>${btn('history', 'Back to the record', 'soft')}`, () => { const x = s.table.hand; if (x) put($('#now'), story(x.log || [], x.board && x.board.slice(0, G.faceUp(x)))); });
   const p = s.hands[id], cents = s.table.rules.chip; if (!p) return;
-  const mine = s.mine?.[id], ids = Object.keys(p.put).sort((a, b) => (p.won[b] || 0) - p.put[b] - (p.won[a] || 0) + p.put[a]);
-  sheet(`Hand ${p.n}`, `<div class="tale">${p.board?.length ? `<div class="cards">${small(p.board)}</div>` : ''}<ul class="moves">${ids.map(x => {
-    const net_ = (p.won[x] || 0) - p.put[x], cs = p.hands[x] || (x === s.me && mine);
-    return `<li><span><b>${esc(who(x))}</b>${p.hands[x] && p.board?.length === 5 ? `<small>${C.handName(C.score([...p.board, ...p.hands[x]]))}</small>` : cs ? '<small>Only you see these cards</small>' : ''}</span>${cs ? `<i>${small(cs)}</i>` : ''}<b class="net">${net_ > 0 ? '+' : net_ < 0 ? '−' : ''}${Math.abs(net_)}<small>${gain(net_ * cents)}</small></b></li>`;
-  }).join('')}</ul>${story(p.log, p.board)}</div>${btn('history', 'Back to the record', 'soft')}`);
+  const mine = s.mine?.[id], put_ = p.put || {}, won = p.won || {}, hands = p.hands || {}, ids = Object.keys(put_).sort((a, b) => (won[b] || 0) - put_[b] - (won[a] || 0) + put_[a]);
+  const w = W.explain(p), why = w.reasons.map(r => `<p class="why">${W.sentence(r)}</p>`).join('') + Object.entries(w.back).map(([x, n]) => `<p class="note">${esc(who(x))} gets ${chip(n)} back, nobody called ${n === 1 ? 'it' : 'them'}</p>`).join('')
+    + Object.entries(w.best).map(([x, cs]) => `<div class="best5"><b>${esc(who(x))}</b><i>${small(cs)}</i></div>`).join('');
+  sheet(`Hand ${p.n}`, `<div class="tale">${why}${p.board?.length ? `<div class="cards">${small(p.board)}</div>` : ''}<ul class="moves">${ids.map(x => {
+    const net_ = (won[x] || 0) - put_[x], cs = hands[x] || (x === s.me && mine);
+    return `<li><span><b>${esc(who(x))}</b>${hands[x] && p.board?.length === 5 ? `<small>${C.handName(C.score([...p.board, ...hands[x]]))}</small>` : cs ? '<small>Only you see these cards</small>' : ''}</span>${cs ? `<i>${small(cs)}</i>` : ''}<b class="net">${net_ > 0 ? '+' : net_ < 0 ? '−' : ''}${Math.abs(net_)}<small>${gain(net_ * cents)}</small></b></li>`;
+  }).join('')}</ul>${story(p.log || [], p.board)}</div>${btn('history', 'Back to the record', 'soft')}`);
 }
 async function invite() {
   const link = location.href.split('#')[0] + '#' + s.code;

@@ -41,7 +41,7 @@ function toBus(s, t) {
   const st = t.st, here = st.order.filter(id => C.here(s, id)); if (!here.length) { t.st = null; return; } // all who played this round have gone
   // The most cards left rides; without the pyramid, whoever has drunk the most in this round.
   const v = id => (t.opts.pyramid ? st.hands[id].length : st.drank?.[id] || 0), top = Math.max(...here.map(v)), who = here.filter(id => v(id) === top);
-  Object.assign(st, { ph: 'bus', rider: C.oneOf(who), tied: who.length, row: [], bad: null, tries: 1, last: st.last?.id ? st.last : null }); C.note(t, 'rider', st.rider);
+  Object.assign(st, { ph: 'bus', rider: C.oneOf(who), tied: who.length, row: [], bad: null, tries: 1, last: st.last?.id ? st.last : null }); C.note(t, 'rider', st.rider, t.opts.pyramid, top, who.length, t.opts.pyramid ? [...st.hands[st.rider]] : []);
 }
 const pass = st => { st.hands[st.order[st.i]].push(draw(st.decks, held(st))); }; // a card without a guess: the next questions need it
 function advance(s, t) {
@@ -58,12 +58,12 @@ export function guess(s, g) {
       const c = draw(st.decks, held(st)), ok = right(st.q, st.hands[id], c, g), n = st.q + 1;
       st.hands[id].push(c); st.last = { id, c, ok: ok ? 1 : 0, n };
       if (!ok) { C.add(t, id, n); (st.drank ||= {})[id] = (st.drank[id] || 0) + n; }
-      C.note(t, ok ? 'right' : 'wrong', id, n, c); advance(s, t);
+      C.note(t, ok ? 'right' : 'wrong', id, n, c, q, g, st.hands[id].slice(0, -1)); advance(s, t);
     } else {
-      const c = draw(1, st.row), ok = right(q, st.row, c, g), n = 1; // one sip for every mistake: a ride can be long
+      const before = [...st.row], c = draw(1, st.row), ok = right(q, st.row, c, g), n = 1; // one sip for every mistake: a ride can be long
       st.last = { id, c, ok: ok ? 1 : 0, n };
-      if (ok) { st.row.push(c); st.bad = null; if (st.row.length >= t.opts.stops) { st.ph = 'over'; C.note(t, 'off', id, st.tries); } } // off the bus
-      else { C.add(t, id, n); st.bad = [...st.row, c]; st.row = []; st.tries++; C.note(t, 'bus', id, n, c); }
+      if (ok) { st.row.push(c); st.bad = null; if (st.row.length >= t.opts.stops) { st.ph = 'over'; C.note(t, 'off', id, st.tries, [...st.row]); } } // off the bus
+      else { C.add(t, id, n); st.bad = [...st.row, c]; st.row = []; st.tries++; C.note(t, 'bus', id, n, c, q, g, before); }
     }
   });
 }
@@ -73,7 +73,7 @@ export function flip(s) {
   if (!C.isLeader(s) || s.table.st?.ph !== 'pyramid' || s.table.st.pyr.length >= PYRAMID) return null;
   return C.change(s, t => {
     const st = t.st, c = draw(st.decks, [...held(st), ...st.pyr, ...st.gone]), sips = rowOf(st.pyr.length), gives = {};
-    for (const id of st.order) { const hit = st.hands[id].filter(x => rank(x) === rank(c)); if (hit.length && C.here(s, id)) { gives[id] = hit.length * sips; st.gone.push(...hit); st.hands[id] = st.hands[id].filter(x => rank(x) !== rank(c)); C.note(t, 'gives', id, gives[id], c); } }
+    for (const id of st.order) { const hit = st.hands[id].filter(x => rank(x) === rank(c)); if (hit.length && C.here(s, id)) { gives[id] = hit.length * sips; st.gone.push(...hit); st.hands[id] = st.hands[id].filter(x => rank(x) !== rank(c)); C.note(t, 'gives', id, gives[id], c, hit, sips); } }
     st.pyr.push(c); st.last = { c, sips, gives };
   });
 }

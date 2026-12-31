@@ -170,6 +170,7 @@ export default {
     return { turn: st.ph === 'battle' && st.turn === id, out, text: out ? 'out' : `Ships: ${v.ships.filter(q => !q.sunk).length} of ${v.ships.length}` };
   },
   line: (x, [k, id, at, cell, res, kind]) => ({ start: () => 'New battle', shot: () => `${x.who(id)} fired at ${cell} in ${x.who(at)}'s sea · ${RES(res, kind)}`, round: () => `${x.who(id)} wins the round`, gone: () => `${x.who(id)} has left: the fleet is out` })[k]?.(),
+  why: (x, [k, , gone]) => (k === 'round' ? { why: gone === 0 ? 'Every ship of the others is sunk: 1 point.' : 'The last fleet afloat gets 1 point.' } : undefined),
   hear(x, a, b) {
     if (!b) return;
     if (b.ph === 'place' && a?.ph !== 'place') return x.sound('deal');

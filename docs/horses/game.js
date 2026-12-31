@@ -25,8 +25,9 @@ export function step(s) {
   return C.change(s, t => {
     const st = t.st, c = draw(st), h = c & 3; st.drawn.push(c); st.pos[h]++; st.last = { c, back: [] };
     if (st.pos[h] > st.len) {
-      st.ph = 'over'; st.win = h; C.note(t, 'win', h);
-      for (const [id, b] of Object.entries(st.bets)) if (b.h === h) C.note(t, 'gives', id, b.n * t.opts.give); else { C.add(t, id, b.n); C.note(t, 'drinks', id, b.n); }
+      const own = y => (y & 3) === h, back = st.links.filter(own);
+      st.ph = 'over'; st.win = h; C.note(t, 'win', h, st.drawn.filter(own), back, st.pos[h] + back.length); // drawn may have been reshuffled: the count is exact
+      for (const [id, b] of Object.entries(st.bets)) if (b.h === h) C.note(t, 'gives', id, b.n * t.opts.give, b.n, t.opts.give); else { C.add(t, id, b.n); C.note(t, 'drinks', id, b.n, b.h); }
       return;
     }
     while (st.links.length < st.len && Math.min(...st.pos) > st.links.length) { const l = draw(st); st.links.push(l); st.pos[l & 3]--; st.last.back.push(l); }

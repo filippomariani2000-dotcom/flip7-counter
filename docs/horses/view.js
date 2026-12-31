@@ -14,6 +14,13 @@ function outcome(x) {
   const st = x.st, b = st.bets[x.me], win = Object.entries(st.bets).filter(e => e[1].h === st.win), m = x.t.opts.give;
   return `<p class="big">${suit(st.win)} <span>${NAMES[st.win]} wins the race!</span></p>${b ? `<div class="say ${b.h === st.win ? 'good' : 'bad'}"><p class="big">${b.h === st.win ? `You give out ${x.sips(b.n * m)}!` : `You drink ${x.sips(b.n)}`}</p></div>` : ''}<ul class="moves hide3">${Object.entries(st.bets).map(([id, v]) => `<li><span>${x.who(id)} ${v.h === st.win ? `gives out ${x.sips(v.n * m)}` : `drinks ${x.sips(v.n)}`}</span></li>`).join('')}</ul>${win.length ? '' : '<p>Nobody bet on the winner.</p>'}`;
 }
+/** The cards behind one line of the record, and why. Lines of an older version may lack them. */
+function why(x, [k, a, n, m, d]) {
+  const pic = l => l.map(y => face(y, 'sm')).join('');
+  if (k === 'win' && Array.isArray(n)) return { cards: m.length ? `${pic(n)}<i>−</i>${pic(m)}` : pic(n), why: ['First horse over the line.', `Steps forward: ${d}, steps back: ${m.length}.`] };
+  if (k === 'gives' && m != null) return { why: `Bet ${m} on the winner, times ${d ?? 1}.` };
+  if (k === 'drinks' && m != null) return { why: `The bet was on ${NAMES[m]}, which lost.` };
+}
 export default {
   title: 'Horse race', emblem: '🏇', unit: 'sips', begin: 'Open the bets', about: 'Bet your sips on an ace and cheer for your horse.',
   how: ['Everyone bets some sips on one of the four aces.', 'Each card drawn moves the horse of its suit one step.', 'When all four horses have passed a card beside the track, it is turned over and the horse of that suit steps back.', 'The first horse over the line wins. Who bet on it gives out sips, everybody else drinks what they bet.'],
@@ -37,6 +44,7 @@ export default {
   hud(x) { const st = x.st, b = st.bets?.[x.me]; return [st.ph === 'bet' ? 'Place your bets' : st.ph === 'over' ? `${NAMES[st.win]} wins the race!` : b ? `${NAMES[b.h]}, ${x.sips(b.n)}` : 'Horse race', st.ph === 'race' ? `Card ${st.drawn.length}` : '']; },
   note(x, id) { const b = bets(x.s)[id]; return { text: b ? '' : x.st.ph === 'bet' ? 'has not bet yet' : '', html: b ? `<span>${suit(b.h)} × ${b.n}</span>` : '' }; },
   line: (x, [k, a, n]) => ({ go: () => `The race starts with ${a} ${a === 1 ? 'bet' : 'bets'}`, win: () => `${NAMES[a]} wins the race!`, gives: () => `${x.who(a)} gives out ${x.sips(n)}`, drinks: () => `${x.who(a)} drinks ${x.sips(n)}` })[k]?.(),
+  why,
   hear(x, a, b) { if (!b) return; if (a?.ph === 'race' && b.ph === 'over') hold = Date.now() + 900; if (b.ph === 'race') x.sound(a?.ph === 'bet' ? 'shout' : 'card'); if (b.ph === 'over' && a?.ph === 'race') x.sound(b.bets[x.me] && b.bets[x.me].h !== b.win ? 'lose' : 'win'); },
   undone() { auto = false; },
   after(x) { const st = x.st; if (!st?.pos) { was = []; return; } for (let h = 0; h < 4; h++) { const e = document.getElementById('run' + h); if (e) { const to = nose(st, st.pos[h]); if (!e.style.left) e.style.left = `${was[h] ?? to}%`; was[h] = to; setTimeout(() => { e.style.left = `${to}%`; }, 20); } } },

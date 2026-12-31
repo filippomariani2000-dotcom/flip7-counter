@@ -11,6 +11,20 @@ const word = n => WORDS[n] || String(n);
 const cap = t => t[0].toUpperCase() + t.slice(1);
 const many = (q, f) => `${word(q)} ${f}${q === 1 ? '' : 's'}`;
 
+/* ---------- the record: every cup of a call, as [id, "135", id, …] ---------- */
+function shown(x, [k, , , q, f, have, , cups, wild]) {
+  if (k === 'won') return { why: 'The last one still in the game gets 1 point.' };
+  if (k !== 'call') return;
+  const hit = v => counts({ wild }, v, f), all = cups || [], few = all.length > 20; // over 10 players: only the dice that count
+  let cards = '';
+  for (let i = 0; i < all.length; i += 2) {
+    const vs = [...all[i + 1]].map(Number).filter(v => !few || hit(v));
+    if (vs.length) cards += `<span class="ev" style="flex-basis:100%"><b>${x.who(all[i])}</b>${vs.map(v => die(v, hit(v) ? 'hit' : 'miss').replace('<svg ', '<svg style="width:26px;height:26px" ')).join('')}</span>`;
+  }
+  return { cards, why: [`The bid was ${q} and the count is ${have}: ${have >= q ? 'the bid was true, so the caller loses a die' : 'the bid was false, so the bidder loses a die'}.`,
+    wild && f > 1 ? 'Ones are wild: they count too.' : '', few ? 'Only the dice that count are shown.' : ''] };
+}
+
 /* ---------- the bid being built on my phone ---------- */
 let pick = { key: '', q: 1, f: 1 };
 function chosen(x) {
@@ -76,6 +90,7 @@ export default {
     start: () => 'New game', roll: () => `${x.who(a)} starts a new roll`, won: () => `${x.who(a)} wins!`,
     bid: () => `${x.who(a)} bids ${many(b, q)}`, call: () => `${x.who(a)} calls ${x.who(b)} a liar on ${many(q, f)}: ${x.who(lost)} loses a die`,
   })[k]?.(),
+  why: shown,
   hear(x, a, b) {
     if (!b) return;
     if (!a || a.seed !== b.seed || a.n !== b.n) x.sound('deal');

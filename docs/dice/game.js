@@ -56,7 +56,7 @@ export function call(s) {
   const st = s.table?.st, id = turn(s); if (st?.ph !== 'bid' || !st.bid || !may(s, id) || living(s).length < 2) return null;
   const [q, f, by] = st.bid, have = st.order.flatMap(i => dice(s, i)).filter(v => counts(st, v, f)).length, lost = have >= q ? id : by;
   return C.change(s, t => {
-    t.st.ph = 'show'; t.st.res = { by: id, on: by, q, f, have, lost }; C.note(t, 'call', id, by, q, f, have, lost);
+    t.st.ph = 'show'; t.st.res = { by: id, on: by, q, f, have, lost }; C.note(t, 'call', id, by, q, f, have, lost, st.order.flatMap(i => (count(st, i) ? [i, dice(s, i).join('')] : [])), st.wild);
     const left = t.st.order.filter(i => C.here(s, i) && kept(t.st, i) > 0); if (left.length < 2) win(t, left[0] || (have >= q ? by : id));
   });
 }

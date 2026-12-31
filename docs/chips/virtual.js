@@ -2,6 +2,7 @@
 import * as G from './game.js';
 import * as S from './sette.js';
 import * as K from './carte.js';
+import * as Y from './why.js';
 import { play as sound } from '../sound.js';
 import { panel, moods } from '../room3d/panel.js';
 
@@ -104,12 +105,15 @@ export function virtual(x) {
 
   /* ---------- sheets ---------- */
   const time = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const line = r => { const w = Object.entries(r.won).filter(([id, v]) => v > 0).sort((a, b) => b[1] - a[1]); return w.length ? w.map(([id, v]) => `${esc(who(id))} +${v}`).join(', ') : 'Nobody won'; };
-  const pages = () => S.record(st()).map(r => ({ t: r.t, html: `<li><button data-do="round7" data-arg="${r.id}"><time>${time(r.t)}</time><span><b>Round ${r.n}</b><small>${line(r)}</small></span></button></li>` }));
+  const line = r => { const w = Object.entries(r.won || {}).filter(([id, v]) => v > 0).sort((a, b) => b[1] - a[1]); return w.length ? w.map(([id, v]) => `${esc(who(id))} +${v}`).join(', ') : 'Nobody won'; };
+  const pages = () => S.record(st()).map(r => {
+    const y = Y.summary(r), cs = r.cards?.[y.id] || [];
+    return { t: r.t, html: `<li><button data-do="round7" data-arg="${r.id}"><time>${time(r.t)}</time><span><b>Round ${r.n}</b><small>${line(r)}</small>${y.text ? `<small class="why">${y.text}</small>` : ''}</span>${cs.length ? `<i class="row7">${cs.map((c, k) => K.html(c, 'sm', k ? Math.round(Math.min(14, 84 / (cs.length - 1)) - 36) : 0)).join('')}</i>` : ''}</button></li>` };
+  });
   function roundSheet(id) {
     const r = st().rounds[id], cents = G.rules(st()).chip; if (!r) return;
-    const ids = [r.bank, ...Object.keys(r.cards).filter(i => i !== r.bank)];
-    sheet(`Round ${r.n}`, `<div class="tale">${ids.map(i => { const v = S.value(r.cards[i], r.wild), w = r.won[i] || 0; return `<div class="who7"><div><b>${esc(who(i))}</b>${i === r.bank ? ' <i class="bank">BANK</i>' : ''}<small>${[r.bet[i] ? `bet ${r.bet[i]}` : '', r.done[i] === 'out' ? 'out' : r.done[i] === 'bust' ? `bust with ${S.say(v)}` : S.say(v)].filter(Boolean).join(' · ')}</small></div><b class="net">${w > 0 ? '+' : w < 0 ? '−' : ''}${Math.abs(w)}<small>${gain(w * cents)}</small></b><div class="row7">${r.cards[i].map((c, k) => K.html(c, 'sm', k ? -8 : 0)).join('')}</div></div>`; }).join('')}</div>${r.next ? `<p>${esc(who(r.next))} took the bank with 7½</p>` : ''}${btn('history', 'Back to the record', 'soft')}`);
+    const cards = r.cards || {}, ids = [r.bank, ...Object.keys(cards).filter(i => i !== r.bank)].filter(i => cards[i]);
+    sheet(`Round ${r.n}`, `<div class="tale">${ids.map(i => { const v = S.value(cards[i], r.wild), w = r.won?.[i] || 0, why = [Y.reason(r, i), Y.wildNote(r, i)]; return `<div class="who7"><div><b>${esc(who(i))}</b>${i === r.bank ? ' <i class="bank">BANK</i>' : ''}<small>${[r.bet?.[i] ? `bet ${r.bet[i]}` : '', r.done?.[i] === 'out' ? 'out' : r.done?.[i] === 'bust' ? `bust with ${S.say(v)}` : S.say(v)].filter(Boolean).join(' · ')}</small>${why.map(t => (t ? `<small class="why">${t}</small>` : '')).join('')}</div><b class="net">${w > 0 ? '+' : w < 0 ? '−' : ''}${Math.abs(w)}<small>${gain(w * cents)}</small></b><div class="row7">${cards[i].map((c, k) => K.html(c, 'sm', k ? -8 : 0)).join('')}</div></div>`; }).join('')}</div>${r.next ? `<p>${esc(who(r.next))} took the bank with 7½</p>` : ''}${btn('history', 'Back to the record', 'soft')}`);
   }
   const act = {
     ...P.act, scores: scoreboard3d, round7: roundSheet,

@@ -18,6 +18,30 @@ function result(x) {
   const me = l.id === x.me, bus = x.st.ph !== 'guess' && x.st.tries > 1 || x.st.ph === 'over';
   return `<div class="say ${l.ok ? 'good' : 'bad'}"><div class="line">${face(l.c, 'deal')}<p>${l.ok ? (bus || (x.st.ph === 'bus' && x.st.row.length) ? 'Right!' : me ? `Right! Give out ${x.sips(l.n)}` : `${x.who(l.id)} is right and gives out ${x.sips(l.n)}`) : me ? `Wrong! Drink ${x.sips(l.n)}` : `${x.who(l.id)} is wrong and drinks ${x.sips(l.n)}`}</p></div></div>`;
 }
+const label = c => cardName(c).slice(0, -1), SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
+/** Why a guess was right or wrong: q is the question, g the answer, b the cards before. */
+function reason(q, g, b, c) {
+  const n = label(c), r = c >> 2;
+  if (q === 0) return `Said ${g === 'r' ? 'red' : 'black'}: the card is ${[1, 2].includes(c & 3) ? 'red' : 'black'}.`;
+  if (q === 3) return `Said ${SUIT[g]}: the card is ${SUIT[c & 3]}.`;
+  if (b.slice(0, q).some((y, i) => i < 2 && y >> 2 === r)) return 'The same number is always wrong.';
+  if (q === 1) return `Said ${g === 'h' ? 'higher' : 'lower'}: the ${n} is ${r > b[0] >> 2 ? 'higher' : 'lower'} than the ${label(b[0])}.`;
+  const [lo, hi] = [b[0], b[1]].sort((a, z) => (a >> 2) - (z >> 2));
+  return `Said ${g === 'i' ? 'inside' : 'outside'}: the ${n} is ${r > lo >> 2 && r < hi >> 2 ? 'inside' : 'outside'} ${label(lo)} and ${label(hi)}.`;
+}
+/** The cards behind one line of the record, and why. Lines of an older version may lack them. */
+function why(x, [k, , n, c, q, g, b]) {
+  const pic = l => l.map(y => face(y, 'sm')).join('');
+  if (['right', 'wrong', 'bus'].includes(k)) {
+    const has = Array.isArray(b);
+    return { cards: has && b.length ? `${pic(b)}<i>→</i>${pic([c])}` : pic([c]), why: has ? [reason(q, g, b, c), k === 'bus' ? 'A mistake on the bus costs 1 sip and starts again.' : `Card ${q + 1} is worth ${x.sips(n)}.`] : [] };
+  }
+  if (k === 'gives' && Array.isArray(q)) return { cards: `${pic([c])}<i>→</i>${pic(q)}`, why: `Matching cards: ${q.length} × row ${g} = ${x.sips(n)}.` };
+  // rider: id, with the pyramid, how many, how many share it, their cards
+  if (k === 'rider' && c != null) return { cards: Array.isArray(g) ? pic(g) : '', why: [n ? `Most cards left: ${c}.` : `Most sips drunk: ${c}.`, q > 1 ? 'Chosen by chance among equals.' : ''] };
+  if (k === 'off' && Array.isArray(c)) return { cards: pic(c), why: 'All the stops guessed in a row.' };
+  if (k === 'mercy') return { why: 'The leader ended the ride early.' };
+}
 const pyramid = st => { let i = 0; const rows = ROWS.map((n, r) => `<div>${Array.from({ length: n }, () => { const c = st.pyr[i++]; return c == null ? '<span class="pc back"></span>' : face(c, i === st.pyr.length ? 'new' : ''); }).join('')}<small>${r + 1}</small></div>`); return `<div class="pyr">${rows.reverse().join('')}</div>`; };
 function road(x) { // the bus: the stops still to go are empty
   const st = x.st, n = x.t.opts.stops, bad = !st.row.length && st.bad, row = bad || st.row;
@@ -48,6 +72,7 @@ export default {
   hud(x) { const st = x.st, id = turn(x.s); return [st.ph === 'guess' ? ASK[st.q] : st.ph === 'pyramid' ? 'The pyramid' : x.who(st.rider), st.ph === 'guess' ? (id === x.me ? 'Your turn' : `${x.who(id)}'s turn`) : st.ph === 'pyramid' ? `Card ${Math.min(PYRAMID, st.pyr.length)} of ${PYRAMID}` : `Try ${st.tries}`]; },
   note(x, id) { const st = x.st, h = st.hands[id]; return { turn: turn(x.s) === id, text: !h ? 'waiting for the next round' : st.rider === id ? 'on the bus' : '', html: h && ['guess', 'pyramid'].includes(st.ph) ? `<span class="show">${h.map(c => face(c, 'sm')).join('')}</span>` : '' }; },
   line: (x, [k, id, n, c]) => ({ start: () => 'New round', right: () => `${x.who(id)} is right and gives out ${x.sips(n)} (${cardName(c)})`, wrong: () => `${x.who(id)} is wrong and drinks ${x.sips(n)} (${cardName(c)})`, gives: () => `${x.who(id)} gives out ${x.sips(n)} (${cardName(c)})`, rider: () => `${x.who(id)} rides the bus`, bus: () => `${x.who(id)} is wrong and drinks ${x.sips(n)} (${cardName(c)})`, off: () => `${x.who(id)} got off the bus after ${n} ${n === 1 ? 'try' : 'tries'}`, mercy: () => `${x.who(id)} may get off the bus` })[k]?.(),
+  why,
   hear(x, a, b) {
     if (!b) return; if (a && a.ph !== b.ph) hold = Date.now() + (b.ph === 'over' ? 900 : 350); else if (b.pyr?.length === PYRAMID) hold = Date.now() + 350;
     if (!a || a.order !== b.order && a.ph === 'over') x.sound('deal'); else x.sound(b.last?.ok === 0 && b.last.id === x.me ? 'lose' : 'card');

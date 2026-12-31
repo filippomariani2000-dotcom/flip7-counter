@@ -53,6 +53,54 @@ function sentence(x, [k, id, c, to]) {
     use: () => (c === 'SW' ? `${w()} swaps ${to.split(' ').map(p => place(x, p)).join(' and ')}` : c === 'DI' ? `${w()} discards ${place(x, to)}` : `${w()} plays ${nameOf(c)} on ${x.who(to)}`),
   })[k]?.();
 }
+/** The sum behind a round's points, step by step, in the order of score() in ../game.js. */
+export function reckon(h, is, v, gave, lost) {
+  const parts = [], bust = is === 'bust', nums = bust ? [] : G.numbers(h).map(G.value); let n = 0;
+  const step = (to, t) => { n = to; parts.push(`${t} = ${n}`); };
+  if (is === 'out') return { parts, total: 0 };
+  if (bust && v !== 2) parts.push('Bust: no points');
+  else if (v && !bust && h.includes('0') && nums.length < 7) parts.push('The Zero: no points');
+  else {
+    if (bust) parts.push('Bust: the numbers count 0');
+    else if (nums.length > 1) step(nums.reduce((a, b) => a + b), nums.join(' + ')); else if (nums.length) parts.push(String((n = nums[0])));
+    if (h.includes('X2')) step(n * 2, '×2');
+    if (h.includes('H2')) step(Math.floor(n / 2), '÷2');
+    for (const c of h) if (/^[PM]\d/.test(c)) step(n + (c[0] === 'P' ? 1 : -1) * G.value(c), (c[0] === 'P' ? '+' : '−') + G.value(c));
+    if (v !== 2 && n < 0) parts.push(`Never below zero: ${(n = 0)}`);
+    if (nums.length >= 7) { if (gave) parts.push('Flip 7: the 15 points are taken from somebody else'); else step(n + 15, '+15 Flip 7'); }
+  }
+  if (lost) step(n - 15, '−15 Flip 7');
+  return { parts: parts.map(plain), total: n };
+}
+function endLine(x, [, round, all, v, flip, hit]) {
+  return `<b>Round ${round}</b>${Object.entries(all).map(([id, t]) => {
+    const [n, is, ...h] = t.split(' '), held = h.filter(Boolean), sum = v == null ? [] : reckon(held, is, v, flip === id && hit, hit === id).parts;
+    return `<span class="rl"><span>${x.who(id)}</span> <b>${signed(+n)}</b> ${held.map(c => card(c, 'sm')).join('')}</span>${sum.length ? `<small class="why">${sum.join(' · ')}</small>` : ''}`;
+  }).join('')}`;
+}
+/** What a card does to whoever has it. */
+function effect(c, v) {
+  if (c[0] === 'P') return `Adds ${G.value(c)} points to this round.`;
+  if (c[0] === 'M') return `Takes ${G.value(c)} points off this round.`;
+  return { X2: 'Doubles the number cards.', H2: 'Halves the number cards.', SC: 'Saves once from a repeated number.', L13: 'With the Lucky 13 a second 13 is allowed.', 0: v ? 'With The Zero there are no points without a Flip 7.' : '' }[c];
+}
+const ACT = { F3: 'Three cards have to be turned, one after the other.', F4: 'Four cards have to be turned, one after the other.', J1: 'One more card, and then no more.', ST: 'A card has to be taken from another player.', DI: 'The discarded card does not count any more.', SW: 'The two cards change owner.' };
+/** The cards behind one line of the record, and why. Lines of an older version may lack them. */
+function why(x, [k, id, c, to, more]) {
+  const v = x.st?.v ?? x.t.opts.v, pic = l => l.map(y => card(y, 'sm', v)).join(''), list = s => String(s || '').split(' ').filter(Boolean), join = (a, b, i = '+') => (a && b ? `${a}<i>${i}</i>${b}` : a || b);
+  if (k === 'card') return { cards: pic([c]), why: /^(0|L13|SC)$/.test(c) || (!v && /^(P\d+|X2)$/.test(c)) ? effect(c, v) : '' };
+  if (k === 'bust') { const h = list(to), i = h.lastIndexOf(c); if (i >= 0) h.splice(i, 1); return { cards: join(pic(h), pic([c])), why: [`There was already a ${G.value(c)}.`, 'No points for the number cards this round.'] }; }
+  if (k === 'saved') return { cards: join(pic([c]), pic(['SC'])), why: [`There was already a ${G.value(c)}.`, `The second chance and the new ${G.value(c)} are discarded.`] };
+  if (k === 'wipe') return { cards: join(pic(['U7']), pic(list(to)), '→'), why: 'Unlucky 7 throws away all the other cards.' };
+  if (k === 'flip7') return { cards: pic(list(to)), why: ['Seven different numbers end the round at once.', v === 2 ? '15 points to take, or to take away from somebody.' : 'They are worth 15 points more.'] };
+  if (k === 'stay') return { cards: pic(list(to)), why: c === '' || c == null ? '' : `Points kept: ${plain(c)}.` };
+  if (k === 'void') return { cards: pic([c]), why: 'Nobody can take it, so it is discarded.' };
+  if (k === 'bonus') return { why: to === id ? 'The reward for the Flip 7.' : 'Instead of taking the 15 points of the Flip 7.' };
+  if (k === 'take') return { cards: pic([to.split('.')[1]]), why: 'The card moves to the one who stole it.' };
+  if (k !== 'use') return;
+  const picked = String(to).split(' ').filter(p => p.includes('.')).map(p => pic([p.split('.')[1]]));
+  return { cards: join(pic([c]), picked.join('<i>⇄</i>'), '→'), why: c === 'FZ' ? (more == null ? 'Frozen: out of the round.' : `Frozen: out of the round, points kept: ${plain(more)}.`) : ACT[c] || effect(c, v) };
+}
 function sheetTable(x) { // the points of every round
   const st = x.st, ids = Object.keys(st.hist).sort((a, b) => (x.t.score[b] || 0) - (x.t.score[a] || 0)), n = Math.max(0, ...ids.map(id => st.hist[id].length));
   return !n ? '<p class="note">Nothing has happened yet.</p>' : `<div class="rounds"><table><thead><tr><th>Player</th>${Array.from({ length: n }, (_, i) => `<th>${i + 1}</th>`).join('')}<th>Total</th></tr></thead><tbody>${ids.map(id => `<tr><td>${x.who(id)}</td>${Array.from({ length: n }, (_, i) => `<td>${st.hist[id][i] == null ? '' : plain(st.hist[id][i])}</td>`).join('')}<td><b>${plain(x.t.score[id] || 0)}</b></td></tr>`).join('')}</tbody></table></div>`;
@@ -84,7 +132,7 @@ export default {
     const st = x.st, h = st.hands[id], w = G.waiting(st); if (!h) return { text: 'waiting for the next round' };
     return { turn: w?.id === id, out: st.is[id] === 'bust' && !w, text: [`${signed(G.points(st, id))} this round`, stateOf(st, id), id === st.dealer && 'deals'].filter(Boolean).join(' · '), html: `<span class="show ${st.is[id] === 'bust' ? 'gone' : ''}">${cards(st, id, 'sm')}</span>` };
   },
-  line: (x, e) => (e[0] === 'end' ? `<b>Round ${e[1]}</b>${Object.entries(e[2]).map(([id, t]) => { const [n, , ...h] = t.split(' '); return `<span class="rl"><span>${x.who(id)}</span> <b>${signed(+n)}</b> ${h.filter(Boolean).map(c => card(c, 'sm')).join('')}</span>`; }).join('')}` : sentence(x, e)),
+  line: (x, e) => (e[0] === 'end' ? endLine(x, e) : sentence(x, e)), why,
   hear(x, a, b) {
     if (!b) return; const ev = b.ev, w = G.waiting(b), was = G.waiting(a), new_ = !a || a.n !== b.n;
     if (new_) x.sound('deal'); else if (ev.some(e => ['card', 'take', 'use'].includes(e[0]))) x.sound('card');

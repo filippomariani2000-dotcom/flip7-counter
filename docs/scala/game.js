@@ -208,7 +208,7 @@ const RULES = {
     return t => {
       const x = t.st; if (take) { x.pile.pop(); C.note(t, 'take', x.turn, top); }
       x.table.push(...melds.map(m => meld(m).order)); x.opened[x.turn] = 1; x.drawn = 1; hold(s, x, x.turn, hand);
-      x.ev = ['open', x.turn, total(melds)]; C.note(t, 'open', x.turn, total(melds), used);
+      x.ev = ['open', x.turn, total(melds)]; C.note(t, 'open', x.turn, total(melds), used, melds.map(m => m.length));
     };
   },
   lay(s, st, cards) {
@@ -255,11 +255,14 @@ const RULES = {
 function finish(s, t, closer) {
   const st = t.st; C.note(t, closer ? 'close' : 'worn', closer);
   st.ph = 'over'; st.closer = closer; st.res = {}; st.shown = {};
+  const hands = [], over = []; // the record shows every hand: [id, points, ...cards]
   for (const id of st.order) {
     const hand = unseal(s, st.hands[id]) || [], n = sum(hand.map(points)), was = t.score[id] || 0;
-    st.res[id] = n; if (hand.length) st.shown[id] = hand; C.add(t, id, n);
-    if (was <= st.goal && was + n > st.goal) C.note(t, 'out', id);
+    st.res[id] = n; if (hand.length) st.shown[id] = hand; C.add(t, id, n); hands.push([id, n, ...hand]);
+    if (was <= st.goal && was + n > st.goal) over.push([id, was + n]);
   }
+  C.note(t, 'hands', hands);
+  for (const [id, n] of over) C.note(t, 'out', id, st.goal, n);
   let in_ = st.order.filter(id => (t.score[id] || 0) <= st.goal && C.here(s, id));
   if (!in_.length) in_ = [closer || [...st.order].sort((a, b) => t.score[a] - t.score[b])[0]];
   if (in_.length === 1) { st.win = [in_[0]]; C.note(t, 'win', in_[0]); }

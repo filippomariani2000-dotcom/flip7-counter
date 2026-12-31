@@ -74,14 +74,14 @@ const pull = (hand, c) => hand.splice(hand.indexOf(c), 1)[0];
 function arrived(t, id, c, turning) {
   const st = t.st, h = st.hands[id]; if (st.is[id] === 'bust') return;
   if (c === 'U7') { // everything else goes, so it can never bust
-    const i = h.indexOf('U7'); st.trash.push(...h.filter((_, j) => j !== i)); st.hands[id] = ['U7'];
-    if (turning) { st.trash.push(...turning.held.filter(isMod)); turning.held = turning.held.filter(x => !isMod(x)); }
-    tell(t, 'wipe', id);
+    const i = h.indexOf('U7'), gone = h.filter((_, j) => j !== i); st.trash.push(...gone); st.hands[id] = ['U7'];
+    if (turning) { const m = turning.held.filter(isMod); st.trash.push(...m); gone.push(...m); turning.held = turning.held.filter(x => !isMod(x)); }
+    tell(t, 'wipe', id, '', gone.join(' '));
   } else if (over(h)) {
-    if (h.includes('SC')) { st.trash.push(pull(h, 'SC'), h.splice(h.lastIndexOf(c), 1)[0]); tell(t, 'saved', id, c); } else { st.is[id] = 'bust'; tell(t, 'bust', id, c); }
+    if (h.includes('SC')) { st.trash.push(pull(h, 'SC'), h.splice(h.lastIndexOf(c), 1)[0]); tell(t, 'saved', id, c); } else { st.is[id] = 'bust'; tell(t, 'bust', id, c, h.join(' ')); }
   } else if (numbers(h).length >= 7 && !st.flip) {
     st.flip = id; for (const q of st.q) st.trash.push(...(q.k === 'use' ? [q.c] : q.held || []));
-    st.deal = []; st.q = st.v === BRUTAL ? [{ k: 'bonus', id }] : []; tell(t, 'flip7', id);
+    st.deal = []; st.q = st.v === BRUTAL ? [{ k: 'bonus', id }] : []; tell(t, 'flip7', id, '', h.join(' '));
   }
 }
 /** A card from the pack. While three or four are being turned, action cards wait in `turning` until the end. */
@@ -93,7 +93,7 @@ function give(t, id, c, turning) {
   else if (wait && c !== 'SC') wait.held.push(c); else st.q.unshift({ k: 'use', id, c });
 }
 function apply(t, pick) {
-  const st = t.st, { k, id, c } = st.q.shift(); tell(t, k, id, c || '', pick);
+  const st = t.st, { k, id, c } = st.q.shift(); tell(t, k, id, c || '', pick, ...(c === 'FZ' ? [points(st, pick)] : []));
   if (k === 'bonus') { st.hit = pick === id ? null : pick; return; }
   if (k === 'take') { const [from, x] = pick.split('.'); st.hands[id].push(pull(st.hands[from], x)); if (isNum(x)) arrived(t, id, x); return; }
   if (c === 'SC' || isMod(c)) { st.hands[pick].push(c); return; }
@@ -137,7 +137,7 @@ function finish(t) {
     const n = points(st, id), h = (st.hist[id] ||= []); while (h.length < st.n - 1) h.push(null);
     h.push(n); C.add(t, id, n); all[id] = `${n} ${st.is[id]} ${st.hands[id].join(' ')}`;
   }
-  C.note(t, 'end', st.n, all);
+  C.note(t, 'end', st.n, all, st.v, st.flip || '', st.hit || ''); // what the record needs to redo the sum
   // The game ends when somebody is past the goal; a tie at the top plays on.
   const top = Object.keys(st.hist).map(id => [t.score[id] || 0, id]).sort((a, b) => b[0] - a[0]);
   if (top[0][0] >= t.opts.goal && top[1]?.[0] !== top[0][0]) st.win = top[0][1];
@@ -162,7 +162,7 @@ function act(s, fn, undoable = true) {
   }, undoable);
 }
 export const hit = s => (mine(s, ['turn']) ? act(s, (t, st) => { st.next = 1; give(t, st.turn, draw(t)); }) : null);
-export const stay = s => (mine(s, ['turn']) && canStay(s.table.st, s.table.st.turn) ? act(s, (t, st) => { st.next = 1; st.is[st.turn] = 'stay'; tell(t, 'stay', st.turn); }) : null);
+export const stay = s => (mine(s, ['turn']) && canStay(s.table.st, s.table.st.turn) ? act(s, (t, st) => { st.next = 1; st.is[st.turn] = 'stay'; tell(t, 'stay', st.turn, points(st, st.turn), st.hands[st.turn].join(' ')); }) : null);
 export const flip = s => (mine(s, ['flip']) ? act(s, (t, st) => { const q = st.q[0]; q.n--; give(t, q.id, draw(t), q); }) : null);
 export const use = (s, pick) => (mine(s, ['use', 'take', 'bonus']) && valid(s.table.st, s.table.st.q[0], pick) ? act(s, t => apply(t, pick)) : null);
 /** Somebody has left while the table waits for them: they stay with what they have, and their open choices are dropped. */

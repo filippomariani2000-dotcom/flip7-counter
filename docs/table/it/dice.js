@@ -105,4 +105,9 @@ Bid {} #s|Punta {} #
 One #|Un #
 # dice|# dadi
 {} wins!|{} vince!
+The last one still in the game gets 1 point.|L'ultimo rimasto in gioco prende 1 punto.
+The bid was # and the count is #: the bid was true, so the caller loses a die.|Puntati #, contati #: la puntata era vera, quindi perde un dado chi ha dubitato.
+The bid was # and the count is #: the bid was false, so the bidder loses a die.|Puntati #, contati #: la puntata era falsa, quindi perde un dado chi ha puntato.
+Ones are wild: they count too.|Gli uno sono jolly: contano anche loro.
+Only the dice that count are shown.|Si vedono solo i dadi che contano.
 `;

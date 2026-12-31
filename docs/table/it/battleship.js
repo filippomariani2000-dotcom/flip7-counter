@@ -76,4 +76,6 @@ You need at least # players.|Servono almeno # giocatori.
 3D view|Vista 3D
 This game needs JavaScript.|Questo gioco richiede JavaScript.
 ↶ Undo|↶ Annulla
+Every ship of the others is sunk: 1 point.|Tutte le navi degli altri sono affondate: 1 punto.
+The last fleet afloat gets 1 point.|L'ultima flotta a galla prende 1 punto.
 `;

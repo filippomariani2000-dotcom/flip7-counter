@@ -139,3 +139,6 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .rulebook{display:grid;gap:10px;font-size:16px;line-height:1.45}.rulebook p,.rulebook ul,.rulebook h3{margin:0}.rulebook h3{margin-top:12px;font-size:19px}
 .rulebook ul{padding-left:20px;display:grid;gap:6px}.rulebook details{border-top:1px solid #0003}.rulebook summary{padding:12px 0;font-weight:800;cursor:pointer}.rulebook details p{padding-bottom:14px}
 .many{display:block;font-size:14px;font-weight:700}
+.rec small.why,.who7 small.why{color:var(--felt)}
+.rec i.row7{flex:none;font-style:normal}
+.rec i.row7 .it{flex:none}

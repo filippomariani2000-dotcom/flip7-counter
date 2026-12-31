@@ -81,7 +81,7 @@ export const late = s => (s.table?.st?.ph === 'place' ? s.table.st.order.filter(
 function finish(s, t) {
   const st = t.st, left = st.order.filter(id => live(s, st, id)); if (left.length > 1) return false;
   st.ph = 'over'; st.won = left[0] || null;
-  if (st.won) { C.add(t, st.won, 1); C.note(t, 'round', st.won); }
+  if (st.won) { C.add(t, st.won, 1); C.note(t, 'round', st.won, st.gone.length); }
   return true;
 }
 /** The fleets go on the table and the shooting starts. `force`: do not wait; late ones get a random fleet. */

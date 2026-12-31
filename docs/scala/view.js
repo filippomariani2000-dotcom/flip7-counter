@@ -2,7 +2,7 @@
 import { face, cardName, paint as paintCard, SIGNS, SUITS } from '../party/cards.js';
 import { RANKS } from '../poker/cards.js';
 import { FILES, playFor, away, gone } from '../table/view.js';
-import { JOKER, OPENING, meld, total, exchange, handOf, turn, why } from './game.js';
+import { JOKER, OPENING, meld, total, exchange, read, handOf, turn, why } from './game.js';
 
 const card = (c, cls = '') => (c === JOKER ? `<span class="pc joker ${cls}" aria-label="Jolly">★<span>Jolly</span></span>` : face(c, cls));
 const name = c => (c === JOKER ? '★' : cardName(c));
@@ -60,6 +60,30 @@ function hint(x, m) {
 }
 const NEWS = { draw: (x, [, id]) => `${x.who(id)} draws from the stock`, take: (x, [, id, c]) => `${x.who(id)} takes ${name(c)}`, discard: (x, [, id, c]) => `${x.who(id)} discards ${name(c)}`, open: (x, [, id, n]) => `${x.who(id)} opens with ${n} points`,
   lay: (x, [, id]) => `${x.who(id)} lays down a meld`, add: (x, [, id]) => `${x.who(id)} adds to a meld`, swap: (x, [, id]) => `${x.who(id)} takes a jolly` };
+
+/* ---------- the record: the cards behind a move and why it counts ---------- */
+const small = cs => cs.map(c => card(c, 'sm')).join('');
+const WHY = {
+  take: (x, [, , c]) => ({ cards: small([c]), why: 'It was on top of the discard pile and goes into the hand.' }),
+  discard: (x, [, , c]) => ({ cards: small([c]) }),
+  open(x, [, , n, used, sizes]) {
+    let at = 0;
+    const cards = sizes ? sizes.map(k => { const g = used.slice(at, at += k), m = meld(g); return `${small(m?.order || g)}<i>= ${m?.points}</i>`; }).join('<i>+</i>') : small(used || []);
+    return { cards, why: `${n} points, at least ${OPENING} are needed to open.` };
+  },
+  lay: (x, [, , cs]) => cs && ({ cards: small(cs), why: `${read(cs).kind === 'run' ? 'A run' : 'A set'} worth ${read(cs).points} points: cards on the table are not counted at the end.` }),
+  add: (x, [, , cs]) => ({ cards: small(cs), why: 'Cards added to a meld are not counted at the end.' }),
+  swap: (x, [, , c]) => ({ cards: `${small([c])}<i>⇄</i>${small([JOKER])}`, why: 'The jolly taken must be used again in the same turn.' }),
+  shuffle: () => ({ why: 'The stock was empty.' }),
+  close: () => ({ why: 'The last card was discarded: the round is over.' }),
+  worn: () => ({ why: 'The stock ran out too many times: the round is over.' }),
+  hands: (x, [, list]) => ({
+    cards: list.map(([id, n, ...cs]) => `<span class="ev" style="flex-basis:100%"><b>${x.who(id)}</b>${small(cs.sort(bySuit))}<i>= ${n}</i></span>`).join(''),
+    why: ['Jolly 25, ace 11, figures 10, the other cards their number.', 'With no cards left you pay 0. The others pay every card in hand, even if they never opened.'],
+  }),
+  out: (x, [, , goal, n]) => goal && { why: `${n} points, over the limit of ${goal}: out of the game.` },
+  win: () => ({ why: 'The last one still in wins the game.' }),
+};
 
 /* ---------- pieces ---------- */
 const sortBtn = x => x.btn('sortby', x.load('sort') === 'rank' ? 'Sort by suit' : 'Sort by rank', 'soft srt');
@@ -159,9 +183,10 @@ export default {
   },
   line: (x, [k, a, b, c]) => ({
     start: () => `Round ${a}, ${x.who(b)} deals`, shuffle: () => 'The discards become the new stock', take: () => `${x.who(a)} takes ${name(b)}`, discard: () => `${x.who(a)} discards ${name(b)}`,
-    open: () => `${x.who(a)} opens with ${b} points`, lay: () => `${x.who(a)} lays down ${b.map(name).join(' ')}`, add: () => `${x.who(a)} adds ${b.map(name).join(' ')}`, swap: () => `${x.who(a)} takes a jolly with ${name(b)}`,
+    open: () => `${x.who(a)} opens with ${b} points`, lay: () => `${x.who(a)} lays down a meld`, add: () => `${x.who(a)} adds to a meld`, hands: () => 'Cards left in hand', swap: () => `${x.who(a)} takes a jolly with ${name(b)}`,
     worn: () => 'Nobody could close: everybody counts their cards', close: () => `${x.who(a)} closes`, out: () => `${x.who(a)} is out`, win: () => `${x.who(a)} wins the game!`,
   })[k]?.(),
+  why: (x, e) => WHY[e[0]]?.(x, e),
   hear(x, a, b) {
     if (!b) return;
     if (!a || a.n !== b.n) x.sound('deal'); else if (JSON.stringify(a.ev) !== JSON.stringify(b.ev)) x.sound('card');
