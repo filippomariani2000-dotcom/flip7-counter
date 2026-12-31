@@ -22,6 +22,10 @@ export const secret = s => { const x = C.peek(s, s.table?.st?.x); return x && Ar
 export const plays = (s, id) => !!s.table?.st?.in?.includes(id) && C.here(s, id);
 export const crew = s => (s.table?.st?.in || []).filter(id => C.here(s, id));
 export const openVote = s => (C.isLeader(s) && s.table.st?.ph === 'talk' ? C.change(s, t => { C.ask(t.st).ph = 'vote'; }) : null);
+/** Nobody left to find: every impostor has gone from the table. */
+export const fled = s => ['talk', 'vote'].includes(s.table?.st?.ph) && !secret(s).imp.some(id => C.here(s, id));
+/** Who gives the first clue: the next in turn if that player has left. */
+export function opener(s) { const { in: ids, first } = s.table.st, i = ids.indexOf(first); return [...ids.slice(i), ...ids.slice(0, i)].find(id => C.here(s, id)) || first; }
 /** One more round of clues before voting. */
 export const moreClues = s => (C.isLeader(s) && ['talk', 'vote'].includes(s.table.st?.ph) ? C.change(s, t => { t.st.ph = 'talk'; delete t.st.k; t.st.round++; t.st.first = C.oneOf(crew(s)); }) : null);
 export const vote = (s, id) => { const v = C.answer(s, id); return typeof v === 'string' && v !== id && plays(s, v) ? v : null; };
@@ -35,7 +39,7 @@ function finish(s, t, who) { // who: 'crew', 'guess' (caught, but knew the word)
 }
 /** Closes the vote. A tie saves the impostor; a caught one may still guess the word. */
 export function close(s) {
-  const v = votes(s); if (!C.isLeader(s) || s.table.st?.ph !== 'vote' || !Object.keys(v).length) return null;
+  const v = votes(s); if (!C.isLeader(s) || s.table.st?.ph !== 'vote' || !Object.keys(v).length || fled(s)) return null;
   return C.change(s, t => {
     const { list, top } = C.count(Object.values(v)), out = top.length === 1 ? top[0] : null;
     Object.assign(t.st, { list, by: v, out });
