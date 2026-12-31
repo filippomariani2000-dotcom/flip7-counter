@@ -1,5 +1,6 @@
 // Italian. The games are written in English; this file swaps every phrase just before it is drawn,
-// so the games themselves need no changes. {} stands for anything (a name, an amount), # for a number.
+// so the games themselves need no changes. It also draws the suits: see suits.js. {} stands for anything (a name, an amount), # for a number.
+import { bare, drawSuits, suitWords } from './suits.js';
 const saved = (() => { try { return localStorage.getItem('lang'); } catch { return null; } })();
 export const lang = saved || ((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
 
@@ -115,7 +116,7 @@ The chips never run out: everybody who joins gets the same number.|Le fiches non
 With real cards, use one more pack for every 10 players at 7 e ½. At poker one pack is enough for 22 players.|Con le carte vere, usa un mazzo in più ogni 10 giocatori a 7 e ½. A poker un mazzo basta per 22 giocatori.
 The phones use one pack of 40 cards for every 10 players, all shuffled together at every round.|I telefoni usano un mazzo da 40 carte ogni 10 giocatori, tutti mescolati insieme a ogni round.
 If the cards run out during a round, another pack is shuffled in.|Se le carte finiscono durante un round, si aggiunge un altro mazzo mescolato.
-Every pack has its king of coins. If you get two of them, only one is wild.|Ogni mazzo ha il suo re di denari. Se ne hai due, solo uno fa da matta.
+Every pack has its R[coins]. If you get two of them, only one is wild.|Ogni mazzo ha il suo R[coins]. Se ne hai due, solo uno fa da matta.
 Poker tables usually stop at 10, because everybody waits longer for their turn. A time limit in the rules helps.|I tavoli di poker di solito si fermano a 10, perché in tanti si aspetta troppo il proprio turno. Un limite di tempo nelle regole aiuta.
 One pack is enough for 22 players. From 23 the phones shuffle in a second one, from 49 a third.|Un mazzo basta per 22 giocatori. Da 23 i telefoni ne aggiungono un secondo, da 49 un terzo.
 With more packs the same card can come out twice, and five of a kind beats a straight flush.|Con più mazzi la stessa carta può uscire due volte, e cinque uguali battono la scala colore.
@@ -274,14 +275,12 @@ When all four horses have passed a card beside the track, it is turned over and 
 The first horse over the line wins. Who bet on it gives out sips, everybody else drinks what they bet.|Vince il primo cavallo al traguardo. Chi ci ha puntato distribuisce sorsi, tutti gli altri bevono quelli che hanno puntato.
 Place your bets|Fate le vostre puntate
 Choose a horse and how many sips you bet.|Scegli un cavallo e quanti sorsi puntare.
-You bet {} on clubs. You can change it until the start.|Hai puntato {} su fiori. Puoi cambiare fino alla partenza.
 You bet {} on {}. You can change it until the start.|Hai puntato {} su {}. Puoi cambiare fino alla partenza.
-Your horse: clubs, {}|Il tuo cavallo: fiori, {}
 Your horse: {}, {}|Il tuo cavallo: {}, {}
-Spades, {}|Picche, {}
-Hearts, {}|Cuori, {}
-Diamonds, {}|Quadri, {}
-Clubs, {}|Fiori, {}
+♠, {}|♠, {}
+♥, {}|♥, {}
+♦, {}|♦, {}
+♣, {}|♣, {}
 You bet from the next race.|Punti dalla prossima corsa.
 Start the race (# of # have bet)|Via alla corsa (puntate: # su #)
 Next race|Prossima corsa
@@ -1058,7 +1057,7 @@ The code has # letters and numbers|Il codice ha # lettere e numeri
 from # to {}|da # a {}
 7 e ½, virtual cards on the phones|7 e ½, carte virtuali sui telefoni
 The least and most to ask for are also the smallest and biggest bet.|Il minimo e il massimo da chiedere sono anche la puntata minima e massima.
-King of coins|Re di denari
+R[coins] card|Carta R[coins]
 Wild (matta)|Matta
 Normal card|Carta normale
 Seconds to play (0 = no limit)|Secondi per giocare (0 = nessun limite)
@@ -1167,7 +1166,7 @@ function find(t) {
 }
 /** A phrase in the chosen language; unknown ones stay as they are. */
 export function tr(text) {
-  if (!on || !/[A-Za-z]/.test(text)) return text;
+  if (!on || !/[A-Za-z]/.test(bare(text))) return text;
   const t = text.trim(), it = t && find(t.replace(/\s+/g, ' '));
   if (check && it == null) console.log('MISSING ' + t);
   if (it == null || check) return text;
@@ -1176,15 +1175,17 @@ export function tr(text) {
 export const langButton = (cls = '') => `<button type="button" class="btn ${cls}" data-lang="${lang === 'it' ? 'en' : 'it'}">${lang === 'it' ? 'English' : 'Italiano'}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) { try { localStorage.setItem('lang', b.dataset.lang); } catch {} location.reload(); } });
 
-if (on) {
-  document.documentElement.lang = 'it';
+{
+  if (on) document.documentElement.lang = 'it';
   const done = new WeakMap(), ATTR = ['aria-label', 'placeholder'];
   const own = e => e?.closest?.('[translate=no]'); // brings its own Italian
-  const node = n => { if (done.get(n) === n.data || own(n.parentElement)) return; const v = tr(n.data); done.set(n, v); if (v !== n.data) n.data = v; };
-  const attrs = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v && e['tr' + a] !== v) { const w = tr(v); e['tr' + a] = w; if (w !== v) e.setAttribute(a, w); } } };
+  // First the language, then the suits: those are drawn in English too, and also inside [translate=no].
+  const node = n => { if (done.get(n) === n.data) return; const v = own(n.parentElement) ? n.data : tr(n.data); if (v !== n.data) n.data = v; for (const k of drawSuits(n, lang)) done.set(k, k.data); };
+  const attrs = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v && e['tr' + a] !== v) { const w = suitWords(own(e) ? v : tr(v), lang); e['tr' + a] = w; if (w !== v) e.setAttribute(a, w); } } };
   const walk = r => {
     if (/^(STYLE|SCRIPT)$/.test(r.parentNode?.nodeName)) return; if (r.nodeType === 3) return node(r); if (r.nodeType !== 1 || r.tagName === 'SCRIPT' || r.tagName === 'STYLE') return;
-    attrs(r); const w = document.createTreeWalker(r, 5); while (w.nextNode()) w.currentNode.nodeType === 3 ? node(w.currentNode) : attrs(w.currentNode);
+    attrs(r); const w = document.createTreeWalker(r, 5), all = []; while (w.nextNode()) all.push(w.currentNode); // drawing a suit changes the tree
+    for (const n of all) n.nodeType === 3 ? node(n) : attrs(n);
   };
   // Runs before the screen is drawn, so the English is never seen.
   new MutationObserver(list => { for (const m of list) m.type === 'childList' ? m.addedNodes.forEach(walk) : m.type === 'attributes' ? attrs(m.target) : node(m.target); })
