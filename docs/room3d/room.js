@@ -81,6 +81,16 @@ export function breakdown(n, max = 9) {
   for (let i; out.length < max - 4 && (i = out.findIndex(k => k < 5)) >= 0;) { const k = out[i], times = VALUES[k][0] / VALUES[k + 1][0]; if (out.length - 1 + times > max) break; out.splice(i, 1, ...Array(times).fill(k + 1)); }
   return out.sort((a, b) => a - b).map(i => VALUES[i][1]);
 }
+/** A word on somebody's forehead, for the guessing game. */
+function browCard(words) {
+  const m = picture('brow' + words, () => board_(512, 256, (x, w, h) => {
+    x.fillStyle = '#ffcf3f'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(14, 14, w - 28, h - 28); x.fillStyle = '#102a3a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const parts = words.split(' '), half = Math.ceil(parts.length / 2), lines = words.length > 11 && parts.length > 1 ? [parts.slice(0, half).join(' '), parts.slice(half).join(' ')] : [words];
+    let size = lines.length > 1 ? 104 : 140; do { x.font = `900 ${size}px Nunito,system-ui,sans-serif`; size -= 4; } while (size > 24 && lines.some(l => x.measureText(l).width > w - 56));
+    lines.forEach((l, i) => x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * (size + 10)));
+  }));
+  const o = part(G('brow', () => new T.PlaneGeometry(1.5, 0.75)), m, 0, 0.5, 0.62); o.rotation.x = -0.1; return o;
+}
 const CHIP = 0.056, light_ = c => c === '#e9e6dc';
 // A column of chips of one colour is a single shape with a striped picture around it.
 const column = n => G('col' + n, () => { const g = new T.CylinderGeometry(0.155, 0.155, CHIP * n, 26), uv = g.attributes.uv; for (let i = 0; i < 54; i++) uv.setY(i, uv.getY(i) * n); return g; });
@@ -104,6 +114,10 @@ function pile(amount, max = 9, one = null) {
 /* ---------- the room ---------- */
 const LOOKS = {
   poker: { felt: '#17704f', edge: '#4fb58c', wall: '#2a3f78', low: '#5b3720', floor: '#6e4527', rug: '#7c2230' },
+  bus: { felt: '#a8481b', edge: '#f3b48a', wall: '#8c4a2f', low: '#4a2a1a', floor: '#6e4527', rug: '#7a2f12' },
+  impostor: { felt: '#8f2430', edge: '#e79aa1', wall: '#3b3f4d', low: '#2a2027', floor: '#54382a', rug: '#4d1119' },
+  werewolf: { felt: '#4a2a78', edge: '#a98bd8', wall: '#2f2a4a', low: '#2b1f33', floor: '#4a3426', rug: '#2b1650' },
+  forehead: { felt: '#0f7482', edge: '#8fd6df', wall: '#d9b26a', low: '#6b4a2a', floor: '#8a5a36', rug: '#074e58' },
   sette: { felt: '#a33a1c', edge: '#f0b46c', wall: '#d8a45e', low: '#6b3a1e', floor: '#8a5a36', rug: '#2f5d47' },
 };
 function decorate(scene, look, signs) {
@@ -147,7 +161,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   const cardMesh = () => { const e = mat('#e9edf0'), o = new T.Mesh(G('card', () => new T.BoxGeometry(CW, 0.014, CH)), [e, e, blank(), backMat(), e, e]); o.rotation.order = 'YXZ'; o.castShadow = true; return o; };
 
   /* light: a warm lamp over the table, a soft glow everywhere else */
-  scene.add(new T.HemisphereLight('#fff1de', '#8a6a5c', 1.75)); light(front, 0.8);
+  const glow = new T.HemisphereLight('#fff1de', '#8a6a5c', 1.75); scene.add(glow); light(front, 0.8);
   const lamp = new T.SpotLight('#ffe2b8', 105, 22, 1.02, 0.55, 2); lamp.position.set(0, 5.6, 0.2); lamp.target.position.set(0, 0, 0); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.camera.near = 2; lamp.shadow.camera.far = 11; lamp.shadow.bias = -0.0006; lamp.shadow.normalBias = 0.03; scene.add(lamp, lamp.target);
   const fill = new T.DirectionalLight('#bcd0ff', 0.75); fill.position.set(0, 3, 8); scene.add(fill);
   const shade = part(G('lamp', () => new T.CylinderGeometry(0.35, 1.05, 0.62, 40, 1, true)), new T.MeshLambertMaterial({ color: look.rug, emissive: look.rug, emissiveIntensity: 0.5, side: T.DoubleSide }), 0, 4.5, -0.5), bulb = part(ball(), new T.MeshBasicMaterial({ color: '#fff3cf' }), 0, 4.36, -0.5); bulb.scale.setScalar(0.22); scene.add(shade, bulb, part(tube('cord', 0.02, 0.02, 2.2), '#1b1b1f', 0, 5.8, -0.5));
@@ -262,7 +276,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
 
   /* ---------- a new state of the table ---------- */
   function update(s) {
-    const t = clock(), others = s.seats.filter(p => p.id !== s.me), me = s.seats.find(p => p.id === s.me), n = others.length;
+    const t = clock(); if (s.night != null) { lamp.intensity = s.night ? 26 : 105; lamp.color.set(s.night ? '#9db4ff' : '#ffe2b8'); glow.intensity = s.night ? 0.7 : 1.75; }
+    const others = s.seats.filter(p => p.id !== s.me), me = s.seats.find(p => p.id === s.me), n = others.length;
     if (count !== n) { count = n; setTable(n); for (const c of [...cards.values(), ...[...stacks.values(), ...bets.values()].map(b => b.g)]) c.userData.k = ''; seatMe(); }
     // Everyone sits in table order, going left from me.
     const i0 = s.seats.findIndex(p => p.id === s.me), order = i0 < 0 ? others : [...s.seats.slice(i0 + 1), ...s.seats.slice(0, i0)], small = n > 12 ? 0.8 : n > 8 ? 0.9 : 1;
@@ -282,8 +297,9 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       if (was && !was.folded && p.folded && !newHand) o.fold = t;
       if (was && !was.allin && p.allin) o.cheer = t;
       if (was && !newHand && (p.bet > was.bet || (p.cards?.length || 0) > (was.cards?.length || 0))) o.push = t;
+      if (o.brow !== (p.brow || '')) { o.brow = p.brow || ''; if (o.browCard) o.head.remove(o.browCard); o.browCard = o.brow ? browCard(o.brow) : null; if (o.browCard) o.head.add(o.browCard); }
       o.p = p; o.cool.visible = !!p.cool; o.sweat.visible = !!p.sweat; o.eyes.visible = !p.cool;
-      text(o.tag, `<b>${p.html}</b><span>${p.badge ? `<i>${p.badge}</i> ` : ''}${p.chips}</span>${p.state ? `<em>${p.state}</em>` : ''}`);
+      text(o.tag, `<b>${p.html}</b><span>${p.badge ? `<i>${p.badge}</i> ` : ''}${p.label ?? p.chips}</span>${p.state ? `<em>${p.state}</em>` : ''}`);
       o.tag.className = `tag3${p.turn ? ' on' : ''}${p.folded || p.away ? ' dim' : ''}${n > 7 ? ' tiny' : ''}`;
     }
     for (const [id, o] of people) if (!spots.has(id)) { scene.remove(o.root); o.tag.remove(); people.delete(id); }
@@ -330,7 +346,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
         const bank = s.won.bank, place_ = id => (spots.get(id) === 0 ? new T.Vector3(0, TOP, RZ * 0.8) : at(spots.get(id), 0.9, TOP)); let top = 0, star = null;
         for (const [id, v] of Object.entries(s.won.by)) {
           if (!v || !spots.has(id)) continue;
-          if (bank) { if (id !== bank && spots.has(bank)) v > 0 ? fly(v, place_(bank), place_(id), 0.9) : fly(-v, front_(id), place_(bank), 0.3); } else fly(v, middle(), place_(id), 0.15);
+          if (s.won.plain) {} else if (bank) { if (id !== bank && spots.has(bank)) v > 0 ? fly(v, place_(bank), place_(id), 0.9) : fly(-v, front_(id), place_(bank), 0.3); } else fly(v, middle(), place_(id), 0.15);
           const o = people.get(id); if (o) v > 0 ? o.win = t : o.lose = t; if (v > top) { top = v; star = id; }
         }
         if (star) { const a = spots.get(star); burst(a === 0 ? new T.Vector3(0, 0.7, RZ * 0.6) : at(a, 1.05, 1.5)); }

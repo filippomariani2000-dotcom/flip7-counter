@@ -29,6 +29,13 @@ cards in `docs/poker/cards.js`, tested by `node --test test/poker/game.test.mjs`
 `docs/room3d/` is the optional 3D room shared by poker and 7 e ½: `room.js` draws, `panel.js` connects it to a game,
 `three-r180.js` is a trimmed copy of three.js (MIT). `docs/sound.js` makes the sounds.
 
+## Party games
+
+Ride the Bus, Horse race, Most likely to, Impostor, Werewolf and Word on your forehead live in `docs/bus/`, `horses/`, `likely/`, `impostor/`,
+`werewolf/` and `forehead/`: `game.js` has the rules (no DOM), `view.js` the screens. `docs/party/` is what they share: `app.js` the shell,
+`core.js` table, players, leader and undo, `words.js` the word database (add words there), `prompts.js` the questions, `race3d.js` the 3D race.
+Secrets are scrambled, not locked per player: fine among friends, not for money. Tests: `test/party/`.
+
 ## Shared by the games
 
 `docs/hop.js` moves a table from one game to another, `docs/tally/` is the running tally over many games,

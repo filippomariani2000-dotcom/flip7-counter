@@ -143,13 +143,15 @@ function render() {
   crownWinner();
 }
 
-// The start screen of the site: Flip 7 here, the chips and poker games in their own folders.
+// The start screen of the site: Flip 7 here, every other game in its own folder.
 function choose() {
   if (app.firstChild) return;
-  app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1>
+  const party = [['bus', '🚌', 'Ride the Bus', 'Guess cards, give out sips'], ['horses', '🏇', 'Horse race', 'Bet sips on an ace'], ['likely', '👉', 'Most likely to', 'Vote, the chosen one drinks'], ['impostor', '🕵️', 'Impostor', 'One does not know the word'], ['werewolf', '🐺', 'Werewolf', 'Secret roles and votes'], ['forehead', '🤔', 'Word on your forehead', 'Friends give you clues']];
+  app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1><h2>Cards and chips</h2><div class="games">
     <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
     <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Real cards, or 7 e ½ with virtual cards</a>
-    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a>
+    <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a></div><h2>Party games</h2><div class="games">
+    ${party.map(([id, icon, name, text]) => `<a class="mode ${id}" href="${id}/"><i aria-hidden="true">${icon}</i><b>${name}</b>${text}</a>`).join('')}</div>
     <a class="btn alt" href="tally/index.html">Running tally</a>${langButton('alt')}</div></div>`;
 }
 

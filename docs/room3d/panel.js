@@ -2,6 +2,16 @@
 export const FILES = ['../room3d/panel.js', '../room3d/room.js', '../room3d/three-r180.js', '../room3d/room.css', '../sound.js'];
 const EMOJI = ['😂', '😎', '😱', '😭', '😡', '🤔', '👏', '🍀', '🐟', '💸', '🔥', '❤️'];
 
+// One character for each phone: kept on it for good, and the same in every game.
+const MAX = [5, 6, 8, 8, 6], valid = l => Array.isArray(l) && l.length === MAX.length && l.every(v => Number.isInteger(v) && v >= 0 && v < 100);
+const readLook = () => { try { const l = JSON.parse(localStorage.getItem('look')); return valid(l) ? l : null; } catch { return null; } };
+const keepLook = l => { try { localStorage.setItem('look', JSON.stringify(l)); } catch {} };
+export function phoneLook(had) { // a character chosen before this was shared is kept
+  let l = readLook(); if (l) return l;
+  l = valid(had) ? [...had] : MAX.map(n => Math.floor(Math.random() * n)); keepLook(l);
+  if (!/firefox/i.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // asks the browser not to tidy it away (Firefox would show a question)
+  return l;
+}
 /** `x` lends the helpers of the game: app, dlg, load, save, sheet, btn, toast, draw, room (settings for the 3D room),
     player() (me), saveLook(look), send(emoji), tap(). */
 export function panel(x) {
@@ -12,7 +22,7 @@ export function panel(x) {
   async function open(box) {
     opening = true;
     try {
-      const [m, set] = await Promise.all([import('./room.js'), x.room()]); await document.fonts?.load('900 100px Nunito').catch(() => {});
+      const set = await x.room(), m = set.module || await import('./room.js'); await document.fonts?.load('900 100px Nunito').catch(() => {});
       if (on && box.isConnected && !room) {
         room = m.create(box, { ...set, onTap: x.tap, onLost: () => flat('This phone closed the 3D table. You are back in the normal view.') });
         // The room keeps clear of the buttons, whatever they are at the moment.
@@ -27,6 +37,9 @@ export function panel(x) {
     const b = place(id); if (!b) return; const el = document.createElement('div'); el.className = cls + ' flat'; el.innerHTML = html;
     el.style.cssText = `left:${Math.max(70, Math.min(innerWidth - 70, b.left + b.width * 0.55))}px;top:${Math.max(60, Math.min(innerHeight - 60, b.top + b.height / 2))}px`; document.body.append(el); setTimeout(() => el.remove(), ms);
   }
+  setInterval(() => { // the game learns the character of this phone
+    if (!x.playing()) return; const p = x.player(); if (!p) return; const l = phoneLook(p.look); if (String(p.look) !== String(l)) x.saveLook([...l]);
+  }, 700);
   const lastEmo = new Map();
   function emote(id, e) {
     if (!EMOJI.includes(e) || !x.playing() || Date.now() - (lastEmo.get(id) || 0) < 600) return;
@@ -51,7 +64,7 @@ export function panel(x) {
       },
       lookstep(a) { const [i, d] = a.split(' ').map(Number); look[i] = (look[i] + d + parts[i]) % parts[i]; face?.set(look); },
       lookrandom() { look = parts.map(n => Math.floor(Math.random() * n)); face?.set(look); },
-      looksave() { x.closeSheet(); x.saveLook([...look]); },
+      looksave() { x.closeSheet(); keepLook(look); x.saveLook([...look]); },
       emojis: () => x.sheet('Send a reaction', `<div class="emos">${EMOJI.map(e => `<button data-do="emoji" data-arg="${e}">${e}</button>`).join('')}</div>`),
       emoji(e) { x.closeSheet(); emote(x.player().id, e); x.send(e); },
     },
