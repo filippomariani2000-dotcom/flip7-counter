@@ -25,7 +25,8 @@ async function table(game, first, second) {
   await first.goto(`${AT}${game}/`); await first.fill('#me', 'Anna'); await first.click('form[data-form=create] button.btn'); await first.locator('.qr svg').waitFor(); const link = first.url(); await tap(first, 'close');
   await second.goto(link); await second.fill('#me', 'Bea'); await second.locator('#joinb:enabled').click(); await until(async () => (await first.textContent('#players')).includes('Bea')); return link;
 }
-const saved = (p, g) => p.evaluate(k => JSON.stringify(JSON.parse(localStorage.getItem(k + '.game')).table?.st), g);
+const saved = async (p, g) => { let v; await until(async () => { v = await saved_(p, g); return true; }); return v; }; // again if the page is just reloading
+const saved_ = (p, g) => p.evaluate(k => JSON.stringify(JSON.parse(localStorage.getItem(k + '.game')).table?.st), g);
 const release = (dir = `${repo}docs`) => { rmSync(`${W}/docs`, { recursive: true }); sh(`cp -r ${dir} ${W}/docs`); };
 const offered = p => p.locator('dialog [data-do=update]').count();
 
