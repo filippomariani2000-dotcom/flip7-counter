@@ -13,7 +13,7 @@ export const DEFAULTS = { chip: 10, start: 100, sb: 1, bb: 2, cards: 0, up: 0, c
 const TOP = { chip: 10000, start: 100000, sb: 10000, bb: 10000 };
 export const validRules = r => Object.keys(TOP).every(k => Number.isInteger(r[k]) && r[k] >= 1 && r[k] <= TOP[k]) && r.sb <= r.bb && r.bb <= r.start && (r.cards === 0 || r.cards === 1) && [[r.up ?? 0, 240], [r.clock ?? 0, 600]].every(([v, top]) => Number.isInteger(v) && v >= 0 && v <= top);
 
-const ID = /^[a-z2-7]{8}$/;
+const ID = /^[a-z2-7]{8}$/, GIFTS = 300;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 const whole = v => (Number.isSafeInteger(v) ? v : 0);
 export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 14);
@@ -29,7 +29,7 @@ const upTo5 = a => (Array.isArray(a) && a.length <= 5 && a.every(card) ? [...a] 
 const cleanPast = p => ({ n: nat(p?.n), t: nat(p?.t), won: map(p?.won, nat), put: map(p?.put, nat), log: logOf(p?.log), board: upTo5(p?.board), hands: map(p?.hands, c => cardList(c, 2)) });
 
 export const newState = code => ({ code, me: null, table: null, players: {}, hands: {} });
-export const newTable = rules => ({ id: 'table', rev: 10000, g: 1, rules: { ...DEFAULTS, ...rules }, host: null, order: [], button: null, n: 0, bal: {}, hand: null, past: [], ended: 0, split: null, prev: null });
+export const newTable = rules => ({ id: 'table', rev: 10000, g: 1, rules: { ...DEFAULTS, ...rules }, host: null, order: [], button: null, n: 0, bal: {}, given: {}, hand: null, past: [], ended: 0, split: null, prev: null });
 
 function cleanHand(h) {
   if (!h) return null;
@@ -42,7 +42,7 @@ function cleanTable(d, deep = true) {
   if (!d?.rules || !validRules(d.rules) || !nat(d.g)) return null;
   return { id: 'table', rev: nat(d.rev), g: d.g, rules: { chip: d.rules.chip, start: d.rules.start, sb: d.rules.sb, bb: d.rules.bb, cards: d.rules.cards, up: d.rules.up || 0, clock: d.rules.clock || 0 },
     since: nat(d.since), base: d.base && nat(d.base.sb) && nat(d.base.bb) ? { sb: d.base.sb, bb: d.base.bb } : null, go: cleanGo(d.go), tally: cleanLink(d.tally),
-    host: ID.test(d.host) ? d.host : null, order: ids(d.order), button: ID.test(d.button) ? d.button : null, n: nat(d.n), bal: map(d.bal, whole),
+    host: ID.test(d.host) ? d.host : null, order: ids(d.order), button: ID.test(d.button) ? d.button : null, n: nat(d.n), bal: map(d.bal, whole), given: map(d.given, nat),
     hand: cleanHand(d.hand), ended: d.ended ? 1 : 0, split: validSplit(d.split) ? [...d.split] : null,
     past: (Array.isArray(d.past) ? d.past : []).slice(0, 5).map(cleanPast),
     prev: deep && d.prev ? cleanTable(d.prev, false) : null };
@@ -55,7 +55,8 @@ export function clean(d) {
     return nat(d.rev) && p.n === n && p.t === d.rev ? { id: d.id, rev: d.rev, g, ...p } : null;
   }
   if (!ID.test(d?.id) || !nat(d.rev)) return null;
-  return { id: d.id, rev: d.rev, g: nat(d.g), dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player', at: nat(d.at), extra: nat(d.extra), buys: (Array.isArray(d.buys) ? d.buys : []).filter(b => nat(b?.[0]) && nat(b?.[1])).slice(-200).map(b => [b[0], b[1]]), left: d.left ? 1 : 0,
+  return { id: d.id, rev: d.rev, g: nat(d.g), dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player', at: nat(d.at), extra: nat(d.extra), buys: (Array.isArray(d.buys) ? d.buys : []).filter(b => nat(b?.[0]) && nat(b?.[1])).slice(-200).map(b => [b[0], b[1]]),
+    gifts: (Array.isArray(d.gifts) ? d.gifts : []).filter(e => nat(e?.[0]) && ID.test(e[1]) && e[1] !== d.id && nat(e[2])).slice(0, GIFTS).map(e => [e[0], e[1], e[2]]), left: d.left ? 1 : 0,
     look: Array.isArray(d.look) && d.look.length === 5 && d.look.every(v => Number.isInteger(v) && v >= 0 && v < 100) ? [...d.look] : null,
     pub: text(d.pub), shown: d.shown && cardList(d.shown.c, 2) ? { g: nat(d.shown.g), n: nat(d.shown.n), c: cardList(d.shown.c, 2) } : null };
 }
@@ -85,6 +86,24 @@ export const extra = (s, id) => (s.players[id]?.g === s.table?.g ? s.players[id]
 export const bought = (s, id) => s.table.rules.start + extra(s, id);
 export const stack = (s, id) => bought(s, id) + (s.table.bal[id] || 0) - (s.table.hand?.put[id] || 0);
 export const money = (s, id) => (stack(s, id) + (s.table.hand?.put[id] || 0) - bought(s, id)) * s.table.rules.chip;
+/* Chips given to another player. The giver writes the gift down; it moves on the table between hands,
+   so nobody's chips change in the middle of one. `given` counts how many of each player's gifts have moved. */
+const gifts = (s, id) => (s.players[id]?.g === s.table?.g ? s.players[id].gifts || [] : []);
+export const onTheWay = (s, id) => gifts(s, id).slice(s.table.given?.[id] || 0).reduce((n, e) => n + e[2], 0);
+/** Chips a player may give away now: none while they hold cards. */
+export function spare(s, id) { const h = s.table?.hand; return !s.table || s.table.ended || (h && h.in.includes(id) && !h.folded.includes(id)) ? 0 : Math.max(0, stack(s, id) - onTheWay(s, id)); }
+export const giftList = s => Object.keys(s.players).flatMap(id => gifts(s, id).slice(0, s.table.given?.[id] || 0).map(([t, to, n]) => ({ t, to, n, id }))).sort((a, b) => b.t - a.t);
+function hand_over(s, t) { // only called while no hand is running
+  let any = false; t.given ||= {};
+  for (const id of Object.keys(s.players).sort()) for (const [, to, n] of gifts(s, id).slice(t.given[id] || 0)) {
+    const have = s.table.rules.start + extra(s, id) + (t.bal[id] || 0), v = s.players[to] ? Math.max(0, Math.min(n, have)) : 0;
+    t.given[id] = (t.given[id] || 0) + 1; any = true;
+    if (v) { t.bal[id] = (t.bal[id] || 0) - v; t.bal[to] = (t.bal[to] || 0) + v; }
+  }
+  return any;
+}
+/** The leader's phone moves the gifts that are waiting, as soon as no hand is running. */
+export const moveGifts = s => (isLeader(s) && !s.table.hand && !s.table.ended && Object.keys(s.players).some(id => gifts(s, id).length > (s.table.given?.[id] || 0)) ? change(s, t => hand_over(s, t), false) : null);
 export const pot = s => Object.values(s.table?.hand?.put || {}).reduce((a, b) => a + b, 0);
 /** Everyone seated, in table order; newcomers follow by time of arrival. */
 export function seats(s) {
@@ -161,7 +180,7 @@ const left = (stacks, h, id) => stacks[id] - (h.put[id] || 0);
 const stacksOf = (s, h) => Object.fromEntries(h.in.map(id => [id, bought(s, id) + (s.table.bal[id] || 0)]));
 function next(s, t, h, from, stacks) {
   const live = h.in.filter(id => !h.folded.includes(id));
-  if (live.length === 1) return finish(t, h, { [live[0]]: Object.values(h.put).reduce((a, b) => a + b, 0) });
+  if (live.length === 1) return finish(s, t, h, { [live[0]]: Object.values(h.put).reduce((a, b) => a + b, 0) });
   const able = live.filter(id => left(stacks, h, id) > 0);
   const owes = id => (h.bet[id] || 0) < h.high;
   const alone = able.length < 2 && !able.some(owes);
@@ -171,12 +190,12 @@ function next(s, t, h, from, stacks) {
   Object.assign(h, { street: h.street + 1, bet: {}, acted: [], high: 0, step: t.rules.bb });
   h.turn = after(h.in, t.button).find(id => able.includes(id));
 }
-function finish(t, h, won, hands) {
+function finish(s, t, h, won, hands) {
   for (const id of h.in) t.bal[id] = (t.bal[id] || 0) + (won[id] || 0) - (h.put[id] || 0);
   // Keep the board and the cards shown, so everyone can look at how the hand ended.
   // Only the cards that were face up: the rest of the board stays secret.
   t.past = [{ n: t.n, t: Math.max(Date.now(), 1 + (t.past[0]?.t || 0)), won, put: { ...h.put }, log: h.log || [], board: h.board && h.board.slice(0, faceUp(h)), hands: hands || {} }, ...t.past].slice(0, 5);
-  t.hand = null;
+  t.hand = null; hand_over(s, t);
 }
 /** fold, check, call, or raise (`to` = total bet on this street). By the player on turn, or the leader for them. */
 export function act(s, type, to) {
@@ -238,7 +257,7 @@ export function award(s, picks) {
     chosen.forEach((id, k) => { won[id] = (won[id] || 0) + Math.floor(size / chosen.length) + (k < size % chosen.length ? 1 : 0); });
   }
   const hands = h.board ? Object.fromEntries(h.in.filter(id => !h.folded.includes(id) && shown(s, id)).map(id => [id, shown(s, id)])) : null;
-  return change(s, t => finish(t, t.hand, won, hands));
+  return change(s, t => finish(s, t, t.hand, won, hands));
 }
 /** How many board cards are face up. */
 export const faceUp = h => (h?.board ? (h.show ? 5 : [0, 3, 4, 5][h.street]) : 0);
@@ -266,20 +285,20 @@ export const setTally = (s, link) => (isLeader(s) ? change(s, t => { t.tally = l
 export const moveTable = (s, to, n) => (isLeader(s) ? change(s, t => { t.go = { to, n }; }, false) : null);
 /** At the end the leader may share the pool by places instead of by chips. */
 export const setSplit = (s, split) => (isLeader(s) && s.table.ended && (split === null || (validSplit(split) && split.length <= seats(s).length)) ? change(s, t => { t.split = split; }, false) : null);
-export const end = s => (isLeader(s) && !s.table.hand && !s.table.ended ? change(s, t => { t.ended = 1; }, false) : null);
-export const again = s => (isLeader(s) && s.table.ended ? change(s, t => { Object.assign(t, { ended: 0, g: t.g + 1, n: 0, bal: {}, past: [], button: null, split: null, since: 0, base: null, rules: { ...t.rules, ...t.base } }); }, false) : null);
+export const end = s => (isLeader(s) && !s.table.hand && !s.table.ended ? change(s, t => { hand_over(s, t); t.ended = 1; }, false) : null);
+export const again = s => (isLeader(s) && s.table.ended ? change(s, t => { Object.assign(t, { ended: 0, g: t.g + 1, n: 0, bal: {}, given: {}, past: [], button: null, split: null, since: 0, base: null, rules: { ...t.rules, ...t.base } }); }, false) : null);
 
 /* ---------- one's own document ---------- */
 function mine(s, dev, fn) {
   const p = s.players[s.me]; if (!p) return null;
-  if (p.g !== s.table.g) Object.assign(p, { g: s.table.g, extra: 0, buys: [] });
+  if (p.g !== s.table.g) Object.assign(p, { g: s.table.g, extra: 0, buys: [], gifts: [] });
   fn(p); p.dev = dev; p.rev++; return p;
 }
 export function join(s, id, name, dev, time) {
   if (!s.table || s.table.ended || seats(s).length >= MAX_PLAYERS) return null;
   const at = Math.max(time, 1 + Math.max(0, ...Object.values(s.players).map(p => p.at)));
   s.me = id;
-  return (s.players[id] = { id, rev: 1, g: s.table.g, dev, name: cleanName(name) || 'Player', at, extra: 0, buys: [], left: 0, pub: '', shown: null });
+  return (s.players[id] = { id, rev: 1, g: s.table.g, dev, name: cleanName(name) || 'Player', at, extra: 0, buys: [], gifts: [], left: 0, pub: '', shown: null });
 }
 export const takeOver = (s, id, dev) => { s.me = id; return mine(s, dev, p => { p.left = 0; }); };
 export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; });
@@ -291,6 +310,11 @@ export const setKey = (s, pub, dev) => mine(s, dev, p => { p.pub = pub; });
 /** Not while holding cards: chips can't be added in the middle of a hand. */
 export const canRebuy = s => { const h = s.table?.hand; return !!s.table && !s.table.ended && !!s.players[s.me] && (!h || !h.in.includes(s.me) || h.folded.includes(s.me)); };
 export const rebuy = (s, dev) => (canRebuy(s) ? mine(s, dev, p => { p.extra += s.table.rules.start; p.buys = [...(p.buys || []), [Date.now(), s.table.rules.start]]; }) : null);
+
+export function gift(s, to, n, dev) {
+  if (!s.players[s.me] || to === s.me || !nat(n) || n > spare(s, s.me) || !seats(s).some(p => p.id === to) || gifts(s, s.me).length >= GIFTS) return null;
+  return mine(s, dev, p => { p.gifts = [...(p.gifts || []), [Date.now(), to, n]]; });
+}
 
 /* ---------- the end ---------- */
 export function results(s) {

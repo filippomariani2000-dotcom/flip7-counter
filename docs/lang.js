@@ -556,6 +556,96 @@ The code has # letters and numbers|Il codice ha # lettere e numeri
 # chips|# fiches
 # chip|# fiche
 from # to {}|da # a {}
+7 e ½, virtual cards on the phones|7 e ½, carte virtuali sui telefoni
+The least and most to ask for are also the smallest and biggest bet.|Il minimo e il massimo da chiedere sono anche la puntata minima e massima.
+King of coins|Re di denari
+Wild (matta)|Matta
+Normal card|Carta normale
+Seconds to play (0 = no limit)|Secondi per giocare (0 = nessun limite)
+The seconds go from 0 to 600|I secondi vanno da 0 a 600
+Between rounds you can also change the cards.|Tra un giro e l'altro puoi cambiare anche le carte.
+7 e ½ with cards on the phones: 7½ is paid double and takes the bank. The bank wins ties.|7 e ½ con le carte sui telefoni: il 7½ è pagato doppio e prende il banco. A parità vince il banco.
+⚠ 7 e ½ with cards on the phones: {} changed the rules|⚠ 7 e ½ con le carte sui telefoni: {} ha cambiato le regole
+⚠ Back to real cards: {} changed the rules|⚠ Si torna alle carte vere: {} ha cambiato le regole
+7 e ½ with cards on the phones: {} changed the rules|7 e ½ con le carte sui telefoni: {} ha cambiato le regole
+Back to real cards: {} changed the rules|Si torna alle carte vere: {} ha cambiato le regole
+You have the bank but no chips. Buy some, or give the bank to somebody else.|Hai il banco ma non hai fiches. Comprane un po' o cedi il banco a qualcun altro.
+{} has the bank but no chips. They can buy some or give the bank away.|{} ha il banco ma non ha fiches. Può comprarne o cedere il banco.
+{} has the bank and deals the next round.|{} ha il banco e dà le carte del prossimo giro.
+You have the bank now|Ora il banco è tuo
+{} has the bank now|{} ora ha il banco
+You have the bank|Hai il banco
+{} has the bank|{} ha il banco
+You start with the bank|Inizi tu col banco
+{} starts with the bank|{} inizia col banco
+The bank can be given between rounds|Il banco si cede tra un giro e l'altro
+The bank went bust|Il banco ha sballato
+You made 7½ and take the bank!|Hai fatto 7½ e prendi il banco!
+{} made 7½ and takes the bank|{} ha fatto 7½ e prende il banco
+{} took the bank with 7½|{} ha preso il banco con 7½
+Give the bank|Cedi il banco
+Choose who has the bank|Scegli chi ha il banco
+They hold the bank from the next round.|Ha il banco dal prossimo giro.
+You are the bank: {}|Sei il banco: {}
+Your turn: {}|Tocca a te: {}
+{}'s turn|Tocca a {}
+Choose your bet meanwhile:|Intanto scegli la puntata:
+Play for {}|Gioca per {}
+Deal round # for {}|Dai le carte per {1} (giro {0})
+Deal round #|Dai le carte, giro #
+The other players have no chips left.|Gli altri giocatori non hanno più fiches.
+You play from the next round.|Giochi dal prossimo giro.
+Tap to see your cards|Tocca per vedere le tue carte
+Bust with {}|Sballato con {}
+You have {}|Hai {}
+You had {}|Avevi {}
+had {}|aveva {}
+You won {}|Hai vinto {}
+You lost {}|Hai perso {}
+You are even|Sei in pari
+Nobody won|Nessuno ha vinto
+waiting for the next round|aspetta il prossimo giro
+no chips|senza fiches
+playing|sta giocando
+stays|sta
+bust|sballato
+out|fuori
+bank|banco
+Card|Carta
+Stay|Sto
+BANK|BANCO
+BUST!|SBALLATO!
+Scoreboard|Classifica
+Turn sounds off|Spegni i suoni
+Turn sounds on|Accendi i suoni
+The evening|La serata
+This table disappears from every phone.|Questo tavolo sparisce da tutti i telefoni.
+🃏 Rounds played: #|🃏 Giri giocati: #
+💰 Biggest win: {}, {} in round #|💰 Vincita più grande: {}, {} al giro #
+✨ Most 7½: {}, #|✨ Più 7½: {}, #
+😭 Most times bust: {}, #|😭 Più volte sballato: {}, #
+🏦 Longest bank: {}, # rounds in a row|🏦 Banco più lungo: {}, # giri di fila
+🃏 Hands played: #|🃏 Mani giocate: #
+💰 Biggest win: {}, {} in hand #|💰 Vincita più grande: {}, {} alla mano #
+🏆 Most hands won: {}, #|🏆 Più mani vinte: {}, #
+✨ Best hand: {}, {}|✨ Mano migliore: {}, {}
+😎 Biggest win without showing: {}, {}|😎 Vincita più grande senza mostrare: {}, {}
+😭 Unluckiest: {}, lost with {}|😭 Più sfortunato: {}, ha perso con {}
+Finish the round first|Prima finite il giro
+Who gets them?|A chi?
+Send chips|Manda fiches
+You can send chips when you are not in a hand.|Puoi mandare fiches quando non sei in una mano.
+You have # and will keep #. They arrive when this hand ends.|Ne hai # e te ne restano #. Arrivano alla fine di questa mano.
+{} sent {} to {}|{} ha mandato {} a {}
+Ace|Asso
+Jack|Fante
+Knight|Cavallo
+King|Re
+cups|coppe
+coins|denari
+swords|spade
+clubs|bastoni
+{} of {}|{} di {}
 `;
 const exact = new Map(), rules = [];
 const rx = s => s.replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '(.+?)').replace(/#/g, '([−+-]?[\\d.,]+)');
@@ -591,7 +681,7 @@ if (on) {
   const node = n => { if (done.get(n) === n.data) return; const v = tr(n.data); done.set(n, v); if (v !== n.data) n.data = v; };
   const attrs = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v && e['tr' + a] !== v) { const w = tr(v); e['tr' + a] = w; if (w !== v) e.setAttribute(a, w); } } };
   const walk = r => {
-    if (r.nodeType === 3) return node(r); if (r.nodeType !== 1 || r.tagName === 'SCRIPT' || r.tagName === 'STYLE') return;
+    if (/^(STYLE|SCRIPT)$/.test(r.parentNode?.nodeName)) return; if (r.nodeType === 3) return node(r); if (r.nodeType !== 1 || r.tagName === 'SCRIPT' || r.tagName === 'STYLE') return;
     attrs(r); const w = document.createTreeWalker(r, 5); while (w.nextNode()) w.currentNode.nodeType === 3 ? node(w.currentNode) : attrs(w.currentNode);
   };
   // Runs before the screen is drawn, so the English is never seen.

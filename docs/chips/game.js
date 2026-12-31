@@ -17,7 +17,7 @@ const int = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 export const cleanName = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 14);
 
 export const roomDoc = (g = 1, end = 0) => ({ id: 'room', g, end, rev: g * 2 + end });
-export const newState = code => ({ code, me: null, room: null, players: {} });
+export const newState = code => ({ code, me: null, room: null, players: {}, sette: null, rounds: {} });
 
 /** Turns a document from the network into a safe one, or null. */
 export function clean(d) {
@@ -33,7 +33,8 @@ export function clean(d) {
   const rules = d.rules && int(d.rules.v) && validRules(d.rules) ? { v: d.rules.v, chip: d.rules.chip, start: d.rules.start, min: d.rules.min, max: d.rules.max } : null;
   const pass = d.pass && ID.test(d.pass.to) && int(d.pass.n) ? { to: d.pass.to, n: Math.min(d.pass.n, 1e6) } : null;
   return { id: d.id, rev: d.rev, g: d.g, dev: String(d.dev).slice(0, 12), name: cleanName(d.name) || 'Player',
-    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }), ...(pass && { pass }), ...(cleanGo(d.go) && { go: cleanGo(d.go) }),
+    at: int(d.at), bought: int(d.bought), sent, asks, done, log, lead: Math.min(int(d.lead), 1e6), left: d.left ? 1 : 0, ...(rules && { rules }),
+    ...(Array.isArray(d.look) && d.look.length === 5 && d.look.every(v => Number.isInteger(v) && v >= 0 && v < 100) && { look: [...d.look] }), ...(pass && { pass }), ...(cleanGo(d.go) && { go: cleanGo(d.go) }),
     ...(cleanLink(d.tally) && int(d.tally.n) && { tally: { ...cleanLink(d.tally), n: d.tally.n } }) };
 }
 
@@ -74,9 +75,13 @@ const all = s => Object.values(s.players).map(p => now(s, p)).sort((a, b) => a.a
 export const active = s => all(s).filter(p => !p.left).slice(0, MAX_PLAYERS);
 export const received = (s, id) => all(s).reduce((n, p) => n + (p.sent[id] || 0), 0);
 export const given = p => Object.values(p.sent).reduce((a, b) => a + b, 0);
+/** Won or lost at 7 e 1/2 with cards on the phones (sette.js); nothing when the cards are real. */
+const won = (s, id) => (s.sette && s.sette.g === s.room?.g ? s.sette.bal[id] || 0 : 0);
+/** Chips one may give away: not the ones on a bet that is being played. */
+export const spare = (s, id) => Math.max(0, chips(s, id) - ((s.sette?.g === s.room?.g && s.sette?.hand?.bet[id]) || 0));
 export function chips(s, id) {
   const p = s.players[id]; if (!p) return 0;
-  const c = now(s, p); return rules(s).start + c.bought + received(s, id) - given(c);
+  const c = now(s, p); return rules(s).start + c.bought + received(s, id) - given(c) + won(s, id);
 }
 export const bought = (s, id) => (s.players[id] ? now(s, s.players[id]).bought : 0);
 
@@ -116,7 +121,7 @@ export const canAct = s => !!s.room && !s.room.end && active(s).some(p => p.id =
 /** Final table: everyone in the game, plus people who left after trading or buying. */
 export function table(s) {
   const in_ = new Set(active(s).map(p => p.id));
-  const rows = all(s).filter(p => in_.has(p.id) || (p.left && (p.bought || given(p) || received(s, p.id))))
+  const rows = all(s).filter(p => in_.has(p.id) || (p.left && (p.bought || given(p) || received(s, p.id) || won(s, p.id))))
     .map(p => ({ id: p.id, name: p.name, left: !in_.has(p.id), chips: chips(s, p.id), bought: p.bought }))
     .sort((a, b) => b.chips - a.chips || a.name.localeCompare(b.name));
   for (const r of rows) r.rank = 1 + rows.filter(o => o.chips > r.chips).length;
@@ -163,11 +168,13 @@ export function join(s, id, name, dev, time) {
   return s.players[id] = { id, rev: 1, g: s.room.g, dev, name: cleanName(name) || 'Player', at, bought: 0, sent: {}, asks: {}, done: {}, log: [], lead: 0, left: 0 };
 }
 export const takeOver = (s, id, dev) => { s.me = id; return mine(s, dev, p => { if (p.left) p.left = p.lead = 0; }); };
+/** How this player's character looks in the 3D room. */
+export const setLook = (s, look, dev) => mine(s, dev, p => { p.look = look; });
 export const leave = (s, dev) => mine(s, dev, p => { p.left = 1; })
 export const claim = (s, dev) => mine(s, dev, p => { p.lead = topLead(s) + 1; });
 export const buy = (s, n, dev) => (canAct(s) && (n === 10 || n === 20) ? mine(s, dev, p => { p.bought += n; note(p, '', n); }) : null);
 export function send(s, to, n, dev) {
-  if (!canAct(s) || to === s.me || !int(n) || n > chips(s, s.me) || !active(s).some(p => p.id === to)) return null;
+  if (!canAct(s) || to === s.me || !int(n) || n > spare(s, s.me) || !active(s).some(p => p.id === to)) return null;
   return mine(s, dev, p => { p.sent[to] = (p.sent[to] || 0) + n; note(p, to, n); });
 }
 const inLimits = (s, n) => n >= rules(s).min && n <= rules(s).max;
@@ -189,7 +196,7 @@ export function ask(s, to, n, dev) {
     (give nothing and ask them for the same amount). All of it happens in one change. */
 export function answer(s, from, k, how, dev) {
   const n = asked(s, from, s.me), pay = how === 'give' ? n : how === 'double' ? 2 * n : 0;
-  if (!canAct(s) || !n || (how === 'back' && !inLimits(s, n)) || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > chips(s, s.me)) return null;
+  if (!canAct(s) || !n || (how === 'back' && !inLimits(s, n)) || s.players[from].asks[s.me].k !== k || !['no', 'give', 'double', 'back'].includes(how) || pay > spare(s, s.me)) return null;
   return mine(s, dev, p => {
     p.done ||= {}; p.done[from] = k;
     if (pay) { p.sent[from] = (p.sent[from] || 0) + pay; note(p, from, pay); }

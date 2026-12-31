@@ -113,3 +113,12 @@ test('the record keeps every hand on every phone, never the cards nobody saw',()
  for(const h of Object.values(ph[0].hands)){assert.deepEqual(G.clean(JSON.parse(JSON.stringify(h))),h);assert.equal(h.board.length,0);assert.equal(h.log.length,4);G.receive(ph[2],G.clean(h));}
  assert.equal(G.record(ph[2]).length,12);
  G.undo(ph[0]);assert.equal(G.record(ph[0]).length,11,'an undone hand is not in the record');assert(G.act(ph[0],'fold'));G.archive(ph[0]);assert.equal(G.record(ph[0]).length,12);});
+test('chips given to somebody move between hands and never appear or vanish',()=>{const ph=world(3),all=()=>ph.map(s=>[0,1,2].map(i=>G.stack(s,id(i))).join());
+ assert(G.gift(ph[1],id(2),30,'d'));assert.equal(G.gift(ph[1],id(2),71,'d'),null,'only 70 left');assert.equal(G.gift(ph[1],id(1),1,'d'),null);mix(ph);assert(G.moveGifts(ph[0]));assert.equal(G.moveGifts(ph[0]),null,'once');mix(ph);
+ assert.deepEqual(all(),['100,70,130','100,70,130','100,70,130']);
+ assert(G.deal(ph[0]));mix(ph);assert.equal(G.spare(ph[1],id(1)),0,'not while holding cards');assert.equal(G.gift(ph[1],id(0),5,'d'),null);go(ph,'fold');
+ assert(G.gift(ph[0],id(1),40,'d'));mix(ph);assert.equal(G.moveGifts(ph[0]),null,'waits for the end of the hand');assert.equal(G.spare(ph[0],id(0)),60);
+ go(ph,'fold');assert.deepEqual(all(),['60,109,131','60,109,131','60,109,131']);assert.equal(G.giftList(ph[2]).length,2);
+ G.undo(ph[0]);mix(ph);assert.equal(G.stack(ph[0],id(0)),100);go(ph,'fold');assert.equal(all()[1],'60,109,131');
+ G.gift(ph[2],id(0),131,'d');mix(ph);G.moveGifts(ph[0]);mix(ph);assert.equal(all()[0],'191,109,0');assert.deepEqual(G.playing(ph[1]),[id(0),id(1)]);G.gift(ph[0],id(2),1,'d');mix(ph);
+ G.end(ph[0]);assert.equal(G.stack(ph[0],id(2)),1);assert.equal(G.results(ph[0]).reduce((a,r)=>a+r.money,0),0);G.again(ph[0]);mix(ph);assert.deepEqual(all(),['100,100,100','100,100,100','100,100,100']);});
