@@ -1168,7 +1168,7 @@ The bank went over 7½: wins the bet|Il banco ha sballato: vince la puntata
 {} against the bank's {}: a tie goes to the bank|{} contro {} del banco: il pareggio va al banco
 {} beats the bank's {}: wins the bet|{} batte {} del banco: vince la puntata
 {} against the bank's {}: loses the bet|{} contro {} del banco: perde la puntata
-The wild king of [coins] counts as {}|Il re di [coins] matto vale {}
+The wild R[coins] counts as {}|Il R[coins] matto vale {}
 Adds # points to this round.|Aggiunge # punti a questo round.
 Takes # points off this round.|Toglie # punti a questo round.
 Doubles the number cards.|Raddoppia le carte numero.
@@ -1263,7 +1263,7 @@ export function tr(text) {
 export const langButton = (cls = '') => `<button type="button" class="btn ${cls}" data-lang="${lang === 'it' ? 'en' : 'it'}">${lang === 'it' ? 'English' : 'Italiano'}</button>`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b) { try { localStorage.setItem('lang', b.dataset.lang); } catch {} location.reload(); } });
 
-{
+if (globalThis.MutationObserver) { // not in the tests
   if (on) document.documentElement.lang = 'it';
   const done = new WeakMap(), ATTR = ['aria-label', 'placeholder'];
   const own = e => e?.closest?.('[translate=no]'); // brings its own Italian

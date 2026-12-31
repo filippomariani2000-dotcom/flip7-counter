@@ -79,7 +79,7 @@ test('memory: the pair is shown, a miss never', () => {
     assert.ok(M.auto(s));
     for (const e of since(s, from)) {
       const w = why(vm, 'memory', e);
-      if (e[0] === 'miss') assert.equal(w.cards, undefined);
+      if (e[0] === 'miss') assert.equal(w?.cards, undefined);
       if (e[0] === 'pair') assert.ok(w.cards);
       if (e[0] === 'over') assert.equal(w.why.length, 3);
     }

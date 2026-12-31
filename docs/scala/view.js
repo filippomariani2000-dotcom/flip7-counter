@@ -65,7 +65,6 @@ const NEWS = { draw: (x, [, id]) => `${x.who(id)} draws from the stock`, take: (
 const small = cs => cs.map(c => card(c, 'sm')).join('');
 const WHY = {
   take: (x, [, , c]) => ({ cards: small([c]), why: 'It was on top of the discard pile and goes into the hand.' }),
-  discard: (x, [, , c]) => ({ cards: small([c]) }),
   open(x, [, , n, used, sizes]) {
     let at = 0;
     const cards = sizes ? sizes.map(k => { const g = used.slice(at, at += k), m = meld(g); return `${small(m?.order || g)}<i>= ${m?.points}</i>`; }).join('<i>+</i>') : small(used || []);

@@ -41,7 +41,6 @@ const prompt = x => { const id = turn(x.s); return x.st.ph === 'over' ? winText(
 const little = v => (italianCard(v) ? it(v - 300, 'sm') : `<span style="font-size:30px">${emoji(v)}</span>`);
 function why(x, [k, , b, c]) {
   if (k === 'pair' && b != null) return { cards: little(b) + little(b), why: c ? 'Two equal cards: 1 point.' : 'Two equal cards: 1 point and another turn.' };
-  if (k === 'miss') return { why: 'Two different cards: the turn passes.' };
   if (k === 'over' && c) return { why: [...c].sort((p, q) => q[1] - p[1]).map(([id, n]) => `${x.who(id)}: ${pairs(n)}.`) };
 }
 export default {

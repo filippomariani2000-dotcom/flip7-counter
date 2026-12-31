@@ -11,7 +11,7 @@ Take cards from the table and sweep it clean.|Prendi le carte dal tavolo e fai s
 Everyone has three cards, four lie on the table. On your turn play one card.|Ognuno ha tre carte, quattro sono in tavola. Quando tocca a te giochi una carta.
 It takes a table card of the same value. If there is none, it takes cards that add up to it. If it can take nothing, it stays on the table.|Prende una carta dello stesso valore. Se non c'è, prende le carte che sommate fanno il suo valore. Se non può prendere, resta in tavola.
 Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.|Se prendi tutte le carte in tavola fai scopa: un punto. Non vale con l'ultima carta. La carta resta scoperta di traverso sotto il mazzetto, così tutti possono contare.
-At the end of the round one point each for: most cards, most [coins], the seven of [coins] (settebello), the king of [coins] (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.|A fine mano un punto ciascuno per: più carte, più [coins], il sette di [coins] (settebello), il re di [coins] (re bello, se il leader non lo toglie) e la primiera migliore. In caso di parità il punto non va a nessuno.
+At the end of the round one point each for: most cards, most [coins], the 7[coins] (settebello), the R[coins] (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.|A fine mano un punto ciascuno per: più carte, più [coins], il 7[coins] (settebello), il R[coins] (re bello, se il leader non lo toglie) e la primiera migliore. In caso di parità il punto non va a nessuno.
 Primiera: your best card in each suit, you need all four. 7 counts 21, 6 counts 18, ace 16, 5 counts 15, 4 counts 14, 3 counts 13, 2 counts 12, figures 10.|Primiera: la carta migliore di ogni seme, servono tutti e quattro. Il 7 vale 21, il 6 vale 18, l'asso 16, il 5 vale 15, il 4 vale 14, il 3 vale 13, il 2 vale 12, le figure 10.
 The first to reach the goal and lead alone wins.|Vince chi raggiunge il punteggio ed è da solo in testa.
 From 7 players there is one more pack every 6 players.|Da 7 giocatori si aggiunge un mazzo ogni 6.
@@ -56,7 +56,7 @@ Your pile|Il tuo mazzetto
 Your team|La tua squadra
 Pile of|Mazzetto di
 On the table|In tavola
-Re bello (king of [coins])|Re bello (re di [coins])
+Re bello (R[coins])|Re bello (R[coins])
 1 point|1 punto
 No points|Nessun punto
 Re bello|Re bello

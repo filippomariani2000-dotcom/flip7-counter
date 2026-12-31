@@ -57,7 +57,6 @@ Team #|Squadra #
 # cards|# carte
 Two equal cards: 1 point.|Due carte uguali: 1 punto.
 Two equal cards: 1 point and another turn.|Due carte uguali: 1 punto e tocca ancora a chi le ha trovate.
-Two different cards: the turn passes.|Due carte diverse: passa il turno.
 {}: 1 pair.|{}: 1 coppia.
 {}: # pairs.|{}: # coppie.
 `;

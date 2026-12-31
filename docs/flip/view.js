@@ -75,7 +75,7 @@ export function reckon(h, is, v, gave, lost) {
 function endLine(x, [, round, all, v, flip, hit]) {
   return `<b>Round ${round}</b>${Object.entries(all).map(([id, t]) => {
     const [n, is, ...h] = t.split(' '), held = h.filter(Boolean), sum = v == null ? [] : reckon(held, is, v, flip === id && hit, hit === id).parts;
-    return `<span class="rl"><span>${x.who(id)}</span> <b>${signed(+n)}</b> ${held.map(c => card(c, 'sm')).join('')}</span>${sum.length ? `<small class="why">${sum.join(' · ')}</small>` : ''}`;
+    return `<span class="rl"><span>${x.who(id)}</span> <b>${signed(+n)}</b> ${held.map(c => card(c, 'sm')).join('')}</span>${sum.length > 1 || /\D/.test(sum[0] || '') ? `<small class="why">${sum.join(' · ')}</small>` : ''}`;
   }).join('')}`;
 }
 /** What a card does to whoever has it. */
@@ -88,7 +88,7 @@ const ACT = { F3: 'Three cards have to be turned, one after the other.', F4: 'Fo
 /** The cards behind one line of the record, and why. Lines of an older version may lack them. */
 function why(x, [k, id, c, to, more]) {
   const v = x.st?.v ?? x.t.opts.v, pic = l => l.map(y => card(y, 'sm', v)).join(''), list = s => String(s || '').split(' ').filter(Boolean), join = (a, b, i = '+') => (a && b ? `${a}<i>${i}</i>${b}` : a || b);
-  if (k === 'card') return { cards: pic([c]), why: /^(0|L13|SC)$/.test(c) || (!v && /^(P\d+|X2)$/.test(c)) ? effect(c, v) : '' };
+  if (k === 'card') return { cards: /^[1-9]\d*$/.test(c) ? '' : pic([c]), why: /^(0|L13|SC)$/.test(c) || (!v && /^(P\d+|X2)$/.test(c)) ? effect(c, v) : '' };
   if (k === 'bust') { const h = list(to), i = h.lastIndexOf(c); if (i >= 0) h.splice(i, 1); return { cards: join(pic(h), pic([c])), why: [`There was already a ${G.value(c)}.`, 'No points for the number cards this round.'] }; }
   if (k === 'saved') return { cards: join(pic([c]), pic(['SC'])), why: [`There was already a ${G.value(c)}.`, `The second chance and the new ${G.value(c)} are discarded.`] };
   if (k === 'wipe') return { cards: join(pic(['U7']), pic(list(to)), '→'), why: 'Unlucky 7 throws away all the other cards.' };

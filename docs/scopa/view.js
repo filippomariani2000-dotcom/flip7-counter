@@ -155,7 +155,7 @@ export default {
   ...base,
   title: 'Scopa', emblem: '🧹', about: 'Take cards from the table and sweep it clean.',
   how: ['Everyone has three cards, four lie on the table. On your turn play one card.', 'It takes a table card of the same value. If there is none, it takes cards that add up to it. If it can take nothing, it stays on the table.',
-    'Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.', 'At the end of the round one point each for: most cards, most [coins], the seven of [coins] (settebello), the king of [coins] (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.',
+    'Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.', 'At the end of the round one point each for: most cards, most [coins], the 7[coins] (settebello), the R[coins] (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.',
     'Primiera: your best card in each suit, you need all four. 7 counts 21, 6 counts 18, ace 16, 5 counts 15, 4 counts 14, 3 counts 13, 2 counts 12, figures 10.', 'The first to reach the goal and lead alone wins.'],
   files: [...FILES, 'style.css'],
   note(x, id) {
@@ -166,7 +166,7 @@ export default {
   line(x, [k, a, b, c]) {
     return ({
       start: () => `Round ${a}. Dealer: ${x.who(b)}`, lay: () => `${x.who(a)} puts down a card`, take: () => `${x.who(a)} takes ${nCards(c.length)}`, scopa: () => `${x.who(a)}: scopa`,
-      end: () => `<b>Round ${a}</b>${b.map(([ids, n]) => `<span class="rl"><span>${names(x, ids)}</span> <b>+${n}</b></span>`).join('')}`, win: () => `${names(x, a)} ${a.length > 1 ? 'win' : 'wins'} the game!`,
+      end: () => `<b>Round ${a}</b>${c ? '' : b.map(([ids, n]) => `<span class="rl"><span>${names(x, ids)}</span> <b>+${n}</b></span>`).join('')}`, win: () => `${names(x, a)} ${a.length > 1 ? 'win' : 'wins'} the game!`,
     })[k]?.();
   },
   why,

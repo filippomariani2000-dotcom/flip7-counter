@@ -6,7 +6,7 @@ export const MIN = 2;
 export const OPTS = {
   goal: { label: 'Points to win', def: 11, vals: [[11, '11 points'], [16, '16 points'], [21, '21 points']] },
   teams: { label: 'Teams', def: 1, vals: [[1, 'Two teams'], [0, 'Everyone alone']] },
-  king: { label: 'Re bello (king of [coins])', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  king: { label: 'Re bello (R[coins])', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
 };
 export const SUGGESTED = [2, 4];
 export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
