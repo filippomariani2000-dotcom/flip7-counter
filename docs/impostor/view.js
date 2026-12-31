@@ -50,7 +50,7 @@ export default {
     state(x) {
       const st = x.st, z = secret(x.s), tell = id => (z.imp.includes(id) ? `🕵️|${id === x.me && !over(st) ? 'You are the impostor' : 'Impostor'}|#1b1b1f` : `|${word(z.w)}|#a81e2b`);
       return { me: x.me, hand: st.x.slice(0, 40), live: true, show: true, pot: 0, board: [], won: over(st) ? { key: st.x.slice(0, 20) + st.win, by: st.pts, plain: 1 } : null,
-        seats: x.C.seats(x.s).map(p => { const on = plays(x.s, p.id), n = st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: x.points(x.t.score[p.id] || 0), bet: 0, away: !on, turn: st.ph === 'talk' ? opener(x.s) === p.id : st.out === p.id, cool: over(st) && st.win !== 'crew' && st.imp.includes(p.id), sweat: st.ph === 'last' && st.out === p.id,
+        seats: x.C.seats(x.s).map(p => { const on = plays(x.s, p.id), n = st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, ko: over(st) && st.win === 'crew' && st.imp.includes(p.id) ? 'OUT' : '', html: x.esc(p.name), look: p.look, chips: 0, label: x.points(x.t.score[p.id] || 0), bet: 0, away: !on, turn: st.ph === 'talk' ? opener(x.s) === p.id : st.out === p.id, cool: over(st) && st.win !== 'crew' && st.imp.includes(p.id), sweat: st.ph === 'last' && st.out === p.id,
           state: ['last', 'over'].includes(st.ph) ? (n ? `${n} ${n === 1 ? 'vote' : 'votes'}` : '') : st.ph === 'vote' && vote(x.s, p.id) ? '<span class="up">has voted</span>' : '', cards: !on ? null : over(st) || (p.id === x.me && open) ? [tell(p.id)] : [null] }; }) };
     },
   },

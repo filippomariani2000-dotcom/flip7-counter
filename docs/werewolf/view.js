@@ -70,7 +70,7 @@ export default {
     state(x) {
       const st = x.st, over = st.ph === 'over', tell = id => { const r = role(x.s, id); return `${ICON[r]}|${ROLES[r]}|${COLOR[r]}`; };
       return { me: x.me, hand: st.x.slice(0, 40), live: true, show: true, night: st.ph === 'night', pot: 0, board: [], won: over ? { key: st.x.slice(0, 20) + st.day, by: Object.fromEntries(st.in.map(id => [id, (role(x.s, id) === 'w') === (st.win === 'w') ? 1 : 0])), plain: 1 } : null,
-        seats: x.C.seats(x.s).map(p => { const on = st.in.includes(p.id), up = isAlive(x.s, p.id), n = st.ph === 'dusk' && st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: p.id === st.nar ? 'narrator' : on && !up ? 'dead' : '', bet: 0, folded: on && !up, away: !on, turn: ['dawn', 'dusk'].includes(st.ph) && st.out === p.id, cool: false, sweat: false,
+        seats: x.C.seats(x.s).map(p => { const on = st.in.includes(p.id), up = isAlive(x.s, p.id), n = st.ph === 'dusk' && st.list?.find(e => e[0] === p.id)?.[1]; return { id: p.id, ko: on && !up ? 'OUT' : '', html: x.esc(p.name), look: p.look, chips: 0, label: p.id === st.nar ? 'narrator' : on && !up ? 'dead' : '', bet: 0, folded: on && !up, away: !on, turn: ['dawn', 'dusk'].includes(st.ph) && st.out === p.id, cool: false, sweat: false,
           state: n ? `${n} ${n === 1 ? 'vote' : 'votes'}` : ['cards', 'night', 'vote'].includes(st.ph) && up && choice(x.s, p.id) ? '<span class="up">ready</span>' : '', cards: !on ? null : over || (on && !up && x.t.opts.show) || (p.id === x.me && open) ? [tell(p.id)] : [null] }; }) };
     },
   },

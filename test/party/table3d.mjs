@@ -29,7 +29,7 @@ const G = {
   },
   async werewolf() {
     const ps = await table('werewolf', { nar: 0 }), [a, z] = ps; await z.locator('#t3 canvas').click({ position: { x: 200, y: 250 } }); await z.waitForTimeout(1500); await shot(z, 'role'); await tap(a, 'night'); await z.waitForTimeout(1500); await shot(z, 'night');
-    for (const p of ps) { await p.locator('[data-do=target]:enabled').first().click(); if (await p.locator('dialog [data-do=check]').count()) await tap(p, 'check'); } await a.waitForTimeout(600); await tap(a, 'dawn'); await z.waitForTimeout(2500); await shot(z, 'dawn'); ok((await z.locator('.tag3').count()) === 3, 'werewolf: the table is drawn'); await done(ps);
+    for (const p of ps) { await p.locator('[data-do=target]:enabled').first().click(); if (await p.locator('dialog [data-do=check]').count()) await tap(p, 'check'); } await a.waitForTimeout(600); await tap(a, 'dawn'); await z.waitForTimeout(2500); await shot(z, 'dawn'); ok((await z.locator('.tag3').count()) === 3, 'werewolf: the table is drawn'); { const st = (await state(z)).table.st; ok((await z.locator('.ko').count()) === (st.dead.length ? 1 : 0), 'whoever died lies on the table'); await tap(a, 'undo'); ok(await until(async () => (await z.locator('.ko').count()) === 0), 'and gets up again'); } await done(ps);
   },
   async forehead() {
     const ps = await table('forehead', { apart: 1, secs: 30 }, null), [a, z] = ps; ok(await until(async () => (await a.locator('#t3 canvas').count()) && (await z.locator('#t3 canvas').count())), 'far apart: the 3D table opens by itself'); for (const p of ps.slice(2)) await tap(p, 'view');

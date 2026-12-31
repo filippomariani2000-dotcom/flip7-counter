@@ -447,6 +447,7 @@ The leader|Il leader
 Time for each turn|Tempo per ogni turno
 And the other games.
 OK|OK
+OUT|FUORI
 Close|Chiudi
 Cancel|Annulla
 Later|Più tardi

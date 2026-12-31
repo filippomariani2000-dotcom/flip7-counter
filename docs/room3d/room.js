@@ -61,8 +61,13 @@ function person(look) {
   for (const x of [-0.17, 0.17]) { const l = orb(black, x, 0.07, 0.4, 0.15, 0.115, 0.07); cool.add(l, orb('#6f86b8', x - 0.05, 0.11, 0.46, 0.035, 0.02, 0.015)); }
   cool.add(part(G('bar', () => new T.BoxGeometry(0.62, 0.035, 0.04)), black, 0, 0.14, 0.42)); for (const x of [-0.37, 0.37]) { const t = part(G('temple', () => new T.BoxGeometry(0.03, 0.035, 0.46)), black, x, 0.13, 0.2); cool.add(t); }
   for (const [x, z] of [[-0.3, 0.33], [0.32, 0.31], [0.05, 0.44]]) { const d = new T.Group(); d.add(orb('#7fd0ff', 0, 0, 0, 0.045, 0.05, 0.04), part(G('drop', () => new T.ConeGeometry(0.036, 0.09, 10)), '#7fd0ff', 0, 0.06, 0)); d.position.set(x, 0.2, z); sweat.add(d); }
+  // Knocked out: crosses for eyes, the tongue out, and stars that circle above.
+  const ko = new T.Group(), stars = new T.Group(); ko.visible = stars.visible = false; head.add(ko); root.add(stars);
+  for (const x of [-0.16, 0.16]) for (const s of [-1, 1]) { const b = part(G('cross', () => new T.BoxGeometry(0.25, 0.055, 0.03)), '#1b1b1f', x, 0.07, 0.42); b.rotation.z = s * Math.PI / 4; ko.add(b); }
+  ko.add(orb('#7a2b22', 0, -0.17, 0.37, 0.13, 0.08, 0.05), orb('#ff6f7d', 0.05, -0.25, 0.4, 0.065, 0.11, 0.04), orb('#ff9a9a', 0.2, 0.3, 0.27, 0.1, 0.09, 0.08)); // and a bump on the head
+  for (let i = 0; i < 4; i++) stars.add(part(G('star', () => new T.PlaneGeometry(0.26, 0.26)), picture('star', () => board_(96, 96, x => { x.fillStyle = '#ffcf3f'; x.strokeStyle = '#8a5a00'; x.lineWidth = 5; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 18 : 42, a = k * Math.PI / 5 - Math.PI / 2; x.lineTo(48 + Math.cos(a) * r, 50 + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); }), m => new T.MeshBasicMaterial({ map: m, transparent: true, side: T.DoubleSide, toneMapped: false }))));
   body.add(head); root.add(body);
-  return { root, body, head, arms, eyes, mouth, cool, sweat };
+  return { root, body, head, arms, eyes, mouth, cool, sweat, ko, stars, down: 0 };
 }
 
 /* ---------- cards and chips ---------- */
@@ -188,7 +193,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   else { const m = cast(part(tube('dealer', 0.17, 0.17, 0.05), '#ffffff', 0, 0.03)), f = new T.Mesh(new T.CircleGeometry(0.155, 28), picture('dealer', () => board_(96, 96, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#102a3a'; x.font = '900 70px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaque, 48, 52); }))); f.rotation.x = -Math.PI / 2; f.position.y = 0.058; sign.add(m, f); }
   const pack = new T.Group(); for (let i = 0; i < 7; i++) { const c = cardMesh(); c.rotation.set(Math.PI, i * 0.03 - 0.1, 0); c.position.y = 0.02 + i * 0.016; pack.add(c); } pack.scale.setScalar(0.62); scene.add(pack);
 
-  const people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
+  let own_ = null; const people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
   const clock = () => performance.now() / 1000, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // I sit at the front; the others share the far side, wider apart when there are more of them.
   const angle = (i, n) => (n === 1 ? Math.PI : Math.PI * (1 + Math.min(0.7, 0.06 + 0.072 * n) * (2 * i / (n - 1) - 1)));
@@ -299,10 +304,13 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       if (was && !was.allin && p.allin) o.cheer = t;
       if (was && !newHand && (p.bet > was.bet || (p.cards?.length || 0) > (was.cards?.length || 0))) o.push = t;
       if (o.brow !== (p.brow || '')) { o.brow = p.brow || ''; if (o.browCard) o.head.remove(o.browCard); o.browCard = o.brow ? browCard(o.brow) : null; if (o.browCard) o.head.add(o.browCard); }
-      o.p = p; o.cool.visible = !!p.cool; o.sweat.visible = !!p.sweat; o.eyes.visible = !p.cool;
-      text(o.tag, `<b>${p.html}</b><span>${p.badge ? `<i>${p.badge}</i> ` : ''}${p.label ?? p.chips}</span>${p.state ? `<em>${p.state}</em>` : ''}`);
+      // `ko` is a short label for somebody who is out: they fall on the table until it is gone.
+      if (p.ko && o.out == null) o.out = was && !was.ko ? t : t - 9; if (!p.ko) o.out = null;
+      o.p = p; o.cool.visible = !!p.cool && !p.ko; o.sweat.visible = !!p.sweat && !p.ko; o.eyes.visible = !p.cool && !p.ko; o.mouth.visible = !p.ko; o.ko.visible = !!p.ko;
+      text(o.tag, `<b>${p.html}</b><span>${p.badge ? `<i>${p.badge}</i> ` : ''}${p.label ?? p.chips}</span>${p.ko ? `<i class="ko">${p.ko}</i>` : ''}${p.state ? `<em>${p.state}</em>` : ''}`);
       o.tag.className = `tag3${p.turn ? ' on' : ''}${p.folded || p.away ? ' dim' : ''}${n > 7 ? ' tiny' : ''}`;
     }
+    if (me?.ko) { own_ ||= tagFor('ko me3'); text(own_, me.ko); } else if (own_) { own_.remove(); own_ = null; }
     for (const [id, o] of people) if (!spots.has(id)) { scene.remove(o.root); o.tag.remove(); people.delete(id); }
 
     // cards: hidden ones are held up by their owner, open ones lie tilted towards me
@@ -366,7 +374,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function burst(v) { if (calm) return; party = { t: clock() + 0.3, v, d: Array.from({ length: 70 }, () => [Math.random() * 2 - 1, 1.6 + Math.random() * 1.9, Math.random() * 2 - 1, Math.random() * 9]) }; }
 
   /* ---------- every picture ---------- */
-  const HEAD = new T.Vector3(); let raf = 0, prev = 0, tick = 0, slow = 0, level = 0;
+  const HEAD = new T.Vector3(), aim = new T.Object3D(), lie = new T.Object3D().quaternion, turn_ = new T.Object3D().quaternion; let raf = 0, prev = 0, tick = 0, slow = 0, level = 0;
   // Phones that can't keep up get a simpler picture instead of a jerky one.
   function pace(ms) { if (tick < 20 || ms > 400) return; slow = slow * 0.95 + (ms > 52 ? 1 : 0) * 0.05; if (slow > 0.6 && level < 3) { level++; slow = 0; tick = 0; if (level === 1) r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.4)); if (level === 2) { lamp.castShadow = false; } if (level === 3) r.setPixelRatio(1); r.setSize(size.w, size.h, false); } }
   function frame(ms) {
@@ -394,6 +402,20 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       const reach = push < 0.6 ? Math.sin(push / 0.6 * Math.PI) : 0;
       for (const arm of o.arms) { const s = arm.userData.side; arm.rotation.z = joy ? s * (2.6 + (calm ? 0 : Math.sin(t * 10) * 0.25)) : -s * (0.42 - sad * 0.2); arm.rotation.x = joy ? 0 : -1.32 - (s > 0 ? reach * 0.35 : 0) + sad * 0.25; }
     }
+    for (const o of people.values()) {
+      const gone = since(o.out), out = o.p.ko && gone < 90; o.down += ((out && gone > 1.1 ? 1 : 0) - o.down) * (calm ? 1 : soft(gone < 90 ? 9 : 4)); if (o.down < 0.002) o.down = 0;
+      o.stars.visible = !!o.p.ko; if (!out && !o.down) continue;
+      const k = o.down, dizzy = calm || k > 0.5 ? 0 : 1; o.body.position.y *= 1 - k; o.body.rotation.z = dizzy * Math.sin(t * 7) * 0.13 + k * 0.05;
+      o.body.rotation.x = Math.acos(Math.min(1, (0.5 / o.size + 0.44) / 1.45)) * k + dizzy * Math.cos(t * 7) * 0.08; // far enough for the head to touch the table
+      if (dizzy) o.head.rotation.set(0.1, Math.sin(t * 5) * 0.3, Math.sin(t * 7 + 1) * 0.3);
+      if (k) { // the cheek on the table, the face where I can see it
+        o.root.updateMatrixWorld(); aim.position.copy(o.root.position); aim.rotation.set(0, Math.atan2(cam.position.x - aim.position.x, cam.position.z - aim.position.z) + 0.25, 1.32, 'YXZ');
+        lie.copy(o.body.quaternion).invert(); turn_.copy(o.root.quaternion).invert(); lie.multiply(turn_).multiply(aim.quaternion); o.head.quaternion.slerp(lie, k);
+      }
+      for (const arm of o.arms) { const s = arm.userData.side; arm.rotation.z = -s * 0.42 * (1 - k) + s * 0.75 * k; arm.rotation.x = -1.32 * (1 - k) - 1.95 * k; }
+      const hx = Math.sin(o.body.rotation.x) * 1.45, hy = Math.cos(o.body.rotation.x) * 1.45 + 0.62; o.stars.position.set(0, hy, hx);
+      o.stars.children.forEach((q, i) => { const a = i * Math.PI / 2 + (calm ? 0 : t * 2.6); q.position.set(Math.cos(a) * 0.5, Math.sin(a * 2) * 0.05, Math.sin(a) * 0.5); q.lookAt(cam.position); });
+    }
     for (const c of cards.values()) step(c, t);
     for (const b of bets.values()) step(b.g, t);
     for (let i = moving.length - 1; i >= 0; i--) { step(moving[i], t); if (!moving[i].parent) moving.splice(i, 1); }
@@ -412,10 +434,11 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   // Names follow the heads. Two that would cover each other move apart; people out of sight have none.
   function names() {
     const l = [];
-    for (const o of people.values()) { HEAD.copy(o.root.position); HEAD.y += 2.08 * o.size; const p = project(HEAD), e = o.tag; if (!p) { put(e, null); continue; } if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; } p.e = e; p.w = e.w; p.h = e.h; p.y -= 12; p.x = Math.max(p.w / 2 + 3, Math.min(size.w - p.w / 2 - 3, p.x)); l.push(p); }
+    for (const o of people.values()) { HEAD.copy(o.root.position); HEAD.y += (2.08 - 0.42 * o.down) * o.size; if (o.down) { const f = o.root.rotation.y, d = o.down * 0.9 * o.size; HEAD.x += Math.sin(f) * d; HEAD.z += Math.cos(f) * d; } const p = project(HEAD), e = o.tag; if (!p) { put(e, null); continue; } if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; } p.e = e; p.w = e.w; p.h = e.h; p.y -= 12; p.x = Math.max(p.w / 2 + 3, Math.min(size.w - p.w / 2 - 3, p.x)); l.push(p); }
     l.sort((a, b) => b.y - a.y || a.x - b.x);
     for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (Math.abs(l[i].x - l[j].x) < (l[i].w + l[j].w) / 2 && Math.abs(l[i].y - l[j].y) < (l[i].h + l[j].h) / 2) l[i].y = l[j].y - (l[i].h + l[j].h) / 2 - 1;
     for (const p of l) { p.y = Math.max(size.top + p.h / 2 + 2, p.y); put(p.e, p); }
+    if (own_) put(own_, { x: size.w / 2, y: size.h - size.bottom - 26 });
     for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && own.length && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < size.w * 0.36 ? null : p); }
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!dead) onLost(); });
