@@ -1,0 +1,121 @@
+// The screens of Liar's dice, inside the shell of the party games.
+import { FILES, playFor, away, gone } from '../table/view.js';
+import { dice, count, kept, total, alive, living, counts, least, turn } from './game.js';
+
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const at = i => [27 + (i % 3) * 23, 27 + Math.floor(i / 3) * 23];
+/** One die as a picture; no value gives a die turned away. */
+const die = (v, cls = '') => `<svg class="die ${v ? '' : 'dark'} ${cls}" viewBox="0 0 100 100" role="img" aria-label="${v || '?'}"><rect x="4" y="4" width="92" height="92" rx="20"/>${PIPS[v || 0].map(i => { const [x, y] = at(i); return `<circle cx="${x}" cy="${y}" r="9.5"/>`; }).join('')}</svg>`;
+const WORDS = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const word = n => WORDS[n] || String(n);
+const cap = t => t[0].toUpperCase() + t.slice(1);
+const many = (q, f) => `${word(q)} ${f}${q === 1 ? '' : 's'}`;
+
+/* ---------- the bid being built on my phone ---------- */
+let pick = { key: '', q: 1, f: 1 };
+function chosen(x) {
+  const st = x.st, key = `${x.t.g}.${st.seed}.${st.n}.${st.bid?.join('.')}`;
+  if (pick.key !== key) { const f = st.bid && st.bid[1] < 6 ? st.bid[1] + 1 : 1; pick = { key, f, q: least(st, f) }; }
+  return pick;
+}
+function controls(x) {
+  const st = x.st, max = total(st), low = least(st, 6), liar = st.bid ? x.btn('liar', 'Liar!', 'red') : '';
+  if (low > max) return liar; // nothing higher exists
+  const p = chosen(x);
+  return `<div class="bidder"><button type="button" data-do="qty" data-arg="-1" aria-label="One less" ${p.q <= low ? 'disabled' : ''}>−</button><b>${p.q}<i>×</i>${die(p.f)}</b><button type="button" data-do="qty" data-arg="1" aria-label="One more" ${p.q >= max ? 'disabled' : ''}>+</button></div>
+    <div class="faces">${[1, 2, 3, 4, 5, 6].map(f => `<button type="button" data-do="face" data-arg="${f}" aria-pressed="${p.f === f}" ${least(st, f) > max ? 'disabled' : ''}>${die(f)}</button>`).join('')}</div>
+    <div class="${liar ? 'two' : ''}">${x.btn('bidit', `Bid ${many(p.q, p.f)}`)}${liar}</div>`;
+}
+/** "There are six 5s: Bea was right, Anna loses a die" */
+function verdict(x) {
+  const r = x.st.res, right = r.have >= r.q ? r.on : r.by;
+  return `There ${r.have === 1 ? 'is' : 'are'} ${many(r.have, r.f)}: ${x.who(right)} was right, ${x.who(r.lost)} loses a die`;
+}
+function reveal(x) {
+  const st = x.st, r = st.res;
+  return `<div class="reveal">${st.order.filter(id => count(st, id)).map(id => `<div class="${r.lost === id ? 'lost' : ''}"><span>${x.who(id)}</span><span class="dice">${dice(x.s, id).map(v => die(v, counts(st, v, r.f) ? 'hit' : 'miss')).join('')}</span></div>`).join('')}</div>`;
+}
+const prompt = x => {
+  const st = x.st, id = turn(x.s);
+  if (st.ph === 'over') return st.champ === x.me ? 'You win!' : `${x.who(st.champ)} wins!`;
+  if (st.ph === 'show') return st.res.lost === x.me ? 'You lose a die' : `${x.who(st.res.lost)} loses a die`;
+  return id === x.me ? 'Your turn' : `${x.who(id)}'s turn`;
+};
+
+export default {
+  title: 'Liar\'s dice', emblem: '🎲', unit: 'points', begin: 'Roll the dice', about: 'Bid on all the hidden dice, bluff, and call the liar.',
+  how: ['Everybody rolls their dice under a cup and looks only at their own.', 'In turn, bid how many dice of one face there are on the whole table, for example "four 5s".', 'Each bid must be higher: more dice of any face, or the same number of a higher face.', 'If you do not believe the last bid, call "Liar!". All dice are shown. If there are at least as many as bid, the caller loses a die, otherwise the bidder does.', 'With wild ones, ones count as every face. A bid on ones counts only the ones.', 'No dice left: you are out. The last player with dice wins the point.'],
+  files: [...FILES, 'style.css'],
+  once: ['bidit', 'liar', 'roll'],
+  head(x) {
+    const st = x.st, b = st.bid;
+    const top = st.ph === 'bid' ? (b ? `<div class="bidnow">${die(b[1])}<div><h1>${cap(many(b[0], b[1]))}</h1><p>${b[2] === x.me ? 'Your bid' : `Bid by ${x.who(b[2])}`}</p></div></div>` : '<h1>No bid yet</h1>') : '';
+    return `<p class="where">${total(st)} dice on the table${st.wild ? ' · ones are wild' : ''}</p>${top}<p class="now">${prompt(x)}</p>`;
+  },
+  body(x) {
+    const st = x.st, me = st.order.includes(x.me);
+    if (st.ph !== 'bid') return `${st.res ? `<div class="say"><p>${verdict(x)}</p></div>` : ''}${st.ph === 'over' ? `<p class="big">${x.who(st.champ)} gets 1 point</p>` : ''}${st.res ? `<div class="hide3">${reveal(x)}</div>` : ''}`;
+    if (!me) return '<p>You play from the next game.</p>';
+    if (!count(st, x.me)) return '<p>You have no dice left. Watch the others.</p>';
+    return `<div class="hide3"><p class="where">Your dice</p><div class="dice mine">${dice(x.s, x.me).map(v => die(v, st.bid && counts(st, v, st.bid[1]) ? 'hit' : '')).join('')}</div></div>`;
+  },
+  bar(x) {
+    const st = x.st, id = turn(x.s);
+    if (st.ph === 'over') return x.boss ? x.btn('begin', 'New game') : `<p>${x.who(x.C.leader(x.s))} starts the next game.</p>`;
+    if (living(x.s).length < 2) return x.boss ? x.btn('finish', 'End the round') : '';
+    if (st.ph === 'show') return id === x.me || st.res.lost === x.me || x.boss ? x.btn('roll', 'Roll again') : `<p>${x.who(id)} rolls again.</p>`;
+    if (id === x.me) return controls(x);
+    return `${x.flat ? '' : `<p>${x.who(id)}'s turn</p>`}${playFor(x, id)}`;
+  },
+  hud(x) { const b = x.st.bid; return [prompt(x), x.st.ph === 'bid' && b ? cap(many(b[0], b[1])) : `${total(x.st)} dice on the table`]; },
+  note(x, id) {
+    const st = x.st; if (!st.order.includes(id)) return { text: 'waiting for the next game' };
+    const n = kept(st, id); return { turn: turn(x.s) === id && st.ph === 'bid', out: !n, text: n ? (n === 1 ? '1 die' : `${n} dice`) : 'out' };
+  },
+  line: (x, [k, a, b, q, f, have, lost]) => ({
+    start: () => 'New game', roll: () => `${x.who(a)} starts a new roll`, won: () => `${x.who(a)} wins!`,
+    bid: () => `${x.who(a)} bids ${many(b, q)}`, call: () => `${x.who(a)} calls ${x.who(b)} a liar on ${many(q, f)}: ${x.who(lost)} loses a die`,
+  })[k]?.(),
+  hear(x, a, b) {
+    if (!b) return;
+    if (!a || a.seed !== b.seed || a.n !== b.n) x.sound('deal');
+    else if (a.ph === 'bid' && b.ph !== 'bid') { x.V.shout(b.res.by, x.tr('Liar!')); x.sound(b.ph === 'over' && b.champ === x.me ? 'win' : b.res.lost === x.me ? 'lose' : 'shout'); return; }
+    else if (b.bid?.join() !== a.bid?.join()) x.sound('card');
+    if (b.ph === 'bid' && turn(x.s) === x.me && (!a || a.turn !== b.turn || a.n !== b.n)) setTimeout(() => x.sound('turn'), 200);
+  },
+  tick(x) { if (x.st.ph === 'over') return; if (x.boss && living(x.s).length < 2) return x.push(x.G.finish(x.s)); gone(x); },
+  act: {
+    ...away,
+    qty(x, d) { const p = chosen(x); p.q = Math.min(total(x.st), Math.max(least(x.st, 6), p.q + +d)); if (p.q < least(x.st, p.f)) p.f = x.st.bid[1] + 1; x.draw(); },
+    face(x, f) { const p = chosen(x); p.f = +f; p.q = Math.max(p.q, least(x.st, p.f)); x.draw(); },
+    bidit(x) { const p = chosen(x); x.push(x.G.bid(x.s, p.q, p.f)); },
+    liar: x => x.push(x.G.call(x.s)), roll: x => x.push(x.G.roll(x.s)), finish: x => x.push(x.G.finish(x.s)),
+  },
+  three: {
+    people: true, room: () => ({ game: 'dice', cube: true, ratio: 1, paint, signs: SIGNS }),
+    state(x) {
+      const st = x.st, id = turn(x.s), r = st.res, open = st.ph !== 'bid' && !!r;
+      return { me: x.me, hand: `${x.t.g}.${st.seed.slice(0, 12)}.${st.n}`, live: true, pot: 0, nopack: true,
+        rows: st.ph === 'bid' && st.bid ? [Array(Math.min(3, st.bid[0])).fill(st.bid[1])] : [],
+        won: st.ph === 'over' ? { key: st.seed, by: { [st.champ]: 1 }, plain: 1 } : null,
+        seats: x.C.seats(x.s).map(p => {
+          const inGame = st.order.includes(p.id), mine = inGame && (p.id === x.me || open) ? dice(x.s, p.id) : null, n = inGame ? kept(st, p.id) : 0;
+          return { id: p.id, html: x.esc(p.name), look: p.look, chips: 0, label: inGame ? (n === 1 ? '1 die' : `${n} dice`) : '', bet: 0, folded: inGame && !n, out: inGame && !n ? 1 : 0, away: !inGame,
+            turn: id === p.id && st.ph === 'bid', state: open && r.lost === p.id ? 'loses a die' : '', cup: st.ph === 'bid' && inGame && count(st, p.id) && p.id !== x.me ? 1 : 0,
+            cards: mine?.length ? mine : null, picked: open && mine ? mine.flatMap((v, i) => (counts(st, v, r.f) ? [i] : [])) : [] };
+        }) };
+    },
+  },
+};
+
+/** A die face for the 3D table: ivory with dark pips, or a dark face. */
+function paint(v) {
+  const e = document.createElement('canvas'); e.width = e.height = 200; const c = e.getContext('2d');
+  c.fillStyle = v ? '#f7f0dc' : '#2e2e35'; c.fillRect(0, 0, 200, 200); c.strokeStyle = v ? '#cdbf9a' : '#c9a24a'; c.lineWidth = 8; c.strokeRect(8, 8, 184, 184);
+  c.fillStyle = '#1d1d24'; for (const i of PIPS[v || 0]) { const [x, y] = at(i); c.beginPath(); c.arc(x * 2, y * 2, 19, 0, 7); c.fill(); }
+  return e;
+}
+const SIGNS = [1, 5, 3, 6].map(v => c => {
+  c.fillStyle = '#fffaf0'; c.strokeStyle = '#1d1d24'; c.lineWidth = 6; c.beginPath(); c.roundRect(-58, -58, 116, 116, 22); c.fill(); c.stroke();
+  c.fillStyle = v === 1 ? '#d63b2f' : '#1d1d24'; for (const i of PIPS[v]) { const [x, y] = at(i); c.beginPath(); c.arc((x - 50) * 1.3, (y - 50) * 1.3, 11, 0, 7); c.fill(); }
+});

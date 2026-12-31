@@ -1,0 +1,20 @@
+/* The trick on the table, the hand in the bottom bar and the auction. */
+[data-game=briscola] .trick{display:flex;gap:10px;align-items:flex-start;justify-content:center;min-height:118px;margin-top:10px}
+[data-game=briscola] .trick figure{margin:0;display:grid;justify-items:center;gap:3px;max-width:72px}
+[data-game=briscola] .trick figcaption{font-size:13px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-game=briscola] .trick .top{flex:none;padding-right:10px;border-right:2px solid rgb(255 255 255/.4)}
+[data-game=briscola] .played{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center}
+[data-game=briscola] .played .win .it{outline:4px solid var(--sun);outline-offset:1px}
+[data-game=briscola] .took{margin-top:8px}
+[data-game=briscola] .role{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:900}
+[data-game=briscola] .bar .deck.grid{display:grid;grid-template-columns:repeat(4,auto);justify-content:center}
+[data-game=briscola] .bar .deck.grid button .it{width:60px}
+[data-game=briscola] .bar .deck:not(.grid,.line) button .it{width:74px}
+[data-game=briscola] .bar .deck.line{flex-wrap:nowrap;gap:4px}
+[data-game=briscola] .bar .deck.line button{pointer-events:none}[data-game=briscola] .bar .deck.line button .it{width:min(40px,10.4vw)}
+[data-game=briscola] .deck.wait .it{filter:brightness(.82)}
+[data-game=briscola] .ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+[data-game=briscola] .ranks .btn{min-height:48px;padding:4px;font-size:15px;box-shadow:inset 0 0 0 2px var(--line)}
+[data-game=briscola] .ranks.four{grid-template-columns:1fr 1fr}
+[data-game=briscola] .sum td:first-child{overflow-wrap:break-word;width:50%}
+[data-game=briscola] .dock .order{margin:0;text-align:center;font-weight:800;color:#fff}

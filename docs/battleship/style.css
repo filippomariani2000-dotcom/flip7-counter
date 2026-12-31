@@ -1,0 +1,49 @@
+[data-game=battleship] .sea{display:grid;grid-template-columns:16px repeat(var(--n),minmax(0,1fr));gap:1px;width:100%;margin:0 auto;user-select:none;-webkit-user-select:none}
+[data-game=battleship] .sea>i{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#4a6272;line-height:1.3}
+[data-game=battleship] .sea .c{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:3px;background:#bfe0f5;min-height:0}
+[data-game=battleship] .sea button.c{display:block;width:100%;opacity:1}
+[data-game=battleship] .sea .c.ship{background:#5d6f80;border-radius:0}
+[data-game=battleship] .sea .c.across.bow{border-radius:50% 0 0 50%}
+[data-game=battleship] .sea .c.across.stern{border-radius:0 30% 30% 0}
+[data-game=battleship] .sea .c.up.bow{border-radius:50% 50% 0 0}
+[data-game=battleship] .sea .c.up.stern{border-radius:0 0 30% 30%}
+[data-game=battleship] .sea .c.sunk{background:#2b2f36}
+[data-game=battleship] .sea .c.hit::after,[data-game=battleship] .sea .c.miss::after{content:"";position:absolute;inset:26%;border-radius:50%}
+[data-game=battleship] .sea .c.hit::after{inset:18%;background:#e8402c;box-shadow:0 0 0 2px #fff}
+[data-game=battleship] .sea .c.miss::after{inset:32%;background:#fff;box-shadow:0 0 0 1.5px #5b8fb5}
+[data-game=battleship] .sea .c.last{outline:3px solid var(--ink);outline-offset:-2px}
+[data-game=battleship] .sea .c.mark{background:var(--sun);outline:3px solid var(--ink);outline-offset:-1px;z-index:1}
+[data-game=battleship] .sea .c.mark::after{content:"";position:absolute;inset:30%;border-radius:50%;border:3px solid var(--ink)}
+[data-game=battleship] .plan .c.ship{touch-action:none;cursor:grab}
+[data-game=battleship] .plan.set .c.ship{touch-action:auto;cursor:default}
+[data-game=battleship] .plan .c.move{background:#2f9e6a}
+[data-game=battleship] .plan .c.bad{background:#d63b2f}
+[data-game=battleship] .sea.own{max-width:250px;grid-template-columns:14px repeat(var(--n),minmax(0,1fr))}
+[data-game=battleship] .sea.own>i{font-size:10px}
+[data-game=battleship] .seaname{text-align:center;margin-bottom:6px}
+[data-game=battleship] #head h1{font-size:28px}
+[data-game=battleship] .shot{margin:6px auto 0;font-weight:800}
+[data-game=battleship] .shot b{display:inline-block;padding:1px 10px;border-radius:9px;background:#fff;color:var(--ink);font-size:18px}
+[data-game=battleship] .shot.r1 b,[data-game=battleship] .shot.r2 b{background:var(--sun)}
+[data-game=battleship] .fleet{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px}
+[data-game=battleship] .sil{display:grid;justify-items:center;line-height:1.2}
+[data-game=battleship] .sil b{display:flex;gap:1px}
+[data-game=battleship] .sil i{width:10px;height:10px;background:#5d6f80}
+[data-game=battleship] .sil i:first-child{border-radius:50% 0 0 50%}
+[data-game=battleship] .sil small{font-size:12px;font-weight:800}
+[data-game=battleship] .sil.sunk{position:relative;opacity:.55}
+[data-game=battleship] .sil.sunk i{background:var(--red)}
+[data-game=battleship] .sil.sunk small{text-decoration:line-through}
+[data-game=battleship] .sil.sunk b::after{content:"";position:absolute;left:-2px;right:-2px;top:4px;height:2px;background:currentColor}
+[data-game=battleship] .all{display:grid;grid-template-columns:1fr 1fr;gap:14px 10px;text-align:center}
+[data-game=battleship] .all>div{padding:6px;border-radius:12px;background:var(--soft)}
+[data-game=battleship] .all>div.won{background:var(--sun)}
+[data-game=battleship] .all .sea.tiny{grid-template-columns:11px repeat(var(--n),minmax(0,1fr))}
+[data-game=battleship] .all .sea>i{font-size:8px}
+[data-game=battleship] .all .c.hit::after{box-shadow:0 0 0 1px #fff}
+[data-game=battleship] .all small{font-weight:800}
+/* the dark dock of the 3D view */
+[data-game=battleship] .dock #body{color:#fff}
+[data-game=battleship] .dock .names button{color:var(--ink)}
+[data-game=battleship] .dock .names button[aria-pressed=true]{color:#fff;border-color:var(--sun)}
+[data-game=battleship] .dock .all{color:var(--ink)}

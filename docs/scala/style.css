@@ -1,0 +1,31 @@
+/* Scala 40: two rows of seven in the hand, melds with the cards overlapping. */
+[data-game=scala] .pc.joker{color:#6b3fa0}
+[data-game=scala] .pc.joker>span{font-size:.45em;font-weight:900;line-height:1.1}
+[data-game=scala] .scards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:6px}
+[data-game=scala] .scards button{min-width:44px;padding:0;border:0;border-radius:8px;background:none;line-height:1;color:inherit;transition:transform .12s}
+[data-game=scala] .scards .pc{display:flex;width:100%;font-size:22px;box-shadow:0 1px 3px rgb(8 30 46/.25)}
+[data-game=scala] .scards button[aria-pressed=true]{transform:translateY(-6px);outline:4px solid var(--sun);outline-offset:0}
+[data-game=scala] .scards button.fresh .pc{background-color:#fff0bf}
+[data-game=scala] .melds{display:flex;flex-wrap:wrap;gap:8px}
+[data-game=scala] .meld{display:flex;padding:4px;border:2px solid var(--line);border-radius:10px;background:var(--soft);min-height:52px;min-width:48px}
+[data-game=scala] .meld .pc{width:32px;font-size:14px;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 2px;margin-left:-13px;box-shadow:-1px 0 3px rgb(8 30 46/.3)}
+[data-game=scala] .meld .pc:first-child{margin-left:0}
+[data-game=scala] .meld .pc.joker>span{display:none}
+[data-game=scala] .pileline{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800}
+[data-game=scala] .news{text-align:center;font-weight:800}
+[data-game=scala] .tip{display:flex;align-items:center;gap:8px}
+[data-game=scala] .tip p{flex:1;line-height:1.2}
+[data-game=scala] .tip .btn.srt{width:auto;min-height:44px;padding:4px 10px;font-size:14px;line-height:1.15;max-width:110px}
+[data-game=scala] .prep p{margin-bottom:4px}
+[data-game=scala] .prep .meld{border-color:var(--felt)}
+[data-game=scala] .piles .btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px;line-height:1.15}
+[data-game=scala] .piles .pc{width:42px;font-size:17px}
+[data-game=scala] .res td{vertical-align:top;font-size:16px}
+[data-game=scala] .res td:nth-child(1){width:auto}
+[data-game=scala] .res td:nth-child(3){font-size:19px}
+[data-game=scala] .res .left{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+[data-game=scala] .res .left .pc{width:27px;font-size:12px}
+[data-game=scala] .res tr.gone{opacity:.55}
+[data-game=scala] .dock .pc.joker{color:#6b3fa0}
+[data-game=scala] .dock .meld{color:var(--ink)}
+[data-game=scala] .dock .hide3{display:none}

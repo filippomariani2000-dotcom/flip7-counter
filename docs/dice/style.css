@@ -1,0 +1,35 @@
+/* Liar's dice. */
+[data-game=dice] .die{display:block;width:44px;height:44px;flex:none}
+[data-game=dice] .die rect{fill:#fbf5e4;stroke:#a8987a;stroke-width:4}
+[data-game=dice] .die circle{fill:#1d1d24}
+[data-game=dice] .die.dark rect{fill:#2e2e35;stroke:#c9a24a}
+[data-game=dice] .die.hit rect{fill:var(--sun);stroke:#1d1d24;stroke-width:7}
+[data-game=dice] .die.miss{opacity:.4}
+[data-game=dice] .dice{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+[data-game=dice] .dice.mine{margin-top:6px}
+[data-game=dice] .dice.mine .die{width:62px;height:62px}
+[data-game=dice] #body .where{text-align:center}
+[data-game=dice] .bidnow{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;text-align:left}
+[data-game=dice] .bidnow .die{width:72px;height:72px}
+[data-game=dice] .bidnow p{font-weight:800}
+[data-game=dice] .now{margin-top:8px;font-size:22px;font-weight:900}
+[data-game=dice] .say{text-align:center;font-size:20px;line-height:1.3}
+[data-game=dice] .big{text-align:center}
+[data-game=dice] .reveal{display:grid;gap:6px}
+[data-game=dice] .reveal>div{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:var(--soft)}
+[data-game=dice] .reveal>div.lost{background:#ffd9d3}
+[data-game=dice] .reveal>div>span:first-child{flex:1;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-game=dice] .reveal .dice{flex-wrap:nowrap;gap:4px}
+[data-game=dice] .reveal .die{width:38px;height:38px}
+[data-game=dice] .bidder{display:grid;grid-template-columns:72px 1fr 72px;gap:8px;align-items:center}
+[data-game=dice] .bidder button{height:54px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:30px;font-weight:900}
+[data-game=dice] .bidder button:disabled{opacity:.35;cursor:default}
+[data-game=dice] .bidder b{display:flex;align-items:center;justify-content:center;gap:8px;font-size:40px;font-weight:1000;line-height:1;font-variant-numeric:tabular-nums}
+[data-game=dice] .bidder i{font-style:normal;font-size:26px}
+[data-game=dice] .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+[data-game=dice] .faces button{padding:4px;border:3px solid transparent;border-radius:12px;background:none;min-height:50px}
+[data-game=dice] .faces button[aria-pressed=true]{border-color:var(--felt);background:var(--sun)}
+[data-game=dice] .faces button:disabled{opacity:.3;cursor:default}
+[data-game=dice] .faces .die{width:100%;height:auto;max-width:46px;margin:auto}
+[data-game=dice] .dock .bidder b{color:#fff}
+[data-game=dice] .bar .two{gap:8px}
