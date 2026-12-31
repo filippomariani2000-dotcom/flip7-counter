@@ -1,0 +1,4 @@
+.secret.mission{width:min(100%,360px);font:inherit}.secret.mission.open>b{font-size:25px;line-height:1.25;text-align:center;text-wrap:balance}
+.stars{color:#a86a00;font-style:normal;letter-spacing:2px}.secret .stars{font-size:26px}
+.dry{justify-self:center;min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:22px;background:#fff;color:var(--ink);font:inherit;font-weight:800}
+.dry[aria-pressed=true]{border-color:var(--felt);background:color-mix(in srgb,var(--felt) 14%,#fff)}

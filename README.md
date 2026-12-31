@@ -46,6 +46,12 @@ cards drawn in `docs/shared/italian.js`, tested by `test/chips/sette.test.mjs` a
 games (`docs/party/`). Rules in `game.js` after the official rulebooks and FAQs, points counted by `docs/shared/flip7.js`, our own cards in `cards.js`.
 Tested by `node --test test/flip/game.test.mjs` and, with whole games on four phones, `node test/flip/browser.mjs`.
 
+## Games for a big group
+
+`docs/majority/` (two choices, the smaller side drinks; questions in `pairs.js`) and `docs/missions/` (a secret mission each; texts in `missions.js`)
+run on the party shell. In missions each player's own document holds their mission and results, and every phone works out points and record from
+those, so nothing waits for the leader. `docs/party/dares.js` has the dares for players without alcohol. Tests: `test/crowd/`.
+
 ## Table games
 
 `docs/scopa/`, `briscola/`, `scala/`, `ruba/`, `battleship/`, `dice/` and `memory/` run on the shell of the party games. `docs/table/` holds
