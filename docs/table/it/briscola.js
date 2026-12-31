@@ -94,4 +94,17 @@ Points|Punti
 {} starts the game.|{} fa iniziare la partita.
 3D view|Vista 3D
 ↶ Undo|↶ Annulla
+Your pile|Il tuo mazzetto
+Your team|La tua squadra
+Pile of|Mazzetto di
+On the table|In tavola
+Team #|Squadra #
+# card|# carta
+# cards|# carte
+Aces, 11 points each|Assi, 11 punti l'uno
+Threes, 10 points each|Tre, 10 punti l'uno
+Kings, 4 points each|Re, 4 punti l'uno
+Knights, 3 points each|Cavalli, 3 punti l'uno
+Jacks, 2 points each|Fanti, 2 punti l'uno
+Other cards, no points|Altre carte, nessun punto
 `;

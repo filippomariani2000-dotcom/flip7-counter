@@ -1,8 +1,8 @@
 // Rubamazzo. Take one card of the same value from the table, or steal the whole pile of another player. No DOM.
 // st.piles[id] is what a player has taken, the last card on top (that one everybody sees).
 import * as C from '../party/core.js';
-import { rank, may, COINS } from '../table/common.js';
-import { captures, round, turn, handOf, move, lift, next, winners, worth, value, SETTEBELLO as SEVEN } from '../scopa/game.js';
+import { rank, may } from '../table/common.js';
+import { captures, round, turn, handOf, move, lift, next, winners, worth, value, SETTEBELLO as SEVEN, KING } from '../scopa/game.js';
 export { turn, handOf };
 export const MIN = 2;
 export const OPTS = {
@@ -13,7 +13,7 @@ export const OPTS = {
 };
 export const SUGGESTED = [2, 4];
 export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
-export const KING = 10 * COINS + 9;
+export { SEVEN, KING };
 /** The extra points of one card, by the leader's settings. */
 export const extra = (c, opts) => (c === SEVEN && opts.seven ? 1 : c === KING && opts.king ? 1 : 0);
 /** The round's points by player: { n cards, most, seven, king, t }. Everybody with the most cards gets that point. */

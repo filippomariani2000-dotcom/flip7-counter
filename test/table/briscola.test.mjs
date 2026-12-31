@@ -98,7 +98,7 @@ function check(s, deal) {
 function game(n, opts, { leave = false } = {}) {
   const s = table(n, opts); let rounds = 0, big = 0, gone = false; n = C.seats(s).length; // the shell seats at most C.MAX_PLAYERS
   for (;;) {
-    assert.ok(G.start(s)); rounds++; const deal = G.deckFor(n).sort((a, b) => a - b);
+    assert.ok(G.start(s)); rounds++; const deal = G.deckFor(s.table.st.order.length).sort((a, b) => a - b);
     // deckFor picks which suits lose a 2 by chance, so the cards of this deal are read from the table
     const real = [...s.table.st.order.flatMap(p => G.handOf(s, p)), ...open(s, s.table.st.deck)].sort((a, b) => a - b); assert.equal(real.length, deal.length);
     let guard = 2000, moves = 0;
@@ -110,7 +110,7 @@ function game(n, opts, { leave = false } = {}) {
       big = Math.max(big, check(s, real));
     }
     const st = s.table.st; assert.equal(st.ph, 'over');
-    if (!st.res.passed) { assert.equal(st.res.s.reduce((a, x) => a + x[1], 0), 120 * Math.ceil(n / 6)); assert.ok(n === 5 && st.call ? true : n < 2 || st.res.won.length <= n); }
+    if (!st.res.passed) { assert.equal(st.res.c.flat().length, st.order.length * Object.values(st.took).reduce((a, b) => a + b)); assert.equal(st.res.s.reduce((a, x) => a + x[1], 0), 120 * Math.ceil(n / 6)); assert.ok(n === 5 && st.call ? true : n < 2 || st.res.won.length <= n); }
     if (st.call) { assert.equal(Object.values(s.table.score).reduce((a, b) => a + b, 0), 0); if (rounds >= 8) break; } else if (st.win) break;
     assert.ok(rounds < 300, 'the game ends');
   }

@@ -7,18 +7,6 @@
 :is([data-game=scopa],[data-game=ruba]) .ways{display:flex;gap:8px;overflow-x:auto;max-height:38dvh;justify-content:safe center;flex-wrap:wrap;overflow-y:auto}
 :is([data-game=scopa],[data-game=ruba]) .ways button{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;padding:7px 9px;border:2px solid var(--sun);border-radius:12px;background:none;color:inherit;font:inherit;line-height:1.2;max-width:100%}
 :is([data-game=scopa],[data-game=ruba]) .ways :is(b,small){flex-basis:100%;text-align:center}
-:is([data-game=scopa],[data-game=ruba]) .score{table-layout:fixed;margin-bottom:10px}
-:is([data-game=scopa],[data-game=ruba]) .score th{overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
-:is([data-game=scopa],[data-game=ruba]) .pt{color:var(--good,#1e8a50)}
-[data-game=ruba] .piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:0 0 8px}
-[data-game=ruba] .own{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 5px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);font-size:14px;line-height:1.2}
-[data-game=ruba] .own>div{display:grid;min-width:0}
-[data-game=ruba] .own b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-[data-game=ruba] .own small{font-size:11px;white-space:nowrap}
-[data-game=ruba] .pile{flex:none;display:inline-flex;margin:0 3px 3px 0}
-[data-game=ruba] .pile.more .it{box-shadow:2px 2px 0 #fff,3px 3px 0 #9aa3ab,5px 5px 0 #fff,6px 6px 0 #9aa3ab}
-[data-game=ruba] .piles .turn{border-color:var(--sun)}
-[data-game=ruba] .it.none{display:inline-block;background:none;box-shadow:none;border:2px dashed currentColor;opacity:.3}
 [data-game=ruba] .mypile{display:flex;justify-content:center;align-items:center;gap:8px;margin:0}
 :is([data-game=scopa],[data-game=ruba]) .bar .deck button .it{width:min(72px,21vw)}
 :is([data-game=scopa],[data-game=ruba]) .bar .deck.many button .it{width:min(52px,14vw)}

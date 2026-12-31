@@ -65,4 +65,8 @@ Round #. Dealer: {}|Mano #. Mazziere: {}
 {} robs {} ({}): # cards|{} ruba il mazzetto di {} ({}): # carte
 # point|# punto
 # points|# punti
+This round|Questa mano
+Round # is over|Mano # finita
+1 point|1 punto
+Next round|Prossima mano
 `;
