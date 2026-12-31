@@ -1,4 +1,4 @@
-// Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
+// Italian for this game only; docs/shared/lang.js explains the format. These lines win over the general ones.
 export default `
 Briscola|Briscola
 Trumps and tricks, alone, in pairs or with a secret partner.|Briscole e prese, da soli, a coppie o a chiamata.
@@ -122,4 +122,7 @@ Call made alone: +4 for the caller, −1 for each of the others.|Chiamata riusci
 Call made: +2 for the caller, +1 for the partner, −1 for each of the others.|Chiamata riuscita: +2 al chiamante, +1 al socio, −1 a ciascuno degli altri.
 Call failed alone: −4 for the caller, +1 for each of the others.|Chiamata fallita da solo: −4 al chiamante, +1 a ciascuno degli altri.
 Call failed: −2 for the caller, −1 for the partner, +1 for each of the others.|Chiamata fallita: −2 al chiamante, −1 al socio, +1 a ciascuno degli altri.
+{}: which suit?|{}: quale seme?
+Your turn: # to call|Tocca a te: # per vedere
+Knight|Cavallo
 `;

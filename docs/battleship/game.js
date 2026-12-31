@@ -4,7 +4,6 @@
 import * as C from '../party/core.js';
 import { seal, open, seating, after, may } from '../table/common.js';
 export const MIN = 2, SUGGESTED = [2, 4];
-export const EXTRA = ['With more players everyone still has their own sea and fires at whoever they like.', 'A round just takes longer.'];
 export const OPTS = {
   size: { label: 'Sea', def: 10, vals: [[10, 'Classic 10x10'], [8, 'Quick 8x8']] },
   gap: { label: 'Ships', def: 1, vals: [[1, 'May touch'], [0, 'May not touch']] },

@@ -1,7 +1,8 @@
 // Werewolf. The phones deal the roles and take the choices of the night; the leader runs the village,
 // either as a narrator who sees everything or as an ordinary player who only taps "next".
 import * as C from '../party/core.js';
-import { wolves } from '../shared/players.js';
+/** 2 at a normal table of 8 to 15, then one more for every 4 above 15. about.js tells the players. */
+export const wolves = n => (n < 8 ? 1 : n <= 15 ? 2 : 2 + Math.ceil((n - 15) / 4));
 export const MIN = 4;
 export const OPTS = {
   nar: { label: 'The leader', def: 1, vals: [[1, 'Narrates and sees everything'], [0, 'Plays too']] },

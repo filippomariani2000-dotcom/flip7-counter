@@ -1,0 +1,5 @@
+/* Rubamazzo only. */
+[data-game=ruba] .mypile{display:flex;justify-content:center;align-items:center;gap:8px;margin:0}
+[data-game=ruba] .ways button{flex-direction:column;max-width:32%;min-width:104px;font-size:14px}
+[data-game=ruba] .ways :is(b,small){flex-basis:auto}
+[data-game=ruba] .ways button span:not(.it){display:flex;gap:3px;flex-wrap:wrap;justify-content:center}

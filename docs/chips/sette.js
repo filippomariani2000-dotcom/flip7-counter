@@ -3,8 +3,9 @@
 // Wins and losses are kept as a balance per player that always adds up to zero, on top of the chips
 // everybody bought, sent and received. A card is 0..39: suit = c / 10, 0..6 are ace to seven, 7 8 9 the figures.
 import * as G from './game.js';
-import { packs } from '../shared/players.js';
 import { italian } from '../shared/suits.js';
+/** Packs for n players; about.js tells the players. */
+export const packsFor = n => Math.max(1, Math.ceil(n / 10));
 
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -137,7 +138,7 @@ export const giveBank = (s, id) => (canGive(s) && id !== bank(s) && seats(s).som
 export function deal(s, deck) {
   if (!allowed(s) || !canDeal(s)) return null;
   const b = bank(s), order = others(s), all = seats(s).map(p => p.id);
-  deck = [...(deck || shuffle(packs.sette(order.length + 1)))];
+  deck = [...(deck || shuffle(packsFor(order.length + 1)))];
   return change(s, t => {
     const h = { bank: b, order, turn: order[0], bet: {}, cards: {}, done: {}, deck };
     for (const id of [...order, b]) h.cards[id] = [h.deck.shift()];

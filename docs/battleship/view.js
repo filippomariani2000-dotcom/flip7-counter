@@ -1,5 +1,5 @@
 // The screens of Battleship: placing the fleet, the enemy sea to fire at, one's own sea below, and the sea in 3D.
-import { FILES, playFor, away, gone } from '../table/view.js';
+import { playFor, away, gone } from '../table/view.js';
 import { seal, open } from '../table/common.js';
 import * as G from './game.js';
 
@@ -129,7 +129,6 @@ export default {
   title: 'Battleship', emblem: '🚢', unit: 'points', begin: 'Start', about: 'Find and sink the hidden fleets.',
   how: ['Everyone places a fleet on their own phone: drag a ship to move it, tap it to turn it.', 'In turn, choose a cell of another sea and fire. The phones say hit, miss or sunk.',
     'With more players you choose whose sea to fire at. Who loses every ship is out.', 'The last fleet afloat wins the round and gets 1 point.'],
-  files: [...FILES, '../battleship/style.css', '../battleship/sea3d.js'],
   once: ['fire', 'ready', 'unready', 'force'],
   head(x) {
     const st = x.st;

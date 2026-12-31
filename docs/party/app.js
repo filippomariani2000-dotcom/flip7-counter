@@ -3,14 +3,14 @@
 import { tr, langButton } from '../shared/lang.js';
 import * as C from './core.js';
 import * as H from '../shared/hop.js';
-import { add, badge, count as many, isOver, more } from '../shared/players.js';
+import { badge, count as many, isOver, more } from '../shared/players.js';
 import { rulebook } from '../shared/rules.js';
 import { joinRoom } from '../shared/net.js';
 import { play as sound, soundButton } from '../shared/sound.js';
+import { VERSION, URL_, isNewer, reloadFresh, update } from '../shared/update.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
 
-const HERE = document.documentElement.dataset.game, [{ default: view }, G, { default: RULES }] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`), import(`../rules/${HERE}.js`)]);
-if (G.SUGGESTED) add(HERE, G.SUGGESTED, G.EXTRA); // a game may bring its own numbers and text
+const HERE = document.documentElement.dataset.game, [{ default: view }, G, { default: RULES }] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`), import(`../${HERE}/rules.js`)]);
 const crowded = () => isOver(HERE, C.seats(s).length), crowd = () => (crowded() ? badge(HERE, C.seats(s).length) : '');
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -67,22 +67,11 @@ async function connect(code, state) {
 const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
-// Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 13, here = location.pathname;
-const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
-// Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', `../rules/${HERE}.js`, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../suits.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
-async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
-let offered = VERSION;
-function isCopy(url) {
-  try { const u = new URL(url); return u.origin === location.origin && u.pathname.startsWith(base) && PAGE.test(u.pathname.slice(base.length)) && !u.search && !u.hash; } catch { return false; }
-}
 function offerUpdate(o) {
-  if (!(o?.v > offered) || !isCopy(o.url) || !ownPhone()) return;
-  offered = o.v;
+  if (!ownPhone() || !isNewer(o)) return;
   sheet('New version of the game', `<p>Update now to get the new features. The game goes on from where it is.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
 }
-const beat = () => { if (seated() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
+const beat = () => { if (seated() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: URL_ }); };
 setInterval(beat, BEAT);
 setInterval(() => {
   if (!seated() || !links || document.visibilityState !== 'visible') { watch = Date.now(); orphan = 0; return; }
@@ -247,7 +236,7 @@ const menuSheet = () => {
 /* ---------- 3D ---------- */
 const has3d = () => !!view.three && !!s?.table?.st && (view.three.when?.(x) ?? true);
 const V = panel({ app, dlg, load, save, sheet, btn, toast, draw, closeSheet, playing: () => !!s && screen.startsWith('game'), player: () => s.players[s.me], tap: hit => view.three.tap?.(x, hit),
-  saveLook: l => push(C.setLook(s, l, DEV)), send: e => net?.beat({ id: s.me, v: VERSION, url: location.origin + here, e }), room: async () => view.three.room() });
+  saveLook: l => push(C.setLook(s, l, DEV)), send: e => net?.beat({ id: s.me, v: VERSION, url: URL_, e }), room: async () => view.three.room() });
 
 /* ---------- moving the table to another game ---------- */
 const arrived = H.arrival(HERE, codeOf(location.hash.slice(1)));
@@ -305,8 +294,8 @@ const act = {
   askback: id => confirmSheet(`Are you ${esc(who(id))}?`, 'You continue in this seat on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
   back(id) { closeSheet(); push(C.takeOver(s, id, DEV)); },
   here: () => push(C.takeOver(s, s.me, DEV)),
-  update(url) { if (!isCopy(url)) return; if (url === location.origin + here) return reloadFresh(); location.assign(url + '#' + s.code); },
-  refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(); },
+  update: url => update(url, s.code, FILES3D),
+  refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(FILES3D); },
   async share(link) {
     try { if (navigator.share) return await navigator.share({ title: tr(view.title), text: tr('Join my table'), url: link }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }

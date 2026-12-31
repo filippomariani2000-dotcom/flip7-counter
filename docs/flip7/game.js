@@ -71,8 +71,8 @@ export const cleanName = v => str(v, 14);
 
 function cleanEntry(e) {
   if (!e || typeof e !== 'object') return emptyEntry();
-  const c = Array.isArray(e.c) ? e.c.filter((n, i) => NUMBERS[1].includes(n) && (e.c.indexOf(n) === i || (n === 13 && e.c.indexOf(13, e.c.indexOf(13) + 1) === i))).slice(0, 7) : [];
-  const m = Array.isArray(e.m) ? [...MODS[0], ...MODS[1]].filter(x => e.m.includes(x)) : [];
+  const c = Array.isArray(e.c) ? e.c.filter((n, i) => deck(1).numbers.includes(n) && (e.c.indexOf(n) === i || (n === 13 && e.c.indexOf(13, e.c.indexOf(13) + 1) === i))).slice(0, 7) : [];
+  const m = Array.isArray(e.m) ? [...deck(0).mods, ...deck(1).mods].filter(x => e.m.includes(x)) : [];
   return { c, m, s: ['stop', 'bust'].includes(e.s) ? e.s : 'play', sc: e.sc ? 1 : 0, o: int(e.o, LIMITS[2][0], LIMITS[0][1], null), hit: ID.test(e.hit || '') ? e.hit : null };
 }
 export function cleanDoc(d) {

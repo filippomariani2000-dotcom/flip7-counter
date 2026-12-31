@@ -17,7 +17,7 @@ function table(G, n, opts = {}) {
 const x = { who: i => i };
 // every entry is drawn, and each sentence has an Italian line
 function italian(game) {
-  const rules = [`docs/table/it/${game}.js`, 'docs/lang.js'].flatMap(f => readFileSync(f, 'utf8').split('\n')).filter(l => l.includes('|'))
+  const rules = [`docs/${game}/it.js`, 'docs/shared/lang.js'].flatMap(f => readFileSync(f, 'utf8').split('\n')).filter(l => l.includes('|'))
     .map(l => new RegExp('^' + l.split('|')[0].replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '.+?').replace(/#/g, '[\\d]+') + '$'));
   return t => assert.ok(rules.some(r => r.test(t)), 'no Italian for: ' + t);
 }

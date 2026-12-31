@@ -1,9 +1,8 @@
-// The screens of Rubamazzo: Scopa's table, plus everybody's pile.
-import { it, FILES, stacks, stackOf, heapTag, scores } from '../table/view.js';
-import { cardsView, cards, names, moved } from '../scopa/view.js';
+// The screens of Rubamazzo: the shared table of the taking games, plus everybody's pile.
+import { it, stacks, stackOf, heapTag, scores } from '../table/view.js';
+import { cardsView, cards, names, nCards, moved } from '../table/takeview.js';
 import { top, count, SEVEN, KING } from './game.js';
 
-const nCards = n => `${n} ${n === 1 ? 'card' : 'cards'}`;
 const pile = (x, id, cls = 'mid') => (top(x.st, id) == null ? `<span class="it ${cls} none"></span>` : it(top(x.st, id), cls));
 // The others' piles are above the table, mine is with my cards.
 const own = (x, id) => ({ who: x.who(id), me: id === x.me, turn: x.G.turn(x.s) === id, n: x.st.piles[id].length, card: pile(x, id, 'sm'), text: nCards(x.st.piles[id].length) });
@@ -51,7 +50,6 @@ export default {
   title: 'Rubamazzo', emblem: '🫳', about: 'Match a card and steal the pile of another player.',
   how: ['Everyone has three cards, four lie on the table. On your turn play one card.', 'It takes one table card of the same value onto your pile, face up. If there are more, you choose which.', 'If it matches the top card of another pile, you steal the whole pile.', 'If it can take nothing, it stays on the table.',
     'At the end the cards left go to whoever took last. Most cards is worth 1 point.', 'The 7[coins] and the R[coins] are worth 1 extra point each, unless the leader turns that off.', 'The first to reach the goal and lead alone wins.'],
-  files: [...FILES, 'game.js', '../scopa/game.js', '../scopa/view.js', '../scopa/style.css'],
   bar(x) { // on the 3D table my pile lies in front of me
     const n = x.flat && x.st.ph === 'play' && x.st.piles[x.me]?.length;
     return `${n ? `<p class="mypile"><b>Your pile</b>${stackOf(own(x, x.me))}<span>${nCards(n)}</span></p>` : ''}${base.bar(x)}`;

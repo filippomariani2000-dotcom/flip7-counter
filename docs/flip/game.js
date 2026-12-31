@@ -2,9 +2,10 @@
 // The rules follow the official rulebooks and FAQs of both games; points are counted by the score counter (../game.js).
 // A card is a short code: '0'..'13' numbers, U7 Unlucky 7, L13 Lucky 13, P2..P10 and X2 plus cards,
 // M2..M10 and H2 minus cards, FZ freeze, F3 F4 flip three or four, SC second chance, J1 just one more, SW swap, ST steal, DI discard.
-import { packs as packsFor } from '../shared/players.js';
 import * as C from '../party/core.js';
 import { score, BRUTAL } from '../shared/flip7.js';
+/** The rulebook: a second deck above 18 players. about.js tells the players. */
+export const packsFor = n => Math.max(1, Math.ceil(n / 18));
 export const MIN = 2;
 export const OPTS = {
   v: { label: 'Version', def: 0, vals: [[0, 'Original Flip 7'], [1, 'With a Vengeance'], [2, 'Vengeance, Brutal Mode']] },
@@ -147,7 +148,7 @@ function finish(t) {
 export function start(s) {
   const old = s.table?.st, ids = C.seats(s).map(p => p.id); if (!C.isLeader(s) || ids.length < MIN || old && (old.ph !== 'over' || old.win)) return null;
   return C.change(s, t => {
-    const v = t.opts.v, packs = packsFor.flip(ids.length), same = old?.v === v && old.packs === packs;
+    const v = t.opts.v, packs = packsFor(ids.length), same = old?.v === v && old.packs === packs;
     // The deal passes to the left; the player after the dealer is first.
     const was = old ? old.order.indexOf(old.dealer) : 0, dealer = old ? [...old.order.slice(was + 1), ...old.order.slice(0, was + 1)].find(id => ids.includes(id)) || ids[0] : C.oneOf(ids), i = ids.indexOf(dealer), order = [...ids.slice(i + 1), ...ids.slice(0, i + 1)];
     t.st = { ph: 'play', n: (old?.n || 0) + 1, v, packs, dealer, order, hands: Object.fromEntries(ids.map(id => [id, []])), is: Object.fromEntries(ids.map(id => [id, 'in'])), deal: [...order], q: [], turn: null, next: 1, flip: null, hit: null, win: null, last: null, ev: [],

@@ -5,8 +5,6 @@ import * as C from '../party/core.js';
 import { seal, open as unseal, seating, after, may } from '../table/common.js';
 export const MIN = 2, JOKER = 52, OPENING = 40, CHUNK = 400, WORN = 8;
 export const OPTS = { goal: { label: 'Players are out', def: 101, vals: [[101, 'Over 101 points'], [201, 'Over 201 points']] } };
-export const SUGGESTED = [2, 6];
-export const EXTRA = ['With more than 6 players more packs are used, one for every 3 players, each with 2 jollies.', 'Turns take longer to come round.'];
 
 const rank = c => c >> 2, suit = c => c & 3;
 /** Points of a card left in the hand. */

@@ -1,5 +1,5 @@
 // What poker and 7 e 1/2 share around the 3D room: opening and closing it, characters, reactions, bubbles.
-export const FILES = ['../room3d/panel.js', '../room3d/room.js', '../room3d/three-r180.js', '../room3d/room.css', '../sound.js'];
+export const FILES = ['../room3d/panel.js', '../room3d/room.js', '../room3d/three-r180.js', '../room3d/room.css', '../shared/sound.js'];
 const EMOJI = ['😂', '😎', '😱', '😭', '😡', '🤔', '👏', '🍀', '🐟', '💸', '🔥', '❤️'];
 
 // One character for each phone: kept on it for good, and the same in every game.

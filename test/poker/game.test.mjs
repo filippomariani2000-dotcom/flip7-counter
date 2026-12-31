@@ -73,7 +73,6 @@ test('random games never create or lose chips, and always finish', () => {
   }
 });
 import * as C from '../../docs/poker/cards.js';
-import { packs } from '../../docs/shared/players.js';
 const c = t => t.split(' ').map(x => '23456789TJQKA'.indexOf(x[0]) * 4 + 'shdc'.indexOf(x[1]));
 test('hand ranking', () => {
   const order = ['As Kd 9h 7c 3s', '2s 2d 9h 7c 3s', '2s 2d 3h 3c 9s', '2s 2d 2h 7c 3s', 'As 2d 3h 4c 5s', '2s 3d 4h 5c 6s', '2s 4s 6s 8s Ts', '2s 2d 2h 3c 3s', '2s 2d 2h 2c 3s', 'As 2s 3s 4s 5s', 'Ts Js Qs Ks As'].map(x => C.score(c(x)));
@@ -125,7 +124,7 @@ test('chips given to somebody move between hands and never appear or vanish',()=
  G.end(ph[0]);assert.equal(G.stack(ph[0],id(2)),1);assert.equal(G.results(ph[0]).reduce((a,r)=>a+r.money,0),0);G.again(ph[0]);mix(ph);assert.deepEqual(all(),['100,100,100','100,100,100','100,100,100']);});
 test('big tables: more packs, no more copies of a card than packs', () => {
   for (const [n, size] of [[2, 1], [22, 1], [23, 2], [48, 2], [49, 3], [60, 3]]) {
-    assert.equal(packs.poker(n), size); const d = C.shuffle(packs.poker(n)), count = {};
+    assert.equal(C.packsFor(n), size); const d = C.shuffle(C.packsFor(n)), count = {};
     assert.equal(d.length, 52 * size); assert(d.length >= 2 * n + 5);
     for (const x of d) count[x] = (count[x] || 0) + 1;
     assert(Object.keys(count).length === 52 && Object.values(count).every(v => v === size));

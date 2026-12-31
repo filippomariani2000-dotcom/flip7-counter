@@ -1,17 +1,4 @@
 /* Each game has its own main colour; everything else is shared. */
-[data-game=bus]{--felt:#c2410c;--deep:#8a2c06}
-[data-game=horses]{--felt:#6b4423;--deep:#472b14}
-[data-game=likely]{--felt:#b3196b;--deep:#7e0f4a}
-[data-game=impostor]{--felt:#a81e2b;--deep:#74121c}
-[data-game=werewolf]{--felt:#54278f;--deep:#391863}
-[data-game=forehead]{--felt:#0b6f7c;--deep:#074e58}
-[data-game=scopa]{--felt:#946200;--deep:#644200}
-[data-game=briscola]{--felt:#4d770e;--deep:#33520a}
-[data-game=scala]{--felt:#475569;--deep:#2b3544}
-[data-game=ruba]{--felt:#c44569;--deep:#8e2b49}
-[data-game=battleship]{--felt:#0f3d6e;--deep:#08264a}
-[data-game=dice]{--felt:#2e2e35;--deep:#17171b}
-[data-game=memory]{--felt:#0878b5;--deep:#04527d}
 .pl.me{background:color-mix(in srgb,var(--felt) 11%,#fff)}
 .emblem{display:block;font-size:60px;line-height:1.1;margin-bottom:10px}
 .rules select{min-height:48px;border:2px solid var(--line);border-radius:12px;background:#fff;font:inherit;padding:0 10px;width:100%}

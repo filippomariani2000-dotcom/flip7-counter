@@ -111,7 +111,6 @@ export default {
   title: 'Flip 7, virtual cards', emblem: '7', unit: 'points', begin: 'Deal', about: 'The phones deal the cards: the original Flip 7 or With a Vengeance.',
   how: ['On your turn take a card or stay. A number you already have makes you bust: no points for this round.', 'There is one 1, two 2s, three 3s and so on: high numbers are worth more, but come twice more easily.', 'Seven different number cards are a Flip 7: the round ends at once and you get 15 points more.', 'Whoever draws an action card chooses who gets it.', 'Original: Freeze makes a player stop with their points, Flip Three makes them turn three cards, Second Chance saves you once from going bust. ×2 doubles the number cards, then + cards are added.',
     'Vengeance: minus cards and ÷2 go to any player who is not bust. Just One More: a last card, then you stay. Flip Four: turn four cards. Swap, Steal and Discard move cards on the table, also of players who stay.', 'Vengeance: with The Zero you have no points and cannot stay, unless you Flip 7. Unlucky 7 throws away your other cards. With Lucky 13 you may have two 13s.', 'Brutal Mode: points can go below zero, busted players can get minus cards too, and a Flip 7 can take 15 points away from somebody.', 'The first round that ends with somebody at 200 points ends the game: the most points win. A tie plays on.'],
-  files: ['cards.js', 'style.css', '../game.js'],
   once: ['hit', 'flip', 'stay', 'use', 'finish'],
   head(x) {
     const st = x.st, own = st.hands[x.me], n = own && G.points(st, x.me);

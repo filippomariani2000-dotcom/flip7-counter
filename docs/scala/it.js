@@ -1,4 +1,4 @@
-// Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
+// Italian for this game only; docs/shared/lang.js explains the format. These lines win over the general ones.
 export default `
 Scala 40|Scala 40
 Italian rummy: open with 40 points and get rid of your cards.|Il ramino all'italiana: apri con 40 punti e resta senza carte.

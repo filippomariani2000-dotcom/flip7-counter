@@ -1,5 +1,5 @@
 // Suits show as symbols: no text on screen may name one.
-import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync } from 'node:fs';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { IDS } from '../../docs/shared/games.js';
 import { bare, italian, suitWords } from '../../docs/shared/suits.js';
 test('cards as text and as words', () => {
   assert.equal(italian(16), '7[coins]'); assert.equal(italian(19), 'R[coins]'); assert.equal(italian(0), '1[cups]'); assert.equal(italian(38), 'C[clubs]');
@@ -7,8 +7,8 @@ test('cards as text and as words', () => {
 });
 test('the rules pages name a suit only right beside its symbol', async () => {
   const it = /\b(picche|cuori|quadri|fiori|coppe|denari|spade|bastoni)\b/, en = /\b(spades|hearts|diamonds|clubs|cups|coins|swords)\b/;
-  for (const f of readdirSync(new URL('../../docs/rules/', import.meta.url))) {
-    const r = (await import(`../../docs/rules/${f}`)).default;
+  for (const f of [...IDS.map(g => `${g}/rules.js`), 'chips/sette-rules.js']) {
+    const r = (await import(`../../docs/${f}`)).default;
     for (const [l, no] of [['it', it], ['en', en]]) for (const t of [r[l].goal, ...r[l].parts.flat(2), ...r[l].doubts.flat()]) assert.ok(!no.test(t.replace(/\[(\w+)\] \w+/g, '').replace(/\[\w+\]( \((king of coins|re di denari)\))?/g, '')), `${f}: ${t}`);
   }
 });

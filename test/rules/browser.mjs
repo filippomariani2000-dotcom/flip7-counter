@@ -17,7 +17,7 @@ for (const lang of ['it', 'en']) for (const game of ['flip7', 'chips', 'sette', 
       await p.click('form[data-form=create] button.btn:not([data-do])'); await p.locator('.qr svg').waitFor(); await p.locator('[data-do=close]').last().click();
     }
     await p.locator('[data-do=menu]').last().click(); await p.locator(`#dlg [data-do=${['chips', 'sette', 'poker'].includes(game) ? 'howto' : 'rules'}]`).click();
-    const want = (await import(`../../docs/rules/${game}.js`)).default[lang], got = await p.locator('.rulebook').innerHTML();
+    const want = (await import(`../../docs/${game === 'sette' ? 'chips/sette-rules' : `${game}/rules`}.js`)).default[lang], got = await p.locator('.rulebook').innerHTML();
     const texts = await p.locator('.rulebook').evaluate(e => [...e.querySelectorAll('b,h3,li,summary,p')].map(x => x.textContent));
     const plain = t => t.replace(/\[\w+\]|\uFE0E/g, ''); ok([want.goal, ...want.parts.flat(2), ...want.doubts.flat()].every(t => texts.map(plain).includes(plain(t))), `${lang} ${game}: the whole text, unchanged`);
     ok(await p.locator('#dlg').evaluate(e => e.scrollWidth <= e.clientWidth + 1), `${lang} ${game}: fits the phone`);

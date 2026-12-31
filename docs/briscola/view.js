@@ -1,5 +1,5 @@
 // The screens of briscola, inside the shell of the party games.
-import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores, fan } from '../table/view.js';
+import { it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores, fan } from '../table/view.js';
 import { cardName } from '../shared/italian.js';
 import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
@@ -92,7 +92,6 @@ export default {
   title: 'Briscola', emblem: '🃏', unit: 'points', begin: 'Deal', about: 'Trumps and tricks, alone, in pairs or with a secret partner.',
   how: ['Everyone has three cards and one more is turned up: its suit is briscola.', 'Play any card. The highest briscola takes the trick, or without one the highest card of the suit led. Then everybody draws a card, the winner first.', 'From high to low: ace (11 points), three (10), king (4), knight (3), jack (2), then 7, 6, 5, 4, 2 (no points).', 'Most card points win the round: there are 120 in a pack. With 4, 6 or more even players two teams sit alternately.',
     'Five players, secret partner: eight cards each. Call lower and lower cards or pass; after the 2 you can raise the points needed. The last one left names the suit: whoever holds that card is the secret partner.', 'With a secret partner the rounds give points (the caller 2, the partner 1, the others lose 1, or the other way round) and the leader ends the game from the menu.'],
-  files: [...FILES, '../briscola/style.css'],
   once: ['play', 'bid', 'suit', 'finish'],
   head(x) {
     const st = x.st;

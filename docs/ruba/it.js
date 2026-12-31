@@ -1,4 +1,4 @@
-// Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
+// Italian for this game only; docs/shared/lang.js explains the format. These lines win over the general ones.
 export default `
 Points to win|Punti per vincere
 No points|Nessun punto

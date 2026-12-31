@@ -1,7 +1,8 @@
 // Impostor. Everyone gets the same secret word except the impostor. One clue each, then a vote.
 import * as C from '../party/core.js';
-import { impostors as usual } from '../shared/players.js';
 import { wordsFor, CATS, LEVELS, WORDS } from '../party/words.js';
+/** 1 up to 6 players, 2 up to 12, then one more for every 4. about.js tells the players. */
+export const usual = n => (n <= 6 ? 1 : n <= 12 ? 2 : 2 + Math.ceil((n - 12) / 4));
 export const MIN = 3;
 export const OPTS = {
   level: { label: 'Difficulty', def: 0, vals: [...LEVELS.map((l, i) => [i, l]), [-1, 'All levels']] },

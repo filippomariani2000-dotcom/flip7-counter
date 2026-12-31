@@ -1,5 +1,5 @@
 // The screens of Memory, inside the shell of the party games.
-import { FILES, playFor, away, gone, it, paint as italian, stacks, heapTag } from '../table/view.js';
+import { playFor, away, gone, it, paint as italian, stacks, heapTag } from '../table/view.js';
 import { PICTURES, turn, found, pairsOf, winners } from './game.js';
 
 const INK = ['#d63b2f', '#1e8a50', '#6b3fa0', '#c26a00', '#0b6f7c', '#b3196b', '#2b4fbf', '#6b4423'];
@@ -46,7 +46,6 @@ function why(x, [k, , b, c]) {
 export default {
   title: 'Memory', emblem: '🧠', unit: 'points', begin: 'Deal', about: 'Find the pairs, the same cards on every phone.',
   how: ['The cards lie face down, the same on every phone.', 'On your turn, turn two cards. A pair scores 1 point and you go on.', 'No pair: the turn passes. The two cards stay visible until the next player turns a card, so remember them.', 'When all pairs are found, whoever has the most wins the round. Points add up over the rounds.'],
-  files: [...FILES, 'style.css'],
   head(x) {
     const st = x.st, left = st.size / 2 - st.got.length;
     return `<p class="now">${prompt(x)}</p><p class="where">${st.ph === 'over' ? `Round ${st.n} is over` : left === 1 ? '1 pair left' : `${left} pairs left`}</p>`;

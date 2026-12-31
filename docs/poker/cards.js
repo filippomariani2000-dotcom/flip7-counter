@@ -2,6 +2,8 @@
 // The dealing phone shuffles and locks each player's two cards with that player's own public key,
 // so the other phones can't read them. A big table uses more than one pack, so the same card can come out twice.
 import { RANKS, SUITS, paint, SIGNS } from '../shared/french.js';
+/** Packs for n players: two cards each, five on the table, three put aside. about.js tells the players. */
+export const packsFor = n => Math.max(1, Math.ceil((2 * n + 8) / 52));
 export { RANKS, SUITS, paint, SIGNS };
 const NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Five of a kind'];
 

@@ -2,7 +2,7 @@
 // st.piles[id] is what a player has taken, the last card on top (that one everybody sees).
 import * as C from '../party/core.js';
 import { rank, may } from '../table/common.js';
-import { captures, round, turn, handOf, move, lift, next, winners, worth, value, SETTEBELLO as SEVEN, KING } from '../scopa/game.js';
+import { captures, round, turn, handOf, move, lift, next, winners, worth, value, SETTEBELLO as SEVEN, KING } from '../table/take.js';
 export { turn, handOf };
 export const MIN = 2;
 export const OPTS = {
@@ -11,8 +11,6 @@ export const OPTS = {
   king: { label: 'R[coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
   sums: { label: 'Taking by sum', def: 0, vals: [[0, 'Same value only'], [1, 'Sums too']] },
 };
-export const SUGGESTED = [2, 4];
-export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
 export { SEVEN, KING };
 /** The extra points of one card, by the leader's settings. */
 export const extra = (c, opts) => (c === SEVEN && opts.seven ? 1 : c === KING && opts.king ? 1 : 0);

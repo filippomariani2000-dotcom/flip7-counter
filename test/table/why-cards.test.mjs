@@ -15,7 +15,7 @@ function table(G, n, opts = {}) {
   for (let i = 0; i < n; i++) assert.ok(C.join(s, id(i), 'P' + i, 'dev' + i, 1000 + i)); s.me = id(0); C.claim(s); return s;
 }
 // every sentence has an Italian line, and no suit is written as a word
-const known = Object.fromEntries(['scopa', 'ruba', 'briscola', 'memory'].map(g => [g, [`docs/table/it/${g}.js`, 'docs/lang.js'].flatMap(f => readFileSync(f, 'utf8').split('\n')).filter(l => l.includes('|'))
+const known = Object.fromEntries(['scopa', 'ruba', 'briscola', 'memory'].map(g => [g, [`docs/${g}/it.js`, 'docs/shared/lang.js'].flatMap(f => readFileSync(f, 'utf8').split('\n')).filter(l => l.includes('|'))
   .map(l => new RegExp('^' + l.split('|')[0].replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '.+?').replace(/#/g, '\\d+') + '$'))]));
 function why(v, g, e) {
   const line = v.line(x, e), w = v.why(x, e);

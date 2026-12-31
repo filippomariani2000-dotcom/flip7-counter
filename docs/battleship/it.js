@@ -1,4 +1,4 @@
-// Italian for this game only; docs/lang.js explains the format. These lines win over the general ones.
+// Italian for this game only; docs/shared/lang.js explains the format. These lines win over the general ones.
 export default `
 Battleship|Battaglia navale
 Find and sink the hidden fleets.|Trova e affonda le flotte nascoste.

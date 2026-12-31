@@ -4,6 +4,7 @@ import * as H from '../shared/hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from '../shared/net.js';
 import * as S from './sette.js';
+import { VERSION, URL_, isNewer, reloadFresh, update } from '../shared/update.js';
 import { rulebook } from '../shared/rules.js';
 import CHIPS from './rules.js';
 import SETTE from './sette-rules.js';
@@ -89,30 +90,15 @@ async function connect(code, state) {
 const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
-// Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 24, here = location.pathname;
-const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
-// Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../suits.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'why.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
-async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
-let offered = VERSION;
-// Only ever offer another copy of this same game, never an address from anywhere else.
-function isCopy(url) {
-  try {
-    const u = new URL(url);
-    return u.origin === location.origin && u.pathname.startsWith(base) && /^(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/.test(u.pathname.slice(base.length)) && !u.search && !u.hash;
-  } catch { return false; }
-}
 function offerUpdate(o) {
-  if (!(o?.v > offered) || !isCopy(o.url) || !ownPhone()) return;
-  offered = o.v;
+  if (!ownPhone() || !isNewer(o)) return;
   sheet('New version of the game', `<p>Update now to get the new features. You keep your chips and stay in this game.</p>${btn('update', 'Update now', '', o.url)}${btn('close', 'Later', 'soft')}`);
 }
 const playing = () => ownPhone() && s.room && !s.players[s.me].left && G.active(s).some(p => p.id === s.me);
 const kind = () => (S.isOn(s) ? 'sette' : 'chips');
 const crowded = () => isOver(kind(), G.active(s).length);
 const crowd = () => (crowded() ? badge(kind(), G.active(s).length) : '');
-const beat = () => { if (playing() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: location.origin + here }); };
+const beat = () => { if (playing() && document.visibilityState === 'visible') net?.beat({ id: s.me, v: VERSION, url: URL_ }); };
 setInterval(beat, BEAT);
 setInterval(() => {
   if (!playing() || !links || document.visibilityState !== 'visible') { watch = Date.now(); orphan = 0; return; }
@@ -398,7 +384,7 @@ function hop(to) {
 
 /* ---------- taps ---------- */
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; preset = joinAs = ''; H.landed(); try { localStorage.removeItem('chips.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
-const V = virtual({ $, app, dlg, put, esc, btn, sheet, closeSheet, who, chip, euro, gain: net_, toast, push, draw, load, save, tr, dev: DEV, scoreboard, totalText, seated, state: () => s, screen: () => screen, sendEmoji: e => net?.beat({ id: s.me, v: VERSION, url: location.origin + here, e }) });
+const V = virtual({ $, app, dlg, put, esc, btn, sheet, closeSheet, who, chip, euro, gain: net_, toast, push, draw, load, save, tr, dev: DEV, scoreboard, totalText, seated, state: () => s, screen: () => screen, sendEmoji: e => net?.beat({ id: s.me, v: VERSION, url: URL_, e }) });
 const act = {
   ...V.act,
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
@@ -408,8 +394,8 @@ const act = {
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet,
   seen: clearWarnings,
-  update(url) { if (!isCopy(url)) return; if (url === location.origin + here) return reloadFresh(); location.assign(url + '#' + s.code); },
-  refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(); },
+  update: url => update(url, s.code, FILES3D),
+  refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(FILES3D); },
   home: leaveGame,
   invite,
   bigtable: g => sheet(...more(g)),

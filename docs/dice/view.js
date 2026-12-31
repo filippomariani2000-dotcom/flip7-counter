@@ -1,5 +1,5 @@
 // The screens of Liar's dice, inside the shell of the party games.
-import { FILES, playFor, away, gone } from '../table/view.js';
+import { playFor, away, gone } from '../table/view.js';
 import { dice, count, kept, total, alive, living, counts, least, turn } from './game.js';
 
 const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
@@ -59,7 +59,6 @@ const prompt = x => {
 export default {
   title: 'Liar\'s dice', emblem: '🎲', unit: 'points', begin: 'Roll the dice', about: 'Bid on all the hidden dice, bluff, and call the liar.',
   how: ['Everybody rolls their dice under a cup and looks only at their own.', 'In turn, bid how many dice of one face there are on the whole table, for example "four 5s".', 'Each bid must be higher: more dice of any face, or the same number of a higher face.', 'If you do not believe the last bid, call "Liar!". All dice are shown. If there are at least as many as bid, the caller loses a die, otherwise the bidder does.', 'With wild ones, ones count as every face. A bid on ones counts only the ones.', 'No dice left: you are out. The last player with dice wins the point.'],
-  files: [...FILES, 'style.css'],
   once: ['bidit', 'liar', 'roll'],
   head(x) {
     const st = x.st, b = st.bid;

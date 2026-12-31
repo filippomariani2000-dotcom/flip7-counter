@@ -1,7 +1,7 @@
 // The screens of Scala 40, inside the shell of the party games.
 import { face, cardName, paint as paintCard, SIGNS, SUITS } from '../party/cards.js';
 import { RANKS } from '../shared/french.js';
-import { FILES, playFor, away, gone } from '../table/view.js';
+import { playFor, away, gone } from '../table/view.js';
 import { JOKER, OPENING, meld, total, exchange, read, handOf, turn, why } from './game.js';
 
 const card = (c, cls = '') => (c === JOKER ? `<span class="pc joker ${cls}" aria-label="Jolly">★<span>Jolly</span></span>` : face(c, cls));
@@ -158,7 +158,6 @@ export default {
     'A jolly stands for any card, one per meld. After opening, add cards to any meld, or give the card a jolly stands for and use the jolly at once.',
     'You close by discarding your last card, but not in the first round. The others add the points left in their hand: jolly 25, ace 11, figures 10.',
     'Whoever goes over the limit is out. The last one left wins.'],
-  files: [...FILES, 'style.css', '../party/cards.js'],
   once: ['draw', 'drop', 'lay', 'openup', 'finish', 'pile', 'tomeld'],
   head(x) { const st = x.st; return `<p class="where">Round ${st.n} · Out over ${st.goal} points</p><h1>${prompt(x)}</h1>`; },
   body(x) {
