@@ -5,8 +5,9 @@
 import { score } from './cards.js';
 import { cleanGo } from '../hop.js';
 import { cleanLink } from '../tally/tally.js';
+import { MOST as MAX_PLAYERS } from '../players.js';
 
-export const MAX_PLAYERS = 20;
+export { MAX_PLAYERS };
 export const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River'];
 export const DEFAULTS = { chip: 10, start: 100, sb: 1, bb: 2, cards: 0, up: 0, clock: 0 }; // cards: 0 real ones on the table, 1 on the phones
 // up: minutes between doublings of the blinds. clock: seconds to act. 0 means never.
@@ -126,13 +127,21 @@ export const leader = s => (seats(s).some(p => p.id === s.table?.host) ? s.table
 export const isLeader = s => !!s.me && leader(s) === s.me;
 
 /* ---------- changes to the table ---------- */
+// The relays drop documents over 60000 bytes. At a very big table the older hands leave the document (every phone has filed
+// them already); the step back goes only if that is not enough.
+function fit(t) {
+  const big = () => JSON.stringify(t).length >= 55000;
+  while (t.past.length > 1 && big()) { t.past.pop(); t.prev?.past.splice(t.past.length); }
+  if (big()) t.prev = null;
+  return t;
+}
 // Every change gets a higher number, plus a random tail so two writers never tie.
 function change(s, fn, undoable = true) {
   const { prev, ...before } = s.table, t = structuredClone(before);
   if (fn(t) === false) return null;
   t.rev = (Math.floor(before.rev / 10000) + 1) * 10000 + Math.floor(Math.random() * 10000);
   t.prev = undoable ? structuredClone(before) : null;
-  return (s.table = t);
+  return (s.table = fit(t));
 }
 export const claim = s => change(s, t => { t.host = s.me; }, false);
 export function setRules(s, rules) {

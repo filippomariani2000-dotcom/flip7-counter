@@ -1,15 +1,16 @@
 // Impostor. Everyone gets the same secret word except the impostor. One clue each, then a vote.
 import * as C from '../party/core.js';
+import { impostors as usual } from '../players.js';
 import { wordsFor, CATS, LEVELS, WORDS } from '../party/words.js';
 export const MIN = 3;
 export const OPTS = {
   level: { label: 'Difficulty', def: 0, vals: [...LEVELS.map((l, i) => [i, l]), [-1, 'All levels']] },
   cat: { label: 'Category', def: -1, vals: [[-1, 'All categories'], ...CATS.map((c, i) => [i, c])] },
-  imps: { label: 'Impostors', def: 1, vals: [[1, '1'], [2, '2 (from 5 players)'], [3, '3 (from 7 players)']] },
+  imps: { label: 'Impostors', def: 0, vals: [[0, 'Automatic'], [1, '1'], [2, '2 (from 5 players)'], [3, '3 (from 7 players)']] },
   hint: { label: 'The impostor sees', def: 1, vals: [[1, 'The category'], [0, 'Nothing']] },
 };
 /** Fewer impostors than the rest, always. */
-export const impostors = (n, want) => Math.max(1, Math.min(want, Math.floor((n - 1) / 2)));
+export const impostors = (n, want) => Math.max(1, Math.min(want || usual(n), Math.floor((n - 1) / 2)));
 export function start(s) {
   const ids = C.seats(s).map(p => p.id); if (!C.isLeader(s) || ids.length < MIN) return null;
   return C.change(s, t => {

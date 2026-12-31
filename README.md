@@ -2,7 +2,7 @@
 
 A static web app (no build step, no server of its own) for scoring live Flip 7 games on iPhone and Android.
 
-- **One phone**: tiles for 2 to 8 players, type each round total.
+- **One phone**: tiles for 2 to 24 players, type each round total.
 - **Everyone's phone**: join by QR code, link or 6-character code. Everyone taps their own cards, the scoreboard is live.
 
 Both modes score the original Flip 7, Flip 7: With a Vengeance, and Vengeance in Brutal Mode. The version belongs to
@@ -23,7 +23,7 @@ Mosquitto brokers with websockets on ports 9001 and 9002.
 
 ## Poker table
 
-`docs/poker/` is served at `/poker/`: Texas Hold'em for up to 20 phones, with real or virtual cards. Rules in `docs/poker/game.js`,
+`docs/poker/` is served at `/poker/`: Texas Hold'em for up to 60 phones, with real or virtual cards. Rules in `docs/poker/game.js`,
 cards in `docs/poker/cards.js`, tested by `node --test test/poker/game.test.mjs`. It reuses the sync code of the chips game.
 
 `docs/room3d/` is the optional 3D room shared by poker and 7 e ½: `room.js` draws, `panel.js` connects it to a game,
@@ -38,12 +38,15 @@ Secrets are scrambled, not locked per player: fine among friends, not for money.
 
 ## Shared by the games
 
+`docs/players.js` holds the suggested number of players of each game, how many packs or special roles a bigger table gets
+(the games read it too) and the text of the info button.
+
 `docs/hop.js` moves a table from one game to another, `docs/tally/` is the running tally over many games,
 `docs/lang.js` holds the Italian texts (set localStorage `lang` to `check` to log untranslated phrases).
 
 ## Poker chips
 
-The site opens on a choice between the two games. `docs/chips/` is served at `/chips/`: up to 20 phones trade chips, the leader ends the game.
+The site opens on a choice between the two games. `docs/chips/` is served at `/chips/`: up to 60 phones trade chips, the leader ends the game.
 It shares no code or data with the counter. Rules are in `docs/chips/game.js`, tested by `node --test test/chips/game.test.mjs`.
 
 7 e ½ with cards on the phones is a mode of this game, in the same room: rules in `docs/chips/sette.js`, screens in `virtual.js`,
@@ -51,7 +54,7 @@ cards drawn in `carte.js`, tested by `test/chips/sette.test.mjs` and `test/chips
 
 ## Flip 7 with virtual cards
 
-`docs/flip/` is served at `/flip/`: the original Flip 7, With a Vengeance and Brutal Mode for up to 20 phones, on the shell of the party
+`docs/flip/` is served at `/flip/`: the original Flip 7, With a Vengeance and Brutal Mode for up to 60 phones, on the shell of the party
 games (`docs/party/`). Rules in `game.js` after the official rulebooks and FAQs, points counted by `docs/game.js`, our own cards in `cards.js`.
 Tested by `node --test test/flip/game.test.mjs` and, with whole games on four phones, `node test/flip/browser.mjs`.
 

@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as C from '../../docs/party/core.js';
 import * as G from '../../docs/flip/game.js';
-const ID = 'abcdefghijklmnopqrst'.split('').map(c => c.repeat(8));
+const ID = ['', 'a', 'b'].flatMap(e => 'abcdefghijklmnopqrstuvwxyz'.split('').map(c => c.repeat(e ? 7 : 8) + (e && (c === e ? 'z' : e))));
 function table(n, v = 0, goal = 200) {
   const s = C.newState('ABC234'); s.table = C.newTable(G.OPTS, { v, goal });
   for (let i = 0; i < n; i++) C.join(s, ID[i], 'P' + i, 'dev', i + 1); s.me = ID[0]; C.claim(s); return s;
@@ -106,7 +106,7 @@ test('a player who leaves does not block the table', () => {
 test('hundreds of whole games: no card is lost, everything ends, documents stay small', () => {
   let big = 0, rounds = 0, brutalLow = 0;
   for (let g = 0; g < 48; g++) {
-    const v = g % 3, n = [2, 3, 5, 9, 18, 20][g % 6], s = table(n, v); let guard = 6000;
+    const v = g % 3, n = [2, 3, 5, 9, 18, 20, 40, 60][(g + Math.floor(g / 24)) % 8], s = table(n, v); let guard = 6000;
     while (!s.table.st?.win && guard--) {
       const st = s.table.st, q = G.waiting(st); let d;
       if (!q) { d = G.start(s); rounds++; } else if (q.k === 'turn') d = G.canStay(st, q.id) && G.points(st, q.id) > 15 + C.rand(20) ? G.stay(s) : G.hit(s); else if (q.k === 'flip') d = G.flip(s);

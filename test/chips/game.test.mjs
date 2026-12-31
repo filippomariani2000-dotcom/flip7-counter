@@ -17,7 +17,7 @@ test('20 phones trading out of order never lose a chip and never go negative',()
  mix(ph);const t=G.table(ph[0]);assert.equal(t.reduce((a,r)=>a+r.chips,0),400+bought);
  assert.equal(t.reduce((a,r)=>a+r.bought,0),bought);for(const s of ph)assert.deepEqual(G.table(s),t);});
 test('limits',()=>{const ph=world(20),s=ph[3];assert.equal(G.send(s,id(1),21,'d3'),null);assert.equal(G.send(s,id(3),1,'d3'),null);assert.equal(G.send(s,id(1),-1,'d3'),null);assert.equal(G.buy(s,15,'d3'),null);
- const x=G.newState('ABCDEF');copy(s,x);assert.equal(G.join(x,id(40),'late','z',9),null);});
+ const full=world(60)[0],x=G.newState('ABCDEF');copy(full,x);assert.equal(G.MAX_PLAYERS,60);assert.equal(G.join(x,id(60),'late','z',9),null);});
 test('only the leader ends; a random player follows a leader who leaves; all agree',()=>{const heirs=new Set();
  for(let r=0;r<40;r++){const ph=world(5);for(let i=0;i<5;i++){const p=ph[0].players[id(i)];}
   assert.equal(G.finish(ph[1]),null);assert(ph.every(s=>G.leader(s)===id(0)));

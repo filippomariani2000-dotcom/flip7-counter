@@ -104,3 +104,22 @@ test('random rounds with twenty players never lose a chip', () => {
   }
   assert.ok(rounds > 20 && passed > 5); assert.ok(JSON.stringify(s.sette).length < 20000);
 });
+test('big tables: a pack for every ten, everybody plays, the document still fits through the relays', () => {
+  const abc = 'abcdefghijklmnopqrstuvwxyz234567', pid = i => 'player' + abc[i >> 5] + abc[i & 31];
+  for (const [n, size] of [[10, 1], [11, 2], [21, 3], [60, 6]]) {
+    const s = G.newState('ABCDEF'); s.room = G.roomDoc();
+    for (let i = 0; i < n; i++) G.join(s, pid(i), 'P' + i, 'dev', i + 1);
+    s.me = pid(0); G.claim(s, 'dev'); S.setup(s, { on: 1, wild: 1, clock: 0 }); let most = 0;
+    const check = () => { const json = JSON.stringify(s.sette); most = Math.max(most, json.length); assert.deepEqual(S.clean(JSON.parse(json)), s.sette); };
+    for (let r = 0; r < 8; r++) {
+      if (S.blocked(s) === 'bank') assert.ok(S.giveBank(s, S.seats(s).find(p => G.chips(s, p.id) > 0 && p.id !== S.bank(s)).id));
+      assert.ok(S.deal(s)); const h0 = S.table(s).hand, playing = h0.order.length + 1;
+      assert.equal(h0.deck.length + playing, 40 * Math.max(1, Math.ceil(playing / 10))); if (r === 0) assert.equal(h0.deck.length + n, 40 * size);
+      assert.equal(Object.keys(h0.cards).length, playing); check();
+      for (let i = 0; i < 2000 && S.table(s).hand; i++) { const h = S.table(s).hand, id = h.turn; assert.ok(S.act(s, S.value(h.cards[id]) < 6 ? 'card' : 'stay', S.betRange(s, id).max)); check(); }
+      assert.equal(S.table(s).hand, null); assert.equal(G.total(s), 20 * n); S.archive(s);
+    }
+    assert.equal(S.record(s).length, 8); assert.ok(most < 55000, `${n} players: ${most}`);
+    console.log(`sette ${n} players: largest ${most} bytes, ${S.table(s).past.length} past rounds kept, prev ${S.table(s).prev ? 'kept' : 'left out'}`);
+  }
+});

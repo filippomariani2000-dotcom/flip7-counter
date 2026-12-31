@@ -1,6 +1,7 @@
 // Werewolf. The phones deal the roles and take the choices of the night; the leader runs the village,
 // either as a narrator who sees everything or as an ordinary player who only taps "next".
 import * as C from '../party/core.js';
+import { wolves } from '../players.js';
 export const MIN = 4;
 export const OPTS = {
   nar: { label: 'The leader', def: 1, vals: [[1, 'Narrates and sees everything'], [0, 'Plays too']] },
@@ -10,8 +11,8 @@ export const OPTS = {
   show: { label: 'Role of the dead', def: 1, vals: [[1, 'Shown'], [0, 'Secret']] },
 };
 export const ROLES = { w: 'Werewolf', s: 'Seer', d: 'Doctor', v: 'Villager' };
-/** One werewolf for every four players, and always fewer than half. */
-export const wolfCount = (n, want) => Math.max(1, Math.min(want || Math.floor(n / 4), Math.floor((n - 1) / 2)));
+/** As many werewolves as the rules suggest, and always fewer than half. */
+export const wolfCount = (n, want) => Math.max(1, Math.min(want || wolves(n), Math.floor((n - 1) / 2)));
 export const players = s => C.seats(s).map(p => p.id).filter(id => !(s.table.opts.nar && id === C.leader(s)));
 export function start(s) {
   const ids = players(s); if (!C.isLeader(s) || ids.length < MIN) return null;

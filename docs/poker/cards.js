@@ -1,12 +1,12 @@
 // Cards on the phones. A card is 0..51: rank = c >> 2 (0 is a two, 12 an ace), suit = c & 3.
 // The dealing phone shuffles and locks each player's two cards with that player's own public key,
-// so the other phones can't read them.
+// so the other phones can't read them. A big table uses more than one pack, so the same card can come out twice.
 export const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SUITS = ['♠', '♥', '♦', '♣'];
-const NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+const NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Five of a kind'];
 
-export function shuffle() {
-  const d = Array.from({ length: 52 }, (_, i) => i), r = new Uint32Array(1);
-  for (let i = 51; i > 0; i--) {
+export function shuffle(packs = 1) {
+  const d = Array.from({ length: 52 * packs }, (_, i) => i % 52), r = new Uint32Array(1);
+  for (let i = d.length - 1; i > 0; i--) {
     const limit = 2 ** 32 - (2 ** 32 % (i + 1)); // no card is favoured
     do crypto.getRandomValues(r); while (r[0] >= limit);
     const j = r[0] % (i + 1); [d[i], d[j]] = [d[j], d[i]];
@@ -20,9 +20,9 @@ function five(cards) {
   const groups = Object.entries(count).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
   const wheel = ranks.join() === '12,3,2,1,0'; // ace to five
   const straight = groups.length === 5 && (ranks[0] - ranks[4] === 4 || wheel);
-  const cat = straight && flush ? 8 : groups[0][0] === 4 ? 7 : groups[0][0] === 3 && groups[1][0] === 2 ? 6 : flush ? 5 : straight ? 4
+  const cat = groups[0][0] === 5 ? 9 : straight && flush ? 8 : groups[0][0] === 4 ? 7 : groups[0][0] === 3 && groups[1][0] === 2 ? 6 : flush ? 5 : straight ? 4
     : groups[0][0] === 3 ? 3 : groups[0][0] === 2 && groups[1][0] === 2 ? 2 : groups[0][0] === 2 ? 1 : 0;
-  const kick = straight ? [wheel ? 3 : ranks[0]] : groups.map(g => g[1]);
+  const kick = straight ? [wheel ? 3 : ranks[0]] : cat === 5 ? ranks : groups.map(g => g[1]); // a flush with a pair in it still goes by the highest cards
   return [0, 1, 2, 3, 4].reduce((v, i) => v * 15 + (kick[i] ?? 0), cat);
 }
 /** Strength of the best five out of five to seven cards: higher wins. */

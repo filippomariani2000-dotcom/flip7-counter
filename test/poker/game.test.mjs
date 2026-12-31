@@ -73,6 +73,7 @@ test('random games never create or lose chips, and always finish', () => {
   }
 });
 import * as C from '../../docs/poker/cards.js';
+import { packs } from '../../docs/players.js';
 const c = t => t.split(' ').map(x => '23456789TJQKA'.indexOf(x[0]) * 4 + 'shdc'.indexOf(x[1]));
 test('hand ranking', () => {
   const order = ['As Kd 9h 7c 3s', '2s 2d 9h 7c 3s', '2s 2d 3h 3c 9s', '2s 2d 2h 7c 3s', 'As 2d 3h 4c 5s', '2s 3d 4h 5c 6s', '2s 4s 6s 8s Ts', '2s 2d 2h 3c 3s', '2s 2d 2h 2c 3s', 'As 2s 3s 4s 5s', 'Ts Js Qs Ks As'].map(x => C.score(c(x)));
@@ -122,3 +123,31 @@ test('chips given to somebody move between hands and never appear or vanish',()=
  G.undo(ph[0]);mix(ph);assert.equal(G.stack(ph[0],id(0)),100);go(ph,'fold');assert.equal(all()[1],'60,109,131');
  G.gift(ph[2],id(0),131,'d');mix(ph);G.moveGifts(ph[0]);mix(ph);assert.equal(all()[0],'191,109,0');assert.deepEqual(G.playing(ph[1]),[id(0),id(1)]);G.gift(ph[0],id(2),1,'d');mix(ph);
  G.end(ph[0]);assert.equal(G.stack(ph[0],id(2)),1);assert.equal(G.results(ph[0]).reduce((a,r)=>a+r.money,0),0);G.again(ph[0]);mix(ph);assert.deepEqual(all(),['100,100,100','100,100,100','100,100,100']);});
+test('big tables: more packs, no more copies of a card than packs', () => {
+  for (const [n, size] of [[2, 1], [22, 1], [23, 2], [48, 2], [49, 3], [60, 3]]) {
+    assert.equal(packs.poker(n), size); const d = C.shuffle(packs.poker(n)), count = {};
+    assert.equal(d.length, 52 * size); assert(d.length >= 2 * n + 5);
+    for (const x of d) count[x] = (count[x] || 0) + 1;
+    assert(Object.keys(count).length === 52 && Object.values(count).every(v => v === size));
+  }
+});
+test('five of a kind beats a straight flush and is neither a straight nor a flush', () => {
+  const five = C.score(c('As Ah Ad Ac As')), royal = C.score(c('Ts Js Qs Ks As'));
+  assert(five > royal); assert.equal(C.handName(five), 'Five of a kind'); assert.equal(C.handName(C.score(c('2s 2s 2s 2s 2s 3d 4h'))), 'Five of a kind');
+  assert(C.score(c('3s 3h 3d 3c 3s')) > C.score(c('2s 2h 2d 2c 2s')));
+  assert(C.score(c('As Ks 9s 5s 3s')) > C.score(c('Ks Ks 9s 5s 3s')), 'a flush goes by the highest cards');
+});
+test('sixty players: hands are dealt and the table still fits through the relays', () => {
+  const s = G.newState('ABCDEF'); s.table = G.newTable({ cards: 1, start: 1000 });
+  for (let i = 0; i < 60; i++) { s.me = null; G.join(s, id(i), 'P' + i, 'd', i + 1); }
+  s.me = id(0); G.claim(s); let most = 0;
+  const check = () => { const json = JSON.stringify(s.table); most = Math.max(most, json.length); const a = G.clean(JSON.parse(json)); assert.deepEqual(G.clean(JSON.parse(JSON.stringify(a))), a); assert.equal(a.past.length, s.table.past.length); };
+  const hole = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [id(i), 'x'.repeat(130)])); // as long as a locked pair
+  for (let n = 0; n < 8; n++) {
+    assert(G.deal(s, { board: [1, 5, 9, 13, 17], hole })); check();
+    for (let i = 0; i < 2000 && s.table.hand && !s.table.hand.show; i++) { assert(G.act(s, G.toCall(s, s.table.hand.turn) ? 'call' : 'check')); check(); }
+    const h = s.table.hand; assert(G.award(s, G.pots(h).map(p => p.who))); check(); G.archive(s);
+  }
+  assert.equal(G.record(s).length, 8); assert(most < 55000, String(most));
+  console.log(`poker 60 players: largest ${most} bytes, ${s.table.past.length} past hands kept, prev ${s.table.prev ? 'kept' : 'left out'}`);
+});

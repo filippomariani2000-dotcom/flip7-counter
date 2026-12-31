@@ -3,6 +3,7 @@
 // Wins and losses are kept as a balance per player that always adds up to zero, on top of the chips
 // everybody bought, sent and received. A card is 0..39: suit = c / 10, 0..6 are ace to seven, 7 8 9 the figures.
 import * as G from './game.js';
+import { packs } from '../players.js';
 
 const ID = /^[a-z2-7]{8}$/;
 const nat = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
@@ -10,7 +11,7 @@ const whole = v => (Number.isSafeInteger(v) ? v : 0);
 const ids = a => (Array.isArray(a) ? a.filter(x => ID.test(x)) : []);
 const map = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => ID.test(k)).map(([k, v]) => [k, f(v)]));
 const isCard = c => Number.isInteger(c) && c >= 0 && c < 40;
-const list = a => (Array.isArray(a) ? a.filter(isCard).slice(0, 200) : []);
+const list = a => (Array.isArray(a) ? a.filter(isCard).slice(0, 400) : []);
 const HOW = ['stay', 'bust', 'mezzo', 'out'];
 
 export const WILD = 19; // the king of coins
@@ -106,12 +107,20 @@ export function visible(h, id, me) {
 }
 
 /* ---------- changes ---------- */
+// The relays drop documents over 60000 bytes. At a very big table the older rounds leave the document (every phone has filed
+// them already); the step back goes only if that is not enough.
+function fit(t) {
+  const big = () => JSON.stringify(t).length >= 55000;
+  while (t.past.length > 1 && big()) { t.past.pop(); t.prev?.past.splice(t.past.length); }
+  if (big()) t.prev = null;
+  return t;
+}
 function change(s, fn, undoable = true) {
   const { prev, ...before } = table(s), t = structuredClone(before);
   if (fn(t) === false) return null;
   t.rev = (Math.floor(before.rev / 10000) + 1) * 10000 + Math.floor(Math.random() * 10000);
   t.prev = undoable ? { ...structuredClone(before), prev: null } : null;
-  return (s.sette = t);
+  return (s.sette = fit(t));
 }
 /** Cards on the phones or real ones, the wild king and the clock. Chips stay as they are. */
 export function setup(s, { on, wild, clock }) {
@@ -127,7 +136,7 @@ export const giveBank = (s, id) => (canGive(s) && id !== bank(s) && seats(s).som
 export function deal(s, deck) {
   if (!allowed(s) || !canDeal(s)) return null;
   const b = bank(s), order = others(s), all = seats(s).map(p => p.id);
-  deck = [...(deck || shuffle(order.length > 9 ? 2 : 1))];
+  deck = [...(deck || shuffle(packs.sette(order.length + 1)))];
   return change(s, t => {
     const h = { bank: b, order, turn: order[0], bet: {}, cards: {}, done: {}, deck };
     for (const id of [...order, b]) h.cards[id] = [h.deck.shift()];
@@ -165,7 +174,7 @@ export function settle(h, wild) {
     if (how === 'out') continue;
     won[id] = how === 'bust' || v <= b ? -bet : how === 'mezzo' ? 2 * bet : bet; sum += won[id];
   }
-  won[h.bank] = -sum; return won;
+  won[h.bank] = 0 - sum; return won; // never -0, which would not survive the trip
 }
 function finish(t, h) {
   const won = settle(h, t.wild), best = h.order.filter(id => h.done[id] === 'mezzo').sort((a, b) => h.cards[a].length - h.cards[b].length)[0]; // sort keeps table order for equals

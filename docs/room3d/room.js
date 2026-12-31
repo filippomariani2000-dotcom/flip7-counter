@@ -187,7 +187,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   const oval = (rx, rz, h, y, c, k = 1) => { const m = part(G('oval' + k, () => new T.CylinderGeometry(1, k, 1, 72)), c, 0, y, 0); m.scale.set(rx, h, rz); m.receiveShadow = true; return m; };
   const felt = picture('felt' + look.felt, () => board_(256, 256, (x, w) => { x.fillStyle = look.felt; x.fillRect(0, 0, w, w); for (let i = 0; i < 5200; i++) { x.fillStyle = `rgb(${i % 2 ? '255 255 255' : '0 0 0'}/.05)`; x.fillRect(Math.random() * w, Math.random() * w, 2, 2); } }), t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(3, 3); return new T.MeshLambertMaterial({ map: t }); });
   function setTable(n) {
-    const big = Math.max(0, n - 6); RX = Math.min(2.45, 1.85 + n * 0.1) + big * 0.17; RZ = 2.05 + big * 0.13; table.clear();
+    const big = Math.min(28, Math.max(0, n - 6)); // no bigger than the room
+    RX = Math.min(2.45, 1.85 + n * 0.1) + big * 0.17; RZ = 2.05 + big * 0.13; table.clear();
     table.add(cast(oval(RX + 0.32, RZ + 0.32, 0.26, -0.15, '#4a2814', 0.96)), oval(RX + 0.22, RZ + 0.22, 0.05, -0.012, '#8a4f26'), oval(RX + 0.02, RZ + 0.02, 0.05, -0.006, '#2a170c'), oval(RX, RZ, 0.05, -0.025, felt));
     [-0.15, -0.03, -0.023, -0.014].forEach((y, i) => { table.children[i].position.y = y; });
     const line = new T.Mesh(G('line', () => new T.RingGeometry(0.985, 1, 72)), mat(look.edge)); line.rotation.x = -Math.PI / 2; line.position.y = 0.0115; line.scale.set(RX * 0.86, RZ * 0.86, 1); line.receiveShadow = true;
