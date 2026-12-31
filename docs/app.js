@@ -2,6 +2,8 @@ import { tr, langButton } from './lang.js';
 import * as G from './game.js';
 import { badge, more } from './players.js';
 import * as H from './hop.js';
+import { rulebook } from './rules.js';
+import RULES from './rules/flip7.js';
 
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -380,7 +382,7 @@ async function invite() {
 }
 function menu() {
   const L = game.mode === 'live', b = (a, t, x = '') => `<button data-do="${a}" data-arg="${x}">${t}</button>`, f = L && game.players[focus];
-  sheet(`${head('Menu')}<p class="note">Playing Flip 7${G.version(game) ? ': ' : ', '}${VERSIONS[G.version(game)]}</p><div class="menu">${b('history', 'All rounds, change a score')}
+  sheet(`${head('Menu')}<p class="note">Playing Flip 7${G.version(game) ? ': ' : ', '}${VERSIONS[G.version(game)]}</p><div class="menu">${b('rules', 'Rules')}${b('history', 'All rounds, change a score')}
     ${L ? b('invite', 'Invite players') : ''}
     ${L && !G.roundOver(game) && G.seats(game).length ? b('askend', 'End this round now') : ''}
     ${L && game.room.round > 1 ? b('prev', `Go back to round ${game.room.round - 1}`) : ''}
@@ -470,7 +472,7 @@ const A = {
   joinpage() { join = null; go('join'); },
   addseat() { draft.push(''); seatRows(); $(`#n${draft.length - 1}`).focus(); },
   delseat(i) { draft.splice(+i, 1); seatRows(); },
-  close: closeSheet, menu, history, invite, results,
+  close: closeSheet, menu, rules: () => sheet(`${head('Rules')}${rulebook(RULES)}`), history, invite, results,
   bigtable(g) { const [title, html] = more(g); sheet(head(title) + html); },
   enter: id => keypad(id),
   key(k) {

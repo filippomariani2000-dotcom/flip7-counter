@@ -4,11 +4,12 @@ import { tr, langButton } from '../lang.js';
 import * as C from './core.js';
 import * as H from '../hop.js';
 import { add, badge, isOver, more } from '../players.js';
+import { rulebook } from '../rules.js';
 import { joinRoom } from '../chips/net.js';
 import { play as sound, soundButton } from '../sound.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
 
-const HERE = document.documentElement.dataset.game, [{ default: view }, G] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`)]);
+const HERE = document.documentElement.dataset.game, [{ default: view }, G, { default: RULES }] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`), import(`../rules/${HERE}.js`)]);
 if (G.SUGGESTED) add(HERE, G.SUGGESTED, G.EXTRA); // a game may bring its own numbers and text
 const crowded = () => isOver(HERE, C.seats(s).length), crowd = () => (crowded() ? badge(HERE, C.seats(s).length) : '');
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
@@ -67,10 +68,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 6, here = location.pathname;
+const VERSION = 8, here = location.pathname;
 const PAGE = new RegExp(`^(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), base = here.replace(new RegExp(`(/[0-9a-f]{40}/docs)?/${HERE}/(index\\.html)?$`), '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
+const FILES = [here, '../rules.js', `../rules/${HERE}.js`, 'game.js', 'view.js', ...['app.js', 'core.js', 'style.css', 'words.js', 'prompts.js', 'cards.js', 'race3d.js'].map(f => '../party/' + f), '../hop.js', '../players.js', '../lang.js', '../poker/cards.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', ...FILES3D, ...(view.files || [])];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -135,7 +136,7 @@ const x = {
 /* ---------- options ---------- */
 const optFields = o => `<div class="two rules">${Object.entries(G.OPTS).map(([k, d]) => `<label class="${d.vals.some(v => v[1].length > 16) ? 'wide' : ''}">${d.label}<select id="o-${k}">${d.vals.map(([v, l]) => `<option value="${v}"${(o[k] ?? d.def) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`).join('')}</div>`;
 const readOpts = () => Object.fromEntries(Object.keys(G.OPTS).filter(k => $('#o-' + k)).map(k => [k, Number($('#o-' + k).value)]));
-const howTo = () => `<ol class="how">${view.how.map(l => `<li>${l}</li>`).join('')}</ol>`;
+const howTo = () => `<ol class="how">${view.how.map(l => `<li>${l}</li>`).join('')}</ol>${btn('rules', 'Rules and common doubts', 'soft')}`;
 
 /* ---------- screens ---------- */
 let queued = 0;
@@ -233,7 +234,7 @@ async function invite() {
 const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 const menuSheet = () => {
   const boss = x.boss, end = s.table.ended, many = C.seats(s).length > 1;
-  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('record', 'Record')}${btn('howto', 'How to play', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
+  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
 };
 
 /* ---------- 3D ---------- */
@@ -281,7 +282,7 @@ const act = {
   reset() { push(C.lobby(s)); },
   options: () => sheet('Options', `<p class="note">They count from the next round.</p>${optFields(s.table.opts)}${btn('saveopts', 'Save')}`),
   saveopts() { const o = readOpts(); closeSheet(); save('opts', o); if (push(C.setOpts(s, G.OPTS, o))) toast('Options changed'); },
-  bigtable: g => sheet(...more(g)), howto: () => sheet('How to play', howTo()), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
+  bigtable: g => sheet(...more(g)), rules: () => sheet('Rules', rulebook(RULES)), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   close: closeSheet, home: leaveGame,
   nominate(id) { closeSheet(); if (push(C.nominate(s, id))) toast(`${who(id)} is the leader now`); },

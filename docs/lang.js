@@ -161,6 +161,7 @@ Table {}|Tavolo {}
 Update now to get the new features. The game goes on from where it is.|Aggiorna ora per avere le novità. La partita riprende da dove eravate.
 Options|Opzioni
 How to play|Come si gioca
+Rules and common doubts|Regole e dubbi frequenti
 ↶ Undo|↶ Annulla
 Something went wrong in this round.|Qualcosa è andato storto in questo giro.
 Start the round again|Ricomincia il giro
@@ -710,7 +711,7 @@ Blinds double every # minutes. # seconds to act.|I bui raddoppiano ogni # minuti
 Blinds double every # minutes.|I bui raddoppiano ogni # minuti.
 # seconds to act.|# secondi per giocare.
 The leader can change blinds and cards between hands.|Il leader può cambiare bui e carte tra una mano e l'altra.
-Change the rules|Cambia le regole
+Change the options|Cambia le opzioni
 Rules changed, everyone is told|Regole cambiate, tutti sono avvisati
 Rules changed: blinds # and #, {}|Regole cambiate: bui # e #, {}
 cards on the phones|carte sui telefoni
@@ -1177,7 +1178,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-lang
 if (on) {
   document.documentElement.lang = 'it';
   const done = new WeakMap(), ATTR = ['aria-label', 'placeholder'];
-  const node = n => { if (done.get(n) === n.data) return; const v = tr(n.data); done.set(n, v); if (v !== n.data) n.data = v; };
+  const own = e => e?.closest?.('[translate=no]'); // brings its own Italian
+  const node = n => { if (done.get(n) === n.data || own(n.parentElement)) return; const v = tr(n.data); done.set(n, v); if (v !== n.data) n.data = v; };
   const attrs = e => { for (const a of ATTR) { const v = e.getAttribute(a); if (v && e['tr' + a] !== v) { const w = tr(v); e['tr' + a] = w; if (w !== v) e.setAttribute(a, w); } } };
   const walk = r => {
     if (/^(STYLE|SCRIPT)$/.test(r.parentNode?.nodeName)) return; if (r.nodeType === 3) return node(r); if (r.nodeType !== 1 || r.tagName === 'SCRIPT' || r.tagName === 'STYLE') return;

@@ -1,0 +1,88 @@
+export default {
+  en: {
+    goal: 'The phones deal the cards. Be the player with the most points when someone reaches the goal.',
+    parts: [
+      ['Start', [
+        'At least 2 players. The leader chooses the Version and when the game ends: 200 points (official) or 100 points (short game).',
+        'The leader taps Deal. Everyone gets one card, starting after the dealer. The deal passes on at every round.',
+      ]],
+      ['A turn', [
+        'On your turn tap Card to take one, or Stay to keep your points and leave the round.',
+        'A number you already have makes you bust: no points for this round.',
+        'Seven different number cards are a Flip 7. The round ends at once and you get 15 points more.',
+        'Without any card in front of you, you cannot stay.',
+        'The round also ends when nobody is left to take cards.',
+      ]],
+      ['Special cards', [
+        'Whoever draws an action card chooses who gets it, themselves included. If only one choice exists, it is applied by itself.',
+        'Original: Freeze makes a player stop with their points. Flip Three makes them turn three cards. Second Chance is kept and saves you once from going bust.',
+        'Original: ×2 and + cards stay with whoever draws them.',
+        'Vengeance: minus cards and ÷2 go to any player who is not bust.',
+        'Vengeance: Just One More is one more card, then you stay. Flip Four is four cards. Both can hit players who already stay.',
+        'Vengeance: Swap, Steal and Discard move cards of any player who is not bust, also of those who stay.',
+        'Vengeance: with The Zero you score nothing and cannot stay, unless you make a Flip 7. Unlucky 7 throws away all your other cards. With Lucky 13 you may have two 13s.',
+      ]],
+      ['Scoring and end', [
+        'Add your numbers. ×2 doubles them or ÷2 halves them, rounding down. Then add the + cards or take away the minus cards. The 15 of a Flip 7 comes last.',
+        'You cannot go below zero, except in Brutal Mode. There even a bust player loses points to minus cards.',
+        'Brutal Mode: after a Flip 7 you take 15 points yourself or take 15 away from somebody.',
+        'The first round that ends with somebody at the goal ends the game. A tie at the top plays on.',
+      ]],
+    ],
+    doubts: [
+      ['I draw a double but I have a Second Chance. What happens?', 'The app discards both the double and the Second Chance, and you stay in the round.'],
+      ['I draw a second Second Chance. What happens?', 'You give it to another player still in who has none. If there is nobody, it is discarded.'],
+      ['An action card comes out during Flip Three or Flip Four. When is it used?', 'After all the cards have been turned, and not at all if you go bust. A Second Chance you do not have yet counts at once.'],
+      ['Can I steal or swap the cards of a bust player?', 'No. Only the cards of players who are still in or have stayed can be moved.'],
+      ['A stolen or swapped card is a number I already have. Am I bust?', 'Yes, unless it is a second 13 and you have the Lucky 13. It counts even if you had already stayed.'],
+      ['The deck runs out. What happens?', 'The discarded cards are shuffled into a new deck. The cards in front of the players stay there.'],
+      ['Someone joins in the middle of a round. Do they play?', 'From the next round, starting from zero.'],
+      ['Someone leaves while the table waits for them. What happens?', 'They stay with the cards they have, or are out if they have none. Their open choice is dropped.'],
+      ['Someone is away but has not left. Can we go on?', 'Yes, the leader can tap Play for them.'],
+      ['Can a move be undone?', 'Yes, the leader or whoever moved last can tap Undo, and the same card comes out again. Use it only for mistakes.'],
+    ],
+  },
+  it: {
+    goal: 'Le carte le danno i telefoni. Vince chi ha più punti quando qualcuno arriva al traguardo.',
+    parts: [
+      ['Inizio', [
+        'Almeno 2 giocatori. Il leader sceglie la Versione e quando La partita finisce a: 200 punti (ufficiale) o 100 punti (partita breve).',
+        'Il leader tocca Dai le carte. Ognuno riceve una carta, partendo dopo il mazziere. A ogni round cambia il mazziere.',
+      ]],
+      ['Un turno', [
+        'Quando tocca a te, tocca Carta per prenderne una, oppure Stai per tenere i punti e uscire dal round.',
+        'Un numero che hai già ti fa sballare: nessun punto in questo round.',
+        'Sette carte numero diverse sono un Flip 7. Il round finisce subito e prendi 15 punti in più.',
+        'Se non hai nessuna carta davanti, non puoi stare.',
+        'Il round finisce anche quando nessuno può più prendere carte.',
+      ]],
+      ['Carte speciali', [
+        'Chi pesca una carta azione sceglie a chi darla, anche a sé. Se c\'è una sola scelta, si applica da sola.',
+        'Originale: Congela ferma un giocatore con i punti che ha. Gira tre gli fa girare tre carte. Seconda chance si tiene e ti salva una volta quando sballi.',
+        'Originale: le carte ×2 e + restano a chi le pesca.',
+        'Vengeance: le carte meno e ÷2 vanno a chiunque non abbia sballato.',
+        'Vengeance: Ancora una è un\'altra carta, poi stai. Gira quattro sono quattro carte. Possono colpire anche chi sta già.',
+        'Vengeance: Scambia, Ruba e Scarta spostano le carte di chi non ha sballato, anche di chi sta.',
+        'Vengeance: con Lo Zero non fai punti e non puoi stare, a meno di fare Flip 7. Unlucky 7 ti fa scartare tutte le altre carte. Con il 13 fortunato puoi avere due 13.',
+      ]],
+      ['Punti e fine', [
+        'Somma i numeri. ×2 li raddoppia o ÷2 li dimezza, arrotondando per difetto. Poi aggiungi le carte + o togli le carte meno. I 15 del Flip 7 arrivano per ultimi.',
+        'Non si scende sotto zero, tranne in Modalità Brutal. Lì anche chi ha sballato perde punti con le carte meno.',
+        'Modalità Brutal: dopo un Flip 7 prendi 15 punti oppure ne togli 15 a qualcuno.',
+        'Il primo round che finisce con qualcuno al traguardo chiude la partita. In caso di parità in testa si continua.',
+      ]],
+    ],
+    doubts: [
+      ['Pesco un doppione ma ho la Seconda chance. Cosa succede?', 'L\'app scarta il doppione e la Seconda chance, e tu resti nel round.'],
+      ['Pesco una seconda Seconda chance. Cosa succede?', 'La dai a un altro giocatore ancora in gioco che non ne ha. Se non c\'è nessuno, si scarta.'],
+      ['Esce una carta azione durante Gira tre o Gira quattro. Quando si usa?', 'Dopo aver girato tutte le carte, e mai se sballi. Una Seconda chance che non hai ancora vale subito.'],
+      ['Posso rubare o scambiare le carte di chi ha sballato?', 'No. Si spostano solo le carte di chi è ancora in gioco o ha deciso di stare.'],
+      ['Una carta rubata o scambiata è un numero che ho già. Sballo?', 'Sì, a meno che sia un secondo 13 e tu abbia il 13 fortunato. Vale anche se avevi già deciso di stare.'],
+      ['Il mazzo finisce. Cosa succede?', 'Le carte scartate si mescolano in un mazzo nuovo. Le carte davanti ai giocatori restano lì.'],
+      ['Qualcuno entra a metà round. Gioca?', 'Dal round successivo, partendo da zero.'],
+      ['Qualcuno esce mentre il tavolo lo aspetta. Cosa succede?', 'Sta con le carte che ha, oppure è fuori se non ne ha. La sua scelta in sospeso si annulla.'],
+      ['Qualcuno è assente ma non è uscito. Si può continuare?', 'Sì, il leader può toccare Gioca per quel giocatore.'],
+      ['Si può annullare una mossa?', 'Sì, il leader o chi ha mosso per ultimo può toccare Annulla, ed esce di nuovo la stessa carta. Usalo solo per gli errori.'],
+    ],
+  },
+};

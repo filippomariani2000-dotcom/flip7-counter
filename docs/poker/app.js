@@ -3,6 +3,8 @@ import * as G from './game.js';
 import * as C from './cards.js';
 import { badge, isOver, more, packs } from '../players.js';
 import * as H from '../hop.js';
+import { rulebook } from '../rules.js';
+import RULES from '../rules/poker.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from '../chips/net.js';
 import { play as sound, soundButton } from '../sound.js';
@@ -99,11 +101,11 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 12, here = location.pathname;
+const VERSION = 14, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', '../players.js', ...FILES3D];
+const FILES = [here, '../rules.js', '../rules/poker.js', 'app.js', 'game.js', 'cards.js', 'style.css', '../hop.js', '../lang.js', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js', '../tally/tally.js', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
@@ -189,7 +191,7 @@ const start = (title, body) => () => `<div class="start"><div class="felt"><div 
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
 function home() {
   show('home', start('Poker table', `<form class="wrap stack" data-form="create">${badge('poker')}${nameField()}
-    <h2>Rules</h2>${ruleFields(G.DEFAULTS, ['cards', ...Object.keys(FIELDS)])}
+    <h2>Options</h2>${ruleFields(G.DEFAULTS, ['cards', ...Object.keys(FIELDS)])}
     <button class="btn">Create a table</button><p class="note">Texas Hold'em. Friends scan the QR code and sit down from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
@@ -354,8 +356,8 @@ function giveSheet(id) {
 }
 function rulesSheet() {
   const t = s.table, r = t.rules, boss = G.isLeader(s) && !t.hand;
-  sheet('Rules', `<p>One chip is ${euro(r.chip)}. The buy-in is ${chip(r.start)}. Blinds ${r.sb} and ${r.bb}. ${r.cards ? 'Virtual cards' : 'Real cards'}.${r.up ? ` Blinds double every ${r.up} minutes.` : ''}${r.clock ? ` ${r.clock} seconds to act.` : ''}</p>${boss
-    ? `${ruleFields(r, ['cards', 'sb', 'bb', 'up', 'clock', ...(t.n ? [] : ['chip', 'start'])])}${btn('saverules', 'Change the rules')}` : `<p class="note">The leader can change blinds and cards between hands.</p>`}`);
+  sheet('Options', `<p>One chip is ${euro(r.chip)}. The buy-in is ${chip(r.start)}. Blinds ${r.sb} and ${r.bb}. ${r.cards ? 'Virtual cards' : 'Real cards'}.${r.up ? ` Blinds double every ${r.up} minutes.` : ''}${r.clock ? ` ${r.clock} seconds to act.` : ''}</p>${boss
+    ? `${ruleFields(r, ['cards', 'sb', 'bb', 'up', 'clock', ...(t.n ? [] : ['chip', 'start'])])}${btn('saverules', 'Change the options')}` : `<p class="note">The leader can change blinds and cards between hands.</p>`}`);
 }
 function seatsSheet() {
   sheet('Seats', `<p class="note">Put the names in the order you sit, going left.</p><div id="seats" class="stack"></div>`, () => {
@@ -509,8 +511,8 @@ const act = {
   close: closeSheet, seen: clearWarnings, byplace: splitSheet, newleader: leaderSheet,
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
-  nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('rules', 'Rules', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
+  nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, howto: () => sheet('Rules', rulebook(RULES)), seats: seatsSheet, history: historySheet, hand: handSheet,
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,

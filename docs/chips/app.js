@@ -4,6 +4,9 @@ import * as H from '../hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from './net.js';
 import * as S from './sette.js';
+import { rulebook } from '../rules.js';
+import CHIPS from '../rules/chips.js';
+import SETTE from '../rules/sette.js';
 import { badge, isOver, more } from '../players.js';
 import { virtual } from './virtual.js';
 import { soundButton, play as sound } from '../sound.js';
@@ -87,10 +90,10 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), chief = null, orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 17, here = location.pathname;
+const VERSION = 19, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
+const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.
@@ -196,7 +199,7 @@ const nameField = () => `<label for="me">Your name</label><input id="me" maxleng
 
 function home() {
   show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${badge('chips')}${nameField()}
-    <h2>Rules</h2>${cardFields(0, 1, 0)}${ruleFields(G.DEFAULTS)}
+    <h2>Options</h2>${cardFields(0, 1, 0)}${ruleFields(G.DEFAULTS)}
     <button class="btn">Create a game</button><p class="note">You get a QR code. Friends scan it and play from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
@@ -323,8 +326,8 @@ function quick() {
 }
 function rulesSheet() {
   const r = G.rules(s), boss = G.isLeader(s) && !s.room.end;
-  sheet('Rules', `<p>One chip is ${euro(r.chip)}. Everyone buys in with ${chip(r.start)}.</p>${boss
-    ? `${s.sette?.hand ? '<p class="note">Between rounds you can also change the cards.</p>' : cardFields(S.isOn(s), S.table(s).wild, S.table(s).clock)}${ruleFields(r, ['min', 'max'])}<p class="note">This limits asking only. A double can still give twice as many.</p>${btn('saverules', 'Change the rules')}`
+  sheet('Options', `<p>One chip is ${euro(r.chip)}. Everyone buys in with ${chip(r.start)}.</p>${boss
+    ? `${s.sette?.hand ? '<p class="note">Between rounds you can also change the cards.</p>' : cardFields(S.isOn(s), S.table(s).wild, S.table(s).clock)}${ruleFields(r, ['min', 'max'])}<p class="note">This limits asking only. A double can still give twice as many.</p>${btn('saverules', 'Change the options')}`
     : `<p>Ask for ${limits(r)} at a time. A double can give twice as many. Sending is free.</p>${S.isOn(s) ? '<p>7 e ½ with cards on the phones: 7½ is paid double and takes the bank. The bank wins ties.</p>' : ''}<p class="note">Only the leader can change this.</p>`}`);
 }
 
@@ -407,7 +410,7 @@ const act = {
   invite,
   bigtable: g => sheet(...more(g)),
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const n = net, out = S.drop(s, s.me); if (out) n?.publish(out); const d = G.leave(s, DEV); keep(); n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
@@ -422,7 +425,7 @@ const act = {
   },
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
-  rules: rulesSheet,
+  rules: rulesSheet, howto: () => sheet('Rules', rulebook(S.isOn(s) ? SETTE : CHIPS)),
   newleader: () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.active(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`),
   nominate(id) { closeSheet(); if (push(G.nominate(s, id, DEV))) toast(`${who(id)} is the leader now`); },
   saverules() {

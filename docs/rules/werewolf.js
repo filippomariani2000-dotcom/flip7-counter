@@ -1,0 +1,86 @@
+export default {
+  en: {
+    goal: `The village must find all the werewolves. The werewolves must become as many as the others.`,
+    parts: [
+      [`Setup`, [
+        `You need at least 4 players, plus the narrator if the leader narrates.`,
+        `The leader either narrates and sees everything, or plays too.`,
+        `Each phone gets a secret role: werewolf, seer, doctor or villager. Seer and doctor can be switched off.`,
+        `Look at your role, tap "I know my role", then the leader starts the night.`,
+      ]],
+      [`The night`, [
+        `Every living player taps a name, so nobody can tell who is awake.`,
+        `The werewolves choose a victim who is not a werewolf. The seer checks one other player.`,
+        `The doctor protects one player, even themselves, but not the same one two nights in a row.`,
+        `Villagers tap a name too, but it does nothing.`,
+        `The leader wakes up the village. If the doctor protected the victim, nobody dies.`,
+      ]],
+      [`The day`, [
+        `Everyone hears who died. Talk about it: who is a werewolf?`,
+        `The leader starts the vote. Vote for another living player, or "Nobody".`,
+        `The player with the most votes is sent away. A tie sends nobody away.`,
+        `The leader starts the next night.`,
+      ]],
+      [`End of the game`, [
+        `The village wins when no werewolf is left.`,
+        `The werewolves win when they are at least as many as all the other living players.`,
+        `Everyone on the winning side gets 1 point, dead players too.`,
+      ]],
+    ],
+    doubts: [
+      [`The werewolves choose different victims. What happens?`, `The name with most werewolf choices dies. If there is a tie, chance picks one of the tied names.`],
+      [`Can the doctor protect themselves, or the same player twice?`, `They can protect themselves, but nobody two nights in a row, themselves included.`],
+      [`The doctor is attacked, or saves someone. Is it announced?`, `If the doctor protects themselves they survive. When someone is saved you only hear "Nobody died tonight", not who was saved.`],
+      [`Can dead players talk or vote?`, `No. They watch and do not tell what they know.`],
+      [`The seer dies. What happens to the power?`, `It is gone: nobody takes it over. A check made on the night they die is still shown to them.`],
+      [`Can the seer change their mind, or see old checks again?`, `No. The check is final once confirmed, and the phone does not keep it after the night, so remember it.`],
+      [`The vote is tied, or most players choose "Nobody".`, `Nobody is sent away. This also happens if "Nobody" ties with a player.`],
+      [`Can I vote for myself?`, `No.`],
+      [`Do we learn the role of a dead player?`, `Only if the option "Role of the dead" is set to "Shown".`],
+      [`Someone has not tapped yet. Do we have to wait?`, `The leader can wake the village or close the vote early. A missing choice or vote simply does not count.`],
+      [`Someone joins or leaves during a game.`, `Newcomers play from the next game. A player who left counts as out, and the win is checked at the next step.`],
+    ],
+  },
+  it: {
+    goal: `Il villaggio deve trovare tutti i lupi mannari. I lupi mannari devono diventare tanti quanti gli altri.`,
+    parts: [
+      [`Preparazione`, [
+        `Servono almeno 4 giocatori, più il narratore se il leader narra.`,
+        `Il leader narra e vede tutto, oppure gioca anche lui.`,
+        `Ogni telefono riceve un ruolo segreto: lupo mannaro, veggente, medico o contadino. Veggente e medico si possono togliere.`,
+        `Guarda il tuo ruolo, tocca "Ho visto il mio ruolo", poi il leader fa iniziare la notte.`,
+      ]],
+      [`La notte`, [
+        `Ogni giocatore vivo tocca un nome, così nessuno capisce chi è sveglio.`,
+        `I lupi mannari scelgono una vittima che non sia un lupo. Il veggente controlla un altro giocatore.`,
+        `Il medico protegge un giocatore, anche sé stesso, ma mai lo stesso due notti di fila.`,
+        `Anche i contadini toccano un nome, ma non cambia niente.`,
+        `Il leader sveglia il villaggio. Se il medico ha protetto la vittima, non muore nessuno.`,
+      ]],
+      [`Il giorno`, [
+        `Tutti scoprono chi è morto. Parlatene: chi è un lupo mannaro?`,
+        `Il leader apre la votazione. Vota un altro giocatore vivo, oppure "Nessuno".`,
+        `Il villaggio caccia chi prende più voti. Con un pareggio non caccia nessuno.`,
+        `Il leader fa iniziare la notte successiva.`,
+      ]],
+      [`Fine della partita`, [
+        `Il villaggio vince quando non ci sono più lupi mannari.`,
+        `I lupi mannari vincono quando sono almeno tanti quanti tutti gli altri giocatori vivi.`,
+        `Chi è dalla parte che vince prende 1 punto, anche se è morto.`,
+      ]],
+    ],
+    doubts: [
+      [`I lupi mannari scelgono vittime diverse. Cosa succede?`, `Muore il nome scelto da più lupi. In caso di parità, il caso ne sceglie uno tra quelli pari.`],
+      [`Il medico può proteggere sé stesso, o lo stesso giocatore due volte?`, `Può proteggere sé stesso, ma nessuno due notti di fila, compreso sé stesso.`],
+      [`Il medico viene attaccato, o salva qualcuno. Si viene a sapere?`, `Se il medico protegge sé stesso, sopravvive. Quando qualcuno è salvato si sente solo "Stanotte non è morto nessuno", senza dire chi.`],
+      [`Chi è morto può parlare o votare?`, `No. Guarda e non dice quello che sa.`],
+      [`Il veggente muore. Che fine fa il potere?`, `Si perde: non lo eredita nessuno. Il controllo fatto la notte in cui muore lo vede comunque.`],
+      [`Il veggente può cambiare idea, o rivedere i vecchi controlli?`, `No. Una volta confermato il controllo è definitivo, e dopo la notte il telefono non lo conserva: ricordatelo.`],
+      [`La votazione è pari, o quasi tutti scelgono "Nessuno".`, `Il villaggio non caccia nessuno. Succede anche se "Nessuno" è pari con un giocatore.`],
+      [`Posso votare me stesso?`, `No.`],
+      [`Si scopre il ruolo di chi muore?`, `Solo se l'opzione "Ruolo di chi muore" è su "Visibile".`],
+      [`Qualcuno non ha ancora toccato. Bisogna aspettare?`, `Il leader può svegliare il villaggio o chiudere la votazione prima. Una scelta o un voto mancante non conta.`],
+      [`Qualcuno entra o esce durante una partita.`, `Chi entra gioca dalla prossima partita. Chi è uscito conta come fuori, e la vittoria si controlla al passo successivo.`],
+    ],
+  },
+};

@@ -1,0 +1,86 @@
+export default {
+  en: {
+    goal: `Guess cards to give out sips and drink as few as you can. Try not to end up riding the bus.`,
+    parts: [
+      [`Setup`, [
+        `You can play from 1 player. The phones deal, and a random player starts.`,
+        `The leader chooses the options: with the pyramid or straight to the bus, and 3, 4 or 5 bus stops.`,
+        `Cards rank from 2 (lowest) to ace (highest).`,
+        `The scoreboard counts only the sips you drink for your own mistakes.`,
+      ]],
+      [`Four guesses`, [
+        `In turn, everyone guesses one card. Then everyone guesses a second, a third and a fourth.`,
+        `1: red or black. 2: higher or lower than your first card.`,
+        `3: inside or outside your first two cards. 4: which suit.`,
+        `Right: give out sips. Wrong: drink them. The first card is worth 1 sip, then 2, 3 and 4.`,
+        `You keep the card, right or wrong.`,
+      ]],
+      [`The pyramid`, [
+        `The leader turns 10 cards one by one: a row of 4, then 3, 2 and 1.`,
+        `If you hold a card with the same number, you give out sips and get rid of it. The suit does not matter.`,
+        `Each matching card is worth 1 sip in the bottom row, then 2, 3 and 4 at the top.`,
+      ]],
+      [`The bus`, [
+        `The player with the most cards left rides the bus. With no pyramid, it is whoever has drunk the most in this round.`,
+        `The rider must guess 3, 4 or 5 cards in a row: red or black, higher or lower, inside or outside, suit, then red or black again.`,
+        `Each mistake costs 1 sip, and the rider starts again from the first card.`,
+        `The round ends when the rider gets off the bus. The leader starts the next round.`,
+      ]],
+    ],
+    doubts: [
+      [`The next card has the same number. Higher or lower?`, `Neither: it is wrong, whichever you chose.`],
+      [`Is the ace high or low?`, `High. It is above the king, and 2 is the lowest card.`],
+      [`Inside or outside, but the card equals one of the two edges?`, `It is wrong for both. Inside means strictly between, outside means strictly lower or higher.`],
+      [`My first two cards are the same number, or next to each other. What is "inside"?`, `No card can be inside, so "Inside" always loses. "Outside" still loses if the card equals one of your two numbers.`],
+      [`I hold two cards with the number turned in the pyramid. Do they both count?`, `Yes. Each one is worth the value of the row, and you get rid of both.`],
+      [`Two players have the same number of cards left. Who rides?`, `The phones pick one of them at random. This is also true if nobody has any cards left.`],
+      [`On the bus, what do I compare "higher or lower" with?`, `With the first card of your current try. "Inside or outside" uses the first two.`],
+      [`Can the rider get off before finishing?`, `The leader can tap "Play for" and then "Let them off the bus". A leader who is riding gets "Get off the bus" after 4 failed tries.`],
+      [`Someone is away or takes too long during the four guesses.`, `The leader taps "Play for", then "Skip this card": the player gets a card with no guess and no sips.`],
+      [`Someone joins or leaves in the middle of a round.`, `Newcomers play from the next round. A player who left gets no more pyramid sips, and the leader can play or skip their turn.`],
+      [`Can I undo a wrong guess?`, `"Undo" takes back the move and its sips, and a new guess draws a new card. Agree to use it only for taps made by mistake.`],
+    ],
+  },
+  it: {
+    goal: `Indovina le carte per distribuire sorsi e bevine il meno possibile. Cerca di non finire sull'autobus.`,
+    parts: [
+      [`Preparazione`, [
+        `Si gioca anche da 1 persona. I telefoni danno le carte e comincia un giocatore a caso.`,
+        `Il leader sceglie le opzioni: "Con la piramide" o "Subito sull'autobus", e 3, 4 o 5 fermate.`,
+        `Le carte vanno dal 2 (la più bassa) all'asso (la più alta).`,
+        `La classifica conta solo i sorsi che bevi per i tuoi errori.`,
+      ]],
+      [`Le quattro carte`, [
+        `A turno, ognuno indovina una carta. Poi tutti la seconda, la terza e la quarta.`,
+        `1: rosso o nero. 2: più alta o più bassa della tua prima carta.`,
+        `3: dentro o fuori dalle tue prime due carte. 4: quale seme.`,
+        `Se indovini distribuisci sorsi, se sbagli li bevi. La prima carta vale 1 sorso, poi 2, 3 e 4.`,
+        `La carta resta a te, giusto o sbagliato.`,
+      ]],
+      [`La piramide`, [
+        `Il leader gira 10 carte una alla volta: una fila da 4, poi da 3, 2 e 1.`,
+        `Se hai una carta con lo stesso numero, distribuisci sorsi e la scarti. Il seme non conta.`,
+        `Ogni carta uguale vale 1 sorso nella fila in basso, poi 2, 3 e 4 in cima.`,
+      ]],
+      [`L'autobus`, [
+        `Chi resta con più carte sale sull'autobus. Senza piramide, sale chi ha bevuto di più in questo giro.`,
+        `Chi è sull'autobus deve indovinare 3, 4 o 5 carte di fila: rosso o nero, più alta o più bassa, dentro o fuori, seme, poi di nuovo rosso o nero.`,
+        `Ogni errore costa 1 sorso e si ricomincia dalla prima carta.`,
+        `Il giro finisce quando si scende dall'autobus. Il leader fa partire il prossimo.`,
+      ]],
+    ],
+    doubts: [
+      [`La carta dopo ha lo stesso numero. Più alta o più bassa?`, `Nessuna delle due: è sbagliato, qualunque cosa hai scelto.`],
+      [`L'asso è alto o basso?`, `Alto. Sta sopra il re, e il 2 è la carta più bassa.`],
+      [`Dentro o fuori, ma la carta è uguale a uno dei due estremi?`, `È sbagliato in tutti e due i casi. Dentro vuol dire solo in mezzo, fuori solo più bassa o più alta.`],
+      [`Le mie prime due carte hanno lo stesso numero, o numeri vicini. Cosa vuol dire "Dentro"?`, `Nessuna carta può stare dentro, quindi "Dentro" perde sempre. "Fuori" perde comunque se la carta è uguale a uno dei tuoi due numeri.`],
+      [`Ho due carte col numero girato nella piramide. Valgono tutte e due?`, `Sì. Ognuna vale il valore della fila, e le scarti entrambe.`],
+      [`Due giocatori restano con lo stesso numero di carte. Chi sale?`, `I telefoni ne scelgono uno a caso. Vale anche se nessuno ha più carte.`],
+      [`Sull'autobus, con cosa confronto "più alta o più bassa"?`, `Con la prima carta del tentativo in corso. "Dentro o fuori" usa le prime due.`],
+      [`Si può scendere dall'autobus prima di finire?`, `Il leader può toccare "Gioca per" e poi "Fai scendere dall'autobus". Se sull'autobus c'è il leader, dopo 4 tentativi falliti compare "Scendi dall'autobus".`],
+      [`Qualcuno è assente o ci mette troppo durante le quattro carte.`, `Il leader tocca "Gioca per" e poi "Salta questa carta": il giocatore riceve una carta senza indovinare e senza sorsi.`],
+      [`Qualcuno entra o esce a metà giro.`, `Chi entra gioca dal prossimo giro. Chi è uscito non riceve più sorsi dalla piramide, e il leader può giocare o saltare il suo turno.`],
+      [`Posso annullare una risposta sbagliata?`, `"Annulla" toglie la mossa e i suoi sorsi, e se rispondi di nuovo esce una carta nuova. Mettetevi d'accordo di usarlo solo per i tocchi fatti per errore.`],
+    ],
+  },
+};
