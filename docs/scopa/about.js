@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 14, // one more with every release of this game: node tools/release.mjs does it
+  version: 15, // one more with every release of this game: node tools/release.mjs does it
   name: 'Scopa',
   text: 'Sweep the table, first to 11',
   it: { name: 'Scopa', text: 'Fai piazza pulita, vince chi arriva a 11' },

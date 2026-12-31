@@ -9,3 +9,6 @@
 :is([data-game=scopa],[data-game=ruba]) .ways :is(b,small){flex-basis:100%;text-align:center}
 :is([data-game=scopa],[data-game=ruba]) .bar .deck button .it{width:min(72px,21vw)}
 :is([data-game=scopa],[data-game=ruba]) .bar .deck.many button .it{width:min(52px,14vw)}
+:is([data-game=scopa],[data-game=ruba]) .say .gem{display:block;font-size:18px;font-weight:1000}
+.boom .cry{display:grid;justify-items:center;gap:1px;font-size:22px;white-space:nowrap}
+.boom .cry em{font-style:normal}.boom .cry small{max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:15px;-webkit-text-stroke-width:4px;color:var(--ink)}

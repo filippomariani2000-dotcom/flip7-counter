@@ -15,9 +15,8 @@ Match a card and steal the pile of another player.|Prendi le carte uguali e ruba
 Everyone has three cards, four lie on the table. On your turn play one card.|Ognuno ha tre carte, quattro sono in tavola. Quando tocca a te giochi una carta.
 It takes one table card of the same value onto your pile, face up. If there are more, you choose which.|Prende una carta in tavola dello stesso valore e la metti scoperta sul tuo mazzetto. Se ce n'è più di una, scegli quale.
 If it matches the top card of another pile, you steal the whole pile.|Se è uguale alla carta in cima a un altro mazzetto, lo rubi tutto.
-If it can take nothing, it stays on the table.|Se non può prendere, resta in tavola.
+If there is none, it can take cards that add up to it, unless the leader turns that off. If it can take nothing, it stays on the table.|Se non c'è, può prendere le carte che sommate fanno il suo valore, se il leader non lo toglie. Se non può prendere, resta in tavola.
 At the end the cards left go to whoever took last. Most cards is worth 1 point.|Alla fine le carte rimaste vanno a chi ha preso per ultimo. Chi ha più carte prende 1 punto.
-The 7[coins] and the R[coins] are worth 1 extra point each, unless the leader turns that off.|Il 7[coins] e il R[coins] valgono 1 punto in più ciascuno, se il leader non lo toglie.
 The first to reach the goal and lead alone wins.|Vince il primo che arriva all'obiettivo ed è da solo in testa.
 From 7 players there is one more pack every 6 players.|Da 7 giocatori si aggiunge un mazzo ogni 6.
 If the last cards cannot be shared equally, the spare ones go on the table.|Se le ultime carte non si dividono in parti uguali, quelle che avanzano vanno in tavola.
@@ -68,8 +67,4 @@ The values add up: {}.|La somma torna: {}.
 
 The top card of the pile has the same value: the whole pile is stolen.|La carta in cima al mazzetto ha lo stesso valore: si ruba tutto il mazzetto.
 {}: most cards (#), 1 point.|{}: più carte (#), 1 punto.
-{}: 7[coins], 1 point.|{}: 7[coins], 1 punto.
-{}: 7[coins] ×#, # points.|{}: 7[coins] ×#, # punti.
-{}: R[coins], 1 point.|{}: R[coins], 1 punto.
-{}: R[coins] ×#, # points.|{}: R[coins] ×#, # punti.
 `;

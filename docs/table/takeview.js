@@ -17,8 +17,13 @@ function tap(x, i) {
   else x.push(x.G.play(x.s, i));
 }
 
+// The cards worth a point of their own that the last move took: who took them, for everybody to see.
+const gems = (cfg, x, e) => (e?.gem ?? []).filter(([, c]) => cfg.gems[c]).map(([id, c]) => [c, `<b class="gem">${id === x.me ? `You take ${cfg.gems[c].the}!` : `${x.who(id)} takes ${cfg.gems[c].the}!`}</b>`]);
+const inPlay = st => st.table.length + Object.values(st.piles).reduce((a, p) => a + p.length, 0); // one more with every move, less after an undo
+
 /** `cfg` brings what differs: way(x, way) → the inside of a choice button, news(x, ev) → a sentence,
-    summary(x) → the round's end, short(x) → the same in one line, extra(x) and below(x) → around the table, seat(x, id) → for the 3D table. */
+    summary(x) → the round's end, short(x) → the same in one line, extra(x) and below(x) → around the table, seat(x, id) → for the 3D table,
+    gems: { card: { the, cry } } → the names of the cards that are announced, in a sentence and as a shout. */
 export function cardsView(cfg) {
   return {
     unit: 'points', begin: 'Deal',
@@ -26,8 +31,8 @@ export function cardsView(cfg) {
     head: x => `<p class="where">Round ${x.st.n}</p><h1>${prompt(x)}</h1>`,
     body(x) {
       const st = x.st, e = st.ev;
-      const news = e ? `<div class="say ${e.k === 'scopa' || e.k === 'steal' ? 'good' : ''}"><div class="line">${it(e.c, 'sm')}<p>${cfg.news(x, e)}</p><span class="got">${cards(e.got.slice(0, 6), 'sm')}</span></div></div>` : '';
-      if (st.ph === 'over') return cfg.summary(x);
+      const news = e ? `<div class="say ${e.k === 'scopa' || e.k === 'steal' ? 'good' : ''}"><div class="line">${it(e.c, 'sm')}<p>${gems(cfg, x, e).map(g => g[1]).join('')}${cfg.news(x, e)}</p><span class="got">${cards(e.got.slice(0, 6), 'sm')}</span></div></div>` : '';
+      if (st.ph === 'over') return gems(cfg, x, e).map(([c, text]) => `<div class="say"><div class="line">${it(c, 'sm')}<p>${text}</p></div></div>`).join('') + cfg.summary(x);
       return `${news}<div class="hide3">${cfg.extra?.(x) ?? ''}<div class="table">${st.table.length ? cards(st.table, st.table.length > 18 ? 'sm' : st.table.length > 8 ? 'mid' : 'wide') : '<p class="where">The table is empty</p>'}</div>
         <p class="where">${st.left ? `${nCards(st.left)} left in the pack` : 'Last cards'}</p>${cfg.below?.(x) ?? ''}</div>`;
     },
@@ -43,9 +48,11 @@ export function cardsView(cfg) {
     hear(x, a, b) {
       if (!b) return; if (!a || a.n !== b.n) { x.sound('deal'); if (x.G.turn(x.s) === x.me) setTimeout(() => x.sound('turn'), 250); return; }
       if (a.ph === b.ph && JSON.stringify(a.hands) === JSON.stringify(b.hands)) return;
-      const e = b.ev;
-      if (e?.k === 'scopa') { x.V.shout(e.id, x.tr('Scopa!')); x.sound('shout'); }
-      else if (e?.k === 'steal') { x.V.shout(e.id, x.tr('Stolen!')); x.sound(e.from === x.me ? 'lose' : 'shout'); }
+      if (inPlay(b) < inPlay(a)) return x.sound('card'); // undone: nothing to announce again
+      const e = b.ev, big = e?.k === 'scopa' ? 'Scopa!' : e?.k === 'steal' ? 'Stolen!' : '', gem = (e?.gem ?? []).filter(([, c]) => cfg.gems[c]);
+      if (gem.length) { const id = gem[0][0]; x.V.shout(id, `<b class="cry">${id === x.me ? '' : `<small>${x.who(id)}</small>`}${[big, ...gem.map(([, c]) => cfg.gems[c].cry)].filter(Boolean).map(w => `<em>${x.tr(w)}</em>`).join('')}</b>`); }
+      else if (big) x.V.shout(e.id, x.tr(big));
+      if (big || gem.length) x.sound(e.k === 'steal' && e.from === x.me ? 'lose' : 'shout');
       else x.sound(b.left < a.left ? 'deal' : 'card');
       if (b.ph === 'over') setTimeout(() => x.sound(cfg.best(b).includes(x.me) ? 'win' : 'lose'), 300);
       else if (x.G.turn(x.s) === x.me && a.order[a.i] !== x.me) setTimeout(() => x.sound('turn'), 250);

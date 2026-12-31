@@ -7,6 +7,7 @@ export const MIN = 2;
 export const OPTS = {
   goal: { label: 'Points to win', def: 11, vals: [[11, '11 points'], [16, '16 points'], [21, '21 points']] },
   teams: { label: 'Teams', def: 1, vals: [[1, 'Two teams'], [0, 'Everyone alone']] },
+  seven: { label: 'Settebello (7[coins])', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
   king: { label: 'Re bello (R[coins])', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
 };
 const PRIMIERA = [16, 12, 13, 14, 15, 18, 21, 10, 10, 10]; // by rank, ace first
@@ -26,20 +27,27 @@ export function ways(s, i) {
 }
 /** The card of each suit that counts for primiera. */
 export const primiera = cards => [0, 1, 2, 3].map(u => cards.filter(c => suit(c) === u).sort((a, b) => PRIMIERA[rank(b)] - PRIMIERA[rank(a)])[0]).filter(c => c != null);
-/** The points of a round for every side: cards, coins, settebello, re bello (when it counts), primiera and scope. A tie gives nobody the point. */
-export function count(piles, scope, king = 1) {
+/** The points of a round for every side: cards, coins, settebello and re bello (when they count), primiera and scope. A tie gives nobody the point. */
+export function count(piles, scope, king = 1, seven = 1) {
   const rows = piles.map((p, i) => {
     const best = primiera(p);
-    return { n: p.length, d: p.filter(c => suit(c) === COINS).length, sb: p.filter(c => c === SETTEBELLO).length, rb: king ? p.filter(c => c === KING).length : 0, pr: best.length === 4 ? total(best, c => PRIMIERA[rank(c)]) : 0, sc: scope[i], won: [], t: 0 };
+    return { n: p.length, d: p.filter(c => suit(c) === COINS).length, sb: seven ? p.filter(c => c === SETTEBELLO).length : 0, rb: king ? p.filter(c => c === KING).length : 0, pr: best.length === 4 ? total(best, c => PRIMIERA[rank(c)]) : 0, sc: scope[i], won: [], t: 0 };
   });
   for (const k of ['n', 'd', 'pr']) { const top = Math.max(...rows.map(r => r[k])), who = rows.filter(r => r[k] === top); if (top > 0 && who.length === 1) who[0].won.push(k); }
   for (const r of rows) r.t = r.won.length + r.sb + r.rb + r.sc;
   return rows;
 }
+const counts = (opts, k) => (opts[k] ?? 1) > 0; // tables from before an option existed play with the point
+/** Notes in the last move that `id` took the settebello or the re bello, when it is worth a point: st.ev.gem = [[id, card], …]. Every phone announces it. */
+function gem(t, id, cards) {
+  const found = [...new Set(cards)].filter(c => (c === SETTEBELLO && counts(t.opts, 'seven')) || (c === KING && counts(t.opts, 'king')));
+  if (found.length) t.st.ev.gem = [...(t.st.ev.gem || []), ...found.map(c => [id, c])];
+}
 function finish(s, t) {
   const st = t.st;
+  if (st.by) gem(t, st.by, st.table);
   if (st.last != null) st.piles[st.last].push(...st.table.splice(0)); // what is left goes to whoever took last
-  const rows = count(st.piles, st.scope, t.opts.king);
+  const rows = count(st.piles, st.scope, t.opts.king, t.opts.seven);
   st.ph = 'over'; st.sum = rows.map((r, k) => ({ ...r, ids: st.order.filter(id => st.side[id] === k) }));
   for (const r of st.sum) { for (const id of r.ids) C.add(t, id, r.t); }
   // for the record: the numbers of every side and the cards behind the points won (won: 1 cards, 2 coins, 4 primiera)
@@ -52,7 +60,7 @@ export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {
   if (!way) { st.table.push(c); st.ev = { k: 'lay', id, c, got: [] }; C.note(t, 'lay', id, c); }
   else {
     const got = lift(st, way.take), scopa = !st.table.length && !over(s, st);
-    st.piles[side].push(...got, c); st.last = side; st.ev = { k: scopa ? 'scopa' : 'take', id, c, got };
+    st.piles[side].push(...got, c); st.last = side; st.by = id; st.ev = { k: scopa ? 'scopa' : 'take', id, c, got }; gem(t, id, [...got, c]);
     if (scopa) { st.scope[side]++; (st.up ||= st.piles.map(() => []))[side].push(c); } // that card stays in sight
     C.note(t, st.ev.k, id, c, got);
   }

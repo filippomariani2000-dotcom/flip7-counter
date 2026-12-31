@@ -2,24 +2,18 @@
 // st.piles[id] is what a player has taken, the last card on top (that one everybody sees).
 import * as C from '../party/core.js';
 import { rank, may } from '../table/common.js';
-import { captures, round, turn, handOf, move, lift, next, winners, worth, value, SETTEBELLO as SEVEN, KING } from '../table/take.js';
+import { captures, round, turn, handOf, move, lift, next, winners, worth, value } from '../table/take.js';
 export { turn, handOf };
 export const MIN = 2;
 export const OPTS = {
-  goal: { label: 'Points to win', def: 5, vals: [[1, '1 point'], [3, '3 points'], [5, '5 points'], [11, '11 points']] },
-  seven: { label: '7[coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
-  king: { label: 'R[coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
-  sums: { label: 'Taking by sum', def: 0, vals: [[0, 'Same value only'], [1, 'Sums too']] },
+  goal: { label: 'Points to win', def: 3, vals: [[1, '1 point'], [3, '3 points'], [5, '5 points'], [11, '11 points']] },
+  sums: { label: 'Taking by sum', def: 1, vals: [[1, 'Sums too'], [0, 'Same value only']] },
 };
-export { SEVEN, KING };
-/** The extra points of one card, by the leader's settings. */
-export const extra = (c, opts) => (c === SEVEN && opts.seven ? 1 : c === KING && opts.king ? 1 : 0);
-/** The round's points by player: { n cards, most, seven, king, t }. Everybody with the most cards gets that point. */
-export function count(st, opts) {
+/** The round's points by player: { n cards, most, t }. Everybody with the most cards gets the point. */
+export function count(st) {
   const most = Math.max(...st.order.map(id => st.piles[id].length));
   return Object.fromEntries(st.order.map(id => {
-    const p = st.piles[id], of = k => p.reduce((a, c) => a + (c === k ? extra(c, opts) : 0), 0), r = { n: p.length, most: p.length === most ? 1 : 0, seven: of(SEVEN), king: of(KING) };
-    return [id, { ...r, t: r.most + r.seven + r.king }];
+    const n = st.piles[id].length, won = n === most ? 1 : 0; return [id, { n, most: won, t: won }];
   }));
 }
 export const top = (st, id) => st.piles[id]?.at(-1);
@@ -27,7 +21,7 @@ export function start(s) {
   if (!C.isLeader(s) || C.seats(s).length < MIN || s.table.st?.ph === 'play') return null;
   return C.change(s, t => { round(s, t); t.st.piles = Object.fromEntries(t.st.order.map(id => [id, []])); }, false);
 }
-/** The ways to play card i: take one equal card from the table ({ take }, the best first) or steal a pile ({ from }). None means it stays on the table. */
+/** The ways to play card i: take one equal card from the table, else a set that adds up to it ({ take }, the best first) or steal a pile ({ from }). None means it stays on the table. */
 export function ways(s, i) {
   const id = turn(s), st = s.table?.st, c = id ? handOf(s, id)[i] : null; if (c == null) return [];
   const table = captures(st.table, c).filter(take => take.length === 1 || s.table.opts.sums);
@@ -37,11 +31,11 @@ export function ways(s, i) {
 function finish(s, t) {
   const st = t.st;
   if (st.last) st.piles[st.last].unshift(...st.table.splice(0)); // to the bottom of the pile of whoever took last
-  st.ph = 'over'; st.sum = count(st, t.opts);
+  st.ph = 'over'; st.sum = count(st);
   const pts = st.order.filter(id => st.sum[id].t).map(id => [id, st.sum[id].t]).sort((a, b) => b[1] - a[1]);
   st.best = pts.filter(p => p[1] === pts[0][1]).map(p => p[0]);
   for (const [id, n] of pts) C.add(t, id, n);
-  C.note(t, 'pts', st.n, pts, pts.map(([id]) => { const r = st.sum[id]; return [r.n, r.most, r.seven, r.king]; })); // the parts of each one's points, for the record
+  C.note(t, 'pts', st.n, pts, pts.map(([id]) => { const r = st.sum[id]; return [r.n, r.most]; })); // for the record
   const win = winners(s, t, t.opts.goal); if (win) { st.win = win; C.note(t, 'win', win); }
 }
 export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {
@@ -55,13 +49,13 @@ export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {
   }
   next(s, t, finish);
 });
-/** A sensible move for whoever has the turn: the most cards and extra points, else put down the least. */
+/** A sensible move for whoever has the turn: the most cards, else put down the least. */
 export function auto(s) {
   const id = turn(s); if (!may(s, id)) return null;
-  const st = s.table.st, gain = cards => cards.reduce((a, c) => a + 1 + 6 * extra(c, s.table.opts), 0); let best = null;
+  const st = s.table.st, gain = cards => cards.length; let best = null;
   handOf(s, id).forEach((c, i) => {
     const list = ways(s, i);
-    const options = list.length ? list.map((w, k) => [i, k, 100 + gain([c]) + (w.from ? 2 * gain(st.piles[w.from]) : gain(w.take.map(j => st.table[j])))]) : [[i, undefined, -worth(c) - 20 * extra(c, s.table.opts) - value(c) / 100]];
+    const options = list.length ? list.map((w, k) => [i, k, 100 + gain([c]) + (w.from ? 2 * gain(st.piles[w.from]) : gain(w.take.map(j => st.table[j])))]) : [[i, undefined, -worth(c) - value(c) / 100]];
     for (const o of options) if (!best || o[2] > best[2]) best = o;
   });
   return best && play(s, best[0], best[1]);

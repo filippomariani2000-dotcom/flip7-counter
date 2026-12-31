@@ -101,3 +101,14 @@ test('a player leaving mid-round does not block: the leader plays for them', () 
   as(s, gone, () => C.leave(s, 'x')); play(s, G, 1); assert.equal(s.table.st.ph, 'over');
   assert.ok(G.start(s)); assert.ok(!s.table.st.order.includes(gone));
 });
+test('everybody hears who takes the settebello and the re bello, only when they are worth a point', () => {
+  const D = T.COINS, gem = s => s.table.st.ev.gem;
+  const s = fixed([[c(7, D), c(10, 0)], [c(1, 0), c(10, D)]], [c(7, 0), c(10, 1), c(2, 0)]);
+  G.play(s, 0); assert.deepEqual(gem(s), [[id(0), c(7, D)]], 'the card that is played counts'); G.play(s, 0); assert.equal(gem(s), undefined, 'and only once');
+  C.undo(s); assert.deepEqual(gem(s), [[id(0), c(7, D)]]);
+  const t = fixed([[c(10, 0)], [c(1, 0)]], [c(10, D), c(3, 0)]); G.play(t, 0); assert.deepEqual(gem(t), [[id(0), c(10, D)]], 'also from the table');
+  const off = fixed([[c(10, 0)], [c(1, 0)]], [c(10, D), c(3, 0)], { opts: { king: 0 } }); G.play(off, 0); assert.equal(gem(off), undefined);
+  const no7 = fixed([[c(7, D), c(1, 0)], [c(1, 1)]], [c(7, 0), c(2, 0)], { opts: { seven: 0 } }); G.play(no7, 0); assert.equal(gem(no7), undefined); assert.deepEqual([1, 0].map(k => G.count([[c(7, D), c(10, D)], []], [0, 0], k, 1 - k)[0]).map(r => [r.sb, r.rb]), [[0, 1], [1, 0]], 'each has its own option');
+  const lay = fixed([[c(7, D), c(1, 0)], [c(1, 1)]], []); G.play(lay, 0); assert.equal(gem(lay), undefined, 'putting it down is not taking it');
+  const end = fixed([[c(1, 0)], [c(7, D)]], [c(1, 1), c(10, 0)]); G.play(end, 0); G.play(end, 0); assert.equal(end.table.st.ph, 'over'); assert.deepEqual(gem(end), [[id(0), c(7, D)]], 'what is left goes to whoever took last');
+});

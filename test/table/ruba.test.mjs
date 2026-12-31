@@ -28,21 +28,19 @@ test('only one equal card is taken; with more the player chooses, the seven of c
   const one = fixed([[c(5, 0)], [c(9, 0)]], [c(5, 1), c(3, 0)]); assert.equal(G.ways(one, 0).length, 1); assert.ok(G.play(one, 0));
   const both = fixed([[c(5, 0)], [c(9, 0)]], [c(5, 1), c(5, 2)], { piles: [[], [c(5, 3)]] }); assert.equal(G.ways(both, 0).length, 3, 'either card or the pile');
 });
-test('the seven and the king of coins are worth a point each, set separately', () => {
-  for (const [opts, a, b] of [[{}, 2, 1], [{ seven: 0 }, 1, 1], [{ king: 0 }, 2, 0], [{ seven: 0, king: 0 }, 1, 0]]) {
-    const s = fixed([[c(2, 0)], [c(3, 0)]], [c(2, 1), c(3, 1)], { opts, piles: [[c(7, 1), c(4, 0), c(4, 1)], [c(10, 1)]] }); G.play(s, 0); G.play(s, 0);
-    assert.equal(s.table.st.ph, 'over'); assert.equal(s.table.score[id(0)] || 0, a); assert.equal(s.table.score[id(1)] || 0, b); assert.deepEqual(s.table.st.best, a > b ? [id(0)] : [id(0), id(1)]);
-  }
-  const s = fixed([[c(2, 0)], [c(3, 0)]], [], { piles: [[], [c(7, 1), c(10, 1), c(2, 1)]] }); G.play(s, 0); G.play(s, 0); assert.equal(s.table.score[id(0)], 3, 'the points go with a stolen pile');
+test('the seven and the king of coins are cards like the others, also on a table that had points for them', () => {
+  assert.deepEqual(Object.keys(G.OPTS), ['goal', 'sums']);
+  const s = fixed([[c(2, 0)], [c(3, 0)]], [c(2, 1), c(3, 1)], { piles: [[c(5, 1), c(4, 0), c(4, 1)], [c(7, 1), c(10, 1)]] }); Object.assign(s.table.opts, { seven: 1, king: 1 }); G.play(s, 0); G.play(s, 0);
+  assert.equal(s.table.st.ph, 'over'); assert.deepEqual(s.table.score, { [id(0)]: 1 }); assert.equal(s.table.st.ev.gem, undefined);
 });
 test('a matching top card steals the whole pile; the player chooses', () => {
   const s = fixed([[c(5, 0), c(2, 0)], [c(9, 0)], [c(9, 1)]], [c(5, 1)], { piles: [[c(1, 0)], [c(8, 0), c(5, 2)], [c(5, 3)]] });
   assert.deepEqual(G.ways(s, 0), [{ take: [0] }, { from: id(1) }, { from: id(2) }]); assert.equal(G.play(s, 0), null);
   assert.ok(G.play(s, 0, 1)); const st = s.table.st; assert.deepEqual(st.piles[id(0)], [c(1, 0), c(8, 0), c(5, 2), c(5, 0)]); assert.deepEqual(st.piles[id(1)], []); assert.equal(st.table.length, 1); assert.equal(st.ev.n, 2);
 });
-test('nothing to take: the card stays; sums only with the option', () => {
-  const off = fixed([[c(7, 0)], [c(9, 0)]], [c(3, 0), c(4, 0)]); assert.deepEqual(G.ways(off, 0), []); G.play(off, 0); assert.equal(off.table.st.table.length, 3);
-  const on = fixed([[c(7, 0)], [c(9, 0)]], [c(3, 0), c(4, 0)], { opts: { sums: 1 } }); assert.equal(G.ways(on, 0).length, 1); G.play(on, 0); assert.equal(on.table.st.piles[id(0)].length, 3);
+test('nothing to take: the card stays; sums by default, not when the leader turns them off', () => {
+  const off = fixed([[c(7, 0)], [c(9, 0)]], [c(3, 0), c(4, 0)], { opts: { sums: 0 } }); assert.deepEqual(G.ways(off, 0), []); G.play(off, 0); assert.equal(off.table.st.table.length, 3);
+  const on = fixed([[c(7, 0)], [c(9, 0)]], [c(3, 0), c(4, 0)]); assert.equal(G.ways(on, 0).length, 1); G.play(on, 0); assert.equal(on.table.st.piles[id(0)].length, 3);
 });
 test('the leftovers go to whoever took last, most cards wins a point, a tie gives each one', () => {
   const s = fixed([[c(5, 0)], [c(9, 0)]], [c(5, 1), c(2, 0)]); G.play(s, 0); G.play(s, 0);

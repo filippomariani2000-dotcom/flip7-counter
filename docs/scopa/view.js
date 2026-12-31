@@ -48,11 +48,12 @@ const keeper = (st, k, me) => (st.side[me] === k ? me : st.order.find(id => st.s
 function summary(x) {
   const st = x.st, cols = st.sum.map((r, k) => ({ ...r, who: names(x, r.ids), cards: st.piles[k], up: st.up?.[k] || [] }));
   const most = (k, cards) => r => ({ n: r[k] || '-', star: r.won.includes(k), cards: cards(r.cards) }), one = (k, c) => r => ({ n: r[k] || '-', star: r[k], cards: Array(r[k] || 0).fill(c) });
-  return `${scores(cols, [['Cards', most('n', l => l)], ['[coins]', most('d', l => l.filter(c => suit(c) === COINS))], ['Settebello', one('sb', G.SETTEBELLO)], ...(x.t.opts.king ? [['Re bello', one('rb', G.KING)]] : []),
+  return `${scores(cols, [['Cards', most('n', l => l)], ['[coins]', most('d', l => l.filter(c => suit(c) === COINS))], ...(x.t.opts.seven ?? 1 ? [['Settebello', one('sb', G.SETTEBELLO)]] : []), ...(x.t.opts.king ? [['Re bello', one('rb', G.KING)]] : []),
     ['Primiera', most('pr', G.primiera)], ['Scope', r => ({ n: r.sc || '-', star: r.sc, cards: r.up })], ['This round', r => ({ n: `+${r.t}` }), 'all'], ['Total', r => ({ n: x.t.score[r.ids[0]] || 0 }), 'all']])}<p class="note">★ = 1 point · Goal: ${x.t.opts.goal}</p>`;
 }
 const base = cardsView({
   game: 'scopa', best,
+  gems: { [G.SETTEBELLO]: { the: 'the settebello', cry: 'Settebello!' }, [G.KING]: { the: 'the re bello', cry: 'Re bello!' } },
   way: (x, w) => cards(w.take.map(i => x.st.table[i])),
   news: (x, e) => (e.k === 'lay' ? (e.id === x.me ? 'You put down a card' : `${x.who(e.id)} puts down a card`)
     : e.k === 'scopa' ? (e.id === x.me ? 'Scopa! You sweep the table' : `Scopa! ${x.who(e.id)} sweeps the table`)
@@ -69,7 +70,7 @@ export default {
   ...base,
   title: 'Scopa', emblem: '🧹', about: 'Take cards from the table and sweep it clean.',
   how: ['Everyone has three cards, four lie on the table. On your turn play one card.', 'It takes a table card of the same value. If there is none, it takes cards that add up to it. If it can take nothing, it stays on the table.',
-    'Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.', 'At the end of the round one point each for: most cards, most [coins], the 7[coins] (settebello), the R[coins] (re bello, unless the leader turns it off) and the best primiera. A tie gives nobody the point.',
+    'Take every card on the table and you make a scopa: one point. Not with the very last card. The card stays face up, sticking out of the pile, so everybody can count.', 'At the end of the round one point each for: most cards, most [coins], the 7[coins] (settebello) and the R[coins] (re bello), unless the leader turns them off, and the best primiera. A tie gives nobody the point.',
     'Primiera: your best card in each suit, you need all four. 7 counts 21, 6 counts 18, ace 16, 5 counts 15, 4 counts 14, 3 counts 13, 2 counts 12, figures 10.', 'The first to reach the goal and lead alone wins.'],
   note(x, id) {
     const st = x.st; if (st.hands[id] == null) return { text: 'waiting for the next round' };

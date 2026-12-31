@@ -20,7 +20,7 @@ export default {
       ["Scoring", [
         "At the end of the round, the cards left on the table go to whoever took last.",
         "1 point for the most cards and 1 point for the most [coins].",
-        "1 point for the 7[coins] (settebello), 1 point for the R[coins] (re bello) and 1 point for each scopa.",
+        "1 point for the 7[coins] (settebello), 1 point for the R[coins] (re bello) and 1 point for each scopa. Everyone sees who takes the settebello or the re bello.",
         "1 point for the best primiera: your best card in each suit, added up. You need all four suits.",
         "Primiera values: 7 = 21, 6 = 18, ace = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, Jack, Knight and King = 10.",
         "A tie for cards, [coins] or primiera gives nobody that point.",
@@ -33,6 +33,7 @@ export default {
       ["Options", [
         "Points to win: 11 points, 16 points or 21 points.",
         "Teams: Two teams or Everyone alone. Two teams needs an even number of players, at least 4. Partners sit alternately and share the cards they take.",
+        "Settebello (7[coins]): 1 point, or No points.",
         "Re bello (R[coins]): 1 point, or No points. It is a house rule, not part of the classic game."
       ]]
     ],
@@ -73,7 +74,7 @@ export default {
       ["Punti", [
         "A fine mano le carte rimaste in tavola vanno a chi ha preso per ultimo.",
         "1 punto a chi ha più carte e 1 punto a chi ha più [coins].",
-        "1 punto per il 7[coins] (settebello), 1 punto per il R[coins] (re bello) e 1 punto per ogni scopa.",
+        "1 punto per il 7[coins] (settebello), 1 punto per il R[coins] (re bello) e 1 punto per ogni scopa. Tutti vedono chi prende il settebello o il re bello.",
         "1 punto per la primiera migliore: la somma della tua carta migliore di ogni seme. Servono tutti e quattro i semi.",
         "Valori della primiera: 7 = 21, 6 = 18, asso = 16, 5 = 15, 4 = 14, 3 = 13, 2 = 12, Fante, Cavallo e Re = 10.",
         "In caso di parità su carte, [coins] o primiera, quel punto non va a nessuno.",
@@ -86,6 +87,7 @@ export default {
       ["Opzioni", [
         "Punti per vincere: 11 punti, 16 punti o 21 punti.",
         "Squadre: Due squadre o Tutti contro tutti. Le due squadre richiedono un numero pari di giocatori, almeno 4. I compagni siedono alternati e uniscono le prese.",
+        "Settebello (7[coins]): 1 punto, o Nessun punto.",
         "Re bello (R[coins]): 1 punto, o Nessun punto. È una regola di casa, non fa parte del gioco classico."
       ]]
     ],
