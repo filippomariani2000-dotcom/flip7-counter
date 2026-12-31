@@ -89,9 +89,12 @@ const GONE = load('gone') || 5 * 60e3, BEAT = Math.min(25e3, GONE / 4);
 const seen = new Map();
 let watch = Date.now(), orphan = 0;
 // Raise VERSION with every release: open phones on an older one are then offered the newer address.
-const VERSION = 1, here = location.pathname;
+const VERSION = 2, here = location.pathname;
 const PAGE = /^(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/poker\/(index\.html)?$/, '');
+// Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
+const FILES = [here, 'app.js', 'game.js', 'cards.js', 'style.css', '../chips/net.js', '../chips/style.css', '../chips/qrcode.js'];
+async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 function isCopy(url) {
   try { const u = new URL(url); return u.origin === location.origin && u.pathname.startsWith(base) && PAGE.test(u.pathname.slice(base.length)) && !u.search && !u.hash; } catch { return false; }
@@ -325,7 +328,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, seats: seatsSheet, history: historySheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Hand history')}${btn('rules', 'Rules', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${btn('askleave', 'Leave this table', 'soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
@@ -355,7 +358,8 @@ const act = {
   askback: id => confirmSheet(`Are you ${esc(who(id))}?`, 'You continue in this seat on this phone. It stops working on the other one.', 'back', 'Yes, that is me', '', id),
   back(id) { closeSheet(); push(G.takeOver(s, id, DEV)); },
   here: () => push(G.takeOver(s, s.me, DEV)),
-  update(url) { if (isCopy(url)) location.assign(url + '#' + s.code); },
+  update(url) { if (!isCopy(url)) return; if (url === location.origin + here) return reloadFresh(); location.assign(url + '#' + s.code); },
+  refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(); },
   async share(link) {
     try { if (navigator.share) return await navigator.share({ title: 'Poker table', text: 'Join my poker table', url: link }); } catch (e) { if (e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(link); toast('Link copied'); } catch { toast(link); }
