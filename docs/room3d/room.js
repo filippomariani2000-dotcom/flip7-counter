@@ -65,9 +65,12 @@ function person(look) {
   const ko = new T.Group(), stars = new T.Group(); ko.visible = stars.visible = false; head.add(ko); root.add(stars);
   for (const x of [-0.16, 0.16]) for (const s of [-1, 1]) { const b = part(G('cross', () => new T.BoxGeometry(0.25, 0.055, 0.03)), '#1b1b1f', x, 0.07, 0.42); b.rotation.z = s * Math.PI / 4; ko.add(b); }
   ko.add(orb('#7a2b22', 0, -0.17, 0.37, 0.13, 0.08, 0.05), orb('#ff6f7d', 0.05, -0.25, 0.4, 0.065, 0.11, 0.04), orb('#ff9a9a', 0.2, 0.3, 0.27, 0.1, 0.09, 0.08)); // and a bump on the head
+  // Annoyed: eyebrows that meet in the middle.
+  const brows = new T.Group(); brows.visible = false; head.add(brows);
+  for (const s of [-1, 1]) { const b = part(G('brow3', () => new T.BoxGeometry(0.23, 0.06, 0.05)), '#1b1b1f', s * 0.15, 0.185, 0.43); b.rotation.z = s * 0.45; brows.add(b); }
   for (let i = 0; i < 4; i++) stars.add(part(G('star', () => new T.PlaneGeometry(0.26, 0.26)), picture('star', () => board_(96, 96, x => { x.fillStyle = '#ffcf3f'; x.strokeStyle = '#8a5a00'; x.lineWidth = 5; x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 18 : 42, a = k * Math.PI / 5 - Math.PI / 2; x.lineTo(48 + Math.cos(a) * r, 50 + Math.sin(a) * r); } x.closePath(); x.fill(); x.stroke(); }), m => new T.MeshBasicMaterial({ map: m, transparent: true, side: T.DoubleSide, toneMapped: false }))));
   body.add(head); root.add(body);
-  return { root, body, head, arms, eyes, mouth, cool, sweat, ko, stars, down: 0 };
+  return { root, body, head, arms, eyes, mouth, cool, sweat, ko, stars, brows, down: 0 };
 }
 
 /* ---------- cards and chips ---------- */
@@ -254,7 +257,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   /* ---------- things that glide to their place instead of jumping ---------- */
   function glide(o, pos, rx, ry, s, wait = 0, time = 0.5, hop = 0.45) {
     const u = o.userData, k = [pos.x, pos.y, pos.z, rx, ry, s].map(v => v.toFixed(3)).join();
-    if (u.k === k) return; u.k = k;
+    if (u.k === k) return; u.k = k; u.home = null;
     u.a = { p: o.position.clone(), rx: o.rotation.x, ry: o.rotation.y, s: o.scale.x }; u.b = { p: pos.clone(), rx, ry, s }; u.t = clock() + wait; u.d = time; u.hop = hop;
   }
   function step(o, t) {
@@ -269,7 +272,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function card(key) { let c = cards.get(key); if (!c) { c = cardMesh(); c.position.copy(deckAt()).setY(0.16); c.rotation.x = Math.PI; c.scale.setScalar(0.8); c.visible = false; scene.add(c); cards.set(key, c); c.userData.fresh = true; } c.userData.used = true; return c; }
 
   /* ---------- my own hands, drawn in front of everything ---------- */
-  const mine = new T.Group(), fists = new T.Group(); front.add(mine, fists); let own = [], ownLook = '';
+  const mine = new T.Group(), fists = new T.Group(); front.add(mine, fists); let own = [], ownLook = '', threw = null;
   function dress(l) {
     const k = l.join(); if (k === ownLook) return; ownLook = k; fists.clear();
     for (const s of [-1, 1]) {
@@ -292,11 +295,11 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   }
   function place(c, k) { const g = c.userData.goal; c.position.lerp(P.set(g.x, g.y, g.z), k); c.rotation.z += (g.a - c.rotation.z) * k; c.scale.setScalar(c.scale.x + (g.s - c.scale.x) * k); c.rotation.y += ((c.userData.open ? 0 : Math.PI) - c.rotation.y) * k; }
   function ownCards(p, newHand) {
-    const list = p?.cards || []; if (newHand) { for (const c of own) mine.remove(c); own = []; } while (own.length > list.length) mine.remove(own.pop());
+    const list = p?.folded && game === 'poker' ? [] : p?.cards || []; if (newHand) { for (const c of own) mine.remove(c); own = []; } while (own.length > list.length) mine.remove(own.pop());
     list.forEach((v, i) => {
       let c = own[i]; const e = mat('#e9edf0');
       if (!c) { c = new T.Mesh(G('mine', () => new T.BoxGeometry(CW, CH, 0.012)), [e, e, e, e, blank(), backMat()]); c.position.set(0, 0.9, -2); c.scale.setScalar(0.25); c.rotation.y = Math.PI; c.userData.at = clock() + i * 0.12 * (newHand ? 1 : 0) + 0.15; mine.add(c); own.push(c); }
-      if (v != null) c.material[4] = faceMat(v); c.userData.open = v != null; c.userData.up = !!p.picked?.includes(i); c.userData.low = p.folded || !now.live && game === 'poker' && p.folded;
+      if (v != null) c.material[4] = faceMat(v); c.userData.open = v != null; c.userData.up = !!p.picked?.includes(i); c.userData.low = p.folded;
     });
     seatCards(false);
   }
@@ -312,7 +315,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     const i0 = s.seats.findIndex(p => p.id === s.me), order = i0 < 0 ? others : [...s.seats.slice(i0 + 1), ...s.seats.slice(0, i0)], small = n > 12 ? 0.8 : n > 8 ? 0.9 : 1;
     const newHand = !now || s.hand !== now.hand, old = now; now = s;
     spots = new Map(order.map((p, i) => [p.id, angle(i, n)])); if (me) spots.set(s.me, 0);
-    if (me) { dress(lookOf(me)); ownCards(me, newHand); }
+    const folds = p => { const was = old?.seats.find(q => q.id === p.id); return !!was && !was.folded && p.folded && !newHand; };
+    if (me) { dress(lookOf(me)); ownCards(me, newHand); if (folds(me)) threw = t; }
     for (const p of order) {
       const a = spots.get(p.id), l = lookOf(p).join();
       let o = people.get(p.id);
@@ -323,7 +327,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       }
       const v = at(a, 1, -0.5, 0.82); o.root.position.copy(v); o.root.rotation.y = Math.atan2(-v.x, -v.z); o.size = small;
       const was = old?.seats.find(q => q.id === p.id);
-      if (was && !was.folded && p.folded && !newHand) o.fold = t;
+      if (folds(p)) { o.fold = t; o.huff = game === 'poker'; }
       if (was && !was.allin && p.allin) o.cheer = t;
       if (was && !newHand && (p.bet > was.bet || (p.cards?.length || 0) > (was.cards?.length || 0))) o.push = t;
       if (o.brow !== (p.brow || '')) { o.brow = p.brow || ''; if (o.browCard) o.head.remove(o.browCard); o.browCard = o.brow ? browCard(o.brow) : null; if (o.browCard) o.head.add(o.browCard); }
@@ -339,13 +343,19 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     // cards: hidden ones are held up by their owner, open ones lie tilted towards me
     if (newHand) { for (const c of cards.values()) scene.remove(c); cards.clear(); }
     for (const c of cards.values()) c.userData.used = false;
+    // Folded poker cards are thrown face down on a messy heap beside the pack.
+    const heap = (c, i, j, wait) => { const q = i * 2 + j, w = x => (q * x) % 1 - 0.5; glide(c, new T.Vector3(-1.08 + w(0.618) * 0.34, 0.02 + q * 0.004, -RZ * 0.24 + w(0.382) * 0.3), Math.PI, Math.PI * 2 + w(0.755) * 2.6, 0.6, wait, 0.5, 0.55); };
+    if (me?.folded && me.cards && game === 'poker') me.cards.forEach((v, j) => {
+      const c = card('*' + j); if (c.userData.fresh && threw === t) { c.position.copy(cam.localToWorld(new T.Vector3((j - 0.5) * 0.4, -0.75, -1.9))); c.rotation.set(1.3, 0, 0); c.scale.setScalar(0.6); c.visible = true; if (v != null) c.material[2] = faceMat(v); }
+      c.userData.fresh = false; heap(c, 0, j, threw === t ? 0.05 + j * 0.06 : 0);
+    });
     let k = 0; const pace_ = Math.min(0.09, 1.1 / Math.max(1, order.reduce((x, p) => x + (p.cards?.length || 0), 0))), most = Math.max(1, ...others.map(p => p.cards?.length || 0));
     for (let round = 0; round < most; round++) for (const p of order) {
       if (!p.cards || round >= p.cards.length) continue;
       const key = `${p.id}.${round}`, c = card(key), a = spots.get(p.id), v0 = p.cards[round], open = v0 != null, wait = c.userData.fresh ? pace_ * k++ : 0, fresh = c.userData.fresh; c.userData.fresh = false;
       if (open) show(c, v0);
       const turn = Math.atan2(cam.position.x - at(a, 0.8).x, cam.position.z - at(a, 0.8).z);
-      if (p.folded && game === 'poker') { glide(c, deckAt().add(new T.Vector3(-0.1 + (k % 5) * 0.05, 0.13 + k * 0.004, 0.1)), Math.PI, 0.5 + round + k, 0.6, wait); k++; continue; }
+      if (p.folded && game === 'poker') { heap(c, order.indexOf(p) + 1, round, people.get(p.id).fold === t ? 0.34 + round * 0.06 : wait); continue; }
       if (!open) { // held: the back is towards the table
         const f = Math.atan2(-at(a, 1).x, -at(a, 1).z), hold_ = at(a, 1, 0.33 * small, 0.1), shut = p.cards.length > 2 && p.cards.every(q => q == null), side = shut ? (round - (p.cards.length - 1) / 2) * Math.min(0.3, 1.1 / p.cards.length) : (round - (p.cards.length === 2 && p.cards[1] == null ? 0.5 : 0)) * 0.3; hold_.x += Math.cos(f) * side; hold_.z -= Math.sin(f) * side;
         glide(c, hold_, -1.25, f + side * 0.5, 0.62 * small, wait, fresh ? 0.6 : 0.45); continue;
@@ -411,6 +421,35 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   for (let i = 0; i < 70; i++) bits.setColorAt(i, COL[i % 5]);
   function burst(v) { if (calm) return; party = { t: clock() + 0.3, v, d: Array.from({ length: 70 }, () => [Math.random() * 2 - 1, 1.6 + Math.random() * 1.9, Math.random() * 2 - 1, Math.random() * 9]) }; }
 
+  /* ---------- a look at the neighbour's cards: only for show, on this phone ---------- */
+  let peek_ = null, nextPeek = clock() + 9 + Math.random() * 12;
+  const holds = p => !p.folded && !p.ko && !p.away && !!p.cards?.some(v => v == null), idle = (o, t) => [o.fold, o.win, o.cheer, o.push, o.lose, o.born].every(x => x == null || t - x > 2.5);
+  function startPeek(t) {
+    nextPeek = t + 14 + Math.random() * 20; if (calm || !now || now.live === false || now.night) return;
+    const ids = now.seats.map(p => p.id), pairs = []; // next to each other, and neither of them is me
+    ids.forEach((id, i) => { const to = ids[(i + 1) % ids.length], a = people.get(id), b = people.get(to); if (a && b && a !== b && idle(a, t) && idle(b, t)) for (const [x, y] of [[a, b], [b, a]]) if (holds(y.p) && !x.p.ko && !x.p.away && !x.p.turn) pairs.push([x, y]); });
+    if (!pairs.length) return; const [by, of] = pairs[Math.floor(Math.random() * pairs.length)];
+    peek_ = { by, of, t, cards: of.p.cards.map((v, i) => v == null && cards.get(`${of.p.id}.${i}`)).filter(c => c && !c.userData.b) };
+    for (const c of peek_.cards) c.userData.home = { p: c.position.clone(), rx: c.rotation.x };
+  }
+  function peeking(t) {
+    if (!peek_) { if (t > nextPeek) startPeek(t); return; }
+    const { by, of } = peek_, f = t - peek_.t, over = f > 2 || !holds(of.p) || by.p.ko || by.p.away || by.p.folded && t - (by.fold ?? -99) < 2 || people.get(of.p.id) !== of || people.get(by.p.id) !== by;
+    const part = (from, long) => ease(Math.max(0, Math.min(1, (f - from) / long))), side = (o, q) => { const a = Math.atan2(q.root.position.x - o.root.position.x, q.root.position.z - o.root.position.z) - o.root.rotation.y; return Math.atan2(Math.sin(a), Math.cos(a)); };
+    const lean = over ? 0 : part(0, 0.4) - part(0.95, 0.22), caught = over ? 0 : part(0.95, 0.2) - part(1.75, 0.25), guard = over ? 0 : part(0.65, 0.2) - part(1.72, 0.28);
+    const a = side(by, of), s = Math.sign(a) || 1, b = side(of, by), q = Math.sign(b) || 1, look = (o, y, k) => { o.head.rotation.y += (y - o.head.rotation.y) * k; };
+    // One stretches over, is seen, and then looks at the ceiling as if nothing had happened.
+    by.body.rotation.z -= s * 0.36 * lean; by.head.rotation.z -= s * 0.16 * lean; look(by, Math.max(-1.3, Math.min(1.3, a)), lean); look(by, -s * 0.7, caught); by.head.rotation.x += 0.25 * lean - 0.4 * caught; if (lean > 0.3) by.eyes.scale.y = 1.25;
+    const me_ = side(of, { root: cam }), glare = Math.max(-1.35, Math.min(1.35, Math.max(me_ - 0.85, Math.min(me_ + 0.85, b + q * 0.3)))); // never so far round that I miss the face
+    // The other turns away, holds the cards to the chest with a hand in front, and glares.
+    of.body.rotation.y = -q * 0.3 * guard; look(of, glare, guard); of.head.rotation.x += (0.12 - of.head.rotation.x) * guard;
+    if (guard > 0.2) { of.brows.visible = true; of.eyes.scale.y = Math.min(of.eyes.scale.y, 0.65); of.mouth.rotation.z = 0; of.mouth.position.y = -0.2; }
+    for (const arm of of.arms) if (arm.userData.side === q) { arm.rotation.z += (-q * 0.95 - arm.rotation.z) * guard; arm.rotation.x += (-1.4 - arm.rotation.x) * guard; }
+    const w = of.root.rotation.y, z = of.size;
+    for (const c of peek_.cards) { const h = c.userData.home; if (!h) continue; const back = -0.17 * guard * z, away = -q * 0.12 * guard * z; c.position.set(h.p.x + Math.sin(w) * back + Math.cos(w) * away, h.p.y - 0.05 * guard * z, h.p.z + Math.cos(w) * back - Math.sin(w) * away); c.rotation.x = h.rx - 0.25 * guard; if (over) c.userData.home = null; }
+    if (over) { of.body.rotation.y = 0; peek_ = null; }
+  }
+
   /* ---------- every picture ---------- */
   const HEAD = new T.Vector3(), aim = new T.Object3D(), lie = new T.Object3D().quaternion, turn_ = new T.Object3D().quaternion; let raf = 0, prev = 0, tick = 0, slow = 0, level = 0;
   // Phones that can't keep up get a simpler picture instead of a jerky one.
@@ -439,6 +478,16 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       if (p.sweat) o.sweat.children.forEach((d, i) => { const q = calm ? 0.3 : (t * 0.55 + i * 0.37) % 1; d.position.y = 0.24 - q * 0.42; d.scale.setScalar(Math.min(1, q * 6, (1 - q) * 5)); });
       const reach = push < 0.6 ? Math.sin(push / 0.6 * Math.PI) : 0;
       for (const arm of o.arms) { const s = arm.userData.side; arm.rotation.z = joy ? s * (2.6 + (calm ? 0 : Math.sin(t * 10) * 0.25)) : -s * (0.42 - sad * 0.2); arm.rotation.x = joy ? 0 : -1.32 - (s > 0 ? reach * 0.35 : 0) + sad * 0.25; }
+      // An annoyed fold: lean back, slam the cards down, shake the head, then sulk.
+      const f = since(o.fold), huff = p.folded && !p.ko && !joy && game === 'poker'; o.brows.visible = huff && f < 4.5;
+      if (huff && f > 0.34 && o.huff) { o.huff = false; emoji(id, '💢'); }
+      if (huff && f < 1.9 && !calm) {
+        const part_ = (from, long) => ease(Math.max(0, Math.min(1, (f - from) / long))), back = part_(0, 0.28), slam = part_(0.28, 0.16), rest = part_(1.4, 0.5), mix = (a, b) => a + (b - a) * rest, shake = f > 0.55 ? Math.sin((f - 0.55) * 15) * (1 - rest) : 0;
+        o.body.rotation.x = mix(-0.24 * back + 0.56 * slam, o.body.rotation.x); o.head.rotation.x = mix(-0.15 * back + 0.05 * slam, o.head.rotation.x); o.head.rotation.y += shake * 0.32; o.head.position.y = 1.45 - 0.08 * rest;
+        for (const arm of o.arms) { arm.rotation.x = mix(-1.32 - 0.75 * back + 1.0 * slam, arm.rotation.x); arm.rotation.z = mix(-arm.userData.side * (0.42 - 0.3 * slam), arm.rotation.z); }
+        o.mouth.rotation.z = 0; o.mouth.position.y = -0.2;
+      }
+      if (o.brows.visible) o.eyes.scale.y = Math.min(o.eyes.scale.y, 0.7);
     }
     for (const o of people.values()) {
       const gone = since(o.out), out = o.p.ko && gone < 90; o.down += ((out && gone > 1.1 ? 1 : 0) - o.down) * (calm ? 1 : soft(gone < 90 ? 9 : 4)); if (o.down < 0.002) o.down = 0;
@@ -454,6 +503,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       const hx = Math.sin(o.body.rotation.x) * 1.45, hy = Math.cos(o.body.rotation.x) * 1.45 + 0.62; o.stars.position.set(0, hy, hx);
       o.stars.children.forEach((q, i) => { const a = i * Math.PI / 2 + (calm ? 0 : t * 2.6); q.position.set(Math.cos(a) * 0.5, Math.sin(a * 2) * 0.05, Math.sin(a) * 0.5); q.lookAt(cam.position); });
     }
+    peeking(t);
     for (const c of cards.values()) step(c, t);
     for (const b of bets.values()) step(b.g, t);
     for (let i = moving.length - 1; i >= 0; i--) { step(moving[i], t); if (!moving[i].parent) moving.splice(i, 1); }
@@ -464,7 +514,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       }
     }
     for (const c of own) if (t > c.userData.at) { place(c, c.userData.set ? soft(9) : soft(7)); if (t > c.userData.at + 1) c.userData.set = true; }
-    for (const f of fists.children) { f.position.x += (f.userData.x - f.position.x) * soft(9); f.position.y += (f.userData.y + (calm ? 0 : Math.sin(t * 1.5) * 0.012) - f.position.y) * soft(9); }
+    const toss = since(threw) < 0.45 && !calm ? Math.sin(since(threw) / 0.45 * Math.PI) * 0.5 * handAt.k : 0;
+    for (const f of fists.children) { f.position.x += (f.userData.x - f.position.x) * soft(9); f.position.y += (f.userData.y + (calm ? 0 : Math.sin(t * 1.5) * 0.012) + toss - f.position.y) * soft(toss ? 16 : 9); }
     names();
     if (tick % 3 === 1 && lamp.castShadow) r.shadowMap.needsUpdate = true;
     r.clear(); r.render(scene, cam); r.clearDepth(); r.render(front, hold);
@@ -479,16 +530,17 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     if (own_) put(own_, { x: size.w / 2, y: size.h - size.bottom - 26 });
     for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && own.length && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < size.w * 0.36 ? null : p); }
   }
+  function emoji(id, e) {
+    const o = people.get(id), el = tagFor('emo3'); el.innerHTML = '<span></span>'; el.firstChild.textContent = e;
+    const p = o && project(HEAD.copy(o.root.position).setY(o.root.position.y + 1.6 * o.size)); put(el, p || { x: size.w / 2, y: size.h - size.bottom - 120 }); setTimeout(() => el.remove(), 2600);
+  }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!dead) onLost(); });
   raf = requestAnimationFrame(frame);
   return {
     update,
     /** Pixels at the top and bottom that are covered by buttons. */
     inset(top, bottom) { if (top === size.top && bottom === size.bottom) return; size.top = top; size.bottom = bottom; seatMe(); },
-    emoji(id, e) {
-      const o = people.get(id), el = tagFor('emo3'); el.innerHTML = '<span></span>'; el.firstChild.textContent = e;
-      const p = o && project(HEAD.copy(o.root.position).setY(o.root.position.y + 1.6 * o.size)); put(el, p || { x: size.w / 2, y: size.h - size.bottom - 120 }); setTimeout(() => el.remove(), 2600);
-    },
+    emoji,
     /** A comic bubble above somebody's head, or in the middle for me. */
     shout(id, words) {
       const o = people.get(id), el = tagFor('boom'); el.innerHTML = words; el.shout = o || 1; const t0 = clock();
