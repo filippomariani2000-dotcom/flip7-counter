@@ -114,6 +114,7 @@ function pile(amount, max = 9, one = null) {
 /* ---------- the room ---------- */
 const LOOKS = {
   poker: { felt: '#17704f', edge: '#4fb58c', wall: '#2a3f78', low: '#5b3720', floor: '#6e4527', rug: '#7c2230' },
+  flip: { felt: '#5a3a94', edge: '#ffc62b', wall: '#c98a1f', low: '#4a2a1a', floor: '#6e4527', rug: '#27163f' },
   bus: { felt: '#a8481b', edge: '#f3b48a', wall: '#8c4a2f', low: '#4a2a1a', floor: '#6e4527', rug: '#7a2f12' },
   impostor: { felt: '#8f2430', edge: '#e79aa1', wall: '#3b3f4d', low: '#2a2027', floor: '#54382a', rug: '#4d1119' },
   werewolf: { felt: '#4a2a78', edge: '#a98bd8', wall: '#2f2a4a', low: '#2b1f33', floor: '#4a3426', rug: '#2b1650' },
@@ -323,7 +324,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       glide(c, v, 0.62, turn, big, wait, fresh ? 0.6 : 0.5);
     }
     const half = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, far = cam.position.z - RZ * 0.2, bs = Math.min(1.12, 2 * half * far * 0.9 / (5 * CW * 1.07));
-    (s.board || []).forEach((v, i) => { const had = cards.has('b' + i), c = card('b' + i); c.userData.fresh = false; c.material[2] = faceMat(v); glide(c, new T.Vector3((i - 2) * CW * 1.07 * bs, 0.03 + 0.5 * CH * bs * Math.sin(0.42), RZ * 0.2), 0.42, 0, bs, had ? 0 : 0.16 * (i < 3 ? i : 0), 0.6); });
+    (s.board || []).forEach((v, i) => { const had = cards.has('b' + i), c = card('b' + i); c.userData.fresh = false; c.material[2] = faceMat(v); glide(c, new T.Vector3((i - (s.center ? (s.board.length - 1) / 2 : 2)) * CW * 1.07 * bs, 0.03 + 0.5 * CH * bs * Math.sin(0.42), RZ * 0.2), 0.42, 0, bs, had ? 0 : 0.16 * (i < 3 ? i : 0), 0.6); });
     for (const [key, c] of cards) if (!c.userData.used) { scene.remove(c); cards.delete(key); }
     pack.position.copy(deckAt()); pack.visible = !!s.live && !s.show;
 

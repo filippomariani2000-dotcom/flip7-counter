@@ -41,3 +41,9 @@ It shares no code or data with the counter. Rules are in `docs/chips/game.js`, t
 
 7 e ½ with cards on the phones is a mode of this game, in the same room: rules in `docs/chips/sette.js`, screens in `virtual.js`,
 cards drawn in `carte.js`, tested by `test/chips/sette.test.mjs` and `test/chips/sette.browser.mjs`.
+
+## Flip 7 with virtual cards
+
+`docs/flip/` is served at `/flip/`: the original Flip 7, With a Vengeance and Brutal Mode for up to 20 phones, on the shell of the party
+games (`docs/party/`). Rules in `game.js` after the official rulebooks and FAQs, points counted by `docs/game.js`, our own cards in `cards.js`.
+Tested by `node --test test/flip/game.test.mjs` and, with whole games on four phones, `node test/flip/browser.mjs`.
