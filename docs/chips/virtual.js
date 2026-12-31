@@ -29,12 +29,14 @@ export function virtual(x) {
   const warnBar = '<div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>';
   const html = () => (P.on ? P.screen(`${warnBar}<div id="reqs"></div><div id="result" class="last"></div><div class="stack" id="tail"></div><div class="bar" id="bar" hidden><div id="actions"></div></div>`)
     : `<div class="felt sette"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="total" id="total"></div><p class="where" id="where"></p><div id="seats7" class="seats7"></div><div id="mine"></div><div id="tools"></div></div></div>
+    <div class="count" id="count"></div><div class="total" id="total"></div><p class="where" id="where"></p><div id="mine"></div><div id="seats7" class="seats7"></div><div id="tools"></div></div></div>
     ${warnBar}<div class="wrap" id="reqs"></div><div class="wrap last" id="result"></div><div class="wrap stack" id="tail"></div>
     <div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap sec"><div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div><div class="wrap vote" id="lead"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`);
   // Cards overlap just enough to fit in the space they have.
   const cardsHtml = (list, cls = '') => { const [w, free, step] = cls === 'big' ? [92, 340, 70] : [36, 90, 24], n = list.length; return list.map((c, i) => K.html(c, `${cls} ${i === n - 1 ? 'deal' : ''}`, i ? Math.round(Math.min(step, (free - w) / (n - 1)) - w) : 0)).join(''); };
 
+  // Whoever leaves closes their own hand; if that message got lost, the leader's phone does it for them.
+  let clearing = 0; const gone = () => { const id = table().hand?.turn; return id && st().players[id]?.left ? id : null; };
   function fill() {
     const v = view(), { s, t, h, last, b } = v, me = v.seats.find(p => p.id === mine()), boss = G.isLeader(s), bank = b === mine(), money = G.money(s, mine());
     if (P.on) put($('#count'), `<strong>${G.chips(s, mine())}</strong><span>${x.tr('chips')}</span><small>${euro(money)} ${money > 0 ? 'won' : money < 0 ? 'lost' : 'even'}</small>`);
@@ -50,6 +52,7 @@ export function virtual(x) {
       alone ? '<p class="note">Let your friends scan the QR code to get in.</p>' + btn('invite', 'Show QR code', 'soft') : stop === 'bank' ? `<p class="note">${bank ? 'You have the bank but no chips. Buy some, or give the bank to somebody else.' : `${esc(who(b))} has the bank but no chips. They can buy some or give the bank away.`}</p>` : stop === 'players' ? '<p class="note">The other players have no chips left.</p>' : !can ? `<p class="note">${esc(who(b))} has the bank and deals the next round.</p>` : '',
       bank && S.canGive(s) && t.held > 0 || stop === 'bank' && S.canGive(s) ? btn('givebank', 'Give the bank', 'soft') : '',
       (P.on || G.chips(s, mine()) <= 0) && G.chips(s, mine()) < G.rules(s).max ? `<div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div>` : ''].join(''));
+    if (boss && gone()) { clearTimeout(clearing); clearing = setTimeout(() => { const id = gone(); if (id && G.isLeader(st())) push(S.drop(st(), id)); }, 1500); }
     actions(v, me, boss); if (P.on) show3d(v); listen(v);
   }
   function betRow(id) {
@@ -129,6 +132,6 @@ export function virtual(x) {
     const cents = G.rules(st()).chip;
     return S.recap(st()).map(e => ({ rounds: () => `🃏 Rounds played: ${e.v}`, best: () => `💰 Biggest win: ${who(e.id)}, ${euro(e.v * cents)} in round ${e.n}`, mezzo: () => `✨ Most 7½: ${who(e.id)}, ${e.v}`, bust: () => `😭 Most times bust: ${who(e.id)}, ${e.v}`, bank: () => `🏦 Longest bank: ${who(e.id)}, ${e.v} rounds in a row` })[e.k]());
   }
-  const menu = () => { const s = st(), t = table(), boss = G.isLeader(s); return s.room.end ? '' : `${btn('view', P.on ? 'Normal view' : '3D table', 'soft')}${btn('look', 'My character', 'soft')}${S.canGive(s) ? btn('givebank', boss && S.bank(s) !== s.me ? 'Choose who has the bank' : 'Give the bank', 'soft') : ''}${boss && !t.hand ? btn('seats7', 'Change seats', 'soft') : ''}${boss && t.prev ? btn('undo7', 'Undo the last action', 'soft') : ''}`; };
+  const menu = () => { const s = st(), t = table(), boss = G.isLeader(s); return s.room.end ? '' : `${P.on ? `<div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div>` : ''}${btn('view', P.on ? 'Normal view' : '3D table', 'soft')}${btn('look', 'My character', 'soft')}${S.canGive(s) ? btn('givebank', boss && S.bank(s) !== s.me ? 'Choose who has the bank' : 'Give the bank', 'soft') : ''}${boss && !t.hand ? btn('seats7', 'Change seats', 'soft') : ''}${boss && t.prev ? btn('undo7', 'Undo the last action', 'soft') : ''}`; };
   return { act, name, html, fill, pages, recap, menu, drop: P.drop, emote: P.emote, chipRow, reset() { heard = null; bet = 0; peek = true; } };
 }

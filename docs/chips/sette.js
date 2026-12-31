@@ -173,11 +173,11 @@ function finish(t, h) {
   t.past = [{ n: t.n, t: Math.max(Date.now(), 1 + (t.past[0]?.t || 0)), bank: h.bank, next: best || '', bet: h.bet, cards: h.cards, done: h.done, won, wild: t.wild }, ...t.past].slice(0, 5);
   t.bank = best || h.bank; t.held = best ? 0 : t.held + 1; t.hand = null;
 }
-/** Somebody leaves: before betting they are simply out, after betting their hand stays as it is. */
+/** Somebody leaves: before betting they are simply out, after betting (or with the bank) their hand stays as it is. */
 export function drop(s, id) {
   const h0 = table(s).hand;
-  if (!h0 || (id !== s.me && !G.isLeader(s)) || !h0.order.includes(id) || h0.done[id]) return null;
-  return change(s, t => { const h = t.hand; h.done[id] = h.bet[id] ? 'stay' : 'out'; next(t, h); }, false);
+  if (!h0 || (id !== s.me && !G.isLeader(s)) || !(h0.order.includes(id) || id === h0.bank) || h0.done[id]) return null;
+  return change(s, t => { const h = t.hand; h.done[id] = h.bet[id] || id === h.bank ? 'stay' : 'out'; next(t, h); }, false);
 }
 export function undo(s) {
   const t = table(s), p = t.prev; if (!p || !G.isLeader(s) || s.room?.end) return null;

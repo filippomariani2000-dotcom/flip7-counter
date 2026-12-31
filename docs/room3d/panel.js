@@ -16,7 +16,7 @@ export function panel(x) {
       if (on && box.isConnected && !room) {
         room = m.create(box, { ...set, onTap: x.tap, onLost: () => flat('This phone closed the 3D table. You are back in the normal view.') });
         // The room keeps clear of the buttons, whatever they are at the moment.
-        const fit = () => room?.inset(Math.round($('.hud')?.offsetHeight || 0), Math.round($('.dock')?.offsetHeight || 0));
+        const fit = () => { const d = $('.dock'), side = d?.offsetWidth < innerWidth * 0.9 && innerHeight < 500; room?.inset(side ? 6 : Math.round($('.hud')?.offsetHeight || 0), side ? 0 : Math.round(d?.offsetHeight || 0)); };
         watch = new ResizeObserver(fit); watch.observe($('.dock')); watch.observe($('.hud')); fit();
       }
     } catch { flat('This phone cannot show the 3D table'); }

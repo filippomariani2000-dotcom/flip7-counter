@@ -6,7 +6,7 @@ const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process
 const until = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f().catch(() => 0)) return true; await new Promise(r => setTimeout(r, 120)); } return false; };
 const phone = async (lang = 'en') => { const c = await b.newContext({ viewport: { width: 390, height: 780 }, serviceWorkers: 'block' });
   await c.addInitScript(l => { localStorage.setItem('chips.relays', '["ws://localhost:9001/mqtt","ws://localhost:9002/mqtt"]'); if (!localStorage.getItem('lang')) localStorage.setItem('lang', l); }, lang);
-  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); return p; };
+  const p = await c.newPage(); p.on('pageerror', e => { errs.push(e.message); console.log('ERROR', e.stack); }); p.on('console', m => m.type() === 'error' && !/404/.test(m.text()) && errs.push(m.text())); return p; };
 const tap = (p, act, arg) => p.locator(`[data-do=${act}]${arg != null ? `[data-arg="${arg}"]` : ''}`).last().click({ timeout: 10000 });
 const shot = (p, n) => p.screenshot({ path: `/tmp/shots/s7-${n}.png` });
 const state = p => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('chips.game')); return { ...s, me: s.me }; });
@@ -67,6 +67,11 @@ await tap(a, 'menu'); await tap(a, 'rules'); await a.selectOption('#r-cards', '1
 for (const p of ps) if (await p.locator('#alert:not([hidden]) [data-do=seen]').count()) await tap(p, 'seen');
 // somebody leaves in the middle of a round
 for (let i = 0; i < 40 && !(await state(a)).sette.hand; i++) await play(1);
+await play(80, () => true); await until(async () => !(await state(a)).sette.hand); if (await a.locator('dialog[open]').count()) await tap(a, 'close');
+if (!(await d.locator('[data-do=deal7]:not(.soft)').count())) { await tap(a, 'menu'); await tap(a, 'givebank'); await a.locator('dialog button:has-text("Dario")').click(); }
+const why = () => d.evaluate(async () => { const S = await import('/chips/sette.js'), G = await import('/chips/game.js'), s = JSON.parse(localStorage.getItem('chips.game')); return { mine: S.bank(s) === s.me, chips: G.chips(s, s.me), blocked: S.blocked(s), hand: !!s.sette.hand }; });
+await until(async () => (await why()).mine); const w0 = await why(); if (w0.blocked === 'bank') { ok(!(await d.locator('[data-do=deal7]').count()), 'a bank without chips has to buy first'); await tap(d, 'askbuy', 20); await tap(d, 'buy'); for (const p of ps) if (await p.locator('#alert:not([hidden]) [data-do=seen]').count()) await tap(p, 'seen'); }
+if (!(await until(async () => (await d.locator('[data-do=deal7]').count()) === 1))) ok(false, 'Dario can deal: ' + JSON.stringify([w0, await why(), await d.locator('#tail').textContent()])); await tap(d, 'deal7'); await until(async () => !!(await state(a)).sette.hand); // Dario has the bank
 await tap(d, 'menu'); await tap(d, 'askleave'); await tap(d, 'leave'); ok(await until(async () => (await state(a)).players[Object.values(who.players).find(p => p.name === 'Dario').id].left === 1), 'a player leaves during a round'); ps.splice(3, 1);
 const r0 = (await state(a)).sette.n; await play(60); ok((await state(a)).sette.n > r0, 'the game goes on without them');
 for (let i = 0; i < 60 && (await state(a)).sette.hand; i++) await play(1); await play(30, () => true);

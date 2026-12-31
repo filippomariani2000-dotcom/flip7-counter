@@ -235,6 +235,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       const th = orb(skin, -s * 0.13, 0.12, 0.13, 0.065, 0.16, 0.06); th.rotation.z = s * 0.7; g.add(th); g.userData.s = s; fists.add(g);
     }
   }
+  const half_ = () => 4 * Math.tan(hold.fov * Math.PI / 360);
   let handAt = { y: -1, k: 1, w: 1 };
   function fan() { // sized to the screen, sitting just above the buttons
     const d = 4, half = d * Math.tan(hold.fov * Math.PI / 360), w = half * hold.aspect, up = 2 * half * size.bottom / size.h;
@@ -243,7 +244,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function seatCards(now_) {
     const n = own.length, spread = Math.min(0.26, 1.0 / Math.max(1, n)), gap = Math.min(CW * 0.94, (handAt.w * 1.36 / handAt.k - CW) / Math.max(1, n - 1));
     own.forEach((c, i) => { const q = i - (n - 1) / 2, a = -q * spread * 0.55, down = c.userData.low ? -0.42 : 0; c.userData.goal = { x: q * gap * handAt.k, y: handAt.y + (down - Math.abs(q) ** 1.6 * 0.05) * handAt.k, z: i * 0.02, a, s: handAt.k * 1.0 }; if (now_ && c.userData.set) place(c, 1); });
-    const edge = ((n - 1) / 2 * gap + CW * 0.44) * handAt.k; for (const f of fists.children) { f.userData.x = f.userData.s * (n ? edge : 1.0 * handAt.k); f.userData.y = handAt.y - (n ? (0.3 + (own[0].userData.low ? 0.42 : 0)) : 0.62) * handAt.k; f.scale.setScalar(handAt.k * 0.9); }
+    const edge = ((n - 1) / 2 * gap + CW * 0.44) * handAt.k; for (const f of fists.children) { f.userData.x = f.userData.s * (n ? edge : 1.0 * handAt.k); f.userData.y = handAt.y - (n ? (n === 1 ? 0.46 : 0.3) + (0 + (own[0].userData.low ? 0.42 : 0)) : 0.62) * handAt.k; f.scale.setScalar(handAt.k * 0.9); }
   }
   function place(c, k) { const g = c.userData.goal; c.position.lerp(P.set(g.x, g.y, g.z), k); c.rotation.z += (g.a - c.rotation.z) * k; c.scale.setScalar(c.scale.x + (g.s - c.scale.x) * k); c.rotation.y += ((c.userData.open ? 0 : Math.PI) - c.rotation.y) * k; }
   function ownCards(p, newHand) {
@@ -289,10 +290,10 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     // cards: hidden ones are held up by their owner, open ones lie tilted towards me
     if (newHand) { for (const c of cards.values()) scene.remove(c); cards.clear(); }
     for (const c of cards.values()) c.userData.used = false;
-    let k = 0; const most = Math.max(1, ...others.map(p => p.cards?.length || 0));
+    let k = 0; const pace_ = Math.min(0.09, 1.1 / Math.max(1, order.reduce((x, p) => x + (p.cards?.length || 0), 0))), most = Math.max(1, ...others.map(p => p.cards?.length || 0));
     for (let round = 0; round < most; round++) for (const p of order) {
       if (!p.cards || round >= p.cards.length) continue;
-      const key = `${p.id}.${round}`, c = card(key), a = spots.get(p.id), v0 = p.cards[round], open = v0 != null, wait = c.userData.fresh ? 0.1 * k++ : 0, fresh = c.userData.fresh; c.userData.fresh = false;
+      const key = `${p.id}.${round}`, c = card(key), a = spots.get(p.id), v0 = p.cards[round], open = v0 != null, wait = c.userData.fresh ? pace_ * k++ : 0, fresh = c.userData.fresh; c.userData.fresh = false;
       if (open) c.material[2] = faceMat(v0);
       const turn = Math.atan2(cam.position.x - at(a, 0.8).x, cam.position.z - at(a, 0.8).z);
       if (p.folded && game === 'poker') { glide(c, deckAt().add(new T.Vector3(-0.1 + (k % 5) * 0.05, 0.13 + k * 0.004, 0.1)), Math.PI, 0.5 + round + k, 0.6, wait); k++; continue; }
@@ -313,13 +314,13 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     const besides = id => { const a = spots.get(id); if (a === 0) return new T.Vector3(-RX * 0.42, TOP, RZ * 0.72); const v = at(a, 0.93), f = Math.atan2(-v.x, -v.z), d = n > 7 ? 0.42 : 0.62; v.x -= Math.cos(f) * d; v.z += Math.sin(f) * d; return v; };
     for (const p of s.seats) { let b = stacks.get(p.id); const v = besides(p.id), have = Math.max(0, p.chips); if (b?.n !== have) { if (b) scene.remove(b.g); b = { g: pile(have, n > 9 ? 5 : 10), n: have }; b.g.scale.setScalar(small * 0.9); scene.add(b.g); stacks.set(p.id, b); } b.g.position.copy(v); }
     for (const [id, b] of stacks) if (!spots.has(id)) { scene.remove(b.g); stacks.delete(id); }
-    const front_ = id => (spots.get(id) === 0 ? new T.Vector3(game === 'poker' ? RX * 0.4 : 0, TOP, RZ * 0.62) : at(spots.get(id), game === 'poker' ? 0.62 : 0.5, TOP));
+    const front_ = id => (spots.get(id) === 0 ? new T.Vector3(game === 'poker' ? RX * 0.4 : 0, TOP, RZ * (game === 'poker' ? 0.62 : 0.44)) : at(spots.get(id), game === 'poker' ? 0.62 : 0.5, TOP));
     if (!newHand && !s.banker) for (const [id, b] of bets) if (b.n && spots.has(id) && !s.seats.find(p => p.id === id)?.bet) fly(b.n, b.g.position, middle());
     for (const [id, b] of bets) if (!s.seats.find(p => p.id === id)?.bet) { scene.remove(b.g); b.tag.remove(); bets.delete(id); }
     for (const p of s.seats) if (p.bet) {
       const b = bets.get(p.id), v = front_(p.id); if (b?.n === p.bet) { b.v = v; b.g.position.copy(v); b.g.userData.b = null; continue; }
       if (b) scene.remove(b.g); const g = pile(p.bet, 8); g.position.copy(b ? v : besides(p.id)); scene.add(g); glide(g, v, 0, 0, 1, 0, 0.45);
-      bets.set(p.id, { g, n: p.bet, v, tag: b?.tag || tagFor('bet3') }); text(bets.get(p.id).tag, String(p.bet));
+      bets.set(p.id, { id: p.id, g, n: p.bet, v, tag: b?.tag || tagFor('bet3') }); text(bets.get(p.id).tag, String(p.bet));
     }
     const rest = s.banker ? 0 : s.pot - s.seats.reduce((x, p) => x + p.bet, 0);
     if (rest !== potN) { if (pot) scene.remove(pot); pot = rest > 0 ? pile(rest, 15) : null; if (pot) { pot.position.copy(middle()); scene.add(pot); } potN = rest; }
@@ -397,7 +398,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     l.sort((a, b) => b.y - a.y || a.x - b.x);
     for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (Math.abs(l[i].x - l[j].x) < (l[i].w + l[j].w) / 2 && Math.abs(l[i].y - l[j].y) < (l[i].h + l[j].h) / 2) l[i].y = l[j].y - (l[i].h + l[j].h) / 2 - 1;
     for (const p of l) { p.y = Math.max(size.top + p.h / 2 + 2, p.y); put(p.e, p); }
-    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p); }
+    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && own.length && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < size.w * 0.36 ? null : p); }
   }
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!dead) onLost(); });
   raf = requestAnimationFrame(frame);
@@ -412,7 +413,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     /** A comic bubble above somebody's head, or in the middle for me. */
     shout(id, words) {
       const o = people.get(id), el = tagFor('boom'); el.innerHTML = words; el.shout = o || 1; const t0 = clock();
-      const stay = () => { if (dead || clock() - t0 > 2.6) return el.remove(); put(el, (o && project(HEAD.copy(o.root.position).setY(o.root.position.y + 1.25 * o.size))) || { x: size.w / 2, y: (size.h - size.bottom) * 0.55 }); requestAnimationFrame(stay); }; stay();
+      const stay = () => { if (dead || clock() - t0 > 2.6) return el.remove(); const at_ = o && project(HEAD.copy(o.root.position).setY(o.root.position.y + 1.25 * o.size)); if (at_) at_.x = Math.max(90, Math.min(size.w - 90, at_.x)); put(el, at_ || { x: size.w / 2, y: (size.h - size.bottom) * 0.55 }); requestAnimationFrame(stay); }; stay();
     },
     dispose() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); r.dispose(); r.forceContextLoss(); box.innerHTML = ''; clearShared(); },
   };

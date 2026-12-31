@@ -241,14 +241,15 @@ function play() {
   if (!my) return put($('#actions'), boss ? `<p>${esc(who(turn))}'s turn <span class="secs"></span></p>` + btn('actfor', `Act for ${esc(who(turn))}`, 'soft') : '');
   put($('#actions'), `<p>Your turn${G.toCall(s, s.me) ? `: ${G.toCall(s, s.me)} to call` : ''} <span class="secs"></span></p>${actionButtons(turn)}`);
 }
-function scoreboard() {
-  const t = s.table, h = t.hand, ps = G.seats(s), lead = G.leader(s), virtual = !!t.rules.cards;
+// In table order next to the table; as a ranking when it is opened from the 3D view.
+function scoreboard(ranked) {
+  const t = s.table, h = t.hand, ps = ranked ? G.seats(s).sort((a, b) => G.stack(s, b.id) - G.stack(s, a.id)) : G.seats(s), lead = G.leader(s), virtual = !!t.rules.cards;
   return `<ul class="list">${ps.map(p => {
     const inIt = h?.in.includes(p.id), folded = h?.folded.includes(p.id), stack = G.stack(s, p.id);
     const state = !h ? (stack ? '' : 'out of chips') : !inIt ? 'waiting for the next hand' : folded ? 'folded' : !stack ? 'all in' : h.bet[p.id] ? `bet ${h.bet[p.id]}` : h.acted.includes(p.id) ? 'checked' : '';
     const marks = [p.id === t.button && 'D', p.id === h?.sb && 'SB', p.id === h?.bb && 'BB'].filter(Boolean).map(m => `<span class="d">${m}</span>`).join('');
     const open = h?.board && h.show && inIt && !folded && G.shown(s, p.id);
-    return `<li data-id="${p.id}" class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}"><span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small>${virtual ? chipRow(stack) : ''}</span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span>${p.id !== s.me && G.spare(s, s.me) ? `<button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}">Send</button>` : ''}</li>`;
+    return `<li data-id="${p.id}" class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}">${ranked ? `<span class="rank">${1 + ps.findIndex(o => G.stack(s, o.id) === stack)}</span>` : ''}<span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small>${virtual ? chipRow(stack) : ''}</span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span>${p.id !== s.me && G.spare(s, s.me) ? `<button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}">Send</button>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 // Sounds, and the bubble when somebody goes all in, from what changed since the last drawing.
@@ -495,7 +496,7 @@ const act = {
   give: giveSheet,
   givewho: () => sheet('Send chips', `<p class="note">${G.spare(s, s.me) ? 'Who gets them?' : 'You can send chips when you are not in a hand.'}</p>${G.spare(s, s.me) ? G.seats(s).filter(p => p.id !== s.me).map(p => btn('give', esc(p.name), 'soft', p.id)).join('') : ''}`),
   dogive(id) { const n = parseInt($('#amount').value.replace(/\D/g, ''), 10); closeSheet(); toast(push(G.gift(s, id, n, DEV)) ? `You sent ${chip(n)} to ${who(id)}` : 'That could not be sent'); },
-  ...V.act, scores: () => sheet('Scoreboard', '<div id="board3"></div>', () => put($('#board3'), scoreboard())),
+  ...V.act, scores: () => sheet('Scoreboard', '<div id="board3"></div>', () => put($('#board3'), scoreboard(true))),
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
   newgame: moveSheet, hop,

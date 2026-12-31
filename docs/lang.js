@@ -120,6 +120,7 @@ SB|PB
 BB|GB
 Send a reaction|Manda una reazione
 {} won {} with {}|{} vince {} con {}
+{} won {}|{} vince {}
 You need two players with chips to deal.|Servono due giocatori con fiches per dare le carte.
 Deal hand #|Dai la mano #
 {} is the leader and deals the next hand.|{} è il leader e dà la prossima mano.
@@ -619,6 +620,7 @@ Scoreboard|Classifica
 Turn sounds off|Spegni i suoni
 Turn sounds on|Accendi i suoni
 The evening|La serata
+Real cards, or 7 e ½ with virtual cards|Carte vere, oppure 7 e ½ con carte virtuali
 This table disappears from every phone.|Questo tavolo sparisce da tutti i telefoni.
 🃏 Rounds played: #|🃏 Giri giocati: #
 💰 Biggest win: {}, {} in round #|💰 Vincita più grande: {}, {} al giro #

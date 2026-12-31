@@ -76,6 +76,14 @@ test('leaving, sending a bet away, no chips', () => {
   as(s, B, () => G.buy(s, 10, 'dev')); assert.equal(S.blocked(s), '');
   assert.ok(S.giveBank(s, B)); as(s, B, () => G.leave(s, 'dev')); assert.equal(S.bank(s), A);
 });
+test('the bank leaves during a round: they stand on their cards and the round still ends', () => {
+  const late = game(3); S.deal(late, deck('c6 c5 c7')); as(late, B, () => S.act(late, 'stay', 4)); as(late, C, () => S.act(late, 'stay', 2));
+  assert.equal(S.table(late).hand.turn, A); S.drop(late, A); G.leave(late, 'dev');
+  assert.equal(S.table(late).hand, null, 'in their own turn'); assert.deepEqual(S.table(late).past[0].won, { [B]: -4, [C]: -2, [A]: 6 }); assert.equal(S.bank(late), B);
+  const early = game(3); S.deal(early, deck('c6 c5 c4')); S.drop(early, A); G.leave(early, 'dev');
+  assert.equal(S.table(early).hand.turn, B, 'before it: the others play on'); as(early, B, () => S.act(early, 'stay', 4)); as(early, C, () => S.act(early, 'stay', 2));
+  assert.equal(S.table(early).hand, null); assert.deepEqual(S.table(early).past[0].won, { [B]: 4, [C]: 2, [A]: -6 });
+});
 test('documents travel safely; a new game keeps the settings and clears the rest', () => {
   const s = game(3); S.deal(s, deck('c6 c5 c7')); as(s, B, () => S.act(s, 'stay', 1)); as(s, C, () => S.act(s, 'stay', 1)); S.act(s, 'stay');
   const copy = JSON.parse(JSON.stringify(s.sette)); assert.deepEqual(S.clean(copy), s.sette);

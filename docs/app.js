@@ -73,7 +73,6 @@ function newGame(v) { if (v != null) game.room.v = v; game.room.g++; game.room.r
 /* ---------- small UI helpers ---------- */
 let tt;
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2400); }
-const buzz = n => { try { navigator.vibrate?.(n); } catch {} };
 let sheetDraw = null;
 function sheet(html, { cls = '', live = null, color = '' } = {}) {
   sheetDraw = live; dlg.className = cls; dlg.style.setProperty('--c', color || '#fff');
@@ -149,7 +148,7 @@ function choose() {
   if (app.firstChild) return;
   app.innerHTML = `<div class="page"><div class="choose"><h1>Choose a game</h1>
     <button class="mode" data-do="home"><svg viewBox="22 3 46 64" aria-hidden="true"><rect x="22" y="3" width="46" height="64" rx="8" fill="#fff8e6"/><text x="45" y="52" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#27163f">7</text></svg><b>Flip 7 counter</b>Keep the score of your card game</button>
-    <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Trade chips with up to 20 phones</a>
+    <a class="mode felt" href="chips/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#d63b2f"/><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4.710 4.710"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="4.500" fill="#d63b2f"/></svg><b>Poker chips</b>Real cards, or 7 e ½ with virtual cards</a>
     <a class="mode poker" href="poker/"><svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2C14 12 2 18 2 28c0 9 11 12 16 6-1 6-3 8-5 10h14c-2-2-4-4-5-10 5 6 16 3 16-6C38 18 26 12 20 2z" fill="#fff"/></svg><b>Poker</b>Texas Hold'em, with real or virtual cards</a>
     <a class="btn alt" href="tally/index.html">Running tally</a>${langButton('alt')}</div></div>`;
 }
@@ -346,7 +345,7 @@ function nextSeat(id) {
 }
 function savePad(v = pad.v, bust = false) {
   const n = +v || 0, { id, r, back } = pad, next = game.mode === 'solo' && !back ? nextSeat(id) : null;
-  edit(game.players[id], e => { e.o = n; e.s = bust ? 'bust' : 'stop'; }, r); buzz(12);
+  edit(game.players[id], e => { e.o = n; e.s = bust ? 'bust' : 'stop'; }, r);
   if (back) return history();
   if (next) return keypad(next.id);
   closeSheet();
@@ -396,7 +395,7 @@ function results() {
 function crownWinner() {
   if (!game || !['solo', 'live'].includes(view)) return;
   const w = G.winner(game), k = w ? `${game.room.g}.${game.room.round}.${w.id}` : '';
-  if (k && k !== crowned && !(dlg.open && !dlg.classList.contains('win'))) { crowned = k; results(); confetti(); buzz([40, 60, 40, 60, 120]); }
+  if (k && k !== crowned && !(dlg.open && !dlg.classList.contains('win'))) { crowned = k; results(); confetti(); }
   if (!k) { crowned = ''; if (dlg.open && dlg.classList.contains('win')) closeSheet(); }
 }
 
@@ -413,7 +412,7 @@ function onDoc(raw) {
     if (!cur && Object.keys(game.players).length >= 60) return;
     const f = G.isFlip7(cur && G.entryOf(game, cur)); game.players[d.id] = d;
     if (d.del && focus === d.id) focus = game.me === d.id ? null : game.me;
-    if (view === 'live' && !f && G.isFlip7(G.entryOf(game, d))) { toast(`${d.name} got Flip 7!`); confetti(); buzz([30, 40, 30]); }
+    if (view === 'live' && !f && G.isFlip7(G.entryOf(game, d))) { toast(`${d.name} got Flip 7!`); confetti(); }
   }
   if (!join) persist();
   draw();
@@ -465,7 +464,7 @@ const A = {
     if (k === 'del') pad.v = pad.v.slice(0, -1);
     else if (k === 'sign') pad.v = pad.v.startsWith('-') ? pad.v.slice(1) : '-' + pad.v;
     else { const t = pad.fresh ? '' : pad.v, neg = t.startsWith('-'); pad.v = (neg ? '-' : '') + String(+(t.replace('-', '') + k)).slice(0, 3); }
-    pad.fresh = false; padValue(); buzz(6);
+    pad.fresh = false; padValue();
   },
   savepad: () => savePad(),
   undo: id => undoLast(id || null),
@@ -474,23 +473,23 @@ const A = {
   num(n) {
     const p = cur(), e = G.entryOf(game, p) || G.emptyEntry(); n = +n;
     if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
-    if (!e.c.includes(n)) { if (e.c.length < 7) { edit(p, x => x.c.push(n)); const hit = G.isFlip7(G.entryOf(game, p)); buzz(hit ? [40, 60, 120] : 10); if (hit) { toast('Flip 7! +15'); confetti(); } } return; }
-    if (e.sc) { edit(p, x => { x.sc = 0; }); buzz([20, 40, 20]); return toast(`Second chance used on the ${n}`); }
-    buzz([20, 40, 20]); sheet(`${head(`Another ${n}?`)}${G.isFlip7(e) ? '' : (G.version(game) && n === 13 && e.c.filter(x => x === 13).length === 1 ? btn('lucky', 'I have the Lucky 13, keep both') : '') + btn('dupe', `Yes, bust`, 'bust')}${btn('drop', G.version(game) ? `No, my ${n} is gone or was a mistake` : `No, take my ${n} back`, 'alt', n)}`);
+    if (!e.c.includes(n)) { if (e.c.length < 7) { edit(p, x => x.c.push(n)); const hit = G.isFlip7(G.entryOf(game, p)); if (hit) { toast('Flip 7! +15'); confetti(); } } return; }
+    if (e.sc) { edit(p, x => { x.sc = 0; }); return toast(`Second chance used on the ${n}`); }
+    sheet(`${head(`Another ${n}?`)}${G.isFlip7(e) ? '' : (G.version(game) && n === 13 && e.c.filter(x => x === 13).length === 1 ? btn('lucky', 'I have the Lucky 13, keep both') : '') + btn('dupe', `Yes, bust`, 'bust')}${btn('drop', G.version(game) ? `No, my ${n} is gone or was a mistake` : `No, take my ${n} back`, 'alt', n)}`);
   },
   dupe() { closeSheet(); A.bust(); },
   drop(n) { closeSheet(); edit(cur(), x => { x.c.splice(x.c.lastIndexOf(+n), 1); }); },
   mod(m) {
     const e = G.entryOf(game, cur()) || G.emptyEntry(); if (!modsOpen(e)) return toast('Tap "Back in the round" first');
-    edit(cur(), x => { x.m = x.m.includes(m) ? x.m.filter(v => v !== m) : [...x.m, m]; }); buzz(10);
+    edit(cur(), x => { x.m = x.m.includes(m) ? x.m.filter(v => v !== m) : [...x.m, m]; });
   },
   sc() {
     const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
     edit(cur(), x => { x.sc = x.sc ? 0 : 1; });
   },
   type: () => keypad(focus),
-  stop() { edit(cur(), x => { x.s = 'stop'; }); buzz(20); },
-  bust() { edit(cur(), x => { x.s = 'bust'; }); buzz([60, 40, 60]); },
+  stop() { edit(cur(), x => { x.s = 'stop'; }); },
+  bust() { edit(cur(), x => { x.s = 'bust'; }); },
   back() { edit(cur(), x => { x.s = 'play'; x.o = null; }); },
   next() { focus = game.me; game.room.round++; commit(game.room); },
   prev() { closeSheet(); game.room.round--; commit(game.room); },
@@ -512,7 +511,7 @@ const A = {
   sethit(id) { closeSheet(); const f = G.flipper(game); if (f) edit(f, x => { x.hit = id || null; }); },
   unlucky() {
     const e = G.entryOf(game, cur()) || G.emptyEntry(); if (e.s !== 'play' || e.o != null) return toast('Tap "Back in the round" first');
-    edit(cur(), x => { x.c = [7]; x.m = []; }); buzz([60, 40, 60]); toast('Unlucky 7: only the 7 stays');
+    edit(cur(), x => { x.c = [7]; x.m = []; }); toast('Unlucky 7: only the 7 stays');
   },
   lucky() { closeSheet(); edit(cur(), x => { x.c.push(13); }); const hit = G.isFlip7(G.entryOf(game, cur())); if (hit) { toast('Flip 7! +15'); confetti(); } },
   keepon() { closeSheet(); if (game.mode === 'live') A.next(); },
