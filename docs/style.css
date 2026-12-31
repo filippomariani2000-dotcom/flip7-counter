@@ -35,7 +35,7 @@ input[type=text]{width:100%;min-height:52px;border:3px solid var(--ink);border-r
 .choose{justify-content:center}.choose .mode{padding:22px;text-decoration:none}.choose .mode svg{height:84px;justify-self:start;margin-bottom:8px}.mode.felt{background:#0b6b45}.mode.poker{background:#1f3f8f}
 .choose .mode{padding-block:14px}a.btn{text-decoration:none}.choose .mode svg{height:56px;margin-bottom:4px}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choose h2{margin:8px 0 -4px}.choose .games .mode{padding:12px 14px;font-size:15px;line-height:1.3;align-content:start}.choose .games .mode b{font-size:21px}.choose .games .mode i{font-size:40px;line-height:1.15;font-style:normal}.games .mode:first-child:nth-last-child(odd){grid-column:1/-1}
-.mode.bus{background:#c2410c}.mode.horses{background:#6b4423}.mode.likely{background:#b3196b}.mode.impostor{background:#a81e2b}.mode.werewolf{background:#54278f}.mode.forehead{background:#0b6f7c}
+.mode.bus{background:#c2410c}.mode.horses{background:#6b4423}.mode.likely{background:#b3196b}.mode.impostor{background:#a81e2b}.mode.werewolf{background:#54278f}.mode.forehead{background:#0b6f7c}.mode.scopa{background:#946200}.mode.briscola{background:#4d770e}.mode.scala{background:#475569}.mode.ruba{background:#c44569}.mode.battleship{background:#0f3d6e}.mode.dice{background:#2e2e35}.mode.memory{background:#0878b5}
 .seat{display:grid;grid-template-columns:40px 1fr 44px;gap:8px;align-items:center}
 .dot{width:40px;height:52px;border-radius:9px;border:3px solid var(--ink);display:grid;place-items:center;font:400 20px var(--big);background:var(--c)}
 .x{width:44px;height:44px;font:400 24px var(--big)}

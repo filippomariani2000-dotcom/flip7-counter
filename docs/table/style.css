@@ -1,0 +1,13 @@
+/* Shared by the table games. */
+.it{display:inline-block;flex:none;aspect-ratio:5/8;background-size:100% 100%;border-radius:7%/4.4%;overflow:hidden;width:58px;box-shadow:0 1px 4px rgb(8 30 46/.35)}
+.it.sm{width:30px}.it.mid{width:46px}.it.big{width:84px}
+.deck{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.deck button{padding:0;border:0;background:none;border-radius:10px;line-height:0;color:inherit;transition:transform .12s}
+.deck button[aria-pressed=true]{transform:translateY(-10px);outline:4px solid var(--sun);outline-offset:1px}
+.deck button:disabled{opacity:.4;cursor:default}
+.deck button .it{width:min(84px,24vw)}.deck.many{gap:5px}.deck.many button .it{width:min(58px,15.5vw)}
+.spread{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;min-height:74px;align-content:center;margin:10px 0}
+.spread .hit{outline:4px solid var(--sun);outline-offset:-1px}
+.gap{opacity:.4}
+.sum{width:100%;border-collapse:collapse}.sum :is(th,td){padding:6px 7px;text-align:right;border-bottom:1px solid var(--line);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}.sum :is(th,td):first-child{text-align:left}
+@media(prefers-reduced-motion:reduce){.deck button{transition:none}}

@@ -119,6 +119,12 @@ const LOOKS = {
   impostor: { felt: '#8f2430', edge: '#e79aa1', wall: '#3b3f4d', low: '#2a2027', floor: '#54382a', rug: '#4d1119' },
   werewolf: { felt: '#4a2a78', edge: '#a98bd8', wall: '#2f2a4a', low: '#2b1f33', floor: '#4a3426', rug: '#2b1650' },
   forehead: { felt: '#0f7482', edge: '#8fd6df', wall: '#d9b26a', low: '#6b4a2a', floor: '#8a5a36', rug: '#074e58' },
+  scopa: { felt: '#8a6200', edge: '#f1cf7a', wall: '#4f6f5a', low: '#5b3720', floor: '#8a5a36', rug: '#6b2d1f' },
+  briscola: { felt: '#48700f', edge: '#c3dc8f', wall: '#c9a25c', low: '#5b3720', floor: '#7a4c2c', rug: '#8a3b22' },
+  scala: { felt: '#465468', edge: '#b4c0d0', wall: '#7a3f3a', low: '#3a2620', floor: '#6e4527', rug: '#232c39' },
+  ruba: { felt: '#b23f60', edge: '#f3b3c4', wall: '#3f6c78', low: '#4a2a1a', floor: '#8a5a36', rug: '#6a1f37' },
+  dice: { felt: '#34343b', edge: '#c9a24a', wall: '#6a4a2a', low: '#2f1e14', floor: '#54382a', rug: '#7a1f1f' },
+  memory: { felt: '#0a74ae', edge: '#a5dcf7', wall: '#e0b65f', low: '#6b4a2a', floor: '#8a5a36', rug: '#b5542a' },
   sette: { felt: '#a33a1c', edge: '#f0b46c', wall: '#d8a45e', low: '#6b3a1e', floor: '#8a5a36', rug: '#2f5d47' },
 };
 function decorate(scene, look, signs) {
@@ -154,12 +160,15 @@ function renderer(canvas) {
 }
 /** `paint(card or null)` gives a canvas with a face or the back, `signs` are four small drawings for the walls,
     `ratio` is the height of a card over its width; `one` is the colour of the chips when they are all alike. */
-export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D', one = null }) {
+export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost, onTap = () => {}, plaque = 'D', one = null, cube = false }) {
   box.innerHTML = '<canvas></canvas><div class="shade3"></div><div class="tags"></div>';
   const look = LOOKS[game], canvas = box.firstChild, tags = box.lastChild, r = renderer(canvas), scene = new T.Scene(), front = new T.Scene(), cam = new T.PerspectiveCamera(60, 1, 0.1, 60), hold = new T.PerspectiveCamera(40, 1, 0.1, 20);
   scene.background = new T.Color('#1a120d'); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.autoClear = false;
   const CW = 0.62, CH = CW * ratio, faceMat = c => picture('f' + c, () => paint(c)), backMat = () => picture('back', () => paint(null)), blank = () => G('blank', () => new T.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
-  const cardMesh = () => { const e = mat('#e9edf0'), o = new T.Mesh(G('card', () => new T.BoxGeometry(CW, 0.014, CH)), [e, e, blank(), backMat(), e, e]); o.rotation.order = 'YXZ'; o.castShadow = true; return o; };
+  // With `cube` the "cards" are dice: the value lies on top, the sides carry the faces a real die has there.
+  const DIE = 0.3, dieFace = v => faceMat(v), dress6 = (m, v) => { const a = v % 3 + 1, b = a % 3 + 1, side = v > 3 ? [a, 7 - a, b, 7 - b] : [7 - a, a, 7 - b, b]; [side[0], side[1], v, 7 - v, side[2], side[3]].forEach((q, i) => { m.material[i] = dieFace(q); }); };
+  const show = (c, v) => { if (cube && v != null) dress6(c, v); else c.material[2] = faceMat(v); };
+  const cardMesh = () => { if (cube) { const o = new T.Mesh(G('die', () => new T.BoxGeometry(DIE, DIE, DIE)), Array(6).fill(blank())); o.rotation.order = 'YXZ'; o.castShadow = true; return o; } return flatCard(); }, flatCard = () => { const e = mat('#e9edf0'), o = new T.Mesh(G('card', () => new T.BoxGeometry(CW, 0.014, CH)), [e, e, blank(), backMat(), e, e]); o.rotation.order = 'YXZ'; o.castShadow = true; return o; };
 
   /* light: a warm lamp over the table, a soft glow everywhere else */
   const glow = new T.HemisphereLight('#fff1de', '#8a6a5c', 1.75); scene.add(glow); light(front, 0.8);
@@ -188,7 +197,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   else { const m = cast(part(tube('dealer', 0.17, 0.17, 0.05), '#ffffff', 0, 0.03)), f = new T.Mesh(new T.CircleGeometry(0.155, 28), picture('dealer', () => board_(96, 96, x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#102a3a'; x.font = '900 70px Nunito,system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(plaque, 48, 52); }))); f.rotation.x = -Math.PI / 2; f.position.y = 0.058; sign.add(m, f); }
   const pack = new T.Group(); for (let i = 0; i < 7; i++) { const c = cardMesh(); c.rotation.set(Math.PI, i * 0.03 - 0.1, 0); c.position.y = 0.02 + i * 0.016; pack.add(c); } pack.scale.setScalar(0.62); scene.add(pack);
 
-  const people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
+  const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
   const clock = () => performance.now() / 1000, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // I sit at the front; the others share the far side, wider apart when there are more of them.
   const angle = (i, n) => (n === 1 ? Math.PI : Math.PI * (1 + Math.min(0.7, 0.06 + 0.072 * n) * (2 * i / (n - 1) - 1)));
@@ -220,7 +229,14 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   let grab = null;
   canvas.addEventListener('pointerdown', e => { grab = { x: e.clientX, y: e.clientY, dy: gaze.dy, dp: gaze.dp, far: 0 }; gaze.held = true; canvas.setPointerCapture?.(e.pointerId); });
   canvas.addEventListener('pointermove', e => { if (!grab) return; const x = e.clientX - grab.x, y = e.clientY - grab.y; grab.far = Math.max(grab.far, Math.hypot(x, y)); if (grab.far < 8) return; gaze.dy = Math.max(-2, Math.min(2, grab.dy + x * 0.0042)); gaze.dp = Math.max(-0.5, Math.min(0.75, grab.dp + y * 0.003)); });
-  const drop = e => { if (!grab) return; const tap = e.type === 'pointerup' && grab.far < 8; grab = null; gaze.held = false; gaze.free = clock(); if (tap) onTap(); };
+  const drop = e => { if (!grab) return; const tap = e.type === 'pointerup' && grab.far < 8; grab = null; gaze.held = false; gaze.free = clock(); if (tap) onTap(hitAt(e)); };
+  /** What a tap is on: { hand: i } for one of my cards, { row, i } for a card laid out in rows, or null. */
+  const ray = new T.Raycaster(), spotAt = new T.Vector2();
+  function hitAt(e) {
+    const q = canvas.getBoundingClientRect(); spotAt.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2);
+    front.updateMatrixWorld(); ray.setFromCamera(spotAt, hold); const h = ray.intersectObjects(own, false)[0]; if (h) return { hand: own.indexOf(h.object) };
+    ray.setFromCamera(spotAt, cam); const c = ray.intersectObjects([...cards.values()].filter(o => o.userData.at), false)[0]; return c ? { ...c.object.userData.at } : null;
+  }
   canvas.addEventListener('pointerup', drop); canvas.addEventListener('pointercancel', drop);
 
   /* ---------- things that glide to their place instead of jumping ---------- */
@@ -259,16 +275,16 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   }
   function seatCards(now_) {
     const n = own.length, spread = Math.min(0.26, 1.0 / Math.max(1, n)), gap = Math.min(CW * 0.94, (handAt.w * 1.36 / handAt.k - CW) / Math.max(1, n - 1));
-    own.forEach((c, i) => { const q = i - (n - 1) / 2, a = -q * spread * 0.55, down = c.userData.low ? -0.42 : 0; c.userData.goal = { x: q * gap * handAt.k, y: handAt.y + (down - Math.abs(q) ** 1.6 * 0.05) * handAt.k, z: i * 0.02, a, s: handAt.k * 1.0 }; if (now_ && c.userData.set) place(c, 1); });
+    own.forEach((c, i) => { const q = i - (n - 1) / 2, a = -q * spread * 0.55, down = c.userData.low ? -0.42 : c.userData.up ? 0.3 : 0; c.userData.goal = { x: q * gap * handAt.k, y: handAt.y + (down - Math.abs(q) ** 1.6 * 0.05) * handAt.k, z: i * 0.02, a, s: handAt.k * 1.0 }; if (now_ && c.userData.set) place(c, 1); });
     const edge = ((n - 1) / 2 * gap + CW * 0.44) * handAt.k; for (const f of fists.children) { f.userData.x = f.userData.s * (n ? edge : 1.0 * handAt.k); f.userData.y = handAt.y - (n ? (n === 1 ? 0.46 : 0.3) + (0 + (own[0].userData.low ? 0.42 : 0)) : 0.62) * handAt.k; f.scale.setScalar(handAt.k * 0.9); }
   }
   function place(c, k) { const g = c.userData.goal; c.position.lerp(P.set(g.x, g.y, g.z), k); c.rotation.z += (g.a - c.rotation.z) * k; c.scale.setScalar(c.scale.x + (g.s - c.scale.x) * k); c.rotation.y += ((c.userData.open ? 0 : Math.PI) - c.rotation.y) * k; }
   function ownCards(p, newHand) {
-    const list = p?.cards || []; if (newHand || own.length > list.length) { for (const c of own) mine.remove(c); own = []; }
+    const list = p?.cards || []; if (newHand) { for (const c of own) mine.remove(c); own = []; } while (own.length > list.length) mine.remove(own.pop());
     list.forEach((v, i) => {
       let c = own[i]; const e = mat('#e9edf0');
       if (!c) { c = new T.Mesh(G('mine', () => new T.BoxGeometry(CW, CH, 0.012)), [e, e, e, e, blank(), backMat()]); c.position.set(0, 0.9, -2); c.scale.setScalar(0.25); c.rotation.y = Math.PI; c.userData.at = clock() + i * 0.12 * (newHand ? 1 : 0) + 0.15; mine.add(c); own.push(c); }
-      if (v != null) c.material[4] = faceMat(v); c.userData.open = v != null; c.userData.low = p.folded || !now.live && game === 'poker' && p.folded;
+      if (v != null) c.material[4] = faceMat(v); c.userData.open = v != null; c.userData.up = !!p.picked?.includes(i); c.userData.low = p.folded || !now.live && game === 'poker' && p.folded;
     });
     seatCards(false);
   }
@@ -312,21 +328,36 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     for (let round = 0; round < most; round++) for (const p of order) {
       if (!p.cards || round >= p.cards.length) continue;
       const key = `${p.id}.${round}`, c = card(key), a = spots.get(p.id), v0 = p.cards[round], open = v0 != null, wait = c.userData.fresh ? pace_ * k++ : 0, fresh = c.userData.fresh; c.userData.fresh = false;
-      if (open) c.material[2] = faceMat(v0);
+      if (open) show(c, v0);
       const turn = Math.atan2(cam.position.x - at(a, 0.8).x, cam.position.z - at(a, 0.8).z);
       if (p.folded && game === 'poker') { glide(c, deckAt().add(new T.Vector3(-0.1 + (k % 5) * 0.05, 0.13 + k * 0.004, 0.1)), Math.PI, 0.5 + round + k, 0.6, wait); k++; continue; }
       if (!open) { // held: the back is towards the table
-        const f = Math.atan2(-at(a, 1).x, -at(a, 1).z), hold_ = at(a, 1, 0.33 * small, 0.1), side = (round - (p.cards.length === 2 && p.cards[1] == null ? 0.5 : 0)) * 0.3; hold_.x += Math.cos(f) * side; hold_.z -= Math.sin(f) * side;
+        const f = Math.atan2(-at(a, 1).x, -at(a, 1).z), hold_ = at(a, 1, 0.33 * small, 0.1), shut = p.cards.length > 2 && p.cards.every(q => q == null), side = shut ? (round - (p.cards.length - 1) / 2) * Math.min(0.3, 1.1 / p.cards.length) : (round - (p.cards.length === 2 && p.cards[1] == null ? 0.5 : 0)) * 0.3; hold_.x += Math.cos(f) * side; hold_.z -= Math.sin(f) * side;
         glide(c, hold_, -1.25, f + side * 0.5, 0.62 * small, wait, fresh ? 0.6 : 0.45); continue;
       }
       const list = p.cards.map((x, i) => [x, i]).filter(x => x[0] != null), i = list.findIndex(x => x[1] === round), room_ = n < 2 ? 2 : Math.min(2, at(angle(0, n), 0.76).distanceTo(at(angle(1, n), 0.76)) * 0.93), big = Math.min(0.92, Math.max(0.42, room_ / CW * (list.length > 1 ? 0.62 : 0.9))), gap = Math.min(CW * big * 0.98, Math.max(0.1, room_ - CW * big) / Math.max(1, list.length - 1)), v = at(a, 0.76, 0.03 + 0.5 * CH * big * Math.sin(0.62) + i * 0.012);
       v.x += Math.cos(turn) * (i - (list.length - 1) / 2) * gap; v.z -= Math.sin(turn) * (i - (list.length - 1) / 2) * gap;
+      if (cube) { // dice in one or two short rows
+        const per = list.length > 3 ? Math.ceil(list.length / 2) : list.length, row = Math.floor(i / per), k6 = 0.95 * small, q = i % per - (Math.min(per, list.length - row * per) - 1) / 2, d = at(a, 0.74 - row * 0.17, DIE / 2 * k6 + TOP);
+        d.x += Math.cos(turn) * q * DIE * 1.2 * k6; d.z -= Math.sin(turn) * q * DIE * 1.2 * k6; glide(c, d, 0, turn + (i * 0.37 % 0.3 - 0.15), k6, 0, 0.4, 0.5); continue;
+      }
       glide(c, v, 0.62, turn, big, wait, fresh ? 0.6 : 0.5);
     }
     const half = Math.tan(cam.fov * Math.PI / 360) * cam.aspect, far = cam.position.z - RZ * 0.2, bs = Math.min(1.12, 2 * half * far * 0.9 / (5 * CW * 1.07));
     (s.board || []).forEach((v, i) => { const had = cards.has('b' + i), c = card('b' + i); c.userData.fresh = false; c.material[2] = faceMat(v); glide(c, new T.Vector3((i - (s.center ? (s.board.length - 1) / 2 : 2)) * CW * 1.07 * bs, 0.03 + 0.5 * CH * bs * Math.sin(0.42), RZ * 0.2), 0.42, 0, bs, had ? 0 : 0.16 * (i < 3 ? i : 0), 0.6); });
+    // Cards laid out in rows (undefined leaves a gap): as big as the free middle of the table allows.
+    if (s.rows?.length) {
+      const W = Math.min(2 * half * far * 0.86, RX * 1.75), D = RZ * 1.12, unit = cube ? DIE * 1.25 : CW * 1.07, tall = cube ? DIE * 1.25 : CH * 1.06, long = Math.max(1, ...s.rows.map(l => l.length)), rs = Math.min(cube ? 1.1 : 1, Math.max(0.34, Math.min(W / (Math.min(long, 9) * unit), D / (s.rows.length * tall)))), lean = cube ? 0 : s.rows.length > 1 ? 0.12 : 0.42, deep = Math.min(tall * rs, D / s.rows.length);
+      s.rows.forEach((l, y) => { const gap = Math.min(unit * rs, W / l.length); l.forEach((v, i) => {
+        if (v === undefined) return; const key = `r${y}.${i}`, had = cards.has(key), c = card(key); c.userData.fresh = false; c.userData.at = { row: y, i }; if (v != null) show(c, v);
+        const up = s.lifted?.includes(`${y}.${i}`) ? 0.16 : 0; glide(c, new T.Vector3((i - (l.length - 1) / 2) * gap, (cube ? DIE / 2 * rs + TOP : 0.03 + 0.5 * CH * rs * Math.sin(lean)) + up + i * 0.002, RZ * 0.12 + (y - (s.rows.length - 1) / 2) * deep), v == null ? Math.PI : lean, 0, rs, had ? 0 : Math.min(0.6, 0.03 * (y * long + i)), had ? 0.35 : 0.5, had && !up ? 0.25 : 0.1);
+      }); });
+    }
+    // A leather cup over the dice nobody may see yet.
+    for (const [id, c] of cups) if (!spots.has(id) || !s.seats.find(p => p.id === id)?.cup) { scene.remove(c); cups.delete(id); }
+    for (const p of order) if (p.cup) { let c = cups.get(p.id); if (!c) { c = new T.Group(); c.add(cast(part(tube('cup', 0.24, 0.34, 0.62), '#6b3a1e', 0, 0.31)), part(tube('cuprim', 0.355, 0.355, 0.07), '#c98f2f', 0, 0.035), part(tube('cuptop', 0.255, 0.255, 0.04), '#4a2814', 0, 0.62)); scene.add(c); cups.set(p.id, c); } c.position.copy(at(spots.get(p.id), 0.72, TOP)); c.scale.setScalar(small * 1.05); }
     for (const [key, c] of cards) if (!c.userData.used) { scene.remove(c); cards.delete(key); }
-    pack.position.copy(deckAt()); pack.visible = !!s.live && !s.show;
+    pack.position.copy(deckAt()); pack.visible = !!s.live && !s.show && !cube && !s.nopack;
 
     // chips: what everybody has beside them, what they bet in front
     const besides = id => { const a = spots.get(id); if (a === 0) return new T.Vector3(-RX * 0.42, TOP, RZ * 0.72); const v = at(a, 0.93), f = Math.atan2(-v.x, -v.z), d = n > 7 ? 0.42 : 0.62; v.x -= Math.cos(f) * d; v.z += Math.sin(f) * d; return v; };

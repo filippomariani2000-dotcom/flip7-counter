@@ -191,7 +191,8 @@ function lobby() {
   return [`<h1>${view.title}</h1><p class="where">Table ${esc(s.code)}</p>`, `${ok ? '' : `<p>You need at least ${need} players.</p>`}${btn('invite', 'Show QR code', 'soft')}<details ${ok ? '' : 'open'}><summary>How to play</summary>${howTo()}</details>`,
     x.boss ? `<button type="button" class="btn" data-do="begin" ${ok ? '' : 'disabled'}>${view.begin}</button>` : `<p>${esc(who(C.leader(s)))} starts the game.</p>`];
 }
-function ranking() { return C.seats(s).sort((a, b) => (s.table.score[b.id] || 0) - (s.table.score[a.id] || 0)); }
+const better = (a, b) => (view.low ? (s.table.score[a.id] || 0) - (s.table.score[b.id] || 0) : (s.table.score[b.id] || 0) - (s.table.score[a.id] || 0)); // `low`: the fewest points win
+function ranking() { return C.seats(s).sort(better); }
 function scoreboard(ranked) {
   const ps = ranked ? ranking() : C.seats(s), lead = C.leader(s), v = id => s.table.score[id] || 0, st = s.table.st;
   return `<h2>${view.unit === 'sips' ? 'Sips drunk' : 'Points'}</h2><ul class="list">${ps.map(p => {
@@ -204,11 +205,11 @@ let heard = null;
 function listen() { const t = s.table, was = heard; heard = t; if (was && was !== t && was.g === t.g && t.L >= was.L && seated()) view.hear?.(x, was.st, t.st); }
 function finalScore() {
   show('end', () => `<div class="felt"><div class="wrap"><div class="top"><b>Final score</b><span id="undo2"></span><button data-do="menu">Menu</button></div><h1 id="won"></h1></div></div><div class="wrap"><div id="table"></div><div id="share"></div><div class="actions" id="again"></div></div>`);
-  const v = id => s.table.score[id] || 0, rows = ranking().concat(Object.values(s.players).filter(p => p.left && v(p.id))).sort((a, b) => v(b.id) - v(a.id)), most = v(rows[0]?.id), top = rows.filter(p => v(p.id) === most && most), names = top.map(p => esc(p.name)).join(' and ');
+  const v = id => s.table.score[id] || 0, rows = ranking().concat(Object.values(s.players).filter(p => p.left && v(p.id))).sort(better), most = v(rows[0]?.id), played = rows.some(p => v(p.id)), top = rows.filter(p => v(p.id) === most && played), names = top.map(p => esc(p.name)).join(' and ');
   put($('#undo2'), undoBtn());
   put($('#won'), !top.length ? 'Nobody scored' : view.unit === 'sips' ? `${names} drank the most` : `${names} ${top.length > 1 ? 'win' : 'wins'}`);
-  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>${view.unit === 'sips' ? 'Sips' : 'Points'}</th></tr></thead><tbody>${rows.map(p => `<tr class="${v(p.id) === most && most ? 'win' : ''}"><td>${1 + rows.findIndex(o => v(o.id) === v(p.id))}</td><td>${esc(p.name)}${p.left ? ' (left)' : ''}</td><td>${v(p.id)}</td></tr>`).join('')}</tbody></table>`);
-  put($('#share'), most ? whatsapp(`${tr(view.title)}: ${tr('Final score')}`, rows.map((p, i) => `${i + 1}. ${p.name} ${v(p.id)}`)) : '');
+  put($('#table'), `<table><thead><tr><th></th><th>Player</th><th>${view.unit === 'sips' ? 'Sips' : 'Points'}</th></tr></thead><tbody>${rows.map(p => `<tr class="${v(p.id) === most && played ? 'win' : ''}"><td>${1 + rows.findIndex(o => v(o.id) === v(p.id))}</td><td>${esc(p.name)}${p.left ? ' (left)' : ''}</td><td>${v(p.id)}</td></tr>`).join('')}</tbody></table>`);
+  put($('#share'), played ? whatsapp(`${tr(view.title)}: ${tr('Final score')}`, rows.map((p, i) => `${i + 1}. ${p.name} ${v(p.id)}`)) : '');
   put($('#again'), x.boss ? btn('askagain', 'New game, same players') : `<p class="note">${esc(who(C.leader(s)))} can start a new game.</p>`);
 }
 
@@ -232,7 +233,7 @@ const menuSheet = () => {
 
 /* ---------- 3D ---------- */
 const has3d = () => !!view.three && !!s?.table?.st && (view.three.when?.(x) ?? true);
-const V = panel({ app, dlg, load, save, sheet, btn, toast, draw, closeSheet, playing: () => !!s && screen.startsWith('game'), player: () => s.players[s.me], tap: () => view.three.tap?.(x),
+const V = panel({ app, dlg, load, save, sheet, btn, toast, draw, closeSheet, playing: () => !!s && screen.startsWith('game'), player: () => s.players[s.me], tap: hit => view.three.tap?.(x, hit),
   saveLook: l => push(C.setLook(s, l, DEV)), send: e => net?.beat({ id: s.me, v: VERSION, url: location.origin + here, e }), room: async () => view.three.room() });
 
 /* ---------- moving the table to another game ---------- */
