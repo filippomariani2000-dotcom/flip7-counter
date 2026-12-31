@@ -1,0 +1,20 @@
+/* Cream against dark wine red. In the Italian game the playing cells are the "even" ones. */
+:root{--p0:#f7eed6;--p1:#6e1327;--light:#f1e0bb;--dark:#a9774b}
+.bd.ita button.even{background:var(--dark)}
+.bd.ita button.odd{background:var(--light)}
+.bd.ita{background:var(--light)}
+.bd .pcs.king::after{color:#a86f00;text-shadow:0 0 2px #fff6}
+.bd .pcs.p1.king::after{color:#ffcf3f;text-shadow:none}
+.felt .pcs{box-shadow:0 0 0 2px #fff9}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;margin-top:4px}
+.who .pcs{width:20px}
+.must{margin-top:6px;padding:5px 10px;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:900}
+.felt h1{font-size:30px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair .btn{min-height:46px;padding:6px 8px;font-size:15px}
+.dock .sides,.dock .result{display:none}
+.dock .pair .btn.soft,.dock .btn.sun{color:var(--ink)}
+.bd{margin-block:8px}
+.bd .gone .pcs{opacity:.35}
+.who{justify-content:center}
+.bd .may.sel::before{border-radius:0}

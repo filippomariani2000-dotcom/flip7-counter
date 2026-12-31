@@ -1,0 +1,76 @@
+export default {
+  en: {
+    goal: 'Find a secret row of colored pegs. Whoever needs the fewest guesses wins the round and gets 1 point.',
+    parts: [
+      ['Setup', [
+        'At least 2 players, each with their own phone.',
+        'Made by the players: everyone makes a code for the next player round the table. With two, you make one for each other.',
+        'Made by the phone: one random code, the same for all.',
+        'Code: 4 pegs from 6 colors, 5 pegs from 8 colors or 3 pegs from 6 colors.',
+        'Same color twice: Allowed or Not allowed, for codes and for guesses. Guesses: 8, 10 or 12.',
+      ]],
+      ['Cracking', [
+        'All play at the same time. Tap the colors to fill the row, then tap Check.',
+        'Tap a peg to take it out and choose another color, until you tap Check.',
+        'Black peg: a right color in the right place. White peg: a right color in the wrong place. They are not in the order of your pegs.',
+        'You see how many guesses the others have made and their best answer, never their colors. When you have finished you can watch their boards.',
+      ]],
+      ['End of the round', [
+        'When somebody cracks a code, the others may only go on up to the same number of guesses.',
+        'The fewest guesses win 1 point. With a tie each gets 1 point. If nobody cracks a code, there is no point.',
+        'All codes and guesses are shown, then the leader taps Next round.',
+      ]],
+    ],
+    doubts: [
+      ['The code has one red and I guessed two reds. How many pegs do I get?', 'One. Every peg of the code counts only once: black if one of your reds is in the right place, else white.'],
+      ['Does the first small peg belong to my first color?', 'No. The black ones always come first, then the white ones. You have to work out which colors they mean.'],
+      ['Can I take back a guess?', 'Not after Check, because you have seen the answer. Before that you can change every peg.'],
+      ['Somebody cracked it in 5 and I have made 3 guesses. Is it over?', 'No, you have 2 more. If you crack it in 5 you tie, in 4 you win.'],
+      ['Does it matter who is faster?', 'No, only the number of guesses counts.'],
+      ['Somebody is late making a code. Do we have to wait?', 'The leader can tap Start without the others, after making their own code. The phone makes the missing codes.'],
+      ['Can I change my code after tapping Ready?', 'Yes with Change my code, until all are ready and the cracking starts.'],
+      ['Somebody leaves during the round. What happens?', 'Nobody waits for them. A code they have already cracked still counts.'],
+      ['Somebody is away but has not left. What do we do?', 'When the leader has finished their own guesses, they can tap End the round. The best result so far wins.'],
+      ['I closed the page or changed phone. Are my guesses lost?', 'No. Take your seat back by tapping your name, and go on from there.'],
+      ['Somebody joins during a round. Can they play?', 'From the next round.'],
+      ['Can we change the options during a round?', 'The leader can, but they count from the next round.'],
+    ],
+  },
+  it: {
+    goal: 'Scopri una fila segreta di pioli colorati. Chi usa meno tentativi vince il round e prende 1 punto.',
+    parts: [
+      ['Preparazione', [
+        'Almeno 2 giocatori, ognuno con il suo telefono.',
+        'Creati dai giocatori: ognuno crea un codice per il giocatore dopo. In due, ne create uno a testa per l\'altro.',
+        'Creato dal telefono: un solo codice a caso, uguale per tutti.',
+        'Codice: 4 pioli con 6 colori, 5 pioli con 8 colori oppure 3 pioli con 6 colori.',
+        'Stesso colore due volte: Permesso o Non permesso, per i codici e per i tentativi. Tentativi: 8, 10 o 12.',
+      ]],
+      ['Scoprire il codice', [
+        'Si gioca tutti insieme. Tocca i colori per riempire la riga, poi tocca Verifica.',
+        'Tocca un piolo per toglierlo e scegliere un altro colore, finché non tocchi Verifica.',
+        'Piolo nero: colore giusto al posto giusto. Piolo bianco: colore giusto al posto sbagliato. Non seguono l\'ordine dei tuoi pioli.',
+        'Vedi quanti tentativi hanno fatto gli altri e la loro risposta migliore, mai i colori. Quando hai finito puoi guardare le loro plance.',
+      ]],
+      ['Fine del round', [
+        'Quando qualcuno scopre un codice, gli altri possono arrivare solo allo stesso numero di tentativi.',
+        'Chi usa meno tentativi vince 1 punto. In parità 1 punto a testa. Se nessuno scopre un codice, nessun punto.',
+        'Si vedono tutti i codici e i tentativi, poi il leader tocca Prossimo round.',
+      ]],
+    ],
+    doubts: [
+      ['Nel codice c\'è un rosso e io ne ho messi due. Quanti pioli ricevo?', 'Uno. Ogni piolo del codice conta una volta sola: nero se uno dei tuoi rossi è al posto giusto, altrimenti bianco.'],
+      ['Il primo piolino riguarda il mio primo colore?', 'No. Prima vengono sempre i neri, poi i bianchi. Sta a te capire a quali colori si riferiscono.'],
+      ['Posso annullare un tentativo?', 'Non dopo Verifica, perché hai visto la risposta. Prima puoi cambiare ogni piolo.'],
+      ['Qualcuno l\'ha scoperto in 5 e io ho fatto 3 tentativi. È finita?', 'No, ne hai altri 2. Se lo scopri in 5 pareggi, in 4 vinci.'],
+      ['Conta chi è più veloce?', 'No, conta solo il numero di tentativi.'],
+      ['Qualcuno è in ritardo con il codice. Dobbiamo aspettare?', 'Il leader può toccare Inizia senza gli altri, dopo aver creato il suo codice. Il telefono crea i codici che mancano.'],
+      ['Posso cambiare il codice dopo aver toccato Pronto?', 'Sì con Cambia il mio codice, finché non sono tutti pronti e il gioco parte.'],
+      ['Qualcuno esce durante il round. Cosa succede?', 'Nessuno lo aspetta. Un codice che ha già scoperto conta comunque.'],
+      ['Qualcuno è assente ma non è uscito. Cosa facciamo?', 'Quando il leader ha finito i suoi tentativi, può toccare Finisci il round. Vince il risultato migliore fino a quel momento.'],
+      ['Ho chiuso la pagina o cambiato telefono. Perdo i tentativi?', 'No. Riprendi il posto toccando il tuo nome e continui da lì.'],
+      ['Qualcuno entra durante un round. Può giocare?', 'Dal round successivo.'],
+      ['Si possono cambiare le opzioni durante un round?', 'Il leader può, ma valgono dal round successivo.'],
+    ],
+  },
+};

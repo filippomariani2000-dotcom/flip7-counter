@@ -17,7 +17,7 @@
 .sides>.turn,.sides>.won{border-color:var(--sun)}
 .sides .pcs{width:26px}
 .sides span{display:grid;min-width:0;line-height:1.2}
-.sides b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sides b{overflow-wrap:anywhere}
 .sides small{font-size:14px}
 .tag3 .pcs{width:11px;padding:0;background:var(--c);border-radius:50%;vertical-align:-1px}
 .dock .bd{display:none}

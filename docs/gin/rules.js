@@ -1,0 +1,108 @@
+export default {
+  en: {
+    goal: 'Put your 10 cards into sets and runs and knock while the others still hold high cards. The first to reach the game goal ends the game: most points wins.',
+    parts: [
+      ['Setup', [
+        '2 or more players, 10 cards each. One card is turned up to start the discard pile, the rest is the stock.',
+        'The player after the dealer may take that card or pass, then the next one, up to the dealer.',
+        'If everyone passes, the first player must draw from the stock, and play goes on.',
+      ]],
+      ['Your turn', [
+        'Draw from the stock or take the top discard, then discard one card.',
+        'You cannot discard the card you have just taken from the discard pile.',
+        'A set is 3 or 4 cards of the same rank, all of different suits. A run is 3 or more cards in a row of one suit.',
+        'The ace is only low: A 2 3 is a run, Q K A is not.',
+        'Cards outside sets and runs are deadwood: ace 1, figures 10, the others their number.',
+      ]],
+      ['Knock, gin, big gin', [
+        'After drawing you may knock: discard one card face down with 10 or less deadwood left.',
+        'Gin: no deadwood after the discard. Big gin: all 11 cards are in sets and runs, and you discard nothing.',
+        'The phones arrange every hand in the best way, lay-offs included.',
+        'Unless you have gin or big gin, each opponent may lay off deadwood on your sets and runs.',
+      ]],
+      ['Points', [
+        'After a knock you score, from each opponent, their deadwood minus yours.',
+        'Undercut: an opponent with the same deadwood or less scores the difference plus 25, and you get nothing from them.',
+        'Gin: 25 plus the whole deadwood of the opponent. Big gin: 31 plus their deadwood.',
+        'If only two cards are left in the stock after a discard and nobody has knocked, the hand is void: no points, the same dealer deals again.',
+        'The game goal is 50, 100 or 200 points. The bonuses for boxes and for winning the game of the official rules are not counted.',
+      ]],
+      ['More than two players', [
+        'All together: everyone gets 10 cards and plays in turn. One pack up to 3 players, then one more for every 3 players started.',
+        'With more packs, identical cards never go in the same set or run.',
+        'The knocker compares with each opponent separately. Each one lays off only on the melds of the knocker, as if alone, so nobody loses out.',
+        'With three or more, the deal passes round the table.',
+        'Two play, winner stays: the others wait in a queue and see no hidden cards. The loser of the hand goes to the end of the queue and the next one sits down and deals. Everyone keeps their points.',
+      ]],
+      ['Options', [
+        'You can knock with: 10 points or less, Only gin, or The first card decides (the value of the first card is the limit, and an ace means only gin).',
+      ]],
+    ],
+    doubts: [
+      ['Is Q K A a run?', 'No. In gin the ace is only low.'],
+      ['Can I discard the card I have just taken?', 'No. Keep it for at least this turn. With two packs you may discard its identical twin.'],
+      ['Do I have to knock when I can?', 'No. You can discard and wait for gin.'],
+      ['Can I lay off cards when the other has gin?', 'No. With gin and big gin there are no lay-offs.'],
+      ['Can I lay off one card after another, such as 5 and then 4 on a run?', 'Yes. The phones find every chain by themselves.'],
+      ['Who wins if the deadwood is equal?', 'The opponent: it is an undercut, so they score 25 points.'],
+      ['Do I pay points for my deadwood if the hand is void?', 'No. Nobody scores.'],
+      ['Who deals the next hand?', 'With two players the one who lost the hand. After a void hand the same dealer. With three or more all together the deal passes round the table.'],
+      ['With winner stays, who is the loser after an undercut?', 'The one who knocked: they leave the seat to the next in the queue.'],
+      ['Two players reach the goal in the same hand. Who wins?', 'The one with more points. If they are level, they share the win.'],
+      ['Someone leaves during a hand. What happens?', 'The phone of the leader plays for them. If fewer than two are left at the table, the hand is void.'],
+    ],
+  },
+  it: {
+    goal: 'Sistema le tue 10 carte in tris e scale e bussa quando gli altri hanno ancora carte alte. Quando qualcuno arriva al traguardo la partita finisce: vince chi ha più punti.',
+    parts: [
+      ['Preparazione', [
+        'Si gioca in 2 o più, 10 carte a testa. Una carta scoperta inizia gli scarti, il resto è il tallone.',
+        'Chi viene dopo il mazziere può prendere quella carta o passare, poi il successivo, fino al mazziere.',
+        'Se passano tutti, il primo deve pescare dal tallone, e si continua.',
+      ]],
+      ['Il tuo turno', [
+        'Peschi dal tallone o prendi l\'ultimo scarto, poi scarti una carta.',
+        'Non puoi scartare la carta che hai appena preso dagli scarti.',
+        'Un tris (o poker) è fatto di 3 o 4 carte uguali di semi diversi. Una scala è di almeno 3 carte in fila dello stesso seme.',
+        'L\'asso sta solo in basso: A 2 3 è una scala, Q K A no.',
+        'Le carte fuori da tris e scale sono scarti morti: asso 1, figure 10, le altre il loro numero.',
+      ]],
+      ['Bussare, gin, big gin', [
+        'Dopo aver pescato puoi bussare: scarti una carta coperta e ti restano al massimo 10 punti di scarti morti.',
+        'Gin: nessuno scarto morto dopo lo scarto. Big gin: tutte le 11 carte sono in tris e scale, e non scarti niente.',
+        'I telefoni sistemano ogni mano nel modo migliore, carte attaccate comprese.',
+        'Se non hai gin o big gin, ogni avversario può attaccare i suoi scarti morti ai tuoi tris e scale.',
+      ]],
+      ['Punti', [
+        'Dopo aver bussato segni, per ogni avversario, i suoi scarti morti meno i tuoi.',
+        'Undercut: un avversario con scarti morti uguali o minori segna la differenza più 25, e da lui non prendi niente.',
+        'Gin: 25 più tutti gli scarti morti dell\'avversario. Big gin: 31 più i suoi scarti morti.',
+        'Se dopo uno scarto nel tallone restano solo due carte e nessuno ha bussato, la mano è nulla: nessun punto, dà le carte la stessa persona.',
+        'Il traguardo è di 50, 100 o 200 punti. I premi per le mani vinte e per la partita delle regole ufficiali non si contano.',
+      ]],
+      ['In più di due', [
+        'Tutti insieme: ognuno riceve 10 carte e gioca a turno. Un mazzo fino a 3 giocatori, poi uno in più ogni 3 giocatori.',
+        'Con più mazzi, carte identiche non stanno mai nello stesso tris o nella stessa scala.',
+        'Chi bussa si confronta con ogni avversario separatamente. Ognuno attacca solo ai giochi di chi ha bussato, come se fosse da solo, così nessuno ci rimette.',
+        'In tre o più, il mazziere cambia a giro.',
+        'Giocano in due, chi vince resta: gli altri aspettano in fila e non vedono carte coperte. Chi perde la mano va in fondo alla fila e il successivo si siede e dà le carte. Ognuno tiene i suoi punti.',
+      ]],
+      ['Opzioni', [
+        'Puoi bussare con: 10 punti o meno, Solo gin, oppure Decide la prima carta (il valore della prima carta è il limite, e con un asso vale solo il gin).',
+      ]],
+    ],
+    doubts: [
+      ['Q K A è una scala?', 'No. Nel gin l\'asso sta solo in basso.'],
+      ['Posso scartare la carta appena presa?', 'No. Tienila almeno per questo turno. Con due mazzi puoi scartare la sua gemella identica.'],
+      ['Devo bussare quando posso?', 'No. Puoi scartare e aspettare il gin.'],
+      ['Posso attaccare carte se l\'altro fa gin?', 'No. Con gin e big gin non si attacca.'],
+      ['Posso attaccare una carta dopo l\'altra, per esempio 5 e poi 4 a una scala?', 'Sì. I telefoni trovano da soli tutte le catene.'],
+      ['Chi vince se gli scarti morti sono uguali?', 'L\'avversario: è un undercut, quindi segna 25 punti.'],
+      ['Se la mano è nulla pago i miei scarti morti?', 'No. Nessuno segna punti.'],
+      ['Chi dà le carte nella mano dopo?', 'In due, chi ha perso la mano. Dopo una mano nulla la stessa persona. In tre o più tutti insieme il mazziere cambia a giro.'],
+      ['Con chi vince resta, chi perde dopo un undercut?', 'Chi ha bussato: lascia il posto al successivo in fila.'],
+      ['Due giocatori arrivano al traguardo nella stessa mano. Chi vince?', 'Chi ha più punti. Se sono pari, vincono insieme.'],
+      ['Qualcuno se ne va durante una mano. Cosa succede?', 'Il telefono del leader gioca per lui. Se al tavolo restano meno di due persone, la mano è nulla.'],
+    ],
+  },
+};

@@ -487,7 +487,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     const t = clock(), since = x => (x == null ? 99 : t - x), soft = k => 1 - Math.exp(-dt * k);
     // look towards whoever is playing; a finger on the screen looks around, and lets go after a moment
     const a = focus && focus !== now?.me && spots.get(focus) != null ? spots.get(focus) : null;
-    if (a != null) { HEAD.copy(at(a, 1, 0, 0.8)); gaze.ty = Math.atan2(-(HEAD.x - cam.position.x), -(HEAD.z - cam.position.z)) * 0.8; } else gaze.ty = 0;
+    if (a != null && !prop) { HEAD.copy(at(a, 1, 0, 0.8)); gaze.ty = Math.atan2(-(HEAD.x - cam.position.x), -(HEAD.z - cam.position.z)) * 0.8; } else gaze.ty = 0;
     if (!gaze.held && t - gaze.free > 2.2) { gaze.dy *= 1 - soft(2.4); gaze.dp *= 1 - soft(2.4); }
     gaze.yaw += (gaze.ty + gaze.dy - gaze.yaw) * (gaze.held ? soft(18) : calm ? 1 : soft(3.2)); gaze.pitch += (gaze.dp - gaze.pitch) * (gaze.held ? soft(18) : soft(3.2));
     cam.rotation.set(base + gaze.pitch + (calm ? 0 : Math.sin(t * 0.6) * 0.003), gaze.yaw, 0, 'YXZ'); cam.updateMatrixWorld();

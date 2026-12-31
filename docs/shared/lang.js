@@ -160,6 +160,7 @@ Doctor|Medico
 Night #|Notte #
 Nobody|Nessuno
 narrator|narra la storia
+2D|2D
 With more than two|Se siete più di due
 Two teams|Due squadre
 Winner stays on|Chi vince resta

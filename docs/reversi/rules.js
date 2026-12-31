@@ -1,0 +1,76 @@
+export default {
+  en: {
+    goal: 'Have more discs of your colour than the other side when nobody can move. The winners get 1 point.',
+    parts: [
+      ['Setup', [
+        '2 players or more. Board: Classic 8x8 or Quick 6x6.',
+        'Four discs start crossed in the middle. Black moves first.',
+        'With more than two players: Two teams, where the players of a team move in turn, or Winner stays on, where two play and the others wait in line.',
+        'With teams the two sides change colour every round.',
+      ]],
+      ['A turn', [
+        'Tap an empty square to put your disc there.',
+        'It must trap at least one disc of the other colour in a straight line between it and a disc of your colour: across, up and down or diagonal.',
+        'All the trapped discs, in every direction, turn to your colour.',
+        'With Possible moves Shown, dots mark where you can play. With Hidden you find them yourself.',
+        'If you cannot move you are skipped. If you can move you must.',
+      ]],
+      ['End of the round', [
+        'The round ends when neither colour can move, with a full board or not.',
+        'Most discs wins: 1 point for each player of that side. Equal discs is a draw with no points.',
+        'The leader taps Next round. The points add up until the leader ends the game.',
+      ]],
+    ],
+    doubts: [
+      ['Can I pass if I do not like my moves?', 'No. You are skipped only when you have no move at all.'],
+      ['I have no move. What do I tap?', 'Nothing. The phone skips you, says so, and writes it in the record.'],
+      ['Do discs that just turned make other discs turn?', 'No. Only the lines that start from the disc you put down count.'],
+      ['Can a line go over an empty square or over my own disc?', 'No. It must be an unbroken row of discs of the other colour, closed by one of yours.'],
+      ['The board is not full but the round ended. Why?', 'Neither colour can move. This also happens when one colour has no discs left.'],
+      ['Do the empty squares count for the winner?', 'No. Only the discs on the board count.'],
+      ['In a team, do we decide the move together?', 'You can talk, but only the player whose turn it is can tap. When a colour is skipped, the next player of the other team moves.'],
+      ['Who stays on after a draw?', 'With Winner stays on, the player who has been at the board longer. In the first round, Black.'],
+      ['Someone leaves during a round. What happens?', 'Their team goes on without them. If a colour has nobody left, the other side wins the round.'],
+      ['Someone joins during a round. Can they play?', 'From the next round.'],
+      ['Someone is away but has not left. What do we do?', 'The leader can tap Play for them, and the phone makes a move.'],
+      ['I tapped the wrong square. Can I take it back?', 'Yes, tap Undo. The player who moved or the leader can.'],
+    ],
+  },
+  it: {
+    goal: 'Avere più pedine del tuo colore quando nessuno può più muovere. Chi vince prende 1 punto.',
+    parts: [
+      ['Preparazione', [
+        '2 giocatori o più. Scacchiera: Classica 8x8 o Veloce 6x6.',
+        'Quattro pedine partono incrociate al centro. Muove prima il nero.',
+        'Se siete più di due: Due squadre, dove i giocatori di una squadra muovono a turno, oppure Chi vince resta, dove giocano in due e gli altri aspettano in fila.',
+        'Con le squadre le due parti cambiano colore a ogni round.',
+      ]],
+      ['Un turno', [
+        'Tocca una casella vuota per metterci la tua pedina.',
+        'Deve chiudere almeno una pedina dell\'altro colore in una linea dritta tra lei e una pedina del tuo colore: in orizzontale, verticale o diagonale.',
+        'Tutte le pedine chiuse, in ogni direzione, si girano nel tuo colore.',
+        'Con Mosse possibili Visibili, dei puntini mostrano dove puoi giocare. Con Nascoste le cerchi tu.',
+        'Se non puoi muovere salti il turno. Se puoi, devi muovere.',
+      ]],
+      ['Fine del round', [
+        'Il round finisce quando nessuno dei due colori può muovere, con la scacchiera piena o no.',
+        'Vince chi ha più pedine: 1 punto a ogni giocatore di quel colore. A pari pedine è pareggio, senza punti.',
+        'Il leader tocca Prossimo round. I punti si sommano finché il leader non finisce la partita.',
+      ]],
+    ],
+    doubts: [
+      ['Posso passare se le mosse non mi piacciono?', 'No. Salti il turno solo quando non hai nessuna mossa.'],
+      ['Non ho mosse. Cosa tocco?', 'Niente. Il telefono salta il tuo turno, lo dice e lo scrive nel registro.'],
+      ['Le pedine appena girate ne fanno girare altre?', 'No. Contano solo le linee che partono dalla pedina che hai messo.'],
+      ['Una linea può passare su una casella vuota o su una mia pedina?', 'No. Deve essere una fila senza buchi di pedine dell\'altro colore, chiusa da una delle tue.'],
+      ['La scacchiera non è piena ma il round è finito. Perché?', 'Nessuno dei due colori può muovere. Succede anche quando un colore non ha più pedine.'],
+      ['Le caselle vuote vanno a chi vince?', 'No. Contano solo le pedine sulla scacchiera.'],
+      ['In squadra, si decide la mossa insieme?', 'Potete parlare, ma tocca solo chi ha il turno. Quando un colore salta, muove il giocatore successivo dell\'altra squadra.'],
+      ['Chi resta dopo un pareggio?', 'Con Chi vince resta, chi era alla scacchiera da più tempo. Nel primo round, il nero.'],
+      ['Qualcuno esce durante un round. Cosa succede?', 'La sua squadra va avanti senza. Se un colore resta senza giocatori, l\'altro vince il round.'],
+      ['Qualcuno entra durante un round. Può giocare?', 'Dal round successivo.'],
+      ['Qualcuno è assente ma non è uscito. Cosa facciamo?', 'Il leader può toccare Gioca per quel giocatore, e il telefono fa una mossa.'],
+      ['Ho toccato la casella sbagliata. Posso tornare indietro?', 'Sì, tocca Annulla. Possono farlo chi ha mosso e il leader.'],
+    ],
+  },
+};
