@@ -1,0 +1,35 @@
+.tot{display:flex;justify-content:center;align-items:center;gap:14px;text-align:left}.tot strong{font-size:84px;line-height:1;font-weight:1000;font-variant-numeric:tabular-nums}.tot div{display:grid}.tot b{font-size:21px}.tot span{font-weight:800}
+.back{min-height:44px;margin-top:8px;padding:4px 16px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:900}
+.dks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dk{display:grid;align-content:center;justify-items:center;gap:2px;min-height:86px;padding:6px 4px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:800;font-size:15px;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.dk i,.ic,.race th i{font-style:normal}.dk i{font-size:30px;line-height:1.1}.dk:active{border-color:var(--felt);background:color-mix(in srgb,var(--felt) 12%,#fff)}
+.ic{font-size:26px;width:34px;text-align:center}
+#found{display:grid;gap:10px}#found h3{margin:10px 0 0;font-size:19px;font-weight:900}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0;border:2px solid var(--felt);border-radius:12px;overflow:hidden}.seg button{min-height:46px;border:0;background:#fff;color:var(--ink);font-weight:800}.seg button[aria-pressed=true]{background:var(--felt);color:#fff}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.three button{min-height:62px;border:3px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}.three small{display:block;font-weight:700}.three button[aria-pressed=true]{border-color:var(--felt);background:var(--felt);color:#fff}
+.dry{display:block;margin:12px auto;min-height:44px;padding:6px 16px;border:2px solid var(--line);border-radius:22px;background:#fff;color:var(--ink);font-weight:800}
+/* the big table: place, name and total stay put, the drinks scroll sideways */
+.race{isolation:isolate;overflow-x:auto;margin:0 -16px;padding:0 16px 6px;overscroll-behavior-x:contain}
+.race table{width:auto;min-width:100%;margin:0;border-collapse:separate;border-spacing:0}
+.race th{vertical-align:bottom;text-align:center;font-size:12px;line-height:1.15}.race th i{display:block;font-size:22px}.race th:nth-child(n+4) span{display:block;width:64px;margin:auto;overflow-wrap:anywhere}
+.race td{padding:9px 4px;text-align:center;white-space:nowrap;font-size:16px}
+.race :is(th,td):nth-child(-n+3){position:sticky;z-index:1;background:#fff}.race :is(th,td):nth-child(1){left:-16px;width:42px;min-width:42px;padding-left:16px}.race :is(th,td):nth-child(2){left:26px;width:118px;min-width:118px;max-width:118px;text-align:left;white-space:normal;line-height:1.15}.race :is(th,td):nth-child(3){left:144px;min-width:50px;text-align:right;padding-right:10px;box-shadow:6px 0 6px -6px rgb(8 30 46/.35)}
+.race tr.me td{background:#fbe7ec}.race td em{font-size:12px}
+.race .p1 td:first-child{background:#ffcf3f}.race .p2 td:first-child{background:#d5dde3}.race .p3 td:first-child{background:#eab98a}
+.race td.max,.race tr.me td.max{font-size:25px;line-height:1;font-weight:1000;color:#fff}.race td.max::before{content:none}.race td.max{background:var(--felt)!important;border-radius:10px;border-top-color:transparent}
+.champs ol{list-style:none;margin:0 0 12px;padding:8px 14px;border-radius:12px;background:var(--soft)}.champs ol li{display:flex;gap:10px;border:0;padding:4px 0}.champs ol span{flex:1}.champs ol li b:first-child{width:24px;color:var(--felt)}
+.pl time{color:#4a6272;font-variant-numeric:tabular-nums}
+#players #table,#app #table .race{margin-top:16px}#table h2{margin-top:26px}
+/* the compliment */
+#cheer{position:fixed;z-index:6;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:16px;background:#2a0712;color:#ffe9b0;border:2px solid #e9b23c;box-shadow:0 10px 30px rgb(20 0 8/.5);pointer-events:none;animation:cheer 2.8s both}
+#cheer i{font-style:normal;font-size:30px;line-height:1}#cheer small{display:block;font-size:14px;font-weight:800;color:#fff}#cheer b{font-size:17px;line-height:1.2;font-weight:900}
+#cheer.mine{top:36%;flex-direction:column;text-align:center;width:min(360px,calc(100vw - 36px));padding:24px 20px;border-width:4px;border-radius:24px;overflow:hidden;animation:cheer-me 3.4s both}
+#cheer.mine::before{content:"";position:absolute;inset:-120%;z-index:-1;background:repeating-conic-gradient(#7d1030 0 12deg,#4a0a1e 12deg 24deg);animation:rays 9s linear infinite}#cheer.mine{background:#4a0a1e;isolation:isolate}
+#cheer.mine i{font-size:70px}#cheer.mine b{font-size:29px;font-weight:1000;line-height:1.1;color:#ffd75e;text-shadow:0 3px 0 #2a0712;text-wrap:balance}
+@keyframes rays{to{transform:rotate(1turn)}}
+@keyframes cheer{0%{transform:translate(-50%,-160%)}10%,88%{transform:translate(-50%,0);opacity:1}100%{transform:translate(-50%,-60%);opacity:0}}
+@keyframes cheer-me{0%{transform:translate(-50%,-50%) scale(.2) rotate(-10deg);opacity:0}9%{transform:translate(-50%,-50%) scale(1.12) rotate(2deg);opacity:1}15%,88%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-70%) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){#cheer,#cheer.mine{animation:none}#cheer.mine{transform:translate(-50%,-50%)}#cheer.mine::before{animation:none}}
+/* in 3D the avatar has the stage, so my compliment stays above */
+body:has(#t3) #cheer.mine{top:calc(132px + env(safe-area-inset-top));gap:14px;width:min(320px,calc(100vw - 36px));padding:12px 16px;flex-direction:row;text-align:left}body:has(#t3) #cheer.mine i{font-size:38px}body:has(#t3) #cheer.mine b{font-size:20px}body:has(#t3) #cheer:not(.mine){top:calc(84px + env(safe-area-inset-top))}
+.dock .dk{min-height:46px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:5px;font-size:13px;padding:2px 5px}.dock .dk i{font-size:20px}.dock .dks{gap:6px}@media(max-height:480px) and (orientation:landscape){.dock .dk{font-size:11px;gap:2px}.dock .dk i{font-size:16px}}.dock .seg{margin:0;border-color:#fff4}.dock .seg button{min-height:40px}.dock .seg button[aria-pressed=true]{background:var(--felt);color:#fff}

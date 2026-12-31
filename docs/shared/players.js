@@ -11,4 +11,4 @@ export const isOver = (g, n) => n > BEST[g][1];
 /** What the info button opens: a title and the text. */
 export const more = g => [`More than ${BEST[g][1]} players`, `<p>There is no need to stop at ${BEST[g][1]}. This is how the game handles more:</p><ul class="how">${INFO[g].more.map(l => `<li>${l}</li>`).join('')}</ul>`];
 /** The line under a title. The info button appears once the table is bigger than suggested; without a count it is always there. */
-export const badge = (g, n = Infinity) => `<p class="best">${best(g)}${isOver(g, n) ? ` <button type="button" class="info" data-do="bigtable" data-arg="${g}" aria-label="How more players are handled">i</button>` : ''}</p>`;
+export const badge = (g, n = Infinity) => `<p class="best">${best(g)}${(n === Infinity ? BEST[g][1] < (INFO[g].most || 60) : isOver(g, n)) ? ` <button type="button" class="info" data-do="bigtable" data-arg="${g}" aria-label="How more players are handled">i</button>` : ''}</p>`;
