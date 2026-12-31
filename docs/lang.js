@@ -1148,6 +1148,90 @@ coins|denari
 swords|spade
 clubs|bastoni
 {} of {}|{} di {}
+Everybody else folded|Gli altri hanno passato tutti
+{} beats {}|{} batte {}
+Same hand, the higher cards win: {}|Stesso punto, vincono le carte più alte: {}
+Same hand, the higher kicker wins: {}|Stesso punto, vince il kicker più alto: {}
+A tie: the pot is split|Pareggio: il piatto si divide
+The leader chose the winner|Il leader ha scelto chi ha vinto
+Side pots: an all-in player wins only what each other player matched|Piatti laterali: chi è all-in vince solo quanto ha coperto ogni altro giocatore
+{} gets 1 chip back, nobody called it|{} riprende 1 fiche, nessuno l'ha chiamata
+{} gets # chips back, nobody called them|{} riprende # fiches, nessuno le ha chiamate
+The bank went over 7½: pays everyone still in|Il banco ha sballato: paga tutti quelli rimasti in gioco
+Nobody stayed in: the bank did not need to draw|Non è rimasto nessuno in gioco: il banco non ha dovuto pescare
+The bank made 7½: players pay only their normal bet|Il banco ha fatto 7½: si paga solo la puntata normale
+The bank stopped at {}|Il banco si è fermato a {}
+The bank wins with {}|Il banco vince con {}
+Out of the round: no chips move|Fuori dal giro: nessuna fiche si muove
+Over 7½: loses the bet at once|Sballa oltre 7½: perde subito la puntata
+7½ is paid double|Il 7½ è pagato doppio
+The bank went over 7½: wins the bet|Il banco ha sballato: vince la puntata
+{} against the bank's {}: a tie goes to the bank|{} contro {} del banco: il pareggio va al banco
+{} beats the bank's {}: wins the bet|{} batte {} del banco: vince la puntata
+{} against the bank's {}: loses the bet|{} contro {} del banco: perde la puntata
+The wild king of [coins] counts as {}|Il re di [coins] matto vale {}
+Adds # points to this round.|Aggiunge # punti a questo round.
+Takes # points off this round.|Toglie # punti a questo round.
+Doubles the number cards.|Raddoppia le carte numero.
+Halves the number cards.|Dimezza le carte numero.
+Saves once from a repeated number.|Salva una volta da un numero doppio.
+With the Lucky 13 a second 13 is allowed.|Con il 13 fortunato è permesso un secondo 13.
+With The Zero there are no points without a Flip 7.|Con Lo Zero non si fanno punti senza un Flip 7.
+Three cards have to be turned, one after the other.|Vanno girate tre carte, una dopo l'altra.
+Four cards have to be turned, one after the other.|Vanno girate quattro carte, una dopo l'altra.
+One more card, and then no more.|Ancora una carta, poi basta.
+A card has to be taken from another player.|Va presa una carta a un altro giocatore.
+The discarded card does not count any more.|La carta scartata non conta più.
+The two cards change owner.|Le due carte cambiano proprietario.
+There was already a #.|C'era già un {0}.
+No points for the number cards this round.|Nessun punto per le carte numero in questo round.
+The second chance and the new # are discarded.|La seconda chance e il nuovo {0} vengono scartati.
+Unlucky 7 throws away all the other cards.|Il 7 sfortunato fa scartare tutte le altre carte.
+Seven different numbers end the round at once.|Sette numeri diversi chiudono subito il round.
+15 points to take, or to take away from somebody.|15 punti da prendere, oppure da togliere a qualcuno.
+They are worth 15 points more.|Valgono 15 punti in più.
+Points kept: #.|Punti tenuti: {0}.
+Nobody can take it, so it is discarded.|Nessuno può prenderla, quindi si scarta.
+The reward for the Flip 7.|Il premio per il Flip 7.
+Instead of taking the 15 points of the Flip 7.|Invece di prendere i 15 punti del Flip 7.
+The card moves to the one who stole it.|La carta passa a chi l'ha rubata.
+Frozen: out of the round.|Congelato: fuori dal round.
+Frozen: out of the round, points kept: #.|Congelato: fuori dal round, punti tenuti: {0}.
+Bust: no points|Sballato: nessun punto
+The Zero: no points|Lo Zero: nessun punto
+Bust: the numbers count 0|Sballato: i numeri valgono 0
+Never below zero: #|Mai sotto zero: {0}
+Flip 7: the 15 points are taken from somebody else|Flip 7: i 15 punti vengono tolti a un altro
++15 Flip 7 = #|+15 Flip 7 = {0}
+−15 Flip 7 = #|−15 Flip 7 = {0}
+Said red: the card is red.|Ha detto rosso: la carta è rossa.
+Said red: the card is black.|Ha detto rosso: la carta è nera.
+Said black: the card is red.|Ha detto nero: la carta è rossa.
+Said black: the card is black.|Ha detto nero: la carta è nera.
+Said {}: the card is {}.|Ha detto {}: la carta è {}.
+The same number is always wrong.|Lo stesso numero è sempre sbagliato.
+Said higher: the {} is higher than the {}.|Ha detto più alta: {} è più alta di {}.
+Said higher: the {} is lower than the {}.|Ha detto più alta: {} è più bassa di {}.
+Said lower: the {} is higher than the {}.|Ha detto più bassa: {} è più alta di {}.
+Said lower: the {} is lower than the {}.|Ha detto più bassa: {} è più bassa di {}.
+Said inside: the {} is inside {} and {}.|Ha detto dentro: {} è dentro tra {} e {}.
+Said inside: the {} is outside {} and {}.|Ha detto dentro: {} è fuori da {} e {}.
+Said outside: the {} is inside {} and {}.|Ha detto fuori: {} è dentro tra {} e {}.
+Said outside: the {} is outside {} and {}.|Ha detto fuori: {} è fuori da {} e {}.
+A mistake on the bus costs 1 sip and starts again.|Sull'autobus ogni errore costa 1 sorso e si ricomincia.
+Card # is worth # sip.|La carta {0} vale {1} sorso.
+Card # is worth # sips.|La carta {0} vale {1} sorsi.
+Matching cards: # × row # = # sip.|Carte uguali: {0} × fila {1} = {2} sorso.
+Matching cards: # × row # = # sips.|Carte uguali: {0} × fila {1} = {2} sorsi.
+Most cards left: #.|Più carte rimaste: {0}.
+Most sips drunk: #.|Più sorsi bevuti: {0}.
+Chosen by chance among equals.|A sorte tra i pari merito.
+All the stops guessed in a row.|Tutte le fermate indovinate di fila.
+The leader ended the ride early.|Il leader ha chiuso la corsa in anticipo.
+First horse over the line.|Primo cavallo al traguardo.
+Steps forward: #, steps back: #.|Passi avanti: {0}, passi indietro: {1}.
+Bet # on the winner, times #.|Puntati {0} sul vincitore, per {1}.
+The bet was on {}, which lost.|La puntata era su {}, che ha perso.
 `;
 const exact = new Map(), rules = [];
 const rx = s => s.replace(/[.*+?^$()|[\]\\/]/g, '\\$&').replace(/\{\}/g, '(.+?)').replace(/#/g, '([−+-]?[\\d.,]+)');

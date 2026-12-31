@@ -19,7 +19,7 @@ function why(x, [k, a, n, m, d]) {
   const pic = l => l.map(y => face(y, 'sm')).join('');
   if (k === 'win' && Array.isArray(n)) return { cards: m.length ? `${pic(n)}<i>−</i>${pic(m)}` : pic(n), why: ['First horse over the line.', `Steps forward: ${d}, steps back: ${m.length}.`] };
   if (k === 'gives' && m != null) return { why: `Bet ${m} on the winner, times ${d ?? 1}.` };
-  if (k === 'drinks' && m != null) return { why: `The bet was on ${NAMES[m]}, which lost.` };
+  if (k === 'drinks' && m != null) return { why: `The bet was on ${'♠♥♦♣'[m]}, which lost.` };
 }
 export default {
   title: 'Horse race', emblem: '🏇', unit: 'sips', begin: 'Open the bets', about: 'Bet your sips on an ace and cheer for your horse.',

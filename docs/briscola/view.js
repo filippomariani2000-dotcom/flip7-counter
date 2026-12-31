@@ -1,9 +1,8 @@
 // The screens of briscola, inside the shell of the party games.
-import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores } from '../table/view.js';
-import { cardName } from '../chips/sette.js';
+import { FILES, it, paint, SIGNS, hand, rows, playFor, away, gone, stacks, heapTag, scores, fan } from '../table/view.js';
 import { turn, handOf, sides, ORDER, points } from './game.js';
 import { open } from '../table/common.js';
-const SUITS = ['Cups', 'Coins', 'Swords', 'Clubs'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
+const SUITS = ['[cups]', '[coins]', '[swords]', '[clubs]'], RANKS = ['Ace', '3', 'King', 'Knight', 'Jack', '7', '6', '5', '4', '2'];
 const signed = n => (n < 0 ? '−' + -n : '+' + n), total = x => String(x).replace('-', '−');
 const names = (x, ids) => (ids.length < 2 ? ids.map(x.who).join('') : `${ids.slice(0, -1).map(x.who).join(', ')} and ${x.who(ids.at(-1))}`);
 const tricks = n => `${n} ${n === 1 ? 'trick' : 'tricks'}`;
@@ -21,8 +20,9 @@ const mate = x => open(x.s, x.st.mate);
 /** What the last or current trick looks like: the finished one stays until somebody plays again. */
 const table = st => (st.trick.length ? st.trick : st.last?.t || []);
 const done = st => !st.trick.length && st.last;
+const named = c => `${RANKS[ORDER.indexOf(c % 10)]} ${SUITS[Math.floor(c / 10)]}`;
 // Names stay apart from the words around them, so each can be put into Italian by itself.
-const caller = x => `<b>${x.who(x.st.caller)}</b> called <b>${cardName(x.st.called)}</b>`;
+const caller = x => `<b>${x.who(x.st.caller)}</b> called <b>${named(x.st.called)}</b>`;
 const bidText = st => (st.bid.pos < 0 ? 'Nobody has called yet' : st.bid.need > 61 ? `${st.bid.need} points needed` : `Called: ${RANKS[st.bid.pos]}`);
 function prompt(x) {
   const st = x.st, id = turn(x.s);
@@ -67,6 +67,27 @@ function bids(x) {
   return `<div class="ranks">${RANKS.map((r, k) => (k > b.pos ? x.btn('bid', r, 'soft', `r${k}`) : '')).join('')}</div>${x.btn('bid', 'Pass', 'dark', 'pass')}`;
 }
 const suits = x => `<div class="ranks four">${SUITS.map((n, k) => x.btn('suit', n, '', k)).join('')}</div>`;
+/* ---------- the record: the cards behind a move and why it counts ---------- */
+const column = (who, c) => `<span style="display:inline-flex;flex-direction:column;align-items:center"><small>${who}</small>${it(c, 'sm')}</span>`;
+const sideRows = (x, list) => list.map(([ids, n, cards]) => `<span class="ev" style="flex-basis:100%"><b>${names(x, ids)}</b>${fan(cards)}<i>= ${n}</i></span>`).join('');
+function why(x, e) {
+  const [k, a, b, c, d, f] = e;
+  if (k === 'passed') return { why: 'Nobody wants to call: no cards are played.' };
+  if (k === 'trick' && c) {
+    const best = c.find(p => p[0] === a)[1], worth = c.map(p => points(p[1])).filter(Boolean), sum = worth.reduce((n, v) => n + v, 0);
+    return { cards: c.map(([id, v]) => column(x.who(id), v)).join(''), why: [`Briscola: ${SUITS[b]}`,
+      Math.floor(best / 10) === b ? 'The highest briscola wins.' : 'No briscola: the highest card of the suit led wins.',
+      !sum ? 'No points in this trick.' : worth.length > 1 ? `Points taken: ${worth.join(' + ')} = ${sum}.` : `Points taken: ${sum}.`] };
+  }
+  if (k === 'call' && b != null) return { cards: it(b, 'sm'), why: [`Briscola: ${SUITS[Math.floor(b / 10)]}`, 'Whoever holds this card is the secret partner.'] };
+  if ((k === 'won' || k === 'tie') && c) return { cards: sideRows(x, c), why: [...c.map(([ids, n]) => `${names(x, ids)}: ${n} points.`),
+    k === 'won' ? 'The most points win the round.' : 'The best sides are equal: nobody scores.'] };
+  if (k === 'made' || k === 'failed') {
+    const alone = a === b, score = k === 'made' ? (alone ? 'Call made alone: +4 for the caller, −1 for each of the others.' : 'Call made: +2 for the caller, +1 for the partner, −1 for each of the others.')
+      : alone ? 'Call failed alone: −4 for the caller, +1 for each of the others.' : 'Call failed: −2 for the caller, −1 for the partner, +1 for each of the others.';
+    return { cards: f && sideRows(x, f), why: [...(f || []).map(([ids, n], i) => (i ? `${names(x, ids)}: ${n} points.` : `${names(x, ids)}: ${n} points, at least ${d} needed.`)), score] };
+  }
+}
 export default {
   title: 'Briscola', emblem: '🃏', unit: 'points', begin: 'Deal', about: 'Trumps and tricks, alone, in pairs or with a secret partner.',
   how: ['Everyone has three cards and one more is turned up: its suit is briscola.', 'Play any card. The highest briscola takes the trick, or without one the highest card of the suit led. Then everybody draws a card, the winner first.', 'From high to low: ace (11 points), three (10), king (4), knight (3), jack (2), then 7, 6, 5, 4, 2 (no points).', 'Most card points win the round: there are 120 in a pack. With 4, 6 or more even players two teams sit alternately.',
@@ -97,9 +118,10 @@ export default {
     const role = st.call && st.caller === id && st.ph !== 'bid' ? 'caller' : st.call && st.shown === id ? 'partner' : st.ph === 'bid' && st.bid.out.includes(id) ? 'passed' : '';
     return { turn: turn(x.s) === id, text: [st.ph === 'bid' || st.ph === 'suit' ? '' : tricks(st.took[id] || 0), role, team, id === st.dealer && 'deals'].filter(Boolean).join(' · ') };
   },
+  why,
   line: (x, [k, a, b, c, d]) => ({
     start: () => `Round ${a}, ${x.who(b)} deals`, trick: () => `${x.who(a)} takes the trick`, pass: () => `${x.who(a)} passes`, bid: () => (c > 61 ? `${x.who(a)} calls ${c} points` : `${x.who(a)} calls: ${RANKS[b]}`), passed: () => 'Everybody passed',
-    call: () => `<b>${x.who(a)}</b> called <b>${cardName(b)}</b>`, made: () => `<b>${x.who(a)}</b> · call made · ${c} points`, failed: () => `<b>${x.who(a)}</b> · call failed · ${c} points`, won: () => `${names(x, a)} ${a.length > 1 ? 'win' : 'wins'} the round with ${b} points`, tie: () => `A tie at ${b} points, nobody scores`,
+    call: () => `<b>${x.who(a)}</b> called a card`, made: () => `<b>${x.who(a)}</b> · call made · ${c} points`, failed: () => `<b>${x.who(a)}</b> · call failed · ${c} points`, won: () => `${names(x, a)} ${a.length > 1 ? 'win' : 'wins'} the round with ${b} points`, tie: () => `A tie at ${b} points, nobody scores`,
   })[k]?.(),
   hear(x, a, b) {
     if (!b) return;

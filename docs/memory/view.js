@@ -37,6 +37,13 @@ function summary(x) {
 const winText = x => { const w = winners(x.st); return w.length === 1 ? (w[0] === x.me ? 'You win the round!' : `${x.who(w[0])} wins the round`) : `${w.map(x.who).join(' and ')} tie the round`; };
 const prompt = x => { const id = turn(x.s); return x.st.ph === 'over' ? winText(x) : id === x.me ? 'Your turn' : `${x.who(id)}'s turn`; };
 
+/* the record: a pair is shown, a miss never is (that would help remembering) */
+const little = v => (italianCard(v) ? it(v - 300, 'sm') : `<span style="font-size:30px">${emoji(v)}</span>`);
+function why(x, [k, , b, c]) {
+  if (k === 'pair' && b != null) return { cards: little(b) + little(b), why: c ? 'Two equal cards: 1 point.' : 'Two equal cards: 1 point and another turn.' };
+  if (k === 'miss') return { why: 'Two different cards: the turn passes.' };
+  if (k === 'over' && c) return { why: [...c].sort((p, q) => q[1] - p[1]).map(([id, n]) => `${x.who(id)}: ${pairs(n)}.`) };
+}
 export default {
   title: 'Memory', emblem: '🧠', unit: 'points', begin: 'Deal', about: 'Find the pairs, the same cards on every phone.',
   how: ['The cards lie face down, the same on every phone.', 'On your turn, turn two cards. A pair scores 1 point and you go on.', 'No pair: the turn passes. The two cards stay visible until the next player turns a card, so remember them.', 'When all pairs are found, whoever has the most wins the round. Points add up over the rounds.'],
@@ -57,8 +64,9 @@ export default {
     const st = x.st; if (!st.order.includes(id)) return { text: 'waiting for the next round' };
     return { turn: turn(x.s) === id, text: pairs(pairsOf(st, id)), html: `<span class="dot" style="background:${ink(st, id)}">${initial(x, id)}</span>` };
   },
+  why,
   line: (x, [k, a, b]) => ({
-    start: () => `Round ${a}`, pair: () => `${x.who(a)} finds a pair ${italianCard(b) ? '' : emoji(b)}`, miss: () => `${x.who(a)} finds no pair`,
+    start: () => `Round ${a}`, pair: () => `${x.who(a)} finds a pair`, miss: () => `${x.who(a)} finds no pair`,
     over: () => `${a.map(x.who).join(' and ')}: most pairs, ${b}`,
   })[k]?.(),
   hear(x, a, b) {

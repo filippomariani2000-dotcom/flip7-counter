@@ -28,7 +28,7 @@ export function reason(r, id) {
 }
 export function wildNote(r, id) {
   const n = wildAs(cardsOf(r, id), r?.wild);
-  return n ? `The wild king of coins counts as ${S.say(n)}` : '';
+  return n ? `The wild king of [coins] counts as ${S.say(n)}` : '';
 }
 /** The line of the record list: whose cards to show, and why. The biggest winner, unless the bank did something bigger. */
 export function summary(r) {

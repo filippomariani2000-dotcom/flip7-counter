@@ -6,7 +6,7 @@ export const MIN = 2;
 export const OPTS = {
   goal: { label: 'Points to win', def: 11, vals: [[11, '11 points'], [16, '16 points'], [21, '21 points']] },
   teams: { label: 'Teams', def: 1, vals: [[1, 'Two teams'], [0, 'Everyone alone']] },
-  king: { label: 'Re bello (king of coins)', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  king: { label: 'Re bello (king of [coins])', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
 };
 export const SUGGESTED = [2, 4];
 export const EXTRA = ['From 7 players there is one more pack every 6 players.', 'If the last cards cannot be shared equally, the spare ones go on the table.'];
@@ -105,7 +105,9 @@ function finish(s, t) {
   const rows = count(st.piles, st.scope, t.opts.king);
   st.ph = 'over'; st.sum = rows.map((r, k) => ({ ...r, ids: st.order.filter(id => st.side[id] === k) }));
   for (const r of st.sum) { for (const id of r.ids) C.add(t, id, r.t); }
-  C.note(t, 'end', st.n, st.sum.map(r => [r.ids, r.t]));
+  // for the record: the numbers of every side and the cards behind the points won (won: 1 cards, 2 coins, 4 primiera)
+  C.note(t, 'end', st.n, st.sum.map(r => [r.ids, r.t]), rows.map((r, k) => [r.n, r.d, r.sb, r.rb, r.pr, r.sc, (r.won.includes('n') ? 1 : 0) + (r.won.includes('d') ? 2 : 0) + (r.won.includes('pr') ? 4 : 0),
+    r.won.includes('pr') ? primiera(st.piles[k]) : [], r.won.includes('d') ? st.piles[k].filter(c => suit(c) === COINS) : [], st.up?.[k] || []]));
   const win = winners(s, t, t.opts.goal, id => st.side[id]); if (win) { st.win = win; C.note(t, 'win', win); }
 }
 export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {

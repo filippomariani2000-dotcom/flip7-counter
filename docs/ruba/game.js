@@ -7,8 +7,8 @@ export { turn, handOf };
 export const MIN = 2;
 export const OPTS = {
   goal: { label: 'Points to win', def: 5, vals: [[1, '1 point'], [3, '3 points'], [5, '5 points'], [11, '11 points']] },
-  seven: { label: 'Seven of coins', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
-  king: { label: 'King of coins', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  seven: { label: 'Seven of [coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
+  king: { label: 'King of [coins]', def: 1, vals: [[1, '1 point'], [0, 'No points']] },
   sums: { label: 'Taking by sum', def: 0, vals: [[0, 'Same value only'], [1, 'Sums too']] },
 };
 export const SUGGESTED = [2, 4];
@@ -43,7 +43,7 @@ function finish(s, t) {
   const pts = st.order.filter(id => st.sum[id].t).map(id => [id, st.sum[id].t]).sort((a, b) => b[1] - a[1]);
   st.best = pts.filter(p => p[1] === pts[0][1]).map(p => p[0]);
   for (const [id, n] of pts) C.add(t, id, n);
-  C.note(t, 'pts', st.n, pts);
+  C.note(t, 'pts', st.n, pts, pts.map(([id]) => { const r = st.sum[id]; return [r.n, r.most, r.seven, r.king]; })); // the parts of each one's points, for the record
   const win = winners(s, t, t.opts.goal); if (win) { st.win = win; C.note(t, 'win', win); }
 }
 export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {
@@ -52,7 +52,7 @@ export const play = (s, i, k) => move(s, i, k, ways, (t, id, c, way) => {
   else {
     const got = way.from ? st.piles[way.from].splice(0) : lift(st, way.take);
     st.piles[id].push(...got, c); st.last = id;
-    if (way.from) { st.ev = { k: 'steal', id, c, got: [got.at(-1)], from: way.from, n: got.length }; C.note(t, 'steal', id, c, way.from, got.length); }
+    if (way.from) { st.ev = { k: 'steal', id, c, got: [got.at(-1)], from: way.from, n: got.length }; C.note(t, 'steal', id, c, way.from, got.length, got.at(-1)); }
     else { st.ev = { k: 'take', id, c, got }; C.note(t, 'take', id, c, got); }
   }
   next(s, t, finish);

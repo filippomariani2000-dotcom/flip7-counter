@@ -20,10 +20,6 @@ From high to low: ace (11 points), three (10), king (4), knight (3), jack (2), t
 Most card points win the round: there are 120 in a pack. With 4, 6 or more even players two teams sit alternately.|La mano va a chi fa più punti: in un mazzo sono 120. In 4, 6 o più giocatori pari si gioca a due squadre, seduti alternati.
 Five players, secret partner: eight cards each. Call lower and lower cards or pass; after the 2 you can raise the points needed. The last one left names the suit: whoever holds that card is the secret partner.|In cinque a chiamata: otto carte a testa. Si chiamano carte sempre più basse o si passa; dopo il 2 si possono alzare i punti. L'ultimo rimasto dice il seme: chi ha quella carta è il socio segreto.
 With a secret partner the rounds give points (the caller 2, the partner 1, the others lose 1, or the other way round) and the leader ends the game from the menu.|A chiamata ogni mano dà punti (2 al chiamante, 1 al socio, gli altri perdono 1, o il contrario) e il leader chiude la partita dal menu.
-Cups|Coppe
-Coins|Denari
-Swords|Spade
-Clubs|Bastoni
 Ace|Asso
 King|Re
 Knight|Cavallo
@@ -49,7 +45,6 @@ A tie, nobody scores|Pareggio, nessun punto
 {} wins the round|{} vince la mano
 {} win the round|{} vincono la mano
 {} and {}|{} e {}
-called|ha chiamato
 {} played alone|{} ha giocato da solo
 {} plays alone|{} gioca da solo
 You are the partner|Sei il socio
@@ -107,4 +102,24 @@ Kings, 4 points each|Re, 4 punti l'uno
 Knights, 3 points each|Cavalli, 3 punti l'uno
 Jacks, 2 points each|Fanti, 2 punti l'uno
 Other cards, no points|Altre carte, nessun punto
+{} [cups]|{} [cups]
+{} [coins]|{} [coins]
+{} [swords]|{} [swords]
+{} [clubs]|{} [clubs]
+called|ha chiamato
+called a card|ha chiamato una carta
+Nobody wants to call: no cards are played.|Nessuno vuole chiamare: non si gioca.
+The highest briscola wins.|Vince la briscola più alta.
+No briscola: the highest card of the suit led wins.|Nessuna briscola: vince la carta più alta del seme di uscita.
+No points in this trick.|In questa presa non ci sono punti.
+Points taken: {}.|Punti presi: {}.
+Whoever holds this card is the secret partner.|Chi ha questa carta è il socio segreto.
+{}: # points.|{}: # punti.
+{}: # points, at least # needed.|{}: # punti, ne servivano almeno #.
+The most points win the round.|La mano va a chi fa più punti.
+The best sides are equal: nobody scores.|I migliori sono pari: nessuno segna.
+Call made alone: +4 for the caller, −1 for each of the others.|Chiamata riuscita da solo: +4 al chiamante, −1 a ciascuno degli altri.
+Call made: +2 for the caller, +1 for the partner, −1 for each of the others.|Chiamata riuscita: +2 al chiamante, +1 al socio, −1 a ciascuno degli altri.
+Call failed alone: −4 for the caller, +1 for each of the others.|Chiamata fallita da solo: −4 al chiamante, +1 a ciascuno degli altri.
+Call failed: −2 for the caller, −1 for the partner, +1 for each of the others.|Chiamata fallita: −2 al chiamante, −1 al socio, +1 a ciascuno degli altri.
 `;

@@ -93,7 +93,7 @@ let watch = Date.now(), chief = null, orphan = 0;
 const VERSION = 21, here = location.pathname;
 const base = here.replace(/(\/[0-9a-f]{40}\/docs)?\/chips\/(index\.html)?$/, '');
 // Fetch every file again, so a reload cannot pick up an old copy kept by the browser.
-const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
+const FILES = [here, '../rules.js', '../rules/chips.js', '../rules/sette.js', 'app.js', 'game.js', 'net.js', 'style.css', 'qrcode.js', '../hop.js', '../lang.js', '../tally/tally.js', 'sette.js', 'virtual.js', 'why.js', 'carte.js', 'sette.css', '../players.js', ...FILES3D];
 async function reloadFresh() { await Promise.all(FILES.map(f => fetch(f, { cache: 'reload' }).catch(() => {}))); location.reload(); }
 let offered = VERSION;
 // Only ever offer another copy of this same game, never an address from anywhere else.

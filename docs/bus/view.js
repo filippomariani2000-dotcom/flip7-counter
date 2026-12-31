@@ -18,7 +18,7 @@ function result(x) {
   const me = l.id === x.me, bus = x.st.ph !== 'guess' && x.st.tries > 1 || x.st.ph === 'over';
   return `<div class="say ${l.ok ? 'good' : 'bad'}"><div class="line">${face(l.c, 'deal')}<p>${l.ok ? (bus || (x.st.ph === 'bus' && x.st.row.length) ? 'Right!' : me ? `Right! Give out ${x.sips(l.n)}` : `${x.who(l.id)} is right and gives out ${x.sips(l.n)}`) : me ? `Wrong! Drink ${x.sips(l.n)}` : `${x.who(l.id)} is wrong and drinks ${x.sips(l.n)}`}</p></div></div>`;
 }
-const label = c => cardName(c).slice(0, -1), SUIT = ['spades', 'hearts', 'diamonds', 'clubs'];
+const label = c => cardName(c).slice(0, -1), SUIT = ['♠', '♥', '♦', '♣'];
 /** Why a guess was right or wrong: q is the question, g the answer, b the cards before. */
 function reason(q, g, b, c) {
   const n = label(c), r = c >> 2;

@@ -18,8 +18,8 @@ test('bank bust, bank 7½, wild king', () => {
   assert.equal(reason(bust, 'a'), 'The bank went over 7½: wins the bet');
   const half = round('dk c7', { a: 'c6' }, { b: 'mezzo', a: 'stay' }, { a: -1, b: 1 });
   assert.equal(reason(half, 'b'), 'The bank made 7½: players pay only their normal bet');
-  assert.equal(wildNote(half, 'b'), 'The wild king of coins counts as ½');
-  assert.equal(wildNote(round('dk c5', {}, {}, {}), 'b'), 'The wild king of coins counts as 2');
+  assert.equal(wildNote(half, 'b'), 'The wild king of [coins] counts as ½');
+  assert.equal(wildNote(round('dk c5', {}, {}, {}), 'b'), 'The wild king of [coins] counts as 2');
   assert.deepEqual(summary(half), { id: 'b', text: 'The bank made 7½: players pay only their normal bet' });
 });
 test('old pages never throw', () => {

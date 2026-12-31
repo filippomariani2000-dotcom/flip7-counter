@@ -87,7 +87,7 @@ export function play(s, i, id = s.me) {
     const w = winner(st.trick, st.br), cards = st.trick.map(p => p[1]), pts = open(s, st.pts);
     pts[w] = (pts[w] || 0) + total(cards); st.pts = seal(s, pts); st.took[w] = (st.took[w] || 0) + 1; st.pile = seal(s, [...open(s, st.pile), ...cards]);
     const got = open(s, st.got) || {}; got[w] = [...(got[w] || []), ...cards]; st.got = seal(s, got);
-    st.last = { t: st.trick, w }; st.trick = []; st.turn = w; C.note(t, 'trick', w);
+    st.last = { t: st.trick, w }; st.trick = []; st.turn = w; C.note(t, 'trick', w, st.br, st.last.t);
     const deck = open(s, st.deck);
     if (deck.length) { // the winner draws first
       const k = st.order.indexOf(w);
@@ -100,18 +100,20 @@ export function play(s, i, id = s.me) {
 function finish(s, t, pts) {
   const st = t.st, mate = open(s, st.mate), list = sides(st, mate).map(ids => [ids, ids.reduce((n, id) => n + (pts[id] || 0), 0)]), d = {};
   st.ph = 'over';
+  const got = open(s, st.got) || {}, c = list.map(([ids]) => ids.flatMap(id => got[id] || []));
+  const full = c.every((l, k) => total(l) === list[k][1]), shown = list.map(([ids, n], k) => [ids, n, full ? c[k].filter(points) : []]); // for the record
   if (st.call) {
     const [us, them] = list, alone = us[0].length === 1, made = us[1] >= st.bid.need ? 1 : 0, sign = made ? 1 : -1;
     for (const id of them[0]) d[id] = -sign;
     for (const id of us[0]) d[id] = sign * (alone ? 4 : id === st.caller ? 2 : 1);
-    st.shown = mate; st.res = { s: list, d, made, won: made ? us[0] : them[0] }; C.note(t, made ? 'made' : 'failed', st.caller, mate, us[1], st.bid.need);
+    st.shown = mate; st.res = { s: list, d, made, won: made ? us[0] : them[0] }; C.note(t, made ? 'made' : 'failed', st.caller, mate, us[1], st.bid.need, shown);
   } else {
     const best = Math.max(...list.map(x => x[1])), top = list.filter(x => x[1] === best), won = top.length === 1 ? top[0][0] : [];
     for (const id of won) d[id] = 1;
-    st.res = { s: list, d, won }; C.note(t, won.length ? 'won' : 'tie', won, best);
+    st.res = { s: list, d, won }; C.note(t, won.length ? 'won' : 'tie', won, best, shown);
   }
   // The cards of each side, to show what the points are made of (not for a round begun before they were kept).
-  const got = open(s, st.got) || {}, c = list.map(([ids]) => ids.flatMap(id => got[id] || [])); if (c.every((l, k) => total(l) === list[k][1])) st.res.c = c;
+  if (full) st.res.c = c;
   for (const [id, n] of Object.entries(d)) C.add(t, id, n);
   const win = st.order.filter(id => (t.score[id] || 0) >= t.opts.goal);
   if (!st.call && st.res.won.length && win.length) st.win = win;

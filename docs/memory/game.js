@@ -46,8 +46,8 @@ export function flip(s, i) {
     if (x.up.length < 2) return;
     const [[a, va]] = x.up;
     if (va === v) {
-      x.got.push([a, i, v, x.order.indexOf(id)]); x.up = []; x.seen = x.seen.filter(c => c[1] !== v); C.add(t, id, 1); C.note(t, 'pair', id, v);
-      if (x.got.length * 2 === x.size) { x.ph = 'over'; C.note(t, 'over', winners(x), pairsOf(x, winners(x)[0])); }
+      x.got.push([a, i, v, x.order.indexOf(id)]); x.up = []; x.seen = x.seen.filter(c => c[1] !== v); C.add(t, id, 1); C.note(t, 'pair', id, v, x.got.length * 2 === x.size ? 1 : 0);
+      if (x.got.length * 2 === x.size) { x.ph = 'over'; C.note(t, 'over', winners(x), pairsOf(x, winners(x)[0]), x.order.map(p => [p, pairsOf(x, p)])); }
     } else { x.turn = after(x.order, id, p => C.here(s, p)); C.note(t, 'miss', id, va, v); }
   });
 }
