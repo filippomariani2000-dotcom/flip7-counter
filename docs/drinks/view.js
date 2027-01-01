@@ -1,7 +1,7 @@
 import { lang } from '../shared/lang.js';
 import { DRINKS, TYPES } from './drinks.js';
 import { PRAISE } from './praise.js';
-import { SIZES, add, cleanDrink, edit, events, info, list, madeUp, popular, ranking, remove, settle, totals } from './game.js';
+import { SIZES, add, cleanDrink, edit, events, info, list, madeUp, popular, ranking, remove, settle, stand, totals } from './game.js';
 const IT = lang === 'it', SIZE = ['Small', 'Normal', 'Large'], MODES = [['n', 'Drinks'], ['u', 'Alcohol'], ['d', 'By drink']];
 const STRONG = [[0, 'No alcohol'], [5, 'Light, like beer'], [12, 'Medium, like wine'], [20, 'Strong, like a cocktail'], [40, 'Very strong, like a spirit']], GLASS = [[40, 'Shot'], [125, 'Wine glass'], [200, 'Glass'], [330, 'Can'], [500, 'Pint']];
 const START = ['beer', 'redwine', 'prosecco', 'spritz', 'gintonic', 'water'];
@@ -100,7 +100,7 @@ export default {
   board,
   final(x) {
     const m = x.t.opts.rank ? 'u' : 'n', rows = ranking(now(x).all, m), top = rows.filter(r => r.v && r.place === 1), was = wide; wide = false; const t = table(x, rows, m); wide = was;
-    return { won: top.length ? `🏆 ${top.map(r => x.who(r.id)).join(' and ')}` : 'Nobody scored', share: rows.filter(r => r.v).map(r => `${r.place}. ${x.whoText(r.id)} ${num(r.v)}`),
+    return { won: top.length ? `🏆 ${top.map(r => x.who(r.id)).join(' and ')}` : 'Nobody scored', share: rows.filter(r => r.v).map(r => `${r.place}. ${x.whoText(r.id)} ${num(r.v)}`).concat(now(x).pop.length ? ['', `🏆 ${x.tr('Champion of each drink')}`, ...now(x).pop.slice(0, 40).map(o => `${o.d.i} ${plain(x, o.d)}: ${o.best.slice(0, 5).map(x.whoText).join(', ')}${o.best.length > 5 ? ` +${o.best.length - 5}` : ''} (${o.max})`)] : []),
       table: `${t}${now(x).pop.length ? `<h2>Champion of each drink</h2><ul class="moves">${now(x).pop.map(o => `<li><span>${o.d.i} ${name(x, o.d)}<br><b translate="no">${o.best.slice(0, 5).map(x.who).join(', ')}</b></span><b>${o.max}</b></li>`).join('')}</ul>` : ''}` };
   },
   line: (x, [id, e]) => { const d = info(e); return `<b translate="no">${x.who(id)}</b> · ${d.i} ${name(x, d)}`; },
@@ -133,7 +133,7 @@ export default {
     state(x) {
       const d = mode_(x) === 'd' && chosen(x)?.d;
       return { me: x.me, title: d ? `${d.i} ${plain(x, d)}` : x.tr(mode === 'u' ? 'Alcohol' : 'Drinks'),
-        people: order(x).slice(0, 100).map((r, i) => { const p = x.s.players[r.id], e = r.last && info(r.last); return { id: r.id, name: p.name, look: p.look, v: num(r.v), top: r.v && i < 5 ? i + 1 : 0, last: e ? { t: r.last[0], g: e.g, c: e.c, i: e.i } : null }; }) };
+        people: stand(order(x)).slice(0, 100).map(r => { const p = x.s.players[r.id], e = r.last && info(r.last); return { id: r.id, name: p.name, look: p.look, v: num(r.v), top: r.top, last: e ? { t: r.last[0], g: e.g, c: e.c, i: e.i } : null }; }) };
     },
   },
 };
