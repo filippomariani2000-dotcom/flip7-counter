@@ -60,6 +60,14 @@ export function ranking(all, mode = 'n', key = '') {
   for (const r of l) r.place = 1 + l.findIndex(o => o.v === r.v);
   return l;
 }
+/** The same list with top: the podium step (the place, so equal players share one and the next place is skipped), 0 in the crowd.
+    A tie that would not fit any more stays in the crowd as a whole; only an enormous tie for the first place is cut, by who got there first. */
+export const ROOM = 20;
+export function stand(l) {
+  const size = {}; for (const r of l) if (r.v) size[r.place] = (size[r.place] || 0) + 1;
+  let used = 0; const fits = new Set(); for (const p of Object.keys(size).map(Number).sort((a, b) => a - b)) { if (p > 5 || (used && used + size[p] > ROOM)) break; fits.add(p); used += size[p]; }
+  return l.map((r, i) => ({ ...r, top: r.v && fits.has(r.place) && i < ROOM ? r.place : 0 }));
+}
 /** The drinks that came up, most popular first: { key, d (as in info), n, max, best (who had the most) }. */
 export function popular(s, all) {
   const m = new Map(); for (const r of all) for (const e of list(s, r.id)) { const d = info(e), o = m.get(d.key) || { key: d.key, d, n: 0 }; o.n++; m.set(d.key, o); }

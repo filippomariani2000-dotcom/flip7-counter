@@ -16,10 +16,10 @@ export default {
         `Alcohol: each drink counts for its size times its strength, in units of 12 g of alcohol. Without alcohol it counts zero.`,
         `By drink: who had the most of each one, water included. Tap a drink to see everybody.`,
         `In the table, the highest number of each column is big and coloured: that is the champion of that drink, wherever they are in the ranking.`,
-        `Equal players share the place. On the podium, whoever got there first stands higher.`,
+        `Equal players share the place and the step on the podium, and the next place is skipped: two in 3rd place are followed by the 5th. The steps grow with the people on them, up to 20 in all.`,
       ]],
       [`3D view`, [
-        `The top five stand on the podium and the others watch from the stands. You see it all through your own eyes; drag to look around.`,
+        `The first five places stand on the podium and the others watch from the stands. You see it all through your own eyes; drag to look around.`,
         `When somebody adds a drink, their character drinks it.`,
       ]],
       [`End of the evening`, [
@@ -53,10 +53,10 @@ export default {
         `Alcol: ogni drink vale quantità per gradazione, in unità da 12 g di alcol. Gli analcolici valgono zero.`,
         `Per drink: chi ne ha bevuti di più, drink per drink, acqua compresa. Tocca un drink per vedere tutti.`,
         `Nella tabella il numero più alto di ogni colonna è grande e colorato: è chi ha il record di quel drink, in qualunque posto sia in classifica.`,
-        `A parità di numero il posto è lo stesso. Sul podio sta più in alto chi ci è arrivato prima.`,
+        `A parità di numero il posto e il gradino del podio sono gli stessi, e il posto dopo si salta: dopo due terzi viene il quinto. I gradini si allargano con le persone, fino a 20 in tutto.`,
       ]],
       [`Vista 3D`, [
-        `I primi cinque stanno sul podio e gli altri guardano dagli spalti. Vedi tutto con i tuoi occhi; trascina per guardarti intorno.`,
+        `I primi cinque posti stanno sul podio e gli altri guardano dagli spalti. Vedi tutto con i tuoi occhi; trascina per guardarti intorno.`,
         `Quando qualcuno aggiunge un drink, il suo personaggio lo beve.`,
       ]],
       [`Fine della serata`, [
