@@ -255,7 +255,7 @@ export const gone = s => { const id = turn(s); return !!id && !C.here(s, id); };
 /** Without a player there is only the day's work, so their farm stays as it is. Also for somebody who takes too long. */
 export function skip(s) {
   const st = s.table?.st; if (!turn(s) || !C.isLeader(s)) return null;
-  return C.change(s, t => { const q = t.st; if (q.doing) q.doing = null; else { const f = q.f[q.turn]; q.at.work = [...taken(q, 'work'), q.turn]; q.left[q.turn]--; give(f, 'o', WORK); C.note(t, 'go', q.turn, 'work', { o: WORK }, 0, 0); } pass(t); });
+  return C.change(s, t => { const q = t.st; if (q.doing) { if (!q.doing.k) give(q.f[q.turn], 'o', WORK); q.doing = null; } else { const f = q.f[q.turn]; q.at.work = [...taken(q, 'work'), q.turn]; q.left[q.turn]--; give(f, 'o', WORK); C.note(t, 'go', q.turn, 'work', { o: WORK }, 0, 0); } pass(t); });
 }
 
 /* ---------- a player who thinks a little: for the tests ---------- */
