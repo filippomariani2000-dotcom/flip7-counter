@@ -214,9 +214,35 @@ function whole(s, leaving) {
   assert.equal(q.teams.flat().length, seats);
 }
 test('whole games with 2 to 12 and 40 players, facts true at every step', t => {
-  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 40]) for (let k = 0; k < (n === 40 ? 4 : 10); k++) whole(table(n, { walk: 1 + k % 2, notes: k % 3 }), false);
-  for (let k = 0; k < 120; k++) whole(table(k % 20 ? 2 + k % 11 : 40, { walk: 1 + k % 2 }), true);
+  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 40]) for (let k = 0; k < (n === 40 ? 4 : 10); k++) whole(table(n, { walk: 1 + k % 3, notes: k % 3 }), false);
+  for (let k = 0; k < 120; k++) whole(table(k % 20 ? 2 + k % 11 : 40, { walk: 1 + k % 3 }), true);
   t.diagnostic('longest round: ' + longest + ' steps');
+});
+test('dice: roll, arrive or stop on the path, go on or turn back', () => {
+  const s = fixed(3, { walk: 3 }), q = () => st(s), dice = (a, b) => { assert.ok(act(s, G.roll)); q().roll = [a, b]; }, skip = () => { while (q().turn) { act(s, G.roll); go(s, G.reach(q(), q().turn).walk[0]); pass(s); } };
+  assert.deepEqual(q().boats, [1, 1, 1]); assert.deepEqual(G.ahead(q(), 0), { 6: 7, 4: 8 }); assert.deepEqual(G.reach(q(), 0).walk, [], 'roll first'); assert.equal(go(s, 0), null);
+  const other = who(s, 1) === s.me ? who(s, 2) : who(s, 1); if (other !== G.turn(s) && !C.isLeader({ ...s, me: other })) assert.equal(as(s, other, () => G.roll(s)), null, 'not your turn');
+  dice(3, 4); assert.equal(act(s, G.roll), null, 'once a turn'); assert.ok(!C.canUndo(s), 'a roll stays'); assert.deepEqual(G.reach(q(), 0).boat, [], 'no boat after the roll');
+  for (const p of [1, 2, 3, 5, 0, -1, 1.5, '4']) assert.equal(go(s, p), null);
+  assert.ok(go(s, 4)); assert.deepEqual(q().pos[0], [0, 4, 7]); assert.equal(q().ph, 'done'); assert.equal(ask(s, 0, 7), null, 'no question on a path'); wire(s);
+  assert.ok(act(s, C.undo)); assert.deepEqual(q().roll, [3, 4], 'the same roll'); assert.ok(go(s, 6)); assert.equal(q().pos[0], 6); assert.equal(q().ph, 'ask'); assert.ok(act(s, C.undo)); assert.ok(go(s, 4)); pass(s); assert.equal(q().roll, null);
+  skip(); assert.deepEqual(G.ahead(q(), 0), { 0: 7, 4: 1 }); dice(1, 1); assert.ok(go(s, 0)); assert.deepEqual(q().pos[0], [0, 4, 5]); pass(s);
+  skip(); dice(1, 1); assert.ok(go(s, 4)); assert.deepEqual(q().pos[0], [0, 4, 7]); pass(s);
+  skip(); dice(6, 6); assert.ok(go(s, 4)); assert.equal(q().pos[0], 4); assert.equal(q().ph, 'ask'); assert.ok(ask(s, 3, 7)); assert.equal(q().q.c[2], 18);
+});
+test('dice: the boat goes instead of the roll; the ticket comes back on foot', () => {
+  const s = fixed(3, { walk: 3 }), q = () => st(s); q().pos[0] = [0, 4, 3];
+  assert.equal(G.reach(q(), 0).boat.length, 7, 'from a path anywhere'); assert.ok(go(s, 0)); assert.equal(q().boats[0], 0, 'no ticket for arriving by boat'); assert.ok(act(s, C.undo));
+  assert.ok(go(s, 2)); assert.equal(q().ph, 'ask'); assert.equal(q().pos[0], 2); assert.equal(q().boats[0], 0); assert.ok(act(s, C.undo));
+  q().boats[0] = 0; assert.deepEqual(G.reach(q(), 0).boat, []); assert.equal(go(s, 2), null);
+  assert.ok(act(s, G.roll)); q().roll = [2, 1]; assert.ok(go(s, 0)); assert.equal(q().boats[0], 1); assert.ok(act(s, C.undo)); q().boats[0] = 1; assert.ok(go(s, 0)); assert.equal(q().boats[0], 1, 'never more than one');
+});
+test('dice: no roll without the option or when only an accusation is left; every total comes up', () => {
+  const a = fixed(); assert.equal(act(a, G.roll), null); assert.deepEqual(st(a).boats, [3, 3, 3]);
+  const s = fixed(3, { walk: 3 }); st(s).out = [1, 2]; st(s).last = 1; assert.equal(act(s, G.roll), null); assert.equal(go(s, 2), null);
+  const n = {}; for (let i = 0; i < 3000; i++) { const r = fixed(3, { walk: 3 }); act(r, G.roll); const t = st(r).roll[0] + st(r).roll[1]; n[t] = (n[t] || 0) + 1; }
+  assert.deepEqual(Object.keys(n).map(Number), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); assert.ok(n[7] > n[3] && n[7] > n[11]);
+  assert.equal(G.STEPS.length, G.BRIDGES.length);
 });
 test('the next round starts with another player and keeps the score', () => {
   for (const n of [2, 3, 12]) {

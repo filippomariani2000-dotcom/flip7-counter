@@ -6,7 +6,7 @@ Carnival night on the island of Bruma. The lights go out, and when they come bac
 Start the investigation|Inizia l'indagine
 points|punti
 One suspect, one object and one place are hidden. The other cards are dealt in secret: a card you see is not the solution.|Un sospettato, un oggetto e un luogo sono nascosti. Le altre carte sono distribuite in segreto: una carta che vedi non è la soluzione.
-On your turn move to another place: cross a bridge, or use a boat ticket to go anywhere.|Al tuo turno spostati in un altro luogo: attraversa un ponte, oppure usa un biglietto per la barca per andare dove vuoi.
+On your turn move to another place: cross a bridge, or use a boat ticket to go anywhere. With dice you roll and walk that many steps.|Al tuo turno spostati in un altro luogo: attraversa un ponte, oppure usa un biglietto per la barca per andare dove vuoi. Con i dadi tiri e fai quei passi.
 Ask about a suspect and an object in the place where you are. The first player who has one of the three cards shows it to you alone.|Chiedi di un sospettato e di un oggetto nel luogo dove sei. Il primo giocatore che ha una delle tre carte te la mostra solo a te.
 The notebook keeps track of who has what.|Il taccuino tiene traccia di chi ha cosa.
 When you are sure, accuse. If you are right you win the round and get 1 point. If you are wrong you are out.|Quando sei sicuro, accusa. Se hai ragione vinci il round e prendi 1 punto. Se sbagli sei fuori.
@@ -18,6 +18,19 @@ All by hand|Tutto a mano
 Moving|Spostamento
 One bridge|Un ponte
 Two bridges|Due ponti
+Two dice|Due dadi
+Roll the dice|Tira i dadi
+Back to the dice|Torna ai dadi
+On the way|In cammino
+you arrive|arrivi
+you stop on the way|ti fermi per strada
+steps to get there|passi per arrivare
+Or tap a place to go by boat|O tocca un luogo per andarci in barca
+No boat ticket left|Niente biglietto per la barca
+You are on the way: no question this turn|Sei in cammino: niente domanda in questo turno
+Go by boat?|Vuoi andare in barca?
+Go by boat|Vai in barca
+You use your boat ticket instead of rolling the dice.|Usi il biglietto per la barca invece di tirare i dadi.
 acrobat|acrobata
 doctor|medico
 glassblower|soffiatrice di vetro

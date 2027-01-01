@@ -41,6 +41,26 @@ export const pic = (c, cls = 'pic') => svg([...MASKS, ...THINGS, ...PLACES][c] |
 export const SPOTS = [[50, 88], [19, 14], [81, 14], [50, 46], [17, 53], [83, 43], [81, 73]];
 const W = 360, H = 390, at = p => [SPOTS[p][0] * W / 100, SPOTS[p][1] * H / 100];
 const SHAPE = ['M-56-22Q-20-46 30-38T60 0T20 36T-46 30T-56-22z', 'M-60-16Q-30-50 20-42T58-6T36 34T-34 38T-60-16z', 'M-58-20Q-28-44 24-44T60 4T26 38T-40 34T-58-20z', 'M-54-30Q-10-56 38-36T58 14T10 42T-50 26T-54-30z', 'M-54-26Q-20-50 28-38T56 8T14 44T-48 30T-54-26z', 'M-58-14Q-36-48 16-42T56-8T36 36T-30 38T-58-14z', 'M-60-10Q-34-46 22-40T58 2T22 40T-42 34T-60-10z'];
+/* ---------- the map for the dice: smaller islets, longer paths ---------- */
+const DH = 400, DSPOT = [[128, 352], [56, 42], [293, 44], [177, 174], [52, 192], [296, 166], [288, 285]], BEND = [-14, 10, -10, 16, 12, 10, -8, 0, 10];
+export const DSPOTS = DSPOT.map(([x, y]) => [x * 100 / W, y * 100 / DH]);
+/** A point of path e, k steps of n from its first end: the steps lie on the water between the two islets. */
+function on(e, k, n, bridges) {
+  const [a, b] = bridges[e], [x, y] = DSPOT[a], [u, v] = DSPOT[b], L = Math.hypot(u - x, v - y), cx = (u - x) / L, cy = (v - y) / L;
+  const edge = 1 / Math.hypot(cx / 52, cy / 37), t = (edge + (L - 2 * edge) * k / n) / L, h = BEND[e] * 4 * t * (1 - t);
+  return [x + (u - x) * t - cy * h, y + (v - y) * t + cx * h];
+}
+/** Where a pawn on a path stands, in hundredths of the map. */
+export const stepAt = (e, k, n, bridges) => { const [x, y] = on(e, k, n, bridges); return [x * 100 / W, y * 100 / DH]; };
+/** The island with a path of steps for each bridge. `lit(e, k)`: this step can be reached now. */
+export const paths = (bridges, steps, here, lit) => `<svg class="sea" viewBox="0 0 ${W} ${DH}" aria-hidden="true"><rect width="${W}" height="${DH}" fill="#0f3b46"/>
+  <g stroke="#1c5663" stroke-width="2" fill="none" stroke-linecap="round">${[[150, 85], [14, 112], [110, 245], [215, 370], [24, 300], [215, 235], [104, 118], [300, 360]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
+  ${bridges.map((_, e) => `<polyline points="${Array.from({ length: 13 }, (_, k) => on(e, k, 12, bridges).map(v => v.toFixed(1))).join(' ')}" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round"/>`).join('')}
+  ${SHAPE.map((d, p) => `<g transform="translate(${DSPOT[p]}) scale(.84)"><path d="${d}" transform="translate(0 5)" fill="#0a2a33"/><path d="${d}" fill="${p === here ? '#e8c872' : '#4f7f63'}" stroke="#d9cfa8" stroke-width="3"/></g>`).join('')}
+  ${bridges.map((_, e) => Array.from({ length: steps[e] - 1 }, (_, k) => { const [x, y] = on(e, k + 1, steps[e], bridges); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.800" fill="${lit(e, k + 1) ? '#ffcf3f' : '#e2c79a'}" stroke="#3b2a20" stroke-width="1.500"/>`; }).join('')).join('')}</svg>`;
+/** A die showing n. */
+export const die = n => `<svg class="die" viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#fff"/>${[[15, 15, n % 2], [8, 8, n > 1], [22, 22, n > 1], [22, 8, n > 3], [8, 22, n > 3], [8, 15, n === 6], [22, 15, n === 6]].filter(d => d[2]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.800" fill="#134e4a"/>`).join('')}</svg>`;
+
 /** Water, islets and bridges. `on`: the bridges that can be crossed now, from `here`. */
 export const island = (bridges, here, on = []) => `<svg class="sea" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#0f3b46"/>
   <g stroke="#1c5663" stroke-width="2" fill="none" stroke-linecap="round">${[[20, 130], [250, 24], [150, 120], [20, 350], [210, 290], [300, 385], [110, 300], [255, 130], [60, 395], [165, 25]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
