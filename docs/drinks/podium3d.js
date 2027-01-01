@@ -14,15 +14,15 @@ const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), rnd = (a = 
 // BufferGeometry and its attributes, taken from a shape that has them.
 const Geometry = Object.getPrototypeOf(T.BoxGeometry.prototype).constructor;
 
-/* Where the crowd stands: a loose party all over the floor, in front of the stage and beside it. Little groups with gaps
+/* Where the crowd stands: a loose party all over the floor, never so far to the side that the steps hide each other. Little groups with gaps
    between them, seeded so that every phone sees the same. Angle from straight ahead and distance, for the small stage. */
 const SPOTS = (() => {
   let seed = 20261231; const R = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
   const all = [], centres = [], groups = [], near = (l, x, z, d) => l.some(o => Math.hypot(o.x - x, o.z - z) < d);
-  const fits = (x, z) => { const r = Math.hypot(x, z); return r > 7.7 && r < 23.5 && Math.abs(x) > 1.95 && Math.abs(Math.atan2(x, z)) < 1.25 && !near(all, x, z, 1.35); };
+  const fits = (x, z) => { const r = Math.hypot(x, z); return r > 7.7 && r < 28 && Math.abs(x) > 1.95 && Math.abs(Math.atan2(x, z)) < 0.84 && !near(all, x, z, 1.35); };
   for (let tries = 0; all.length < 118 && tries < 20000; tries++) {
-    const r = Math.sqrt(lerp(7.9 ** 2, 23 ** 2, R())), a = (R() * 2 - 1) * 1.22, cx = Math.sin(a) * r, cz = Math.cos(a) * r;
-    if (near(centres, cx, cz, 3)) continue;
+    const r = Math.sqrt(lerp(7.9 ** 2, 27.5 ** 2, R())), a = (R() * 2 - 1) * 0.8, cx = Math.sin(a) * r, cz = Math.cos(a) * r;
+    if (near(centres, cx, cz, 2.7)) continue;
     const n = R() < 0.1 ? 1 : 2 + (R() * 2.7 | 0), turned = R() * 6.29, members = [];
     for (let i = 0; i < n; i++) {
       const q = turned + i / n * 6.29 + (R() - 0.5), w = n === 1 ? 0 : 0.7 + R() * 0.45, x = cx + Math.sin(q) * w, z = cz + Math.cos(q) * w;
@@ -532,7 +532,7 @@ export function create(box, { onLost, onTap = () => {} }) {
     for (const a of order) {
       const must = a.top || a.drink; if (!must && tiny >= 8) break;
       const crowd = a.top && plan.crowded, h = headTop(a), p = project(h.x, h.y + (a.top === 1 ? 0.55 : 0.08), h.z); if (!p || (!must && (near(a) < 7 || p.y > size.h - size.bottom || p.y < size.top + 30))) continue;
-      if (crowd) label(a, 'tag3 tiny', Math.round(clamp(PITCH * focal / Math.sqrt(near(a)), 52, 88))); else label(a, `tag3${must ? '' : ' tiny'}`);
+      if (crowd) label(a, 'tag3 tiny', Math.round(clamp(PITCH * focal / Math.sqrt(near(a)), 74, 96))); else label(a, `tag3${must ? '' : ' tiny'}`);
       let x = clamp(p.x, a.tw / 2 + 2, size.w - a.tw / 2 - 2), y = p.y, o;
       if (crowd) {
         // above the head or on the chest, a little up, down or aside: wherever it hides the least
