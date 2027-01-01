@@ -1,4 +1,4 @@
-// The screens of Fever Isles: the map with the eighteen villages, the recipes above it and the moves below.
+// The screens of Fever Isles: the map with its villages, the recipes above it and the moves below.
 import { playFor, away } from '../table/view.js';
 import * as G from './game.js';
 
@@ -8,7 +8,8 @@ const ROLE = [['Granny', 'Each Heal cures 2 people.', '👵'], ['Herbalist', 'Ea
 const CARD = [['Village feast', 'Cures 1 person in each of the four fullest villages.', '🎉'], ['Fair wind', 'Takes whoever has the turn to any village.', '🪁'], ['Clear sky', 'Nobody new falls ill at the end of this turn.', '☀️'], ['Market day', 'Puts 2 equal ingredients of your choice on the shelf.', '🛒'],
   ['Long day', '3 more actions this turn.', '⏰'], ['Fresh sheets', 'Cures everybody in one village.', '🛏️']];
 const PAWN = ['#c81e3a', '#00695c', '#4a2fbd', '#7a4a00', '#a3157c', '#1d4ed8', '#3f6212', '#30343b'];
-const V = G.VILLAGES, name = v => V[v].name, herbs = b => b.map((n, h) => G.HERBS[h].repeat(n)).join('');
+let A = G.MAPS[0], V = A.villages; // the map of this game, set by head() before anything else is drawn
+const name = v => V[v].name, herbs = b => b.map((n, h) => G.HERBS[h].repeat(n)).join('');
 let sel = null, fresh = { key: '', at: 0 };
 
 /* ---------- drawings ---------- */
@@ -17,24 +18,23 @@ const shape = (a, x, y, r, more = '') => (a === 0 ? `<circle cx="${x}" cy="${y}"
 const sign = a => `<svg class="ail" viewBox="0 0 20 20" aria-hidden="true">${shape(a, 10, 10, 9)}</svg>`;
 const ail = a => `${sign(a)} <span>${AIL[a][0]}</span>`;
 const pawnColor = (st, id) => PAWN[st.order.indexOf(id) % PAWN.length];
-const HULL = [[0, 1, 2, 4, 5, 3], [6, 7, 8, 11, 10, 9], [12, 13, 17, 16, 15, 14]];
 const line = ([a, b], cls) => `<path class="${cls}" d="M${V[a].x} ${V[a].y}L${V[b].x} ${V[b].y}"/>`;
-const SEA = `${HULL.map((h, i) => { const d = `M${h.map(v => `${V[v].x} ${V[v].y}`).join('L')}z`; return `<path d="${d}" fill="${AIL[i][1]}" stroke="${AIL[i][1]}" stroke-width="66" stroke-linejoin="round" opacity=".45"/><path d="${d}" fill="#eef3d8" stroke="#eef3d8" stroke-width="58" stroke-linejoin="round"/>`; }).join('')}${G.BOATS.map(e => line(e, 'boat')).join('')}${G.ROADS.map(e => line(e, 'road')).join('')}`;
+const sea = () => `${A.hull.map((h, i) => { const d = `M${h.map(v => `${V[v].x} ${V[v].y}`).join('L')}z`; return `<path d="${d}" fill="${AIL[i][1]}" stroke="${AIL[i][1]}" stroke-width="${A.big ? 60 : 66}" stroke-linejoin="round" opacity=".45"/><path d="${d}" fill="#eef3d8" stroke="#eef3d8" stroke-width="${A.big ? 52 : 58}" stroke-linejoin="round"/>`; }).join('')}${A.boats.map(e => line(e, 'boat')).join('')}${A.roads.map(e => line(e, 'road')).join('')}`;
 function house(x, v) {
   const st = x.st, { x: cx, y: cy, herb, isle } = V[v], sick = st.sick[v].flatMap((n, a) => Array(n).fill(a)), room = G.beds(st, v), more = G.coming(st, v), over = G.ill(st, v) + more > room, mine = st.at[x.me] === v;
   const lit = fresh.on && (st.ev.ill.some(f => f[0] === v) || st.ev.spill.includes(v)), at = [[-7, -4], [7, -4], [-7, 8], [7, 8], [0, -14]];
   const win = Array.from({ length: room }, (_, i) => { const [dx, dy] = at[i], a = sick[i]; return `<rect x="${cx + dx - 5.5}" y="${cy + dy - 5}" width="11" height="10" rx="2" fill="${a == null ? '#dfe5ea' : '#fff'}"/>${a == null ? '' : shape(a, cx + dx, cy + dy, 4.2)}`; }).join('');
   const here = st.order.filter(id => st.at[id] === v && x.C.here(x.s, id)).sort((a, b) => (b === st.turn) - (a === st.turn) || (b === x.me) - (a === x.me)), shown = here.length > 4 ? here.slice(0, 3) : here;
   const pawns = shown.map((id, i) => `<g class="${id === st.turn ? 'now' : ''}"><circle cx="${cx + 19 + i * 13}" cy="${cy - 17}" r="8.5" fill="${pawnColor(st, id)}"/><text x="${cx + 19 + i * 13}" y="${cy - 13}" class="ini">${x.who(id).replace(/&#\d+;/g, '').slice(0, 1).toUpperCase() || '•'}</text></g>`).reverse().join('') + (here.length > 4 ? `<text x="${cx + 64}" y="${cy - 12}" class="nm">+${here.length - 3}</text>` : '');
-  return `<g class="v ${sel === v ? 'sel' : ''} ${over ? 'over' : ''} ${lit ? 'lit' : ''} ${mine ? 'mine' : ''}" data-do="spot" data-arg="${v}" role="button" aria-label="${name(v)}"><circle class="ring" cx="${cx}" cy="${cy - 1}" r="27"/>
+  return `<g class="v ${sel === v ? 'sel' : ''} ${over ? 'over' : ''} ${lit ? 'lit' : ''} ${mine ? 'mine' : ''}" data-do="spot" data-arg="${v}" role="button" aria-label="${name(v)}" ${A.big ? `transform="translate(${cx} ${cy}) scale(.88) translate(${-cx} ${-cy})"` : ''}><circle class="ring" cx="${cx}" cy="${cy - 1}" r="27"/>
     <path class="home" d="M${cx - 16} ${cy + 15}V${cy - 9}L${cx} ${cy - 23}L${cx + 16} ${cy - 9}V${cy + 15}z" stroke="${AIL[isle][1]}"/>${win}<text x="${cx}" y="${cy + 27}" class="nm">${name(v)}</text>
     <text x="${cx - 23}" y="${cy + 13}" class="em">${G.HERBS[herb]}</text>${st.kit.includes(v) ? `<text x="${cx + 23}" y="${cy + 13}" class="em">🍲</text>` : ''}
     ${more ? `<g class="soon"><rect x="${cx - 33}" y="${cy - 25}" width="21" height="16" rx="8"/><text x="${cx - 22.5}" y="${cy - 13}">+${more}</text></g>` : ''}${pawns}</g>`;
 }
-const map = x => `<svg class="isles" viewBox="0 0 390 318" role="group" aria-label="Map of the isles">${SEA}${V.map((_, v) => v).sort((a, b) => V[a].y - V[b].y).map(v => house(x, v)).join('')}</svg>`;
+const map = x => `<svg class="isles ${A.big ? 'big' : ''}" viewBox="0 ${A.big ? 8 : 0} 390 ${A.high - (A.big ? 16 : 0)}" role="group" aria-label="Map of the isles">${sea()}${V.map((_, v) => v).sort((a, b) => V[a].y - V[b].y).map(v => house(x, v)).join('')}</svg>`;
 const recipes = x => `<div class="recipes">${[0, 1, 2].map(a => {
   const st = x.st, lack = G.lacks(st, a);
-  return `<div class="${st.done[a] ? 'done' : G.brewable(st, a) ? 'ready' : ''}"><b>${ail(a)}</b>${st.done[a] ? `<small>${st.done[a] === 2 ? 'Gone for good' : 'Remedy found'}</small>` : `<span class="need">${st.rec[a].map((n, h) => Array.from({ length: n }, (_, i) => `<i class="${i < n - lack[h] ? 'has' : ''}">${G.HERBS[h]}</i>`).join('')).join('')}</span>`}</div>`;
+  return `<div class="${st.done[a] ? 'done' : G.brewable(st, a) ? 'ready' : ''}"><b>${ail(a)}</b>${st.done[a] ? `<small>${st.done[a] === 2 ? 'Gone for good' : 'Remedy found'}</small>` : A.big ? `<span class="need tot">${st.rec[a].map((n, h) => `<i class="${lack[h] ? '' : 'has'}">${G.HERBS[h]}<small>${n - lack[h]}/${n}</small></i>`).join('')}</span>` : `<span class="need">${st.rec[a].map((n, h) => Array.from({ length: n }, (_, i) => `<i class="${i < n - lack[h] ? 'has' : ''}">${G.HERBS[h]}</i>`).join('')).join('')}</span>`}</div>`;
 }).join('')}</div>`;
 const gauges = st => `<div class="gauges"><div class="alarm ${st.alarm >= G.ALARMS - 2 ? 'hot' : ''}"><small>Alarm</small><span role="img" aria-label="Alarm ${st.alarm} of ${G.ALARMS}">${Array.from({ length: G.ALARMS }, (_, i) => `<i class="${i < st.alarm ? 'on' : ''}"></i>`).join('')}</span></div>
   <div class="days"><small>Turn ${st.t} of ${st.max}</small><span>${Array.from({ length: st.max }, (_, i) => `<i class="${i + 1 < st.t ? 'past' : i + 1 === st.t ? 'now' : ''} ${G.surge(st, i + 1) ? 'big' : ''}"></i>`).join('')}</span></div></div>`;
@@ -45,7 +45,7 @@ const END = { cured: 'All three remedies are ready.', alarm: 'The alarm reached 
 const steps = n => (n === 0 ? 'free' : n === 1 ? '1 action' : `${n} actions`);
 function about(x, v) {
   const st = x.st, soon = G.coming(st, v);
-  return `<p class="spot"><b>${name(v)}</b><span>${st.sick[v].map((n, a) => (n ? `${sign(a).repeat(n)}` : '')).join('') || '<small>Nobody is ill</small>'}</span><small>${G.beds(st, v) - G.ill(st, v)} beds free</small>${soon ? `<small class="red">+${soon} tonight</small>` : ''}</p>`;
+  return `<p class="spot"><b>${name(v)}</b><span>${st.sick[v].map((n, a) => (n ? `${sign(a).repeat(n)}` : '')).join('') || '<small>Nobody is ill</small>'}</span><small>${G.beds(st, v) - G.ill(st, v) === 1 ? '1 bed free' : `${G.beds(st, v) - G.ill(st, v)} beds free`}</small>${soon ? `<small class="red">+${soon} tonight</small>` : ''}</p>`;
 }
 function night(x) {
   const e = x.st.ev; if (!e || x.st.ph === 'over') return '';
@@ -70,7 +70,7 @@ export default {
   how: ['Everybody plays on the same side: you all win or all lose.', 'On your turn you have 5 actions: walk, heal, gather ingredients, put them on the shelf, brew a remedy.', 'The numbers next to the houses show who falls ill at the end of the turn; red means the village will overflow. A village has 4 beds: when it overflows, the illness reaches every village nearby and the alarm goes up.',
     'Brew all three remedies to win. You lose at the sixth alarm, or when the calendar ends.'],
   once: ['go', 'heal', 'gather', 'deliver', 'brew', 'kitchen', 'bed', 'turnaway', 'endturn', 'usecard'],
-  head(x) { const st = x.st; return `<h1>${title(x)}</h1>${st.ph === 'over' ? `<p class="where">${END[st.why]}</p>` : ''}${gauges(st)}`; },
+  head(x) { const st = x.st; A = G.mapOf(st); V = A.villages; return `<h1>${title(x)}</h1>${st.ph === 'over' ? `<p class="where">${END[st.why]}</p>` : ''}${gauges(st)}`; },
   body(x) {
     const st = x.st, key = `${x.t.g}.${st.n}.${st.ev?.t}`;
     if (fresh.key !== key) fresh = { key, at: Date.now() }; fresh.on = !!st.ev && Date.now() - fresh.at < 2500;
