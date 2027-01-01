@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 1, // one more with every release of this game: node tools/release.mjs does it
+  version: 2, // one more with every release of this game: node tools/release.mjs does it
   name: 'Malga',
   text: 'Run a mountain farm through the seasons',
   it: { name: 'Malga', text: 'Manda avanti una fattoria di montagna, stagione dopo stagione' },
