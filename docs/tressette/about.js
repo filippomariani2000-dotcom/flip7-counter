@@ -6,7 +6,7 @@ export default {
   it: { name: 'Tressette', text: 'Si risponde al seme, il tre è il più forte' },
   group: 'italian', // its place on the start screen
   icon: '3️⃣',
-  color: '#2a1fb8', // no other game has it
+  color: '#1457e6', // no other game has it
   players: [2, 4], // best with
   more: [
     'With 2 players each gets 10 cards, and after every trick both draw one and show it.',
