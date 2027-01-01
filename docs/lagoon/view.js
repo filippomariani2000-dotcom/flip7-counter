@@ -1,7 +1,7 @@
 // The screens of Lagoon Mystery: the island, asking and answering, the cards seen, the notebook and the accusation.
 import { playFor, away, gone } from '../table/view.js';
 import { open } from '../table/common.js';
-import { pic, island, SPOTS } from './art.js';
+import { pic, island, SPOTS, DSPOTS, paths, stepAt, die } from './art.js';
 import * as G from './game.js';
 
 const INK = ['#e4572e', '#2f6fdb', '#f2b632', '#8a3fb0', '#1f9d61', '#d6407f', '#16a3b8', '#7a5230', '#55606b'];
@@ -51,13 +51,33 @@ const latest = x => { const q = x.st.q; return x.st.ph === 'show' ? talk(x, [q.i
 const charges = x => x.st.acc.map(([i, ...c]) => `<div class="talk"><p>${disc(x, i)}<b>${team(x, i)} accused and was wrong</b></p><div class="three">${c.map(k => `<div>${pic(k)}<b>${G.CARDS[k]}</b></div>`).join('')}</div></div>`).reverse().join('');
 
 /* ---------- the island ---------- */
+const diced = x => x.st.walk === G.DICE;
+const total = st => st.roll[0] + st.roll[1];
+/** The island with paths and steps, for playing with dice. */
+function trail(x) {
+  const st = x.st, i = st.turn, can = my(x) && st.ph === 'go' && !G.last(x.s), way = can ? G.ahead(st, i) : {}, n = can && st.roll ? total(st) : 0, at = st.pos[i], boats = can ? G.reach(st, i).boat : [], own = me(x) >= 0 ? st.pos[me(x)] : -1;
+  const lit = (e, k) => { // the step where the roll ends, on each way that falls short
+    if (!n) return false; const [a, b] = G.BRIDGES[e];
+    if (Array.isArray(at)) return at[0] === a && at[1] === b || at[0] === b && at[1] === a ? [at[2] + n, at[2] - n].includes(at[0] === a ? k : G.STEPS[e] - k) : false;
+    return at === a ? k === n : at === b ? G.STEPS[e] - k === n : false;
+  };
+  const teams = st.teams.map((_, j) => j).filter(j => st.teams[j].length), out = {};
+  for (const j of teams) if (Array.isArray(st.pos[j])) { const [a, b, k] = st.pos[j], e = G.BRIDGES.findIndex(q => q.includes(a) && q.includes(b)), s = G.BRIDGES[e][0] === a ? k : G.STEPS[e] - k; (out[`${e}.${s}`] ||= []).push(j); }
+  return `<div class="isle dice">${paths(G.BRIDGES, G.STEPS, typeof own === 'number' ? own : -1, lit)}${G.PLACES.map((name, p) => {
+    const d = way[p], tap = n && d, boat = boats.includes(p);
+    return `<button type="button" class="spot ${tap ? (d <= n ? 'foot' : 'toward') : boat ? 'boat' : ''}" style="left:${DSPOTS[p][0]}%;top:${DSPOTS[p][1]}%" ${tap || boat ? '' : 'disabled'} data-do="${boat ? 'sail' : 'go'}" data-arg="${p}">${pic(14 + p)}<b>${name}</b>${d ? `<em class="far">${d}</em>` : ''}<span class="pawns">${teams.filter(j => st.pos[j] === p).map(j => disc(x, j, j === i ? 'now' : '')).join('')}</span></button>`; }).join('')}${Object.entries(out).map(([k, l]) => { const [e, s] = k.split('.').map(Number), [l_, t] = stepAt(e, s, G.STEPS[e], G.BRIDGES); return `<span class="walker" style="left:${l_}%;top:${t}%">${l.map(j => disc(x, j, j === i ? 'now' : '')).join('')}</span>`; }).join('')}</div>`;
+}
+const diceKey = x => (x.st.roll ? `<p class="legend"><span><i class="k-foot"></i>you arrive</span><span><i class="k-toward"></i>you stop on the way</span></p>` : `<p class="legend"><span><i class="far">7</i>steps to get there</span><span>⛵ Boat tickets: ${x.st.boats[me(x)]}</span></p>`);
+/** In words, where team i is. */
+const spotOf = (x, i) => { const at = x.st.pos[i]; return Array.isArray(at) ? 'On the way' : G.PLACES[at]; };
 function map(x) {
+  if (diced(x)) return trail(x);
   const st = x.st, can = my(x) && st.ph === 'go' && !G.last(x.s), i = st.turn, r = can ? G.reach(st, i) : { walk: [], boat: [] }, here = me(x) >= 0 ? st.pos[me(x)] : -1;
   return `<div class="isle">${island(G.BRIDGES, here, r.walk)}${G.PLACES.map((name, p) => {
     const foot = r.walk.includes(p), boat = r.boat.includes(p), on = st.teams.map((_, j) => j).filter(j => st.teams[j].length && st.pos[j] === p);
     return `<button type="button" class="spot ${foot ? 'foot' : boat ? 'boat' : ''}" style="left:${SPOTS[p][0]}%;top:${SPOTS[p][1]}%" ${foot || boat ? '' : 'disabled'} data-do="go" data-arg="${p}">${pic(14 + p)}<b>${name}</b>${boat ? '<em>⛵</em>' : ''}<span class="pawns">${on.map(j => disc(x, j, j === i ? 'now' : '')).join('')}</span></button>`; }).join('')}</div>`;
 }
-const tickets = x => { const n = x.st.boats[me(x)]; return `<p class="legend"><span><i class="k-foot"></i>on foot</span><span><i class="k-boat"></i>by boat</span><span>⛵ Boat tickets: ${n}</span></p>`; };
+const tickets = x => { if (diced(x)) return diceKey(x); const n = x.st.boats[me(x)]; return `<p class="legend"><span><i class="k-foot"></i>on foot</span><span><i class="k-boat"></i>by boat</span><span>⛵ Boat tickets: ${n}</span></p>`; };
 function asking(x) {
   const { v } = book(x), at = 14 + x.st.pos[x.st.turn];
   return `<div class="ask"><div class="place">${pic(at)}<p><small>You are at</small><b>${G.CARDS[at]}</b></p></div><h2>Who?</h2>${picker(x, 0, pickd(x)[0], 'who', v)}<h2>With what?</h2>${picker(x, 1, pickd(x)[1], 'what', v)}${x.btn('pass', 'End turn without asking', 'soft')}</div>`;
@@ -82,24 +102,24 @@ function title(x) {
   if (st.ph === 'over') return st.won == null ? 'The culprit got away' : st.won === me(x) ? 'You solved it!' : `${team(x, st.won)} solved it!`;
   if (st.ph === 'show') return id === x.me ? `${team(x, st.q.i)} asks you` : `${x.who(id)} is choosing a card`;
   if (id !== x.me) return `${x.who(id)}'s turn`;
-  return G.last(x.s) && st.ph === 'go' ? 'Last chance: accuse!' : { go: 'Where do you go?', ask: 'Ask a question', done: 'What now?' }[st.ph];
+  return G.last(x.s) && st.ph === 'go' ? 'Last chance: accuse!' : { go: diced(x) && !st.roll ? 'Roll the dice' : 'Where do you go?', ask: 'Ask a question', done: 'What now?' }[st.ph];
 }
 function hint(x) {
   const st = x.st, i = me(x); if (st.ph === 'over') return '';
   if (i < 0) return 'You play from the next round.';
   if (answering(x) && !my(x)) return 'Somebody in your team is answering.';
-  if (my(x)) return st.ph === 'go' ? (G.last(x.s) ? 'Nobody else is looking any more.' : 'Tap a place on the map') : st.ph === 'ask' ? 'Choose a suspect and an object' : st.ph === 'done' ? 'Accuse only if you are sure' : '';
+  if (my(x)) return st.ph === 'go' ? (G.last(x.s) ? 'Nobody else is looking any more.' : diced(x) ? (st.roll ? '' : st.boats[i] ? 'Or tap a place to go by boat' : 'No boat ticket left') : 'Tap a place on the map') : st.ph === 'ask' ? 'Choose a suspect and an object' : st.ph === 'done' ? (Array.isArray(st.pos[i]) ? 'You are on the way: no question this turn' : 'Accuse only if you are sure') : '';
   return st.out.includes(i) ? 'You are out, but you still show your cards.' : st.ph === 'go' ? 'Choosing a place' : st.ph === 'ask' ? `Preparing a question at` : '';
 }
 
 export default {
   title: 'Lagoon Mystery', emblem: '🎭', unit: 'points', begin: 'Start the investigation', about: 'Carnival night on the island of Bruma. The lights go out, and when they come back Ottavio Lumi is dead. Who did it, with what and where?',
-  how: ['One suspect, one object and one place are hidden. The other cards are dealt in secret: a card you see is not the solution.', 'On your turn move to another place: cross a bridge, or use a boat ticket to go anywhere.',
+  how: ['One suspect, one object and one place are hidden. The other cards are dealt in secret: a card you see is not the solution.', 'On your turn move to another place: cross a bridge, or use a boat ticket to go anywhere. With dice you roll and walk that many steps.',
     'Ask about a suspect and an object in the place where you are. The first player who has one of the three cards shows it to you alone.', 'The notebook keeps track of who has what.', 'When you are sure, accuse. If you are right you win the round and get 1 point. If you are wrong you are out.'],
-  once: ['go', 'askit', 'showit', 'pass', 'accusego'],
+  once: ['go', 'roll', 'sail', 'askit', 'showit', 'pass', 'accusego'],
   head(x) {
     const h = hint(x), st = x.st;
-    return `<h1>${title(x)}</h1>${h ? `<p class="where">${h}</p>` : ''}${st.ph === 'ask' && !my(x) && h.startsWith('Preparing') ? `<p class="where">${G.PLACES[st.pos[st.turn]]}</p>` : ''}`;
+    return `<h1>${title(x)}</h1>${st.roll && ['go', 'ask', 'done'].includes(st.ph) ? `<p class="rolled">${st.roll.map(die).join('')}<b>${total(st)}</b></p>` : ''}${h ? `<p class="where">${h}</p>` : ''}${st.ph === 'ask' && !my(x) && h.startsWith('Preparing') ? `<p class="where">${spotOf(x, st.turn)}</p>` : ''}`;
   },
   body(x) {
     const st = x.st, i = me(x); if (st.ph === 'over') return solved(x);
@@ -113,7 +133,7 @@ export default {
     if (st.ph === 'over') return x.boss ? x.btn('begin', 'Next round') : `<p>${x.who(x.C.leader(x.s))} starts the next round.</p>`;
     if (!my(x)) return playFor(x, G.turn(x.s));
     if (st.ph === 'show') return tab === 'map' ? `<button type="button" class="btn" data-do="showit" ${shownPick(x) == null ? 'disabled' : ''}>Show</button>` : x.btn('tab', 'Choose the card to show', '', 'map');
-    if (st.ph === 'go') return G.last(x.s) ? x.btn('accuse', 'Accuse', 'red') : tab === 'map' ? x.btn('accuse', 'Accuse', 'soft') : x.btn('tab', 'Choose a place', '', 'map');
+    if (st.ph === 'go') return G.last(x.s) ? x.btn('accuse', 'Accuse', 'red') : tab === 'map' && diced(x) && !st.roll ? `<div class="two">${x.btn('accuse', 'Accuse', 'soft')}${x.btn('roll', 'Roll the dice')}</div>` : tab === 'map' ? x.btn('accuse', 'Accuse', 'soft') : x.btn('tab', diced(x) && !st.roll ? 'Back to the dice' : 'Choose a place', '', 'map');
     if (st.ph === 'done') return `<div class="two">${x.btn('accuse', 'Accuse', 'red')}${x.btn('pass', 'End turn')}</div>`;
     const ok = pickd(x)[0] != null && pickd(x)[1] != null;
     return tab !== 'map' ? x.btn('tab', 'Back to the question', '', 'map') : `<div class="two">${x.btn('accuse', 'Accuse', 'soft')}<button type="button" class="btn" data-do="askit" ${ok ? '' : 'disabled'}>Ask</button></div>`;
@@ -121,7 +141,7 @@ export default {
   hud: x => [title(x), ''],
   note(x, id) {
     const st = x.st, i = G.teamOf(st, id); if (i < 0) return { text: 'waiting for the next round' };
-    return { turn: G.turn(x.s) === id, out: st.out.includes(i), html: disc(x, i), text: st.ph === 'over' ? '' : st.out.includes(i) ? 'out' : `${G.PLACES[st.pos[i]]}</small><small>Boat tickets: ${st.boats[i]}` };
+    return { turn: G.turn(x.s) === id, out: st.out.includes(i), html: disc(x, i), text: st.ph === 'over' ? '' : st.out.includes(i) ? 'out' : `${spotOf(x, i)}</small><small>Boat tickets: ${st.boats[i]}` };
   },
   line: (x, [k, id, c, a]) => ({ start: () => 'A new mystery', ask: () => `${x.who(id)} asks a question`, accuse: () => (a ? `${x.who(id)} accuses and is right` : `${x.who(id)} accuses and is wrong`), over: () => (id ? `${x.who(id)} wins the round` : 'The culprit got away') })[k]?.(),
   why(x, [k, id, c, a]) {
@@ -134,6 +154,7 @@ export default {
     if (!b) return; if (!a || a.r !== b.r) return x.sound('deal');
     if (b.ph === 'over' && a.ph !== 'over') return x.sound(b.won === me(x) ? 'win' : 'lose');
     if (b.out.length > a.out.length) x.sound('lose');
+    if (b.roll && !a.roll) x.sound('chips');
     if (b.t === a.t && b.ph !== a.ph) x.sound('card');
     if (my(x) && (b.t !== a.t || b.ph === 'show' && a.ph !== 'show')) setTimeout(() => x.sound('turn'), 200);
   },
@@ -142,7 +163,9 @@ export default {
   act: {
     ...away,
     tab(x, k) { tab = k; x.draw(); },
-    go(x, p) { x.push(G.go(x.s, +p)); scrollTo(0, 0); },
+    go(x, p) { x.closeSheet(); x.push(G.go(x.s, +p)); scrollTo(0, 0); },
+    sail: (x, p) => x.confirm('Go by boat?', 'You use your boat ticket instead of rolling the dice.', 'go', 'Go by boat', '', p),
+    roll(x) { x.push(G.roll(x.s)); },
     who: (x, c) => choose(x, 0, c), what: (x, c) => choose(x, 1, c),
     askit(x) { const [a, b] = pickd(x); if (x.push(G.ask(x.s, a, b))) scrollTo(0, 0); },
     pickshow: (x, c) => choose(x, 2, c),
