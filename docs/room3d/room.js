@@ -132,6 +132,8 @@ const LOOKS = {
   forehead: { felt: '#0f7482', edge: '#8fd6df', wall: '#d9b26a', low: '#6b4a2a', floor: '#8a5a36', rug: '#074e58' },
   scopa: { felt: '#8a6200', edge: '#f1cf7a', wall: '#4f6f5a', low: '#5b3720', floor: '#8a5a36', rug: '#6b2d1f' },
   briscola: { felt: '#48700f', edge: '#c3dc8f', wall: '#c9a25c', low: '#5b3720', floor: '#7a4c2c', rug: '#8a3b22' },
+  tressette: { felt: '#2a2496', edge: '#aaa6f2', wall: '#c9a25c', low: '#4a2a1a', floor: '#7a4c2c', rug: '#1a145c' },
+  maraffone: { felt: '#9a4e2a', edge: '#f0c09a', wall: '#55714f', low: '#5b3720', floor: '#8a5a36', rug: '#5f2a14' },
   scala: { felt: '#465468', edge: '#b4c0d0', wall: '#7a3f3a', low: '#3a2620', floor: '#6e4527', rug: '#232c39' },
   ruba: { felt: '#b23f60', edge: '#f3b3c4', wall: '#3f6c78', low: '#4a2a1a', floor: '#8a5a36', rug: '#6a1f37' },
   dice: { felt: '#34343b', edge: '#c9a24a', wall: '#6a4a2a', low: '#2f1e14', floor: '#54382a', rug: '#7a1f1f' },
