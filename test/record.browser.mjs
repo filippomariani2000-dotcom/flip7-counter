@@ -8,7 +8,7 @@ const player = i => ({ id: ID[i], rev: 1, dev: 'dev', name: NAMES[i], at: i + 1,
 const table = (G, n, o) => { const s = C.newState('ABC234'); s.table = C.newTable(G.OPTS, o); for (let i = 0; i < n; i++) s.players[ID[i]] = player(i); s.me = s.table.host = ID[0]; return s; };
 const auto = (G, steps) => s => { for (let k = 0; k < steps; k++) if (!G.turn(s) || !G.auto(s)) { if (s.table.st?.win || !G.start(s)) break; } };
 const PLAY = {
-  scopa: [4, {}, auto, 45], ruba: [3, {}, auto, 45], briscola: [5, {}, auto, 60], scala: [3, {}, auto, 400], dice: [3, {}, auto, 60], battleship: [2, {}, G => s => { G.start(s); for (let k = 0; k < 400 && s.table.st.ph !== 'over'; k++) G.auto(s) || G.battle?.(s, true); }],
+  scopa: [4, {}, auto, 45], ruba: [3, {}, auto, 45], briscola: [5, {}, auto, 60], scala: [3, {}, auto, 400], dice: [3, {}, auto, 60], lagoon: [4, {}, auto, 400], battleship: [2, {}, G => s => { G.start(s); for (let k = 0; k < 400 && s.table.st.ph !== 'over'; k++) G.auto(s) || G.battle?.(s, true); }],
   dama: [2, {}, auto, 400], reversi: [4, {}, auto, 130], gin: [3, {}, auto, 300], malga: [4, {}, auto, 400],
   code: [3, { who: 1 }, G => s => { for (let r = 0; r < 3; r++) { G.start(s); for (let k = 0; k < 40 && G.late(s).length; k++) for (const id of G.late(s)) { s.me = id; C.put(s, G.guess(s, G.think(s.table.st, G.boards(s).by[id])), 'dev'); } s.me = ID[0]; G.finish(s, true); } }],
   bus: [4, {}, G => s => { G.start(s); for (let k = 0; k < 150 && s.table.st.ph !== 'over'; k++) s.table.st.ph === 'pyramid' ? G.flip(s) || G.board(s) : G.guess(s, rnd(G.CHOICES[s.table.st.ph === 'guess' ? s.table.st.q : G.busAsk(s.table.st.row.length)])); }],
