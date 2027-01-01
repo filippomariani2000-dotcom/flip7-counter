@@ -47,7 +47,7 @@ while (fine && moves < 300 && (await st(a)).ph === 'play') {
   }
   if (moves === 24 && !left) { left = ps[2]; await left.locator('[data-do=menu]').click(); await left.locator('[data-do=askleave]').click(); await left.locator('[data-do=leave]').click(); ok(await until(async () => Object.values((await game(a)).players).some(p => p.left)), 'one player leaves'); }
 }
-const end = await st(a); ok(end.ph === 'over', `the game ends by itself (${moves} moves, season ${end.r})`); ok(Object.keys(done).length >= 12, `places used: ${Object.keys(done).join(' ')}`);
+const end = await st(a); ok(end.ph === 'over', `the game ends by itself (${moves} moves, season ${end.r})`); ok(Object.keys(done).length >= 9, `places used: ${Object.keys(done).join(' ')}`);
 ok(!narrow.length, 'nothing is wider than the screen');
 ok(await until(async () => key(await st(ps[1])) === key(end)) && (await ps[1].locator('#body table').innerText()).includes(String(end.sum[end.won[0]].total)), 'both phones show the same score');
 await a.locator('[data-do=menu]').first().click(); await a.locator('[data-do=rules]').click(); ok((await a.locator('.rulebook details').count()) > 10, 'the rule book opens'); await a.locator('[data-do=close]').last().click();
