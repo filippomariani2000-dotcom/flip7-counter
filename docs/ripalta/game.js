@@ -1,5 +1,5 @@
 // Ripalta: a year has four seasons; on your turn you send a hand to one of the places of that season, or pass.
-// st: { ph: 'play'|'over', y, years, season, order, turn, passed: [ids], tn, at: { place: [ids, one per hand] }, cousins: place or '',
+// st: { ph: 'play'|'over', y, years, season, order, turn, passed: [ids], gave: [those who passed with hands left], tn, at: { place: [ids, one per hand] }, cousins: place or '',
 //       fc: [weather, weather], pick (sealed: 0|1), sky: weather or -1, deck/out: { v, o, g }, row: { v: [vine], o: [order] }, p: { id: player }, win }
 // player: { c coins, r renown, h hands left this year, H hands in all, H2 hands hired, open: highest open terrace 0..2, vines: [9 × vine or -1], care: [3], cut: [3],
 //           crates: [{ v, q }], wines: [{ t, q, age, seen }], orders: [id], done: [id], b: [building], g (sealed guests), gn, rate: [renown from orders, …] }
@@ -8,9 +8,9 @@ import { seal, open as unseal, seating, may } from '../table/common.js';
 import { VINES, OLD, WINES, BUILDINGS, WEATHER, ROUTES, ORDERS, GUESTS, PLACES, placesIn } from './cards.js';
 export const MIN = 1;
 export const OPTS = { years: { label: 'Length of the game', def: 6, vals: [[4, '4 years, short'], [6, '6 years'], [8, '8 years, long']] } };
-export const CELLAR = 3, MAXQ = 10, HANDS = 5, MAXHANDS = 8, MAXORDERS = 4, MAXGUESTS = 6, HIRE = 4, CLEAR = [0, 3, 4], GRAPE = 7;
+export const CELLAR = 3, MAXQ = 10, HANDS = 5, MAXHANDS = 8, MAXORDERS = 4, MAXGUESTS = 6, HIRE = 4, CLEAR = [0, 2, 3], GRAPE = 7, MAXCARE = 4;
 /** Alone: renown for bronze, silver and gold, by length of the game. */
-export const MEDALS = { 4: [18, 26, 34], 6: [35, 50, 65], 8: [55, 75, 95] };
+export const MEDALS = { 4: [20, 30, 40], 6: [35, 50, 65], 8: [50, 70, 90] };
 
 /* ---------- numbers everybody can check ---------- */
 export const tierOf = plot => Math.floor(plot / 3);
@@ -18,6 +18,8 @@ export const has = (p, b) => p.b.includes(b);
 export const places = (k, n) => (PLACES[k].free ? Infinity : (n <= 2 ? 1 : Math.ceil(n / 2)) + (PLACES[k].wide ? 1 : 0));
 export const room = p => CELLAR + (has(p, 'cellar') ? 3 : 0);
 export const years = (p, t) => WINES[t].years + (has(p, 'cellar') ? 1 : 0);
+/** Can this wine still get better with time? */
+export const grows = (p, w) => w.age < years(p, w.t) && w.q < MAXQ;
 /** What the grapes of a plot are worth now: { q, body, loves, care, sky }. Before summer the sky is not known and counts 0. */
 export function ripe(st, p, plot) {
   const v = VINES[p.vines[plot]]; if (!v) return null;
@@ -76,7 +78,7 @@ export function start(s) {
     const easy = C.shuffle(ORDERS.flatMap((o, i) => (o.l === 1 ? Array(packs(n)).fill(i) : [])));
     const first = ids.map(() => easy.pop());
     for (const k of ['v', 'o', 'g']) { const d = Array.from({ length: packs(n) }, SETS[k]).flat(); if (k === 'o') for (const c of first) d.splice(d.indexOf(c), 1); deck[k] = seal(s, C.shuffle(d)); }
-    const st = t.st = { ph: 'play', y: 1, years: t.opts.years, season: 0, ids, order: ids, turn: ids[0], passed: [], tn: 0, at: {}, cousins: '', fc: [], pick: '', sky: -1, deck, out: { v: [], o: [], g: [] }, row: { v: [], o: [] }, p: {}, ev: null };
+    const st = t.st = { ph: 'play', y: 1, years: t.opts.years, season: 0, ids, order: ids, turn: ids[0], passed: [], gave: [], tn: 0, at: {}, cousins: '', fc: [], pick: '', sky: -1, deck, out: { v: [], o: [], g: [] }, row: { v: [], o: [] }, p: {}, ev: null };
     ids.forEach((id, i) => {
       st.p[id] = { c: 6 + Math.min(i, 2), r: 0, h: HANDS, H: HANDS, H2: 0, open: 0, vines: [...OLD, ...Array(7).fill(-1)], care: [0, 0, 0], cut: [0, 0, 0], crates: [], wines: [], orders: [first[i]], done: [], b: [], g: seal(s, []), gn: 0, got: 0 };
       draw(s, st, st.p[id], 2);
@@ -101,7 +103,7 @@ function next(s, t) {
 function season(s, t) {
   const st = t.st;
   for (;;) {
-    st.order = [...st.passed]; st.passed = []; st.at = {};
+    st.order = [...st.gave, ...st.passed.filter(id => !st.gave.includes(id))]; st.passed = []; st.gave = []; st.at = {};
     if (st.season === 3) { if (!newYear(s, t)) return; } else st.season++;
     if (st.season === 1 && st.sky < 0) { st.sky = st.fc[unseal(s, st.pick)] ?? st.fc[0]; C.note(t, 'sky', st.sky); }
     cousins(st); C.note(t, 'season', st.y, st.season);
@@ -144,31 +146,32 @@ const at = (list, i) => (Number.isInteger(i) && i >= 0 && i < list.length ? list
 const some = (list, a, most) => { const l = Array.isArray(a) ? a : []; if (!l.length) no('Choose first'); if (l.length > most || new Set(l).size !== l.length) no('Too many chosen'); return l.map(i => at(list, i)); };
 // Each one changes the draft or says no, and returns what the record tells. m: what a guest adds.
 const DO = {
-  plant({ st, p }, a, m) {
-    const v = at(st.row.v, a.row); if (!(Number.isInteger(a.plot) && a.plot >= 0 && a.plot < 9)) no('Choose a plot');
-    if (tierOf(a.plot) > p.open) no('This terrace is not open yet');
-    const cost = Math.max(0, VINES[v].price - (m.off || 0)); pay(p, cost);
-    const old = p.vines[a.plot]; if (old >= 0 && !OLD.includes(old)) st.out.v.push(old);
-    p.vines[a.plot] = v; st.row.v.splice(a.row, 1); return [v, a.plot, cost, old];
+  plant({ st, p }, a, m) { // a.v: one or two { row, plot }
+    const list = Array.isArray(a.v) ? a.v : []; if (!list.length) no('Choose first'); if (list.length > 2) no('Too many chosen');
+    const vs = some(st.row.v, list.map(e => e?.row), 2), plots = list.map(e => e.plot); if (!plots.every(i => Number.isInteger(i) && i >= 0 && i < 9)) no('Choose a plot');
+    if (new Set(plots).size !== plots.length) no('One vine for each plot'); if (plots.some(i => tierOf(i) > p.open)) no('This terrace is not open yet');
+    const cost = Math.max(0, vs.reduce((n, v) => n + VINES[v].price, 0) - (m.off || 0)); pay(p, cost);
+    const out = vs.map((v, i) => { const old = p.vines[plots[i]]; if (old >= 0 && !OLD.includes(old)) st.out.v.push(old); p.vines[plots[i]] = v; return [v, plots[i], old]; });
+    st.row.v = st.row.v.filter((_, i) => !list.some(e => e.row === i)); return [out, cost];
   },
-  clear({ p }, a, m) { if (p.open >= 2) no('All your terraces are open'); const cost = Math.max(0, CLEAR[p.open + 1] - (m.off || 0)); pay(p, cost); p.open++; p.r++; return [p.open, cost]; },
+  clear({ p }, a, m) { if (p.open >= 2) no('All your terraces are open'); const cost = Math.max(0, CLEAR[p.open + 1] - (m.off || 0)); pay(p, cost); p.open++; p.r++; p.c += m.c || 0; return [p.open, cost]; },
   build({ p }, a, m) {
-    if (!Object.hasOwn(BUILDINGS, a.b ?? '')) no('Choose first'); if (has(p, a.b)) no('You already have it');
+    if (typeof a.b !== 'string' || !Object.hasOwn(BUILDINGS, a.b)) no('Choose first'); if (has(p, a.b)) no('You already have it');
     const cost = price(a.b, m.off); pay(p, cost); p.b.push(a.b); if (a.b === 'chapel') p.r += 5; return [a.b, cost];
   },
   hire({ p }) { if (p.H + p.H2 >= MAXHANDS) no('You already have 8 hands'); pay(p, HIRE); p.H2++; return [HIRE]; },
   jobs({ p }) { p.c += 2; return [2]; },
   tend({ p }, a, m) {
     if (![0, 1, 2].includes(a.tier)) no('Choose first');
-    const all = has(p, 'hives') ? [0, 1, 2] : [a.tier], good = all.filter(t => p.care[t] < 2 && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0));
-    if (!good.length) no('There is nothing to tend there'); for (const t of good) p.care[t] = Math.min(2, p.care[t] + 1 + (m.plus || 0)); return [good, 1 + (m.plus || 0)];
+    const all = has(p, 'hives') ? [0, 1, 2] : [a.tier], good = all.filter(t => p.care[t] < MAXCARE && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0));
+    if (!good.length) no('There is nothing to tend there'); for (const t of good) p.care[t] = Math.min(MAXCARE, p.care[t] + 1 + (m.plus || 0)); return [good, 1 + (m.plus || 0)];
   },
   taste({ p }, a, m) { const w = at(p.wines, a.w); if (w.seen) no('This wine was already tasted this summer'); const c = tasting(p, w.q), r = (has(p, 'porch') ? 1 : 0) + (m.r || 0); w.seen = 1; p.c += c; p.r += r; return [w.t, w.q, c, r]; },
   broker({ st, p }, a, m) { const k = at(st.row.o, a.o); if (p.orders.length >= MAXORDERS) no('You already have 4 orders'); st.row.o.splice(a.o, 1); p.orders.push(k); p.c += m.c || 0; return [k, m.c || 0]; },
   square({ s, st, p }) { const n = draw(s, st, p, 2); if (!n) no('You already have 6 guests'); return [n]; },
   harvest({ st, p }, a, m) {
-    const ready = [0, 1, 2].filter(t => !p.cut[t] && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0)), list = m.all ? ready : ready.filter(t => t === a.tier), got = [];
-    if (!list.length) no('There is nothing to harvest there');
+    const ready = [0, 1, 2].filter(t => !p.cut[t] && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0)), ask = Array.isArray(a.tiers) ? [...new Set(a.tiers)] : [], list = m.all ? ready : ask, got = [];
+    if (!list.length) no(m.all ? 'There is nothing left to harvest' : 'Choose first'); if (!m.all && list.length > 2) no('Too many chosen'); if (!list.every(t => ready.includes(t))) no('There is nothing to harvest there');
     for (const t of list) { p.cut[t] = 1; for (let i = t * 3; i < t * 3 + 3; i++) { const e = ripe(st, p, i); if (e) { p.crates.push({ v: p.vines[i], q: e.q }); got.push([p.vines[i], e.q, e.body, e.loves, e.care, e.sky]); } } }
     return [list, got];
   },
@@ -176,7 +179,7 @@ const DO = {
     const list = Array.isArray(a.wines) ? a.wines : []; if (!list.length || list.length > 2) no('Choose first');
     if (p.wines.length + list.length > room(p)) no('Your cellar is full');
     const used = [], made = list.map(w => {
-      const k = WINES[w?.t] || no('Choose first'), cs = some(p.crates, w.c, k.max);
+      const k = (typeof w?.t === 'string' && Object.hasOwn(WINES, w.t) && WINES[w.t]) || no('Choose first'), cs = some(p.crates, w.c, k.max);
       if (k.needs && !has(p, k.needs)) no(`You need this building: ${BUILDINGS[k.needs].name}`);
       if (cs.length < k.min) no('This wine needs at least 2 crates'); if (k.from !== '*' && cs.some(c => VINES[c.v].c !== k.from)) no('These grapes have the wrong color');
       used.push(...w.c); return [w.t, blend(p, cs, m.plus), cs.map(c => [c.v, c.q])];
@@ -188,16 +191,16 @@ const DO = {
   market({ p }, a, m) { const cs = some(p.crates, a.c, 3), c = cs.reduce((n, e) => n + grapePrice(e.q) + (m.plus || 0), 0); p.crates = p.crates.filter((_, i) => !a.c.includes(i)); p.c += c; return [cs.map(e => [e.v, e.q]), c]; },
   feast({ p }) { pay(p, 3); p.r += 2; return [3, 2]; },
   deliver({ st, p }, a, m) {
-    const list = Array.isArray(a.d) ? a.d : []; if (!list.length) no('Choose first'); if (list.length > (has(p, 'cart') ? 2 : 1)) no('For two orders you need the mule and cart');
-    const ks = some(p.orders, list.map(d => d?.o), 2), used = [], out = list.map((d, j) => {
+    const list = Array.isArray(a.d) ? a.d : []; if (!list.length) no('Choose first'); if (list.length > 2) no('Too many chosen');
+    const ks = some(p.orders, list.map(d => d?.o), 2), cart = has(p, 'cart') ? 1 : 0, used = [], out = list.map((d, j) => {
       const k = ks[j], o = ORDERS[k], ws = some(p.wines, d.w, o.want.length);
       if (ws.length !== o.want.length || o.want.some(([t, q], i) => (t !== '*' && ws[i].t !== t) || ws[i].q < q)) no('These wines do not fill the order');
-      const c = extra(k, ws), r = o.r + (j ? 0 : m.r || 0); used.push(...d.w); p.r += r; p.c += o.c + c; p.done.push(k); st.out.o.push(k); return [k, ws.map(w => [w.t, w.q]), r, o.c + c, c];
+      const c = extra(k, ws) + cart, r = o.r + cart + (j ? 0 : m.r || 0); used.push(...d.w); p.r += r; p.c += o.c + c; p.done.push(k); st.out.o.push(k); return [k, ws.map(w => [w.t, w.q]), r, o.c + c, c - cart, cart];
     });
     if (new Set(used).size !== used.length) no('A wine goes into one order only');
     p.wines = p.wines.filter((_, i) => !used.includes(i)); p.orders = p.orders.filter((_, i) => !list.some(d => d.o === i)); return [out];
   },
-  rack({ p }, a) { const ws = some(p.wines, a.w, 2); if (ws.some(w => w.q >= MAXQ)) no('This wine cannot get any better'); for (const w of ws) w.q++; return [ws.map(w => [w.t, w.q])]; },
+  rack({ p }, a) { const ws = some(p.wines, a.w, 2); if (ws.some(w => !grows(p, w))) no('This wine cannot age any more'); for (const w of ws) { w.q++; w.age++; } return [ws.map(w => [w.t, w.q])]; },
   inn(x, a) {
     const { s, st, p } = x, h = unseal(s, p.g) || [], i = h.indexOf(a.g); if (i < 0) no('Choose a guest');
     const k = h[i], e = GUESTS[k]; if (!e.s.includes(st.season)) no('This guest does not come in this season');
@@ -208,7 +211,7 @@ const DO = {
 const named = Object.fromEntries(GUESTS.map((e, i) => [e.name, i]));
 const GUEST = Object.fromEntries(Object.entries({
   'Retired sailor': ({ p }) => { p.c += 4; },
-  Botanist: ({ p }) => { if (p.care.every(v => v >= 2)) no('There is nothing to tend there'); p.care = p.care.map(v => Math.min(2, v + 1)); },
+  Botanist: ({ p }) => { if (p.care.every(v => v >= MAXCARE)) no('There is nothing to tend there'); p.care = p.care.map(v => Math.min(MAXCARE, v + 1)); },
   'Old cellarman': ({ p }) => { const ws = p.wines.filter(w => w.q < MAXQ); if (!ws.length) no('You have no wine for this'); for (const w of ws) w.q++; return ws.map(w => [w.t, w.q]); },
   'Cousin from the hills': ({ p }) => { p.h += 2; },
   'Bell founder': ({ p }) => { pay(p, 3); p.r += 3; },
@@ -245,8 +248,8 @@ export function play(s, k, a) {
 export function pass(s) {
   if (!playing(s.table?.st) || !may(s, turn(s))) return null;
   return C.change(s, t => {
-    const st = t.st, id = st.turn, coin = st.passed.length || st.ids.length === 1 ? 0 : 1; // the first to pass gets a coin and will start the next season
-    st.p[id].c += coin; st.passed.push(id); C.note(t, 'pass', id, coin); st.ev = [id, 'pass', t.L]; st.tn++; next(s, t);
+    const st = t.st, id = st.turn, coin = st.gave.length || st.ids.length === 1 ? 0 : 1; // the first to pass gets a coin and will start the next season
+    st.p[id].c += coin; st.passed.push(id); st.gave.push(id); C.note(t, 'pass', id, coin); st.ev = [id, 'pass', t.L]; st.tn++; next(s, t);
   });
 }
 
@@ -256,17 +259,20 @@ function ways(st, p, k, m = {}) {
   const tiers = [0, 1, 2].map(tier => ({ tier })), cheap = n => p.c >= Math.max(0, n - (m.off || 0));
   if (k === 'plant') {
     const free = [...Array((p.open + 1) * 3).keys()], empty = free.filter(i => p.vines[i] < 0), spots = empty.length ? empty : free;
-    return st.row.v.flatMap((v, row) => (cheap(VINES[v].price) ? [0, 1, 2].map(t => spots.find(i => tierOf(i) === t)).filter(i => i != null).map(plot => ({ row, plot })) : []));
+    const best = (v, not) => { const l = [0, 1, 2].map(t => spots.find(i => tierOf(i) === t && i !== not)).filter(i => i != null); return l.find(i => tierOf(i) === VINES[v].loves) ?? l[0]; };
+    const one = st.row.v.flatMap((v, row) => (cheap(VINES[v].price) ? [0, 1, 2].map(t => spots.find(i => tierOf(i) === t)).filter(i => i != null).map(plot => ({ row, plot })) : []));
+    const two = st.row.v.flatMap((v, a) => st.row.v.map((w, b) => { if (b <= a || !cheap(VINES[v].price + VINES[w].price)) return null; const i = best(v), j = best(w, i); return j == null || i == null ? null : [{ row: a, plot: i }, { row: b, plot: j }]; })).filter(Boolean);
+    return [...one.map(e => ({ v: [e] })), ...two.map(v => ({ v }))];
   }
   if (k === 'build') return Object.keys(BUILDINGS).filter(b => !has(p, b) && cheap(BUILDINGS[b].price)).map(b => ({ b }));
-  if (k === 'tend') return tiers; if (k === 'harvest') return m.all ? [{}] : tiers;
+  if (k === 'tend') return tiers; if (k === 'harvest') return m.all ? [{}] : pairs(3, 2).map(tiers => ({ tiers }));
   if (k === 'taste') return p.wines.map((_, w) => ({ w }));
   if (k === 'broker') return st.row.o.map((_, o) => ({ o }));
   if (k === 'market') { const by = [...p.crates.keys()].sort((a, b) => p.crates[a].q - p.crates[b].q); return [1, 2, 3].filter(n => n <= by.length).map(n => ({ c: by.slice(0, n) })); }
-  if (k === 'rack') return pairs(p.wines.length, 2).map(w => ({ w }));
+  if (k === 'rack') return pairs(p.wines.length, 2).filter(l => l.every(i => grows(p, p.wines[i]))).map(w => ({ w }));
   if (k === 'deliver') {
     const one = p.orders.map((o, i) => ({ o: i, w: fit(o, p.wines) })).filter(d => d.w), out = one.map(d => ({ d: [d] }));
-    if (has(p, 'cart')) for (const d of one) p.orders.forEach((o, i) => { if (i === d.o) return; const left = p.wines.map((w, j) => (d.w.includes(j) ? { t: '', q: -1 } : w)), w = fit(o, left); if (w) out.push({ d: [d, { o: i, w }] }); });
+    for (const d of one) p.orders.forEach((o, i) => { if (i === d.o) return; const left = p.wines.map((w, j) => (d.w.includes(j) ? { t: '', q: -1 } : w)), w = fit(o, left); if (w) out.push({ d: [d, { o: i, w }] }); });
     return out;
   }
   if (k === 'ferment') {
@@ -294,7 +300,7 @@ export function shut(s, k) {
   if (moves(s, k).length) return '';
   return { plant: 'You do not have enough coins', build: 'You do not have enough coins', hire: p.H + p.H2 >= MAXHANDS ? 'You already have 8 hands' : 'You do not have enough coins', clear: p.open >= 2 ? 'All your terraces are open' : 'You do not have enough coins',
     tend: 'There is nothing to tend there', taste: p.wines.length ? 'This wine was already tasted this summer' : 'You have no wine yet', square: 'You already have 6 guests', harvest: 'There is nothing left to harvest', ferment: p.crates.length ? 'Your cellar is full' : 'You have no grapes: harvest first',
-    market: 'You have no grapes: harvest first', feast: 'You do not have enough coins', deliver: p.orders.length ? 'Your wines do not fill any of your orders' : 'You have no orders', rack: p.wines.length ? 'This wine cannot get any better' : 'You have no wine yet',
+    market: 'You have no grapes: harvest first', feast: 'You do not have enough coins', deliver: p.orders.length ? 'Your wines do not fill any of your orders' : 'You have no orders', rack: p.wines.length ? 'Your wines cannot age any more' : 'You have no wine yet',
     broker: p.orders.length >= MAXORDERS ? 'You already have 4 orders' : 'There are no orders left', inn: p.gn ? 'None of your guests can come now' : 'You have no guests' }[k] || '';
 }
 /** Places where a guest may plant, build… are asked for with the guest's own discount. */
@@ -302,7 +308,7 @@ export const waysFor = (st, p, k, m) => ways(st, p, k, m);
 
 /* ---------- playing for somebody ---------- */
 /** What the phone thinks things are worth, in renown; found by letting it play against itself. */
-export const W = { coin: 0.45, rich: 0.25, lastCoin: 0.3, v1: 0.3, v2: 0.2, v3: 0.06, soon: 4, now: 0.28, open: 1, hand: 1.3, guest: 0.9, crate: 0.2, crateQ: 0.25, wine: 1, wineQ: 0.55, fill: 0.62, hope: 0.22, far: 0.1, busy: 1.6, t0: 0.8, t1: 0.7, t2: 0.35, t3: 0.25, build: 1, reserve: 1 };
+export const W = { coin: 0.17, rich: 0.02, lastCoin: 0.73, v1: 0.68, v2: 0.45, v3: 0.85, soon: 4.4, now: 0.19, open: 2.43, hand: 4.2, guest: 0.37, crate: 0.11, crateQ: 0.25, wine: 0.29, wineQ: 0.48, fill: 0.87, hope: 0.12, far: 0.08, busy: 1.57, t0: 0.26, t1: 0.15, t2: 0.22, t3: 0.04, build: 1.29, reserve: 3.02 };
 /** How good the position of a player looks, in renown. */
 export function worth(st, p) {
   if (st.ph === 'over') return tally(p).total;
@@ -329,7 +335,7 @@ export function think(s) {
   const st = s.table.st, id = st.turn, p = st.p[id], now = worth(st, p); let best = null;
   // Hands to keep for the harvest, the wine and the deliveries.
   const fields = [0, 1, 2].filter(t => !p.cut[t] && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0)).length, sell = p.orders.length || p.wines.length ? 1 : 0;
-  const keep = (st.season < 2 ? Math.min(fields, 2) + 1 + sell : st.season === 2 ? sell : 0) * W.reserve;
+  const keep = (st.season < 2 ? (fields ? 1 : 0) + 1 + sell : st.season === 2 ? sell : 0) * W.reserve;
   for (const k of open(st)) {
     const n = cost(st, k); if (n > p.h) continue;
     for (const a of moves(s, k)) {

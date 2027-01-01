@@ -1,0 +1,133 @@
+/* Ripalta: a warm hillside by the sea. */
+[data-game=ripalta]{--cream:#fff8ec;--sand:#f2e4c8;--stone:#b9a58a;--leaf:#3f6b2c}
+[data-game=ripalta] #head{padding-top:2px}
+[data-game=ripalta] .felt{background:linear-gradient(var(--felt),#b4603c);padding-bottom:12px}
+[data-game=ripalta] #head h1{font-size:28px;margin:2px 0 6px}
+[data-game=ripalta] #head h1.mine{color:var(--sun)}
+[data-game=ripalta] .year{font-size:14px;font-weight:800;margin:0 0 4px}
+[data-game=ripalta] .strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+[data-game=ripalta] .strip li{display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:10px;background:var(--deep);font-size:13px;font-weight:800;line-height:1.2}
+[data-game=ripalta] .strip li.past{opacity:.6}
+[data-game=ripalta] .strip li.on{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px #fff}
+[data-game=ripalta] .res{display:grid;grid-template-columns:1fr 1fr 1.7fr 1fr;gap:4px}
+[data-game=ripalta] .res button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;border:0;border-radius:10px;background:var(--cream);color:var(--ink);line-height:1.15}
+[data-game=ripalta] .res small{font-size:13px;font-weight:800;color:#6a5140}
+[data-game=ripalta] .res b{font-size:22px;font-weight:1000}
+[data-game=ripalta] .res em{font-size:13px;font-weight:900}
+[data-game=ripalta] .hds{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
+[data-game=ripalta] .hd{width:10px;height:14px;fill:var(--felt)}
+[data-game=ripalta] .hd.used{fill:#d8cbb8}
+[data-game=ripalta] .sky{margin-top:8px}
+[data-game=ripalta] .sky .lab{font-size:13px;font-weight:800;margin-bottom:3px}
+[data-game=ripalta] .sky .two{gap:6px;grid-template-columns:1fr 1fr}
+[data-game=ripalta] .wx{background:var(--cream);color:var(--ink);border-radius:10px;padding:4px 6px;display:grid;align-content:space-between;gap:2px}
+[data-game=ripalta] .wn{font-size:14px;font-weight:900;line-height:1.15}
+[data-game=ripalta] .sky.one .wx{grid-template-columns:1fr 1.4fr;align-items:center;align-content:center}
+[data-game=ripalta] .fxs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+[data-game=ripalta] .fx{display:flex;flex-direction:column;align-items:center;border-radius:6px;background:var(--sand);line-height:1.15;padding:1px 0}
+[data-game=ripalta] .fx small{font-size:13px;font-weight:700}
+[data-game=ripalta] .fx.up{background:#cdeac2}[data-game=ripalta] .fx.down{background:#ffd2c8}
+
+[data-game=ripalta] .rp{display:grid;gap:14px}
+[data-game=ripalta] .rp section{display:grid;gap:8px}
+[data-game=ripalta] .rp h2{font-size:19px}
+[data-game=ripalta] .rp h3{margin:6px 0;font-size:17px}
+[data-game=ripalta] .g1{display:grid;gap:8px}
+[data-game=ripalta] .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[data-game=ripalta] .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+[data-game=ripalta] .news{text-align:center;font-weight:800;background:var(--sand);border-radius:10px;padding:6px 10px;font-size:15px}
+[data-game=ripalta] .card,[data-game=ripalta] .place{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:52px;padding:8px 6px;border:2px solid #dfcdae;border-radius:14px;background:var(--cream);color:var(--ink);text-align:center;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+[data-game=ripalta] button.card[aria-pressed=true]{border-color:var(--felt);box-shadow:0 0 0 3px var(--felt);background:#fff}
+[data-game=ripalta] .card.off{background:#eee9e1;border-style:dashed}
+[data-game=ripalta] .card.off>*:not(.no,.tg){opacity:.55}
+[data-game=ripalta] .card small,[data-game=ripalta] .place small{font-size:13px}
+[data-game=ripalta] .nm{font-weight:900;font-size:15px}
+[data-game=ripalta] .no{display:block;font-size:13px;font-weight:900;color:#9c2a1e}
+[data-game=ripalta] .ic{width:28px;height:28px;flex:none}
+[data-game=ripalta] .lv{color:#a3244a;font-weight:900;min-height:16px}
+[data-game=ripalta] .q{font-size:14px;font-weight:900;background:var(--sun);border-radius:6px;padding:0 6px}
+[data-game=ripalta] .q.done{background:#d9d2c5}
+[data-game=ripalta] .tg{display:inline-flex;gap:4px;align-items:center;border-radius:8px;padding:1px 7px;background:var(--sand);color:var(--ink);font-size:13px;font-weight:800}
+[data-game=ripalta] .tg.sun{background:var(--sun)}[data-game=ripalta] .tg.ok{background:#cdeac2}
+[data-game=ripalta] .pay{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+[data-game=ripalta] .wants{display:grid;gap:2px}
+[data-game=ripalta] .want{display:flex;gap:4px;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+[data-game=ripalta] .want .ic{width:20px;height:20px}
+[data-game=ripalta] .places .place{justify-content:flex-start;min-height:112px}
+[data-game=ripalta] .place .nm{font-size:16px}
+[data-game=ripalta] .place.go{border-color:var(--felt);box-shadow:0 3px 0 var(--felt);background:#fff}
+[data-game=ripalta] .place.off{background:#efeae2;border-color:#ddd4c5}
+[data-game=ripalta] .place .two-h{background:var(--ink);color:#fff}
+[data-game=ripalta] .slots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;margin-top:auto;padding-top:2px}
+[data-game=ripalta] .dot{display:inline-grid;place-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:2px dashed var(--stone);color:#fff;font:900 13px/1 Nunito,system-ui,sans-serif;font-style:normal;vertical-align:middle}
+[data-game=ripalta] .dot:not(:empty){border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+[data-game=ripalta] .dot.cz{background:#8a8f96;font-size:13px}
+[data-game=ripalta] details{background:var(--sand);border-radius:12px;padding:0 12px}
+[data-game=ripalta] details p{padding-bottom:12px}
+
+[data-game=ripalta] .hill{border-radius:16px;overflow:hidden;background:#d9b777}
+[data-game=ripalta] .terr{padding:6px 6px 4px;border-bottom:12px solid var(--stone);background:radial-gradient(ellipse 12px 6px at 50% 100%,#d9ccb6 60%,transparent 62%) 0 calc(100% + 9px)/26px 12px repeat-x border-box}
+[data-game=ripalta] .terr{border-color:transparent;background-color:#e2c48a;background-image:radial-gradient(ellipse 13px 6px at 50% 50%,#c9b698 85%,#8d7a60 90% 100%,transparent 102%);background-size:27px 12px;background-position:0 100%;background-repeat:repeat-x;background-origin:border-box}
+[data-game=ripalta] .terr.t2{background-color:#cfc48d}[data-game=ripalta] .terr.t1{background-color:#dcc186}[data-game=ripalta] .terr.t0{background-color:#e9cf97}
+[data-game=ripalta] .terr>p{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:14px}
+[data-game=ripalta] .terr.shut{background-color:#b9ae9b;text-align:center;padding-bottom:10px}
+[data-game=ripalta] .terr.shut>p{justify-content:center;margin:0;font-weight:800}
+[data-game=ripalta] .plots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+[data-game=ripalta] .plot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:104px;padding:4px 2px;border:2px solid #8f6b3c;border-radius:10px;background:var(--cream);color:var(--ink);font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+[data-game=ripalta] .plot.bare{background:repeating-linear-gradient(100deg,#b98d58 0 7px,#a97d4a 7px 14px);color:#fff}
+[data-game=ripalta] .plot .nm{font-size:13px}
+[data-game=ripalta] .plot small{font-size:13px}
+[data-game=ripalta] .plot[aria-pressed=true]{outline:4px solid var(--felt);outline-offset:0;background:#fff;color:var(--ink)}
+[data-game=ripalta] .empty{font-size:13px}
+[data-game=ripalta] .heart{position:absolute;top:1px;right:4px;color:#c4245a;font-size:18px}
+[data-game=ripalta] .sea{display:block;width:100%;height:24px}
+
+[data-game=ripalta] .crate{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;font-size:14px}
+[data-game=ripalta] .phead h2{font-size:22px}
+[data-game=ripalta] .making{display:grid;gap:4px}
+[data-game=ripalta] .types .card{min-height:96px}
+[data-game=ripalta] .result{font-size:20px;font-weight:1000;text-align:center;background:var(--sun);border-radius:12px;padding:8px}
+[data-game=ripalta] .wn-done{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px}
+[data-game=ripalta] .ord{display:grid;gap:6px}
+[data-game=ripalta] .fill{display:grid;gap:4px;padding:6px;border-radius:10px;background:var(--sand)}
+[data-game=ripalta] .chips2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+[data-game=ripalta] .chips2 button{display:flex;align-items:center;gap:4px;min-height:46px;padding:4px 10px;border:2px solid var(--stone);border-radius:10px;background:var(--cream);color:var(--ink);font-weight:800;font-size:14px}
+[data-game=ripalta] .chips2 button[aria-pressed=true]{border-color:var(--felt);box-shadow:0 0 0 2px var(--felt);background:#fff}
+[data-game=ripalta] .chips2 button:disabled{opacity:.4}
+
+[data-game=ripalta] .player{display:grid;gap:6px;width:100%;padding:10px;border:2px solid #dfcdae;border-radius:14px;background:var(--cream);color:var(--ink);text-align:left}
+[data-game=ripalta] .player.turn{border-color:var(--felt);box-shadow:0 0 0 2px var(--felt)}
+[data-game=ripalta] .player .nm,[data-game=ripalta] .whose{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[data-game=ripalta] .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+[data-game=ripalta] .facts .f{display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#fff;border-radius:8px;padding:2px;text-align:center;line-height:1.15}
+[data-game=ripalta] .facts small{font-size:13px;color:#6a5140;font-weight:700}
+[data-game=ripalta] .pts th{text-align:left;font-size:15px;color:var(--ink);padding:7px 4px;border-top:1px solid var(--line)}
+[data-game=ripalta] .pts td{text-align:right;width:auto;padding:7px 4px;font-size:18px;font-weight:900}
+[data-game=ripalta] .pts{margin:0}[data-game=ripalta] .pts .tot>*{background:var(--sun)}
+
+[data-game=ripalta] .bar{padding-block:8px calc(8px + env(safe-area-inset-bottom));margin-top:14px;z-index:1}
+[data-game=ripalta] .bar .btn{min-height:46px;padding:6px 10px}
+[data-game=ripalta] .bar p{margin:0}
+[data-game=ripalta] .tabs{display:flex;gap:4px}
+[data-game=ripalta] .tabs button{flex:1 1 0;min-height:50px;padding:4px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font-weight:900;font-size:14px;line-height:1.15}
+[data-game=ripalta] .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+[data-game=ripalta] .tabs .pass{background:var(--sun);flex-grow:1.15}
+[data-game=ripalta] .pv{text-align:center;line-height:1.2}
+[data-game=ripalta] .pv p{font-size:16px}
+[data-game=ripalta] .pv small{font-size:14px;font-weight:800;color:#4a6272}
+[data-game=ripalta] .pv.wait p{color:#9c2a1e}
+[data-game=ripalta] .para{display:block;margin-bottom:8px}
+
+[data-game=ripalta] .end{table-layout:fixed;margin:0 0 6px}
+[data-game=ripalta] .end thead th{text-align:center;font-size:15px;color:var(--ink);overflow-wrap:anywhere;vertical-align:bottom}
+[data-game=ripalta] .end thead th span{display:block}
+[data-game=ripalta] .end tbody th{color:var(--ink);text-align:left;font-size:13px;padding:5px 4px 0;border-top:1px solid var(--line)}
+[data-game=ripalta] .end td{width:auto;padding:0 4px 5px;border:0;text-align:center!important;font-size:19px;font-weight:900}
+[data-game=ripalta] .end .total td,[data-game=ripalta] .end .total th{background:var(--sun);color:var(--ink);font-size:22px}
+[data-game=ripalta] .medal{text-align:center;font-size:22px}
+[data-game=ripalta] .mini{display:inline-flex;gap:3px;align-items:center;padding:1px 6px 1px 3px;border-radius:8px;background:var(--sand);font-size:13px;font-weight:800}
+[data-game=ripalta] .moves .mini{flex:none}
+[data-game=ripalta] .mini .ic{width:20px;height:20px}
+[data-game=ripalta] #tools{display:none}
+[data-game=ripalta] .sec{padding-top:12px}
+[data-game=ripalta] .card.vn{padding-inline:2px}

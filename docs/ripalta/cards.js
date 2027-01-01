@@ -27,13 +27,13 @@ export const WINES = {
 export const BUILDINGS = {
   cistern: { name: 'Cistern', icon: '💧', price: 3, text: 'Bad weather never lowers your grapes.' },
   hives: { name: 'Beehives', icon: '🐝', price: 3, text: 'When you tend one terrace, you tend all of them.' },
-  porch: { name: 'Tasting porch', icon: '⛱️', price: 3, text: 'Each tasting gives 1 coin and 1 renown more.' },
+  porch: { name: 'Tasting porch', icon: '⛱️', price: 4, text: 'Each tasting gives 1 coin and 1 renown more.' },
   rooms: { name: 'Guest rooms', icon: '🛏️', price: 3, text: 'You get 2 guests instead of 1 every New Year.' },
   loft: { name: 'Drying loft', icon: '🧺', price: 4, text: 'You can make sweet wine.' },
   jars: { name: 'Clay jars', icon: '🏺', price: 4, text: 'You can make amber wine.' },
-  cart: { name: 'Mule and cart', icon: '🫏', price: 4, text: 'You can fill two orders with one delivery.' },
-  press: { name: 'Great press', icon: '⚙️', price: 5, text: 'Every wine you make gets 1 quality more.' },
-  cellar: { name: 'Deep cellar', icon: '🛢️', price: 5, text: '3 more places in the cellar, and every wine gets better for 1 more year.' },
+  cart: { name: 'Mule and cart', icon: '🫏', price: 5, text: 'Every order you fill gives 1 coin and 1 renown more.' },
+  press: { name: 'Great press', icon: '⚙️', price: 6, text: 'Every wine you make gets 1 quality more.' },
+  cellar: { name: 'Deep cellar', icon: '🛢️', price: 6, text: '3 more places in the cellar, and every wine gets better for 1 more year.' },
   chapel: { name: 'Chapel', icon: '🔔', price: 9, text: '5 renown at once.' },
 };
 
@@ -53,15 +53,15 @@ export const ROUTES = [0, 0, 2, 5, 9];
 // Orders: level (1 = may be dealt at the start), market, name, wines asked [type or *, least quality], renown, coins.
 const o = (l, m, name, want, r, c) => ({ l, m, name, want, r, c });
 export const ORDERS = [
-  o(1, 'h', 'Fishermen’s tavern', [['w', 2]], 2, 2), o(1, 'h', 'Net menders', [['r', 2]], 2, 2), o(1, 'c', 'Corner grocer', [['w', 2]], 2, 2), o(1, 'c', 'Night porters', [['r', 2]], 2, 2),
-  o(1, 'a', 'Monks’ table', [['r', 3]], 2, 3), o(1, 'a', 'Pilgrims’ hostel', [['w', 3]], 2, 3), o(1, 'o', 'Ship’s cook', [['*', 3]], 2, 2), o(1, 'o', 'Lighthouse keeper', [['*', 3]], 2, 2),
-  o(2, 'h', 'Regatta lunch', [['w', 4]], 3, 3), o(2, 'h', 'Customs office', [['r', 4]], 3, 3), o(2, 'c', 'Theater bar', [['w', 4]], 3, 3), o(2, 'c', 'Printers’ dinner', [['r', 4]], 3, 3),
-  o(2, 'a', 'Choir rehearsal', [['w', 5]], 4, 3), o(2, 'a', 'Abbot’s birthday', [['r', 5]], 4, 3), o(2, 'o', 'Island hotel', [['w', 5]], 4, 3), o(2, 'o', 'Northern bistro', [['r', 5]], 4, 3),
-  o(2, 'h', 'Boat launch', [['w', 3], ['r', 3]], 5, 4), o(2, 'c', 'Wedding feast', [['w', 4], ['r', 3]], 6, 4), o(2, 'a', 'Harvest mass', [['r', 3], ['*', 3]], 5, 4), o(2, 'o', 'Mixed cargo', [['*', 4], ['*', 2]], 5, 4),
-  o(2, 'h', 'Oyster stall', [['a', 4]], 5, 3), o(2, 'c', 'Pastry shop', [['p', 4]], 5, 3), o(2, 'a', 'Infirmary cordial', [['p', 5]], 6, 3), o(2, 'o', 'Spice trader', [['a', 5]], 6, 3),
-  o(3, 'h', 'Admiral’s table', [['r', 7]], 7, 4), o(3, 'h', 'Grand regatta', [['w', 6]], 6, 4), o(3, 'c', 'Opera gala', [['w', 6]], 6, 4), o(3, 'c', 'Bankers’ club', [['r', 7]], 7, 4),
-  o(3, 'a', 'Jubilee wine', [['r', 8]], 9, 4), o(3, 'a', 'Relic procession', [['r', 5], ['w', 5]], 9, 4), o(3, 'o', 'Royal embassy', [['r', 6], ['w', 5]], 10, 5), o(3, 'o', 'Ocean liner', [['r', 6]], 5, 5),
-  o(3, 'h', 'Smoked fish house', [['a', 6]], 7, 4), o(3, 'c', 'Collector’s vault', [['p', 7]], 9, 4), o(3, 'a', 'Bishop’s gift', [['p', 6], ['r', 4]], 11, 4), o(3, 'o', 'Desert caravan', [['a', 5], ['p', 5]], 12, 5),
+  o(1, 'h', 'Fishermen’s tavern', [['w', 2]], 3, 2), o(1, 'h', 'Net menders', [['r', 2]], 3, 2), o(1, 'c', 'Corner grocer', [['w', 2]], 3, 2), o(1, 'c', 'Night porters', [['r', 2]], 3, 2),
+  o(1, 'a', 'Monks’ table', [['r', 3]], 3, 3), o(1, 'a', 'Pilgrims’ hostel', [['w', 3]], 3, 3), o(1, 'o', 'Ship’s cook', [['*', 3]], 3, 2), o(1, 'o', 'Lighthouse keeper', [['*', 3]], 3, 2),
+  o(2, 'h', 'Regatta lunch', [['w', 4]], 5, 3), o(2, 'h', 'Customs office', [['r', 4]], 5, 3), o(2, 'c', 'Theater bar', [['w', 4]], 5, 3), o(2, 'c', 'Printers’ dinner', [['r', 4]], 5, 3),
+  o(2, 'a', 'Choir rehearsal', [['w', 5]], 6, 3), o(2, 'a', 'Abbot’s birthday', [['r', 5]], 6, 3), o(2, 'o', 'Island hotel', [['w', 5]], 6, 3), o(2, 'o', 'Northern bistro', [['r', 5]], 6, 3),
+  o(2, 'h', 'Boat launch', [['w', 3], ['r', 3]], 8, 4), o(2, 'c', 'Wedding feast', [['w', 4], ['r', 3]], 9, 4), o(2, 'a', 'Harvest mass', [['r', 3], ['*', 3]], 8, 4), o(2, 'o', 'Mixed cargo', [['*', 4], ['*', 2]], 8, 4),
+  o(2, 'h', 'Oyster stall', [['a', 4]], 7, 3), o(2, 'c', 'Pastry shop', [['p', 4]], 7, 3), o(2, 'a', 'Infirmary cordial', [['p', 5]], 8, 3), o(2, 'o', 'Spice trader', [['a', 5]], 8, 3),
+  o(3, 'h', 'Admiral’s table', [['r', 7]], 10, 4), o(3, 'h', 'Grand regatta', [['w', 6]], 8, 4), o(3, 'c', 'Opera gala', [['w', 6]], 8, 4), o(3, 'c', 'Bankers’ club', [['r', 7]], 10, 4),
+  o(3, 'a', 'Jubilee wine', [['r', 8]], 12, 4), o(3, 'a', 'Relic procession', [['r', 5], ['w', 5]], 12, 4), o(3, 'o', 'Royal embassy', [['r', 6], ['w', 5]], 14, 5), o(3, 'o', 'Ocean liner', [['r', 6]], 7, 5),
+  o(3, 'h', 'Smoked fish house', [['a', 6]], 10, 4), o(3, 'c', 'Collector’s vault', [['p', 7]], 12, 4), o(3, 'a', 'Bishop’s gift', [['p', 6], ['r', 4]], 15, 4), o(3, 'o', 'Desert caravan', [['a', 5], ['p', 5]], 16, 5),
 ];
 
 /** Guests: the seasons they come in (0 spring … 3 winter). `act` is an action of the village done through them, with `m` making it better;
@@ -69,9 +69,9 @@ export const ORDERS = [
 const ANY = [0, 1, 2, 3], g = (name, icon, s, text, more = {}) => ({ name, icon, s, text, ...more });
 export const GUESTS = [
   g('Retired sailor', '🧔', ANY, 'Get 4 coins.'),
-  g('Seedling seller', '🌱', [0], 'Plant a vine and pay 3 coins less.', { act: 'plant', m: { off: 3 } }),
+  g('Seedling seller', '🌱', [0], 'Plant up to 2 vines and pay 3 coins less in all.', { act: 'plant', m: { off: 3 } }),
   g('Master mason', '🧱', [0, 3], 'Build and pay 3 coins less.', { act: 'build', m: { off: 3 } }),
-  g('Dry-wall crew', '🪨', [0], 'Open the next terrace and pay 3 coins less.', { act: 'clear', m: { off: 3 } }),
+  g('Dry-wall crew', '🪨', [0], 'Open the next terrace for free and get 2 coins.', { act: 'clear', m: { off: 9, c: 2 } }),
   g('Botanist', '🔬', [1], 'All your grapes get 1 quality more this year.'),
   g('Village children', '🧒', [1], 'Tend a terrace: its grapes get 2 quality more instead of 1.', { act: 'tend', m: { plus: 1 } }),
   g('Travel writer', '📓', [1], 'Hold a tasting and get 2 renown more.', { act: 'taste', m: { r: 2 } }),
@@ -96,18 +96,18 @@ export const GUESTS = [
 
 /** Places of the village: the seasons they are open. `wide` ones have one place more; `free` ones are never full. */
 export const PLACES = {
-  plant: { name: 'Nursery', icon: '🌱', s: [0], text: 'Buy a vine and plant it' },
+  plant: { name: 'Nursery', icon: '🌱', s: [0], text: 'Buy up to 2 vines and plant them' },
   clear: { name: 'Dry walls', icon: '🪨', s: [0], text: 'Open your next terrace' },
   hire: { name: 'Hiring fair', icon: '🤝', s: [0], text: 'One more hand, from next year on' },
   tend: { name: 'Vineyard', icon: '✂️', s: [1], text: 'Tend a terrace: better grapes this year' },
   taste: { name: 'Tasting', icon: '🍷', s: [1], text: 'Let visitors try a wine, for coins' },
   square: { name: 'Village square', icon: '⛲', s: [1], text: 'Draw 2 guests' },
-  harvest: { name: 'Harvest', icon: '🧺', s: [2], text: 'Pick all the grapes of a terrace', wide: 1 },
+  harvest: { name: 'Harvest', icon: '🧺', s: [2], text: 'Pick all the grapes of up to 2 terraces', wide: 1 },
   ferment: { name: 'Winery', icon: '🍇', s: [2], text: 'Make up to 2 wines', wide: 1 },
   market: { name: 'Grape market', icon: '⚖️', s: [2], text: 'Sell up to 3 crates of grapes' },
   feast: { name: 'Village feast', icon: '🎉', s: [2], text: 'Pay 3 coins for 2 renown' },
-  deliver: { name: 'Pier', icon: '⛵', s: [3], text: 'Fill an order with your wines', wide: 1 },
-  rack: { name: 'Cellar work', icon: '🕯️', s: [3], text: 'Up to 2 wines get 1 quality more' },
+  deliver: { name: 'Pier', icon: '⛵', s: [3], text: 'Fill up to 2 orders with your wines', wide: 1 },
+  rack: { name: 'Cellar work', icon: '🕯️', s: [3], text: 'Up to 2 wines age a year at once: 1 quality more' },
   broker: { name: 'Order board', icon: '📜', s: [1, 3], text: 'Take an order' },
   build: { name: 'Builders', icon: '🔨', s: [0, 3], text: 'Put up a building' },
   inn: { name: 'Inn', icon: '🏠', s: [0, 1, 2, 3], text: 'Play one of your guests' },
