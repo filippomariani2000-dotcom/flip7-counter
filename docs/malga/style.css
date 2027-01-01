@@ -165,3 +165,33 @@ table.final tr.l-total :is(th,td){border-top:3px solid var(--felt);font-size:21p
 .moves .gd{margin-right:5px}.moves li span .sr{position:absolute}
 
 @media(prefers-reduced-motion:reduce){.plot.pick{animation:none;border-color:var(--sun)}}
+
+/* ---------- the grand farm ---------- */
+.year.grand{background:var(--sun);color:var(--ink)}
+#head .year.grand{background:var(--sun)}
+.order.seven .left{max-width:38px}
+.goods.nine{grid-template-columns:repeat(9,1fr);gap:2px}
+.winter.three{gap:2px 4px;padding:3px 5px}
+.winter.three .chev{display:none}
+.winter.three .w b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.winter.three .ok,.winter.three .bad{padding:0 5px;font-size:14px}
+.mount.river4 .ter.t0{width:78%}.mount.river4 .ter.t1{width:85%}.mount.river4 .ter.t2{width:92%}
+.ter.t3{width:100%;margin-top:8px;background:#4f8a5f}
+.mount.river4{padding-bottom:0}.mount.river4 .river{display:block;width:calc(100% + 12px);height:30px;margin:2px -6px 0}
+.mount.mini.river4 .river{width:calc(100% + 10px);height:12px;margin:1px -5px 0}
+.mount.mini.river4{padding-bottom:0}
+.talent{display:flex;align-items:center;gap:8px;margin-top:8px;padding:5px 10px;border-radius:12px;background:#fff3cf;border:1px solid #e0a92e;line-height:1.25}
+.talent .ic{font-size:24px}.talent span{display:grid}.talent b{font-weight:900}.talent small{font-size:14px;color:var(--muted)}
+.talents{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.talents li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;padding:12px;border-radius:16px;background:var(--card);border:2px solid var(--felt)}
+.talents .ic{font-size:40px}.talents .d{display:grid;gap:2px;line-height:1.25}.talents .d b{font-size:19px;font-weight:900}.talents .d small{font-size:15px;font-weight:700;color:var(--muted)}
+.talents .btn.do{grid-column:1/-1;width:100%;min-height:48px}
+.reqs .need{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:20px;line-height:1.3}
+.reqs .can{display:flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:#d5efdc;color:#14532d;font-size:14px;line-height:1.25;max-width:45%}.reqs .can i{font-style:normal;font-weight:900}
+.banquet{display:grid;gap:4px;margin-bottom:8px;padding:10px 12px;border-radius:14px;background:#fff3cf;border:2px solid #e0a92e;font-weight:800}
+.banquet p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.banquet p>b{font-size:20px;font-weight:900}
+.dish{display:inline-flex;align-items:center;gap:3px;padding:0 8px;border-radius:99px;background:#fff}
+.page>.say{margin-bottom:8px;padding:8px 12px}
+.shapes.quad{grid-template-columns:repeat(4,1fr);gap:4px}
+.shapes.quad .shape{padding:4px 2px 5px;min-width:0}
+.shapes.quad .chev{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;line-height:1.2;text-align:center}

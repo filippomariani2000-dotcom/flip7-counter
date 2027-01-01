@@ -32,7 +32,7 @@ export const SHOP = {
   wheel: ['🧶', 'Spinning wheel', 'Sheep give 2 coins instead of 1 in spring'], chapel: ['⛪', 'Chapel', 'Nothing but points'], guests: ['🧳', 'Guest room', '1 coin at the start of each season'],
   herbs: ['🪴', 'Herb garden', 'In winter your people need 2 less food'], fence: ['🚧', 'Fence maker', 'Pastures cost no wood'], school: ['🏫', 'School', 'At the end 1 point for each of your people'],
   tower: ['🔔', 'Bell tower', 'At the end 2 more points for each full row'], stand: ['🛒', 'Market stand', 'Cheese sells for 1 coin more at the fair'], dog: ['🐕', 'Sheepdog', 'In spring 1 more young if there is room'],
-  press: ['🧃', 'Cider press', '1 coin for each orchard at the end of autumn'], sty: ['🐖', 'Pigsty', 'Your pigs need no hay'], cart: ['🛞', 'Handcart', 'Bring 1 more request each time'],
+  press: ['🧃', 'Cider press', '1 coin for each orchard at the end of autumn'], sty: ['🐖', 'Pigsty', 'Your pigs need no hay'], cart: ['🛷', 'Handcart', 'Bring 1 more request each time'],
   loom: ['🧵', 'Loom', 'At the end 1 more point for each sheep'], pond: ['🐟', 'Trout pond', '2 wild food at the end of each spring'], shed: ['🧰', 'Tool shed', 'Always change up to 2 plots when you work the land'],
   table: ['🪑', 'Long table', '2 more points for each feast'], graft: ['🌳', 'Tree nursery', '1 more apple from each orchard'], well: ['🪣', 'Stone well', 'In winter your animals need 2 less hay in all'],
   dial: ['🕰️', 'Sundial', 'At the end 1 point for each of your workshops'], bridge: ['🌉', 'Footbridge', 'At the end 4 more points if the riverside is full'], sign: ['🪧', 'Inn sign', '2 more coins each time you go to the inn'],
@@ -50,3 +50,13 @@ export const WHY = { closed: 'Closed in this season', full: 'No room left here t
 export const LINES = { people: 'People', rooms: 'New bedrooms', plots: 'Plots in use', rows: 'Full rows', animals: 'Animals', sets: 'Goat, sheep and cow together', cheese: 'Cheese', coins: 'Coins', workshops: 'Workshops', hunger: 'Hunger', mixed: 'Mixed levels', requests: 'Requests', feasts: 'Feasts', cold: 'No firewood', prizes: 'Village prizes', total: 'Total' };
 /** What each line is worth, for the score table and the help. */
 export const WORTHS = { people: '3 each', rooms: '1 each', plots: '1 each', rows: '2 each', animals: 'goat 2, sheep 2, cow 3', sets: '3 each set', cheese: '1 each', coins: '1 for every 3', workshops: 'the points on them', hunger: '−2 for each missing meal', mixed: '3 each full level with 3 different uses', requests: 'the points on them', feasts: 'the points won', cold: '−1 for each missing wood', prizes: 'most 4, second 2' };
+/** Rules of places that the grand farm changes. */
+export const GRAND_RULE = {
+  sow: 'All your empty fields are sown. The rye comes in at the end of autumn: 4 from a field by the river, 3 in the valley, 2 on the slope, 1 more beside a pasture. The first helper here also gets 1 rye.',
+  fair: 'Sell as much as you like: cheese 3 coins, rye 1, apples 1, goat 2, sheep 3, cow 5, pig 3.',
+  land: 'Turn a wild plot into a field, a meadow, a pasture or an orchard. The first helper does up to 2 plots, the others 1. A pasture costs 2 wood, an orchard 1 coin. Trees give 1 wood when cleared, rocks 1 stone. No fields or orchards up high, no pastures by the river.',
+  build: 'Build one of the six workshops on show and pay its cost. A new one takes its place at once.',
+  rooms: 'Pay 3 wood and 1 stone for 1 more bed, up to 7.',
+  stock: 'Buy up to 2 animals you have room for: goat 2 coins, sheep 2, cow 4, pig 3.',
+};
+export const GRAND_WORTHS = { animals: 'goat 2, sheep 2, cow 3, pig 2' };

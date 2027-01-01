@@ -150,7 +150,7 @@ You have no milk|Non hai latte
 You have nothing to sell|Non hai niente da vendere
 All your plots are in use|Tutti i tuoi terreni sono in uso
 You cannot pay for any workshop on show|Non puoi pagare nessuna delle botteghe in mostra
-You have all 5 beds|Hai già tutti i 5 letti
+You have all the beds|Hai già tutti i letti
 You need 3 wood and 1 stone|Servono 3 legna e 1 pietra
 Your family is complete|La tua famiglia è al completo
 You need a free bed|Ti serve un letto libero
@@ -286,4 +286,142 @@ Sown fields are harvested at the end of autumn, then they are empty again.|I cam
 Food is eaten in this order: milk, wild food, rye, cheese (2 food) and coins. Each missing meal takes 2 points off; animals without hay leave.|Il cibo si mangia in quest'ordine: latte, cibo selvatico, segale, formaggio (vale 2) e monete. Ogni pasto mancato toglie 2 punti; gli animali senza fieno se ne vanno.
 In spring 1 young is born for every two of a kind, while there is room; cows first.|In primavera nasce 1 piccolo ogni due animali uguali, finché c'è posto; prima le mucche.
 The points are counted from everything on the farm, plus the village prizes.|I punti si contano da tutto quello che c'è nella malga, più i premi del paese.
+Farm|Fattoria
+Classic|Classica
+Grand: 1 year more, everything bigger|Grande: un anno in più, tutto più grande
+Grand farm|Fattoria grande
+Apples|Mele
+Pig|Maiale
+Pigs|Maiali
+Orchard|Frutteto
+Riverside|Lungofiume
+Pedlar|Venditore ambulante
+Buy goods, 1 coin each|Merci a 1 moneta l'una
+Buy up to 4 goods for 1 coin each: wood, stone, wild food, hay or apples.|Compra fino a 4 merci a 1 moneta l'una: legna, pietra, cibo selvatico, fieno o mele.
+Apple picking|Raccolta delle mele
+Apples from every orchard|Mele da ogni frutteto
+Every orchard gives 2 apples, 1 more beside a meadow. The first helper here gets 2 apples more.|Ogni frutteto dà 2 mele, 1 in più accanto a un prato. Il primo aiutante riceve 2 mele in più.
+Village feast|Festa del paese
+Different foods for points|Cibi diversi per punti
+Bring 2 to 5 different foods, one of each: wild food, apples, rye, milk, cheese. 2 foods are worth 2 points, 3 are worth 4, 4 are worth 7, 5 are worth 10.|Porta da 2 a 5 cibi diversi, uno per tipo: cibo selvatico, mele, segale, latte, formaggio. 2 cibi valgono 2 punti, 3 ne valgono 4, 4 ne valgono 7, 5 ne valgono 10.
+Requests|Richieste
+Bring what is asked|Porta ciò che chiedono
+Bring the goods of a request on show and take its points and coins. The first helper can bring 2 requests, the others 1.|Porta le merci di una richiesta in mostra e prendi i suoi punti e monete. Il primo aiutante può soddisfarne 2, gli altri 1.
+Cider press|Torchio
+1 coin for each orchard at the end of autumn|1 moneta per ogni frutteto a fine autunno
+Pigsty|Porcile
+Your pigs need no hay|I tuoi maiali non mangiano fieno
+Handcart|Carretto
+Bring 1 more request each time|Porti 1 richiesta in più ogni volta
+Loom|Telaio
+At the end 1 more point for each sheep|Alla fine 1 punto in più per ogni pecora
+Trout pond|Laghetto delle trote
+2 wild food at the end of each spring|2 cibo selvatico alla fine di ogni primavera
+Tool shed|Capanno degli attrezzi
+Always change up to 2 plots when you work the land|Lavorando la terra trasformi sempre fino a 2 terreni
+Long table|Tavolata
+2 more points for each feast|2 punti in più per ogni festa
+Tree nursery|Vivaio
+1 more apple from each orchard|1 mela in più da ogni frutteto
+Stone well|Pozzo di pietra
+In winter your animals need 2 less hay in all|D'inverno i tuoi animali mangiano in tutto 2 fieno in meno
+Sundial|Meridiana
+At the end 1 point for each of your workshops|Alla fine 1 punto per ogni tua bottega
+Footbridge|Passerella
+At the end 4 more points if the riverside is full|Alla fine 4 punti in più se il lungofiume è tutto usato
+Inn sign|Insegna dell'osteria
+2 more coins each time you go to the inn|2 monete in più ogni volta che vai all'osteria
+Woodcutter|Boscaiolo
+1 more wood each time in the woods|1 legna in più ogni volta nel bosco
+Mason|Muratore
+A new bedroom costs only 1 wood and 1 stone|Una nuova camera costa solo 1 legna e 1 pietra
+Gatherer|Raccoglitore
+1 more each time you go foraging or apple picking|1 in più ogni volta che raccogli nei boschi o raccogli mele
+Herder|Mandriano
+Room for 2 more animals|Posto per 2 animali in più
+Cheesemaker|Casaro
+Handyman|Tuttofare
+Day work brings 3 coins|Il lavoro a giornata rende 3 monete
+Good host|Buon ospite
+Welcome costs no coins|Il benvenuto non costa monete
+Sower|Seminatore
+1 rye for each field when you sow|Seminando prendi 1 segale per ogni campo
+Messenger|Messaggero
+2 more coins for each request|2 monete in più per ogni richiesta
+Mower|Falciatore
+2 more hay each time you mow|2 fieno in più a ogni fienagione
+Saver|Risparmiatore
+3 coins at the start of each spring after the first|3 monete all'inizio di ogni primavera dopo la prima
+Cook|Cuoco
+2 more points for each feast|2 punti in più per ogni festa
+Most orchards|Più frutteti
+Most pigs|Più maiali
+Most requests|Più richieste
+Most feast points|Più punti alle feste
+You cannot fill any request on show|Non puoi soddisfare nessuna richiesta in mostra
+You have no orchard|Non hai frutteti
+You need at least 2 different foods|Servono almeno 2 cibi diversi
+You need 1 wood and 1 stone|Servono 1 legna e 1 pietra
+Mixed levels|Livelli misti
+Feasts|Feste
+No firewood|Senza legna
+3 each full level with 3 different uses|3 per ogni livello pieno con 3 usi diversi
+the points won|i punti vinti
+−1 for each missing wood|−1 per ogni legna mancante
+goat 2, sheep 2, cow 3, pig 2|capra 2, pecora 2, mucca 3, maiale 2
+All your empty fields are sown. The rye comes in at the end of autumn: 4 from a field by the river, 3 in the valley, 2 on the slope, 1 more beside a pasture. The first helper here also gets 1 rye.|Tutti i tuoi campi vuoti vengono seminati. La segale arriva alla fine dell'autunno: 4 da un campo lungo il fiume, 3 a fondovalle, 2 sul pendio, 1 in più accanto a un pascolo. Il primo aiutante riceve anche 1 segale.
+Sell as much as you like: cheese 3 coins, rye 1, apples 1, goat 2, sheep 3, cow 5, pig 3.|Vendi quanto vuoi: formaggio 3 monete, segale 1, mele 1, capra 2, pecora 3, mucca 5, maiale 3.
+Turn a wild plot into a field, a meadow, a pasture or an orchard. The first helper does up to 2 plots, the others 1. A pasture costs 2 wood, an orchard 1 coin. Trees give 1 wood when cleared, rocks 1 stone. No fields or orchards up high, no pastures by the river.|Trasforma un terreno selvatico in campo, prato, pascolo o frutteto. Il primo aiutante ne fa fino a 2, gli altri 1. Un pascolo costa 2 legna, un frutteto 1 moneta. Togliendo gli alberi ottieni 1 legna, dalle rocce 1 pietra. In alta quota niente campi né frutteti, lungo il fiume niente pascoli.
+Build one of the six workshops on show and pay its cost. A new one takes its place at once.|Costruisci una delle sei botteghe in mostra pagandone il costo. Subito ne arriva un'altra al suo posto.
+Pay 3 wood and 1 stone for 1 more bed, up to 7.|Paga 3 legna e 1 pietra per 1 letto in più, fino a 7.
+Buy up to 2 animals you have room for: goat 2 coins, sheep 2, cow 4, pig 3.|Compra fino a 2 animali, se hai posto: capra 2 monete, pecora 2, mucca 4, maiale 3.
+Wood #/#|Legna #/#
+Goats, sheep and pigs eat 1, cows 2. Cows are fed first, then goats, sheep and pigs. Who gets no hay leaves the farm.|Capre, pecore e maiali ne mangiano 1, le mucche 2. Prima mangiano le mucche, poi capre, pecore e maiali. Chi resta senza fieno lascia la malga.
+Thanks to the pigsty your pigs need no hay.|Grazie al porcile i tuoi maiali non mangiano fieno.
+Your stone well already takes 2 off.|Il pozzo di pietra ne toglie già 2.
+The house needs # wood|In casa servono # legna
+1 wood for every 2 people, rounded up. Each missing wood takes 1 point off.|1 legna ogni 2 persone, arrotondando in su. Ogni legna mancante toglie 1 punto.
+You have:|Ne hai:
+No firewood: #|Senza legna: #
+Requests of the village|Richieste del paese
+You can bring it|Puoi portarla
+Requests left to bring: #|Richieste che puoi ancora portare: #
+Bring|Porta
+Buy from the pedlar|Compra dall'ambulante
+Goods left to buy: #|Merci che puoi ancora comprare: #
+Bring a request|Soddisfa una richiesta
+Buy goods|Compra merci
+Bring different foods|Porta cibi diversi
+Left: #|Rimasti: #
+Bring at least 2 foods.|Porta almeno 2 cibi.
+On the table:|In tavola:
+Points now:|Punti ora:
+With one more food:|Con un cibo in più:
+Keep food for winter: #/#|Tieni il cibo per l'inverno: #/#
+Served|In tavola
+Add 1|Aggiungi 1
+From 2 pigs, 1 young for each pig in spring|Con almeno 2 maiali, in primavera 1 piccolo per ogni maiale
+Choose your talent|Scegli il tuo talento
+Your talent|Il tuo talento
+Choose|Scegli
+Choose your family's talent. It lasts the whole game.|Scegli il talento della tua famiglia. Vale per tutta la partita.
+{} is choosing a talent|{} sta scegliendo il talento
+{} is bringing a request|{} sta portando una richiesta
+{} is with the pedlar|{} è dal venditore ambulante
+{} is at the feast|{} è alla festa
+Requests to bring: up to #|Richieste da portare: fino a #
+Then buy up to # goods|Poi compri fino a # merci
+Then put food on the table|Poi porti il cibo in tavola
+each autumn|ogni autunno
+No orchards up high|Niente frutteti in alto
+Needs # coin|Serve # moneta
+No pastures by the river|Niente pascoli lungo il fiume
+Burnt|Bruciata
+Talent:|Talento:
+Request brought|Richiesta soddisfatta:
+Feast|Festa
+Trees give 1 wood when cleared, rocks 1 stone. An orchard costs 1 coin.|Togliendo gli alberi ottieni 1 legna, dalle rocce 1 pietra. Un frutteto costa 1 moneta.
+Food is eaten in this order: milk, wild food, apples, rye, cheese (2 food) and coins. Each missing meal takes 2 points off; animals without hay leave. Each missing firewood takes 1 point off.|Il cibo si mangia in quest'ordine: latte, cibo selvatico, mele, segale, formaggio (vale 2) e monete. Ogni pasto mancato toglie 2 punti; gli animali senza fieno se ne vanno. Ogni legna mancante toglie 1 punto.
+In spring 1 young is born for every two of a kind, while there is room; cows first. From 2 pigs, 1 young for each pig.|In primavera nasce 1 piccolo ogni due animali uguali, finché c'è posto; prima le mucche. Con almeno 2 maiali, 1 piccolo per ogni maiale.
+They get the first of their three talents.|Riceve il primo dei suoi tre talenti.
 `;

@@ -1,8 +1,9 @@
 // Malga on three simulated phones: a whole short game through the buttons, undo, reload, somebody leaving, the final score.
-// Needs docs/ on port 8080 and brokers on 9001 and 9002. Two phones run with lang=check and list phrases without Italian.
+// With the argument `big` the same on the grand farm. Needs docs/ on port 8080 and brokers on 9001 and 9002. Two phones run with lang=check and list phrases without Italian.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), errs = [], missing = new Set(), done = {};
+const BIG = process.argv.includes('big');
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 const until = async (f, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await f().catch(() => 0)) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
 async function phone(lang, width) {
@@ -11,6 +12,7 @@ async function phone(lang, width) {
   const p = await c.newPage(); p.setDefaultTimeout(9000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.text().startsWith('MISSING')) missing.add(m.text().slice(8)); else if (m.type() === 'error' && !/404/.test(m.text())) errs.push(m.text()); }); return p;
 }
 const NAMES = ['Annaqq', 'Beaqq', 'Carloqq'], a = await phone('check', 390), ps = [a]; await a.goto('http://localhost:8080/malga/'); await a.fill('#me', NAMES[0]); await a.selectOption('#o-years', '2');
+if (BIG) await a.selectOption('#o-big', '1');
 await a.click('form[data-form=create] button.btn'); await a.locator('.qr svg').waitFor(); const link = a.url();
 for (const [i, l] of ['check', 'it'].entries()) { const p = await phone(l, 360); await p.goto(link); await p.fill('#me', NAMES[i + 1]); await p.locator('#joinb:enabled').click(); await p.locator('#players').waitFor(); ps.push(p); }
 await a.locator('[data-do=close]').last().click(); await until(async () => (await a.locator('#players li').count()) === 3); await a.locator('[data-do=begin]').click();
@@ -27,8 +29,11 @@ async function move() {
   if (s.doing) {
     done[s.doing.a] = 1;
     if (s.doing.a === 'land') { await any(p.locator('.plot.pick')); await p.waitForTimeout(100); await any(p.locator('[data-do=shape]:enabled')); }
-    else if (s.doing.k && Math.random() < 0.5) await p.locator('[data-do=done]').click();
-    else await any(p.locator(`#body [data-do=${{ build: 'build', stock: 'buy', fair: 'sell' }[s.doing.a]}]:enabled`));
+    else { // any button of the job; Done only when it is there (a feast needs two foods first)
+      const end = p.locator('[data-do=done]'), buttons = p.locator('#body .do:enabled');
+      if (s.doing.k > 0 && await end.count() && (Math.random() < 0.5 || !await buttons.count())) await end.click();
+      else await any(buttons);
+    }
   } else {
     if (!await p.locator('[data-do=pick]').count()) await p.locator('[data-do=tab][data-arg=village]').click();
     const free = (await p.locator('.tile:not(.off)').evaluateAll(l => l.map(e => e.dataset.arg))).filter(x => x !== 'work'), fresh = free.filter(x => !done[x]), to = (fresh.length ? fresh : free.length ? free : ['work']).sort(() => Math.random() - 0.5)[0];
@@ -38,7 +43,7 @@ async function move() {
   const good = await until(async () => key(await st(p)) !== k && key(await st(a)) === key(await st(p))); if (good) moves++; return good;
 }
 let fine = true;
-while (fine && moves < 300 && (await st(a)).ph === 'play') {
+while (fine && moves < (BIG ? 700 : 300) && (await st(a)).ph === 'play') {
   fine = await move();
   if (moves === 5 && !undone) {
     undone = true; const was = await st(a), n = (await game(a)).table.L; await a.waitForTimeout(400); await a.locator('[data-do=undo]:visible').first().click();
