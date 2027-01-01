@@ -1,7 +1,7 @@
 // Fever Isles on three phones (and a late fourth): moving, undo, the moves of a turn, help cards, overflow, winning, losing,
 // leaving, joining late and the layout. Needs docs/ on port 8080 and brokers on 9001 and 9002. One phone runs with lang=check.
 import { createRequire } from 'node:module';
-import { VILLAGES, DIST, NEAR } from '../../docs/fever/map.js';
+import { VILLAGES, DIST, NEAR, MAPS } from '../../docs/fever/map.js';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), errs = [], missing = new Set(), layout = new Set(), t0 = Date.now();
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
@@ -16,7 +16,7 @@ async function phone(lang) {
 const sel = (act, arg) => `[data-do="${act}"]${arg != null ? `[data-arg="${arg}"]` : ''}`;
 const tap = async (p, act, arg) => { await sleep(360); await p.locator(sel(act, arg) + ':not([disabled])').last().click(); };
 const has = (p, act, arg) => p.locator(sel(act, arg)).count();
-const pick = async (p, v) => { await p.locator(`.bar .mv, .bar [data-do=actfor], .bar .spot`).first().waitFor().catch(() => {}); if (!await p.locator(`.v.sel${sel('spot', v)}`).count()) await p.locator(`.v${sel('spot', v)} .home`).click({ force: true }); await p.locator(`.v.sel${sel('spot', v)}`).waitFor(); };
+const pick = async (p, v) => { await p.locator(`.bar .mv, .bar [data-do=actfor], .bar .spot`).first().waitFor().catch(() => {}); if (!await p.locator(`.v.sel${sel('spot', v)}`).count()) await p.locator(`.v${sel('spot', v)} .home`).evaluate(e => e.scrollIntoView({ block: 'center' })), await p.locator(`.v${sel('spot', v)} .home`).click({ force: true }); await p.locator(`.v.sel${sel('spot', v)}`).waitFor(); };
 const shot = (p, n, full = false) => p.screenshot({ path: `/tmp/shots/fever-${n}.png`, fullPage: full });
 const state = p => p.evaluate(() => JSON.parse(localStorage['fever.game']));
 const tbl = async p => (await state(p)).table;
@@ -53,14 +53,63 @@ async function fits(p, what, lang) {
   });
   for (const x of r) layout.add(`${tag}: ${x}`);
 }
-async function mapFits(p, lang, v) {
+async function mapFits(p, lang, v, slack = .5) {
   await pick(p, v); await p.evaluate(() => scrollTo(0, 0)); await sleep(60);
   const r = await p.evaluate(() => ({ top: document.querySelector('.isles').getBoundingClientRect().top, bottom: document.querySelector('.isles').getBoundingClientRect().bottom, bar: document.querySelector('.bar').getBoundingClientRect().top, h: innerHeight }));
   const m = `${lang} ${p.viewportSize().width}x${p.viewportSize().height}: map ${Math.round(r.top)}-${Math.round(r.bottom)}, bar starts at ${Math.round(r.bar)}`;
-  console.log('     ' + m); return r.bottom <= r.bar + .5;
+  console.log('     ' + m); return r.bottom <= r.bar + slack;
 }
 const farFrom = v => DIST[v].indexOf(Math.max(...DIST[v]));
 const endTurn = async () => { const s = await st(); await tap(of(s.turn), 'endturn'); ok(await all(t => t.st.ev?.by === s.turn && (t.st.ph === 'over' || t.st.turn !== s.turn)), 'end turn: the forecast happens and the turn passes on all phones'); return s; };
+
+/** The middle of every house, as a finger or mouse finds it: names those that would select something else. */
+const wrongTaps = (p, count) => p.evaluate(count => {
+  const out = [];
+  for (let v = 0; v < count; v++) {
+    const h = document.querySelector(`.v[data-arg="${v}"] .home`); h.scrollIntoView({ block: 'center' });
+    const r = h.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), got = hit?.closest('[data-do=spot]')?.dataset.arg;
+    if (got !== String(v)) out.push(`${v} gives ${got ?? hit?.className?.baseVal ?? hit?.className ?? 'nothing'}`);
+  }
+  scrollTo(0, 0); return out;
+}, count);
+/** What of the recipe strip is cut off or covered. */
+const cut = p => p.evaluate(() => {
+  scrollTo(0, 0); const out = [], box = e => e.getBoundingClientRect();
+  for (const [i, card] of [...document.querySelectorAll('.recipes>div')].entries()) {
+    const c = box(card); if (c.left < 0 || c.right > innerWidth || card.scrollWidth > card.clientWidth + 1 || card.scrollHeight > card.clientHeight + 1) out.push(`card ${i} clipped`);
+    for (const e of card.querySelectorAll('b, .need i, .need small')) { const r = box(e); if (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1 && e.clientWidth) out.push(`card ${i}: ${e.tagName} "${e.textContent}" clipped`); }
+    if (!card.contains(document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2))) out.push(`card ${i} covered`);
+  }
+  return out;
+});
+/** The big map, chosen in the options and played from the next start. */
+async function bigMap() {
+  let bad = await wrongTaps(ps[0], 18); ok(!bad.length, 'small map: the middle of each house selects its village ' + bad.join('; '));
+  await rig(ids[0], { ph: 'over', why: 'time' });
+  const a = ps[0], before = (await st()).n;
+  await tap(a, 'menu'); await tap(a, 'options'); await a.selectOption('#o-map', '1'); await tap(a, 'saveopts'); ok(await all(t => t.opts.map === 1 && t.st.sick.length === 18), 'the big map is chosen, the old game stays');
+  await tap(a, 'begin'); ok(await all(t => t.st.n === before + 1 && t.st.big === 1 && t.st.sick.length === 30), 'a new game on the big map');
+  ok((await Promise.all(ps.map(p => until(async () => await p.locator('.isles [data-do=spot]').count() === 30)))).every(Boolean), '30 villages on every phone');
+  for (const [i, p] of ps.entries()) { await fits(p, 'big start', 'big'); await shot(p, `big-start${i}`); const c = await cut(p); ok(!c.length, `phone ${i}: the recipe strip is whole ${c.join('; ')}`); }
+
+  const { dist, home } = MAPS[1], far = dist[home].indexOf(4), who = ids[0];
+  await rig(who, { at: home, kit: [home] }); await pick(a, far); await shot(a, 'big-far'); await tap(a, 'go', far); ok(await all(t => t.st.at[who] === far && t.st.act === 1), 'big map: off to a far village');
+  await tap(a, 'undo'); ok(await all(t => t.st.at[who] === home && t.st.act === 5), 'big map: and back with undo');
+
+  // Every button out, a far village selected: the map against the bar, and each house against a tap.
+  for (const [i, p] of ps.slice(0, 2).entries()) {
+    const lang = ['check', 'it'][i];
+    await rig(ids[i], { at: home, kit: [home], sick: { [home]: [1, 1, 0] }, shelf: [3, 3, 3, 3], fc: [[home, 1], [0, 2]], help: [0, 1, 2, 3, 4, 5] }, 4); // the one measured has the turn, so all the moves are out
+    for (const size of [{ width: 390, height: 700 }, { width: 360, height: 640 }]) {
+      await p.setViewportSize(size); const w = size.width, fit = await mapFits(p, `big ${lang}`, 0, 12);
+      await fits(p, 'big far village', lang); await shot(p, `big-${lang}-${w}-far`); await shot(p, `big-${lang}-${w}-full`, true);
+      if (w === 390) ok(fit, `big ${lang}: the whole map is above the bar`); else if (!fit) console.log(`     big ${lang} 360x640: the bar overlaps the map (report only)`);
+      const c = await cut(p); ok(!c.length, `big ${lang} ${w}: the recipe strip is whole ${c.join('; ')}`);
+      bad = await wrongTaps(p, 30); ok(!bad.length, `big ${lang} ${w}: the middle of each house selects its village ${bad.join('; ')}`);
+    }
+    await p.setViewportSize({ width: 390, height: 700 });
+  }
+}
 
 async function main() {
   const a = await phone('check'); await a.goto('http://localhost:8080/fever/'); await a.fill('#me', NAMES[0]); await shot(a, 'home', true);
@@ -159,12 +208,14 @@ async function main() {
 
   await tap(a, 'menu'); await tap(a, 'record'); await a.locator('#rec li').first().waitFor(); await tap(a, 'close');
 
+  await bigMap();
+
   // The end of the game.
   await tap(a, 'menu'); await tap(a, 'askend'); await tap(a, 'end'); ok(await all(t => !!t.ended), 'the game is ended');
   for (const [i, x] of ps.entries()) { await x.locator('#won').waitFor(); await sleep(100); await shot(x, `final${i}`, true); await fits(x, 'final', ['check', 'it', 'check'][i]); }
 }
 await main().catch(e => ok(false, e.message.slice(0, 1500)));
-const ignore = new RegExp([...NAMES, ...VILLAGES.map(v => v.name)].join('|'), 'g');
+const ignore = new RegExp([...NAMES, ...MAPS.flatMap(m => m.villages.map(v => v.name))].join('|'), 'g');
 const lost = [...missing].filter(m => m !== 'Italiano' && !/^\d\d:\d\d( [AP]M)?$/.test(m) && /[A-Za-z]{2}/.test(m.replace(ignore, '')) && !/^[A-Z2-9]{6}$/.test(m));
 for (const m of lost) console.log('MISSING ' + m);
 ok(!lost.length, 'every phrase has Italian');

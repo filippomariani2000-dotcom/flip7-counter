@@ -43,8 +43,9 @@ const changed = async (rev, what) => { if (!await until(async () => (await table
 const act = async (p, name, arg) => { await same(); const rev = (await table_(ps[0])).rev; await tap(p, name, arg); await changed(rev, name); };
 /** What only a phone can work out: the hands and the solution. */
 const secrets = p => p.evaluate(async () => { const G = await import('./game.js'), s = JSON.parse(localStorage['lagoon.game']), st = s.table.st; return { hands: st.teams.map((_, i) => G.hand(s, st, i)), sol: G.truth(s, st), cards: G.CARDS, reach: st.teams.map((_, i) => G.reach(st, i)) }; });
-async function setup(n, langs, names = NAMES) {
+async function setup(n, langs, names = NAMES, opts = {}) {
   const a = await phone(langs[0]); await a.goto('http://localhost:8080/lagoon/'); await a.fill('#me', names[0]);
+  for (const [k, v] of Object.entries(opts)) await a.selectOption('#o-' + k, String(v));
   await a.click('form[data-form=create] button.btn'); await a.locator('.qr svg').waitFor(); const link = a.url(); ps = [a];
   for (const [i, name] of names.slice(1, n).entries()) { const p = await phone(langs[i + 1]); await p.goto(link); await p.fill('#me', name); await p.locator('#joinb:enabled').click(); await p.locator('#players').waitFor(); ps.push(p); }
   await tap(a, 'close'); await until(async () => (await Promise.all(ps.map(p => p.locator('#players li').count()))).every(c => c === n));
@@ -156,7 +157,24 @@ async function six() {
   await tap(p, 'tab', 'map'); await tap(p, 'accuse'); await p.locator('#acc [data-do=pickacc]').first().waitFor(); await shot(p, 'six-accuse'); await tap(p, 'close');
   await Promise.all(ps.map(p => p.context().close()));
 }
+async function dice() {
+  await setup(3, ['check', 'check', 'it'], NAMES, { walk: 3 }); await begin();
+  let paths = 0, arrived = 0, boat = 0;
+  for (let k = 0; k < 14 && !(paths && arrived && boat && k > 7); k++) {
+    let st = await st_(); const p = phoneOf(st.teams[st.turn][0]), i = st.turn;
+    if (!k) { await shot(p, 'dice-roll'); ok(await p.locator('.spot .far').count() === 2, 'the steps to the next places are shown'); }
+    if (k === 3) { await p.locator('.spot.boat').first().click(); await p.locator('dialog [data-do=go]').waitFor(); await act(p, 'go'); st = await st_(); boat++; ok(st.boats[i] === 0 && st.ph === 'ask', 'by boat instead of rolling'); await act(p, 'pass'); continue; }
+    await act(p, 'roll'); st = await st_(); const sum = st.roll[0] + st.roll[1]; await p.waitForTimeout(600); if (k < 2) await shot(p, 'dice-go' + k);
+    ok((await Promise.all(ps.map(q => q.locator('.rolled b').textContent()))).every(t => +t === sum), 'everybody sees the roll');
+    const l = p.locator('.spot.toward'), far = await l.count(), b = far && !paths ? l.first() : p.locator('.spot.foot, .spot.toward').first(), to = +await b.getAttribute('data-arg');
+    await act(p, 'go', to); st = await st_();
+    if (st.ph === 'done') { ok(Array.isArray(st.pos[i]), 'stops on the path'); ok(await p.locator('.walker').first().waitFor({ timeout: 3000 }).then(() => true, () => false), 'the pawn is on the path'); if (!paths++) await shot(p, 'dice-path', true); } else { ok(st.pos[i] === to, 'arrives'); arrived++; }
+    await act(p, 'pass');
+  }
+  ok(paths && arrived && boat, 'paths, places and boat all played'); await shot(ps[2], 'dice-it', true);
+  await Promise.all(ps.map(p => p.context().close()));
+}
 const what = process.argv.slice(2);
-for (const [k, f] of Object.entries({ main, two, six })) if (!what.length || what.includes(k)) await f().catch(e => ok(false, e.stack.slice(0, 1500)));
+for (const [k, f] of Object.entries({ main, two, six, dice })) if (!what.length || what.includes(k)) await f().catch(e => ok(false, e.stack.slice(0, 1500)));
 for (const m of missing) console.log('MISSING ' + m.replace(new RegExp([...NAMES, ...LONG].join('|'), 'g'), 'NAME'));
 ok(!errs.length, 'no script errors ' + [...new Set(errs)].join('; ').slice(0, 600)); await b.close();

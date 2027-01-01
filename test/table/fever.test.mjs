@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 const C = await import('../../docs/party/core.js'), G = await import('../../docs/fever/game.js');
-const { VILLAGES, ROADS, BOATS, NEAR, DIST, HOME, MISSING, HERBS } = G;
+const { VILLAGES, NEAR, DIST, HOME, MISSING, HERBS } = G;
 
 const id = i => 'player' + 'abcdefghijklmnopqrstuvwxyz234567'[i >> 5] + 'abcdefghijklmnopqrstuvwxyz234567'[i & 31];
 const person = i => ({ id: id(i), rev: 1, dev: 'd' + i, name: 'P' + i, at: 1000 + i, left: 0, look: null, put: null });
@@ -27,29 +27,48 @@ const put = (s, v, sick) => { T(s).sick[v] = [...sick]; };
 const no = (s, ...a) => { const before = JSON.stringify(s.table); assert.equal(go(s, ...a), null, 'refused: ' + a); assert.equal(JSON.stringify(s.table), before); assert.equal(G.can(s, ...a), false); };
 const ok = (s, ...a) => { if (a[0] !== 'end') assert.equal(G.can(s, ...a), true, 'can ' + a); assert.ok(go(s, ...a), 'done: ' + a); };
 
-test('map: connected, symmetric, no double edges, villages apart and on the sheet', () => {
-  assert.equal(VILLAGES.length, 18);
-  const edges = [...ROADS, ...BOATS];
-  assert.ok(edges.every(([a, b]) => a !== b && VILLAGES[a] && VILLAGES[b]));
+/** Do the two straight lines cross, anywhere but at an end they share? */
+function crossing([a, b], [c, d], V) {
+  if ([c, d].includes(a) || [c, d].includes(b)) return false;
+  const side = (p, q, r) => Math.sign((V[q].x - V[p].x) * (V[r].y - V[p].y) - (V[q].y - V[p].y) * (V[r].x - V[p].x));
+  const inside = (p, q, r) => !side(p, q, r) && V[r].x >= Math.min(V[p].x, V[q].x) && V[r].x <= Math.max(V[p].x, V[q].x) && V[r].y >= Math.min(V[p].y, V[q].y) && V[r].y <= Math.max(V[p].y, V[q].y);
+  return (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) || inside(a, b, c) || inside(a, b, d) || inside(c, d, a) || inside(c, d, b);
+}
+/** How far village v is from the straight line a-b. */
+function off([a, b], v, V) {
+  const dx = V[b].x - V[a].x, dy = V[b].y - V[a].y, k = Math.max(0, Math.min(1, ((V[v].x - V[a].x) * dx + (V[v].y - V[a].y) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(V[a].x + k * dx - V[v].x, V[a].y + k * dy - V[v].y);
+}
+for (const [m, count] of [[0, 18], [1, 30]]) test(`map of ${count}: connected, symmetric, no double road, apart, on the sheet, no crossings`, () => {
+  const A = G.MAPS[m], { villages: V, roads, boats, near, dist, each, high } = A, edges = [...roads, ...boats];
+  assert.equal(V.length, count); assert.equal(each * 3, count); assert.equal(G.mapOf({ big: m }), A);
+  assert.ok(edges.every(([a, b]) => a !== b && V[a] && V[b]));
   assert.equal(new Set(edges.map(e => [...e].sort((a, b) => a - b).join('-'))).size, edges.length);
-  NEAR.forEach((n, v) => { assert.equal(new Set(n).size, n.length); for (const w of n) assert.ok(NEAR[w].includes(v)); });
-  DIST.forEach((d, a) => d.forEach((k, b) => { assert.ok(k >= 0, 'connected'); assert.equal(k, DIST[b][a]); assert.equal(k === 0, a === b); assert.equal(k === 1, NEAR[a].includes(b)); }));
-  VILLAGES.forEach((v, i) => {
-    assert.ok(v.x >= 0 && v.x <= 390 && v.y >= 0 && v.y <= 332, v.name);
-    assert.equal(v.isle, Math.floor(i / 6)); assert.notEqual(v.herb, MISSING[v.isle], v.name);
-    for (const w of VILLAGES.slice(i + 1)) assert.ok(Math.hypot(v.x - w.x, v.y - w.y) >= 50, v.name + ' / ' + w.name);
+  near.forEach((n, v) => { assert.equal(new Set(n).size, n.length); for (const w of n) assert.ok(near[w].includes(v)); });
+  dist.forEach((d, a) => d.forEach((k, b) => { assert.ok(k >= 0, 'connected'); assert.equal(k, dist[b][a]); assert.equal(k === 0, a === b); assert.equal(k === 1, near[a].includes(b)); }));
+  V.forEach((v, i) => {
+    assert.ok(v.x >= 0 && v.x <= 390 && v.y >= 0 && v.y <= high, v.name);
+    assert.equal(v.isle, Math.floor(i / each)); assert.notEqual(v.herb, MISSING[v.isle], v.name);
+    for (const w of V.slice(i + 1)) assert.ok(Math.hypot(v.x - w.x, v.y - w.y) >= 50, v.name + ' / ' + w.name);
   });
-  for (const isle of [0, 1, 2]) for (let h = 0; h < 4; h++) assert.equal(VILLAGES.some(v => v.isle === isle && v.herb === h), h !== MISSING[isle]);
+  assert.equal(new Set(V.map(v => v.name)).size, count);
+  for (const isle of [0, 1, 2]) for (let h = 0; h < 4; h++) assert.equal(V.some(v => v.isle === isle && v.herb === h), h !== MISSING[isle]);
+  const bad = [], name = e => e.map(v => V[v].name).join('-');
+  edges.forEach((e, i) => {
+    for (const f of edges.slice(i + 1)) if (crossing(e, f, V)) bad.push(`${name(e)} crosses ${name(f)}`);
+    V.forEach((v, w) => { if (!e.includes(w) && off(e, w, V) < 16) bad.push(`${name(e)} passes ${v.name} at ${off(e, w, V).toFixed(1)} px`); });
+  });
+  assert.deepEqual(bad, []);
 });
 
 test('start: sick, recipes, gifts, help cards and roles', () => {
   for (const level of [0, 1, 2]) for (const n of [1, 2, 5, 8, 10, 12]) for (let seed = 1; seed < 15; seed++) {
-    const s = table(n, { level }); G.start(s, seed); const st = T(s), L = G.LEVELS[level];
+    const s = table(n, { level }); G.start(s, seed); const st = T(s), A = G.mapOf(st), L = A.levels[level];
     for (const isle of [0, 1, 2]) {
       const mine = VILLAGES.map((_, v) => v).filter(v => VILLAGES[v].isle === isle);
       assert.deepEqual(mine.map(v => st.sick[v][isle]).filter(Boolean).sort(), [...L.first].sort());
       assert.equal(mine.reduce((k, v) => k + G.ill(st, v), 0), G.sum(L.first));
-      assert.equal(G.sum(st.rec[isle]), G.NEED); assert.ok(st.rec[isle][MISSING[isle]] >= 2); assert.ok(st.rec[isle].every(k => k >= 0 && k <= 2));
+      assert.equal(G.sum(st.rec[isle]), A.need); assert.ok(st.rec[isle][MISSING[isle]] >= 2); assert.ok(st.rec[isle].every(k => k >= 0 && k <= 2));
     }
     assert.equal(G.ill(st, HOME), 0);
     assert.equal(G.sum(st.shelf), Math.min(G.GIFTS, n));
@@ -252,25 +271,97 @@ test('newcomers join at the next end of turn; skip() for one who left', () => {
   T(s).sick = VILLAGES.map(() => [0, 0, 0]); ok(s, 'end'); assert.equal(me(s), id(0)); ok(s, 'end'); assert.equal(me(s), id(2), 'the one away is passed over'); wire(s);
 });
 
+/* ---------- the big map ---------- */
+const BIG = G.MAPS[1];
+
+test('big map, start: sick per isle by level, recipes of eight, help cards, 30 turns, home a kitchen with nobody ill', () => {
+  for (const level of [0, 1, 2]) for (const n of [1, 2, 5, 10]) for (let seed = 1; seed < 40; seed++) {
+    const s = table(n, { level, map: 1 }); assert.ok(G.start(s, seed)); const st = T(s), L = BIG.levels[level];
+    assert.equal(st.big, 1); assert.equal(st.sick.length, 30); assert.equal(st.beds.length, 30);
+    for (const isle of [0, 1, 2]) {
+      const mine = Array.from({ length: 10 }, (_, i) => isle * 10 + i);
+      assert.deepEqual(mine.map(v => st.sick[v][isle]).filter(Boolean).sort(), [...L.first].sort());
+      assert.equal(mine.reduce((k, v) => k + G.ill(st, v), 0), G.sum(L.first), 'only the ailment of that isle');
+      assert.equal(G.sum(st.rec[isle]), 8); assert.equal(st.rec[isle][MISSING[isle]], 3); assert.ok(st.rec[isle].every(k => k >= 0 && k <= 3));
+    }
+    assert.equal(st.max, 30); assert.equal(st.help.length, L.help); assert.equal(new Set(st.help).size, L.help);
+    assert.deepEqual(st.kit, [BIG.home]); assert.equal(G.ill(st, BIG.home), 0); assert.ok(st.order.every(x => st.at[x] === BIG.home));
+    wire(s);
+  }
+});
+
+/** A quiet big board, player 0 in turn. */
+const rigBig = (n = 2, more = {}) => rig(n, KEEPER, { sick: BIG.villages.map(() => [0, 0, 0]), ...more }, { map: 1 });
+
+test('big map: four kitchens at most', () => {
+  const s = rigBig(); assert.deepEqual(T(s).kit, [BIG.home]);
+  for (const v of [0, 11, 22]) { Object.assign(T(s), { act: 5 }); T(s).at[id(0)] = v; ok(s, 'kitchen'); }
+  assert.equal(T(s).kit.length, 4); T(s).at[id(0)] = 29; T(s).act = 5; no(s, 'kitchen'); wire(s);
+});
+
+test('big map: surges on turns 6, 12, 18 and 24; the cases of each third of the calendar', () => {
+  for (const level of [0, 1, 2]) {
+    const s = table(2, { level, map: 1 }); G.start(s, 9); const surges = [];
+    for (let t = 1; t <= 30; t++) {
+      const st = T(s), big = st.fc.filter(f => f[1] === G.SURGE); assert.equal(st.t, t);
+      assert.equal(st.fc.length, BIG.levels[level].cases[Math.floor((t - 1) / 10)], `level ${level}, turn ${t}`);
+      assert.equal(big.length, G.surge(st, t) ? 1 : 0); if (big.length) surges.push(t);
+      st.sick = BIG.villages.map(() => [0, 0, 0]); st.alarm = 0; assert.ok(G.move(s, 'end'));
+    }
+    assert.deepEqual(surges, [6, 12, 18, 24]); assert.equal(T(s).why, 'time'); wire(s);
+  }
+});
+
+test('big map: eleven players stretch the calendar to 33, with quiet turns', () => {
+  const s = table(11, { map: 1 }); G.start(s, 4); assert.equal(T(s).max, 33); let quiet = 0; const surges = [];
+  for (let t = 1; t <= 33; t++) {
+    const st = T(s); if (!st.fc.length) quiet++; if (st.fc.some(f => f[1] === G.SURGE)) surges.push(t);
+    st.sick = BIG.villages.map(() => [0, 0, 0]); st.alarm = 0; assert.ok(G.move(s, 'end'));
+  }
+  assert.equal(quiet, 3); assert.equal(surges.length, 4); assert.equal(T(s).why, 'time'); wire(s);
+});
+
+test('a game saved without `big` goes on as the small map', () => {
+  const s = table(3); G.start(s, 77); delete T(s).big; assert.equal(G.mapOf(T(s)), G.MAPS[0]);
+  assert.ok(G.move(s, 'go', NEAR[T(s).at[T(s).turn]][0])); wire(s);
+  for (let i = 0; i < 100 && T(s).ph === 'play'; i++) {
+    assert.ok(G.auto(s)); const st = T(s);
+    assert.equal(st.sick.length, 18); assert.ok(st.fc.every(f => f[0] < 18)); assert.ok(st.order.every(x => st.at[x] < 18)); assert.ok(st.kit.length <= 3);
+  }
+  assert.equal(T(s).ph, 'over'); wire(s);
+});
+
+test('changing the map mid-game keeps the current one until the next start', () => {
+  for (const [from, to] of [[0, 1], [1, 0]]) {
+    const s = table(2, { map: from }); G.start(s, 3); const size = G.MAPS[from].villages.length;
+    assert.ok(C.setOpts(s, G.OPTS, { map: to })); assert.equal(s.table.opts.map, to);
+    assert.equal(T(s).big, from); assert.equal(G.mapOf(T(s)), G.MAPS[from]);
+    for (let i = 0; i < 4; i++) assert.ok(G.auto(s));
+    assert.equal(T(s).sick.length, size); wire(s);
+    assert.ok(G.start(s, 4)); assert.equal(T(s).big, to); assert.equal(T(s).sick.length, G.MAPS[to].villages.length); wire(s);
+  }
+});
+
 test('whole games, played by chance and by the machine, always end well formed', () => {
   let seed = 7; const rnd = n => { seed = (seed * 48271) % 2147483647; return seed % n; };
   const sound = s => {
-    const st = T(s);
-    VILLAGES.forEach((_, v) => { assert.ok(G.ill(st, v) <= G.beds(st, v)); assert.ok(st.sick[v].every(n => n >= 0)); });
+    const st = T(s), A = G.mapOf(st);
+    assert.equal(st.sick.length, A.villages.length); assert.equal(st.beds.length, A.villages.length);
+    A.villages.forEach((_, v) => { assert.ok(G.ill(st, v) <= G.beds(st, v)); assert.ok(st.sick[v].every(n => n >= 0)); });
     assert.ok(st.shelf.length === HERBS.length && st.shelf.every(n => n >= 0)); assert.ok(st.act >= 0 && st.free >= 0);
     for (const x of st.order) assert.ok(G.sum(st.bag[x]) <= G.carry(st, x));
-    assert.ok(st.alarm <= G.ALARMS); assert.ok(st.t <= st.max); assert.ok(st.kit.length <= G.KITCHENS);
-    assert.ok(JSON.stringify(s.table).length < 60000, 'small enough');
+    assert.ok(st.alarm <= G.ALARMS); assert.ok(st.t <= st.max); assert.ok(st.kit.length <= A.kitchens);
+    assert.ok(JSON.stringify(s.table).length < 60000, 'small enough'); assert.deepEqual(JSON.parse(JSON.stringify(s.table.past)), s.table.past, 'past entries are plain JSON');
   };
-  for (const n of [1, 2, 4, 9]) for (const auto of [true, false]) for (let g = 0; g < 3; g++) {
-    const s = table(n, { level: g }); G.start(s, 100 * n + g + (auto ? 50 : 0)); let turns = 0, moves = 0;
+  for (const map of [0, 1]) for (const n of [1, 2, 3, 4, 9]) for (const auto of [true, false]) for (let g = 0; g < 3; g++) {
+    const s = table(n, { level: g, map }), A = G.MAPS[map]; G.start(s, 100 * n + g + (auto ? 50 : 0)); assert.equal(T(s).big, map); let turns = 0, moves = 0;
     while (T(s).ph === 'play') {
       assert.ok(turns <= T(s).max, 'ends');
       const t = T(s).t;
       if (auto) assert.ok(G.auto(s));
       else {
-        const st = T(s), v = rnd(18), a = rnd(3);
-        const list = [['go', NEAR[st.at[st.turn]][rnd(NEAR[st.at[st.turn]].length)]], ['go', v], ['heal', a], ['gather'], ['gather'], ['deliver'], ['brew', a], ['kitchen'], ['bed'], ['turnaway', st.fc[0]?.[0] ?? v],
+        const st = T(s), v = rnd(A.villages.length), a = rnd(3);
+        const list = [['go', A.near[st.at[st.turn]][rnd(A.near[st.at[st.turn]].length)]], ['go', v], ['heal', a], ['gather'], ['gather'], ['deliver'], ['brew', a], ['kitchen'], ['bed'], ['turnaway', st.fc[0]?.[0] ?? v],
           ['help', st.help[0], ['wind', 'sheets'].includes(G.HELP[st.help[0]]) ? v : rnd(4)]];
         const m = rnd(30) && (st.act || st.free) ? list[rnd(list.length)] : ['end'];
         if (m[0] !== 'end') { const could = G.can(s, ...m); assert.equal(!!G.move(s, ...m), could, m.join()); }

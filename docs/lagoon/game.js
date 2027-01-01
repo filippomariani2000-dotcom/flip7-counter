@@ -8,7 +8,7 @@ import { seal, open, seating, may } from '../table/common.js';
 export const MIN = 2, SUGGESTED = [3, 6], BOATS = 3, LANDING = 0, ALONE = 9, TEAMS = 6;
 export const OPTS = {
   notes: { label: 'Notebook', def: 2, vals: [[2, 'Fills in what is certain'], [1, 'Only the cards you see'], [0, 'All by hand']] },
-  walk: { label: 'Moving', def: 1, vals: [[1, 'One bridge'], [2, 'Two bridges']] },
+  walk: { label: 'Moving', def: 1, vals: [[1, 'One bridge'], [2, 'Two bridges'], [3, 'Two dice']] },
 };
 export const SUSPECTS = ['Zaira Falco', 'Amedeo Corvi', 'Nives Brina', 'Tullio Remigi', 'Olimpia Sale', 'Berto Squama', 'Ludo Fili'];
 export const TRADES = ['acrobat', 'doctor', 'glassblower', 'boatman', 'salt merchant', 'fishmonger', 'puppeteer'];
@@ -17,6 +17,11 @@ export const PLACES = ['Ferry landing', 'Glassworks', 'Mask workshop', 'Bell tow
 export const CARDS = [...SUSPECTS, ...THINGS, ...PLACES];
 export const kindOf = c => Math.floor(c / 7), of = k => Array.from({ length: 7 }, (_, i) => k * 7 + i);
 export const BRIDGES = [[1, 2], [2, 5], [5, 6], [6, 0], [0, 4], [4, 1], [3, 2], [3, 4], [3, 6]];
+/** With dice each bridge is a path of this many steps. A pawn stands in a place (a number) or on a path: [a, b, k], k steps from a to b. */
+export const STEPS = [9, 5, 5, 7, 8, 7, 8, 3, 6], DICE = 3;
+export const steps = (a, b) => STEPS[BRIDGES.findIndex(e => e.includes(a) && e.includes(b))];
+/** A full purse of boat tickets: with dice there is only one. */
+export const purse = st => (st.walk === DICE ? 1 : BOATS);
 const near = p => BRIDGES.filter(b => b.includes(p)).map(b => (b[0] === p ? b[1] : b[0]));
 
 /* ---------- who is who ---------- */
@@ -34,9 +39,16 @@ export function turn(s) {
   const i = acting(st), up = around(s, st, i); if (!up.length) return st.teams[i][0] || null;
   return st.ph === 'show' ? up[0] : up[Math.floor(st.t / st.teams.length) % up.length];
 }
-/** Where team i can go: on foot and by boat. */
+/** With dice: the places team i can head for, { place: steps to get there }. */
+export function ahead(st, i) {
+  const at = st.pos[i]; if (Array.isArray(at)) { const [a, b, k] = at; return { [a]: k, [b]: steps(a, b) - k }; }
+  return Object.fromEntries(near(at).map(p => [p, steps(at, p)]));
+}
+/** Where team i can go: on foot and by boat. With dice the boat goes instead of the roll, and after it one walks. */
 export function reach(st, i) {
-  const at = st.pos[i], walk = new Set(near(at)); if (st.walk === 2) for (const p of near(at)) for (const q of near(p)) walk.add(q);
+  const at = st.pos[i];
+  if (st.walk === DICE) return st.roll ? { walk: Object.keys(ahead(st, i)).map(Number), boat: [] } : { walk: [], boat: st.boats[i] ? PLACES.map((_, p) => p).filter(p => p !== at) : [] };
+  const walk = new Set(near(at)); if (st.walk === 2) for (const p of near(at)) for (const q of near(p)) walk.add(q);
   walk.delete(at);
   return { walk: [...walk], boat: st.boats[i] ? PLACES.map((_, p) => p).filter(p => p !== at && !walk.has(p)) : [] };
 }
@@ -51,7 +63,7 @@ export function start(s) {
     const hands = teams.map((_, i) => deck.filter((_, k) => k % teams.length === i).sort((a, b) => a - b));
     // the longer hands go to those who start last
     hands.reverse();
-    t.st = { ph: 'go', r: (t.st?.r || 0) + 1, t: 0, turn: 0, teams, sol: seal(s, sol), hands: hands.map(h => seal(s, h)), pos: teams.map(() => LANDING), boats: teams.map(() => BOATS),
+    t.st = { ph: 'go', r: (t.st?.r || 0) + 1, t: 0, turn: 0, teams, sol: seal(s, sol), hands: hands.map(h => seal(s, h)), pos: teams.map(() => LANDING), boats: teams.map(() => purse({ walk: t.opts.walk })), roll: null,
       walk: t.opts.walk, notes: t.opts.notes, out: [], asks: [], acc: [], q: null, last: 0, won: null };
     C.note(t, 'start'); t.past = [];
   }, false);
@@ -59,12 +71,25 @@ export function start(s) {
 /** Nobody else is looking any more: the one who has the turn must name the three, without moving or asking. */
 export const last = s => { const st = s.table?.st; return !!st?.last && st.teams.filter((_, i) => hunting(s, st, i)).length < 2; };
 const mine = (s, ph) => { const st = s.table?.st; return st && ph.includes(st.ph) && may(s, turn(s)); };
+/** Two dice, rolled once a turn. What has been rolled stays rolled. */
+export function roll(s) {
+  const st = s.table?.st; if (!mine(s, ['go']) || st.walk !== DICE || st.roll || last(s)) return null;
+  return C.change(s, t => { t.st.roll = [1 + C.rand(6), 1 + C.rand(6)]; t.past = []; }, false);
+}
 export function go(s, p) {
   const st = s.table?.st; if (!mine(s, ['go']) || last(s)) return null;
   const r = reach(st, st.turn), boat = r.boat.includes(p); if (!boat && !r.walk.includes(p)) return null;
   return C.change(s, t => {
-    const q = t.st, i = q.turn; q.pos[i] = p; q.ph = 'ask'; if (boat) q.boats[i]--;
-    if (p === LANDING) q.boats[i] = Math.min(BOATS, q.boats[i] + 1);
+    const q = t.st, i = q.turn, from = q.pos[i];
+    if (q.walk === DICE && !boat) {
+      const n = q.roll[0] + q.roll[1];
+      if (n < ahead(q, i)[p]) { // still on the way: no question this turn
+        q.pos[i] = !Array.isArray(from) ? [from, p, n] : from[1] === p ? [from[0], p, from[2] + n] : [from[0], from[1], from[2] - n];
+        q.ph = 'done'; return;
+      }
+    }
+    q.pos[i] = p; q.ph = 'ask'; if (boat) q.boats[i]--;
+    if (p === LANDING && !(boat && q.walk === DICE)) q.boats[i] = Math.min(purse(q), q.boats[i] + 1);
   });
 }
 /** st.q is the question on the table: { i who asks, c three cards, none teams with nothing, by who answers (-1 nobody), x the card shown, sealed }. */
@@ -95,7 +120,7 @@ function next(s, t) {
   const st = t.st, n = st.teams.length, left = st.teams.map((_, i) => i).filter(i => hunting(s, st, i));
   if (!left.length) { over(s, t, null); return; }
   do { st.turn = (st.turn + 1) % n; st.t++; } while (!left.includes(st.turn));
-  st.ph = 'go'; st.q = null; st.last = left.length === 1 ? 1 : 0;
+  st.ph = 'go'; st.q = null; st.roll = null; st.last = left.length === 1 ? 1 : 0;
 }
 function over(s, t, i) {
   const st = t.st; st.ph = 'over'; st.won = i; if (i != null) for (const id of st.teams[i]) C.add(t, id, 1);
@@ -142,6 +167,12 @@ export function auto(s) {
   if (sure.every(c => c != null) || (last(s) && st.ph !== 'done')) return accuse(s, ...[0, 1, 2].map(k => C.oneOf(maybe(k))));
   if (st.ph === 'done') return pass(s);
   if (st.ph === 'go') {
+    if (st.walk === DICE) {
+      const good = p => maybe(2).includes(14 + p), boat = reach(st, i).boat.filter(good);
+      if (!st.roll) return boat.length && !C.rand(3) ? go(s, C.oneOf(boat)) : roll(s);
+      const n = st.roll[0] + st.roll[1], way = ahead(st, i), all = Object.keys(way).map(Number), in_ = all.filter(p => way[p] <= n);
+      return go(s, C.oneOf([in_.filter(good), in_, all.filter(good), all].find(l => l.length)));
+    }
     const r = reach(st, i), good = l => l.filter(p => maybe(2).includes(14 + p)), list = [good(r.walk), good(r.boat), r.walk].find(l => l.length);
     return go(s, C.oneOf(list));
   }
