@@ -15,6 +15,8 @@ const P = (s, i = 0) => ST(s).p[id(i)];
 const guest = name => { const k = GUESTS.findIndex(g => g.name === name); assert.ok(k >= 0, name); return k; };
 const vine = name => VINES.findIndex(v => v.name === name);
 const order = name => { const k = ORDERS.findIndex(o => o.name === name); assert.ok(k >= 0, name); return k; };
+const V = (...v) => ({ v: v.map(([row, plot]) => ({ row, plot })) });
+const next = s => { ST(s).turn = id(0); ST(s).at = {}; };
 const W = (t, q, more = {}) => ({ t, q, age: 0, seen: 0, ...more });
 const WHITE = vine('Salmastra'), RED = vine('Scoglina');
 const crate = (v, q) => ({ v, q });
@@ -73,7 +75,7 @@ function check(s) {
     for (const w of p.wines) { assert.ok(typeof w.t === 'string' && Object.hasOwn(WINES, w.t), 'wine type'); assert.ok(Number.isInteger(w.q) && w.q >= 1 && w.q <= G.MAXQ); }
     for (const c of p.crates) assert.ok(VINES[c.v] && c.q >= 1 && c.q <= G.GRAPE);
     assert.ok(p.b.every(b => typeof b === 'string' && Object.hasOwn(BUILDINGS, b)), 'buildings'); assert.equal(new Set(p.b).size, p.b.length);
-    assert.ok(p.care.every(v => v >= 0 && v <= 2));
+    assert.ok(p.care.every(v => v >= 0 && v <= G.MAXCARE));
   }
 }
 const wire = s => { const d = C.clean(JSON.parse(JSON.stringify(s.table)), G.OPTS); assert.deepEqual(d.st, JSON.parse(JSON.stringify(ST(s)))); assert.deepEqual(d, JSON.parse(JSON.stringify(s.table))); };
@@ -133,15 +135,16 @@ test('closed places and moving out of turn', () => {
 });
 
 /* ---------- the places ---------- */
-test('nursery', () => {
-  const s = rig(0), v = vine('Albadoro'); ST(s).row.v[0] = v;
-  no(s, 'plant', { row: 99, plot: 2 }, /Choose/); no(s, 'plant', { row: 0, plot: 9 }, /plot/); no(s, 'plant', { row: 0, plot: 3 }, /not open/);
-  P(s).c = VINES[v].price - 1; no(s, 'plant', { row: 0, plot: 2 }, /coins/); P(s).c = 20;
-  const rest = ST(s).row.v.slice(1);
-  assert.equal(delta(s, 'plant', { row: 0, plot: 2 }).c, -VINES[v].price); assert.equal(P(s).vines[2], v);
+test('nursery: up to 2 vines, one price', () => {
+  const s = rig(0), a = vine('Albadoro'), b = vine('Ventola'), price = VINES[a].price + VINES[b].price; ST(s).row.v.splice(0, 3, a, b, WHITE);
+  no(s, 'plant', {}, /Choose/); no(s, 'plant', { v: [] }, /Choose/); no(s, 'plant', V([0, 0], [1, 1], [2, 2]), /Too many/); no(s, 'plant', V([0, 0], [0, 1]), /Too many/);
+  no(s, 'plant', V([99, 2]), /Choose/); no(s, 'plant', { v: [null] }, /Choose/); no(s, 'plant', V([0, 9]), /plot/); no(s, 'plant', V([0, 2], [1, 2]), /each plot/); no(s, 'plant', V([0, 2], [1, 3]), /not open/);
+  P(s).c = price - 1; no(s, 'plant', V([0, 2], [1, 0]), /coins/); P(s).c = 20;
+  const rest = ST(s).row.v.slice(2);
+  assert.equal(delta(s, 'plant', V([0, 2], [1, 0])).c, -price); assert.deepEqual([P(s).vines[2], P(s).vines[0]], [a, b]);
   assert.deepEqual(ST(s).row.v.slice(0, rest.length), rest); assert.equal(ST(s).row.v.length, G.rowSize(3));
-  ST(s).turn = id(0); ST(s).at = {}; const out = ST(s).out.v.length; ok(s, 'plant', { row: 0, plot: 2 }); assert.equal(ST(s).out.v.length, out + 1); assert.equal(ST(s).out.v.at(-1), v);
-  ST(s).turn = id(0); ST(s).at = {}; ok(s, 'plant', { row: 0, plot: 0 }); assert.equal(ST(s).out.v.length, out + 1, 'old vines are not discarded');
+  assert.deepEqual(ST(s).out.v, [], 'old vines are not discarded');
+  next(s); ok(s, 'plant', V([0, 2])); assert.deepEqual(ST(s).out.v, [a]);
 });
 test('dry walls', () => {
   const s = rig(0); let d = delta(s, 'clear'); assert.deepEqual([d.c, d.r, P(s).open], [-G.CLEAR[1], 1, 1]);
@@ -165,7 +168,7 @@ const planted = (s, i = 0) => { P(s, i).open = 2; P(s, i).vines = [WHITE, -1, -1
 test('vineyard: tend', () => {
   const s = rig(1); planted(s); no(s, 'tend', {}, /Choose/); no(s, 'tend', { tier: 3 }, /Choose/); no(s, 'tend', { tier: '0' }, /Choose/);
   ok(s, 'tend', { tier: 1 }); assert.deepEqual(P(s).care, [0, 1, 0]);
-  ST(s).turn = id(0); ST(s).at = {}; P(s).care = [0, 2, 0]; no(s, 'tend', { tier: 1 }, /nothing/);
+  ST(s).turn = id(0); ST(s).at = {}; P(s).care = [0, G.MAXCARE, 0]; no(s, 'tend', { tier: 1 }, /nothing/);
   P(s).vines = Array(9).fill(-1); no(s, 'tend', { tier: 0 }, /nothing/);
 });
 test('tasting', () => {
@@ -179,11 +182,13 @@ test('village square', () => {
   ST(s).turn = id(0); ST(s).at = {}; setG(s, 0, [0, 1, 2, 3, 4]); ok(s, 'square'); assert.equal(hand(s).length, G.MAXGUESTS);
   ST(s).turn = id(0); ST(s).at = {}; no(s, 'square', {}, /6 guests/);
 });
-test('harvest', () => {
-  const s = rig(2); planted(s); const q = i => G.ripe(ST(s), P(s), i).q, want = [{ v: WHITE, q: q(0) }];
-  no(s, 'harvest', {}, /nothing/); ok(s, 'harvest', { tier: 0 }); assert.deepEqual(P(s).crates, want); assert.deepEqual(P(s).cut, [1, 0, 0]);
-  ST(s).turn = id(0); ST(s).at = {}; no(s, 'harvest', { tier: 0 }, /nothing/);
-  P(s).vines[3] = -1; no(s, 'harvest', { tier: 1 }, /nothing/);
+test('harvest: 1 or 2 terraces', () => {
+  const s = rig(2); planted(s); const q = i => G.ripe(ST(s), P(s), i).q, want = [{ v: WHITE, q: q(0) }, { v: RED, q: q(3) }];
+  no(s, 'harvest', {}, /Choose/); no(s, 'harvest', { tiers: [] }, /Choose/); no(s, 'harvest', { tiers: [0, 1, 2] }, /Too many/); no(s, 'harvest', { tiers: [3] }, /nothing/);
+  ok(s, 'harvest', { tiers: [0, 1] }); assert.deepEqual(P(s).crates, want); assert.deepEqual(P(s).cut, [1, 1, 0]);
+  next(s); no(s, 'harvest', { tiers: [0] }, /nothing/); no(s, 'harvest', { tiers: [2, 1] }, /nothing/);
+  ok(s, 'harvest', { tiers: [2] }); assert.equal(P(s).crates.length, 3); assert.deepEqual(P(s).cut, [1, 1, 1]);
+  const t = rig(2); planted(t); P(t).vines[3] = -1; no(t, 'harvest', { tiers: [1] }, /nothing/);
 });
 test('winery', () => {
   const s = rig(2), f = wines => ({ wines });
@@ -213,22 +218,31 @@ test('grape market', () => {
 test('pier', () => {
   const s = rig(3), a = order('Boat launch'), b = order('Fishermen’s tavern'), d = (o, w) => ({ o, w });
   P(s).orders = [a, b]; P(s).wines = [W('w', 5), W('r', 3), W('w', 2), W('r', 2)];
-  no(s, 'deliver', {}, /Choose/); no(s, 'deliver', { d: [d(0, [0, 1]), d(1, [2])] }, /mule/); no(s, 'deliver', { d: [d(5, [0])] }, /Choose/);
+  no(s, 'deliver', {}, /Choose/); no(s, 'deliver', { d: [d(0, [0, 1]), d(1, [2]), d(1, [2])] }, /Too many/); no(s, 'deliver', { d: [d(5, [0])] }, /Choose/);
   no(s, 'deliver', { d: [d(0, [1, 0])] }, /do not fill/); no(s, 'deliver', { d: [d(0, [0, 3])] }, /do not fill/); no(s, 'deliver', { d: [d(0, [0])] }, /do not fill/);
   no(s, 'deliver', { d: [d(0, [0, 0])] }, /Too many/); no(s, 'deliver', { d: [d(1, [0, 2])] }, /Too many/); no(s, 'deliver', { d: [d(1, [9])] }, /Choose/);
   const out = ST(s).out.o.length, o = ORDERS[a], x = delta(s, 'deliver', { d: [d(0, [0, 1])] });
   assert.deepEqual([x.c, x.r], [o.c + 2, o.r]); assert.deepEqual(P(s).wines, [W('w', 2), W('r', 2)]); assert.deepEqual(P(s).orders, [b]);
   assert.deepEqual(P(s).done, [a]); assert.equal(ST(s).out.o[out], a);
 });
+test('pier: two orders for everybody', () => {
+  const s = rig(3), a = order('Fishermen’s tavern'), b = order('Net menders'), two = { d: [{ o: 0, w: [0] }, { o: 1, w: [1] }] };
+  P(s).orders = [a, b]; P(s).wines = [W('w', 2), W('r', 2)];
+  no(s, 'deliver', { d: [{ o: 0, w: [0] }, { o: 0, w: [0] }] }, /Too many/); P(s).orders = [a, a]; no(s, 'deliver', { d: [{ o: 0, w: [0] }, { o: 1, w: [0] }] }, /one order/);
+  P(s).orders = [a, b]; assert.ok(G.moves(s, 'deliver').some(m => m.d.length === 2));
+  const d = delta(s, 'deliver', two); assert.deepEqual([d.c, d.r, P(s).orders, P(s).wines], [ORDERS[a].c + ORDERS[b].c, ORDERS[a].r + ORDERS[b].r, [], []]);
+});
 test('pier: extra coins at most 3', () => {
   const k = order('Fishermen’s tavern');
   assert.equal(G.extra(k, [W('w', 2)]), 0); assert.equal(G.extra(k, [W('w', 4)]), 2); assert.equal(G.extra(k, [W('w', 10)]), 3);
   const s = rig(3); P(s).orders = [k]; P(s).wines = [W('w', 10)]; assert.equal(delta(s, 'deliver', { d: [{ o: 0, w: [0] }] }).c, ORDERS[k].c + 3);
 });
-test('cellar work', () => {
-  const s = rig(3); P(s).wines = [W('w', 2), W('r', 9), W('r', 10)];
-  no(s, 'rack', {}, /Choose/); no(s, 'rack', { w: [0, 1, 2] }, /Too many/); no(s, 'rack', { w: [0, 0] }, /Too many/); no(s, 'rack', { w: [2] }, /cannot get any better/); no(s, 'rack', { w: [3] }, /Choose/);
-  ok(s, 'rack', { w: [0, 1] }); assert.deepEqual(P(s).wines.map(w => w.q), [3, 10, 10]);
+test('cellar work: a year of aging at once', () => {
+  const s = rig(3); P(s).wines = [W('w', 2), W('r', 9), W('r', 10), W('w', 4, { age: 1 })];
+  no(s, 'rack', {}, /Choose/); no(s, 'rack', { w: [0, 1, 2] }, /Too many/); no(s, 'rack', { w: [0, 0] }, /Too many/); no(s, 'rack', { w: [2] }, /cannot age/); no(s, 'rack', { w: [3] }, /cannot age/); no(s, 'rack', { w: [4] }, /Choose/);
+  ok(s, 'rack', { w: [0, 1] }); assert.deepEqual(P(s).wines.slice(0, 2), [W('w', 3, { age: 1 }), W('r', 10, { age: 1 })]);
+  next(s); no(s, 'rack', { w: [0] }, /cannot age/); P(s).b = ['cellar']; ok(s, 'rack', { w: [0] }); assert.deepEqual(P(s).wines[0], W('w', 4, { age: 2 }));
+  endSeason(s); assert.equal(P(s).wines[0].q, 4, 'no more years left');
 });
 test('order board', () => {
   for (const season of [1, 3]) {
@@ -273,12 +287,13 @@ test('drying loft, clay jars, great press', () => {
   ok(s, 'ferment', { wines: [{ t: 'p', c: [0, 1] }, { t: 'w', c: [2] }] }); assert.deepEqual(P(s).wines.map(w => w.q), [6, 4]);
   assert.equal(G.blend({ b: ['press'] }, [crate(RED, 7), crate(RED, 7), crate(RED, 7)], 1), G.MAXQ);
 });
-test('mule and cart', () => {
-  const s = rig(3), a = order('Fishermen’s tavern'), b = order('Net menders'), two = { d: [{ o: 0, w: [0] }, { o: 1, w: [1] }] };
-  P(s).b = ['cart']; P(s).orders = [a, b]; P(s).wines = [W('w', 2), W('r', 2)];
-  no(s, 'deliver', { d: [{ o: 0, w: [0] }, { o: 0, w: [0] }] }, /Too many/); P(s).orders = [a, a]; no(s, 'deliver', { d: [{ o: 0, w: [0] }, { o: 1, w: [0] }] }, /one order/);
-  P(s).orders = [a, b]; assert.ok(G.moves(s, 'deliver').some(m => m.d.length === 2));
-  const d = delta(s, 'deliver', two); assert.deepEqual([d.c, d.r, P(s).orders, P(s).wines], [ORDERS[a].c + ORDERS[b].c, ORDERS[a].r + ORDERS[b].r, [], []]);
+test('mule and cart: every order gives 1 coin and 1 renown more', () => {
+  const a = order('Fishermen’s tavern'), b = order('Net menders');
+  for (const n of [1, 2]) {
+    const s = rig(3); P(s).b = ['cart']; P(s).orders = [a, b]; P(s).wines = [W('w', 2), W('r', 2)];
+    const ks = [a, b].slice(0, n), d = delta(s, 'deliver', { d: ks.map((_, i) => ({ o: i, w: [i] })) });
+    assert.deepEqual([d.c, d.r], [ks.reduce((x, k) => x + ORDERS[k].c + 1, 0), ks.reduce((x, k) => x + ORDERS[k].r + 1, 0)]);
+  }
 });
 test('deep cellar: 3 places more and a year more', () => {
   assert.equal(G.room({ b: [] }), G.CELLAR); assert.equal(G.room({ b: ['cellar'] }), G.CELLAR + 3);
@@ -311,20 +326,22 @@ test('Retired sailor, Bell founder, Baker, Wine judge, Landscape painter', () =>
   for (const open of [0, 1, 2]) { s = rig(0); P(s).open = open; assert.equal(visit(s, 'Landscape painter').r, open + 1); }
 });
 test('Seedling seller', () => {
-  const s = rig(0); ST(s).row.v[0] = vine('Albadoro'); assert.equal(visit(s, 'Seedling seller', { row: 0, plot: 2 }).c, -3); assert.equal(P(s).vines[2], vine('Albadoro')); assert.equal(ST(s).at.plant, undefined);
-  const t = rig(0); ST(t).row.v[0] = vine('Ventola'); P(t).c = 0; assert.equal(visit(t, 'Seedling seller', { row: 0, plot: 2 }).c, 0);
-  const u = rig(0); no(...inn(u, 'Seedling seller', { row: 0, plot: 8 }), /not open/);
+  const a = vine('Albadoro'), b = vine('Ventola');
+  const s = rig(0); ST(s).row.v.splice(0, 2, a, b); assert.equal(visit(s, 'Seedling seller', V([0, 2], [1, 1])).c, -(VINES[a].price + VINES[b].price - 3), '3 less in all');
+  assert.deepEqual([P(s).vines[2], P(s).vines[1]], [a, b]); assert.equal(ST(s).at.plant, undefined);
+  const t = rig(0); ST(t).row.v[0] = b; P(t).c = 0; assert.equal(visit(t, 'Seedling seller', V([0, 2])).c, 0);
+  const u = rig(0); no(...inn(u, 'Seedling seller', V([0, 8])), /not open/);
 });
 test('Master mason, Dry-wall crew', () => {
   for (const season of [0, 3]) assert.equal(visit(rig(season), 'Master mason', { b: 'press' }).c, -(BUILDINGS.press.price - 3));
   let s = rig(0); P(s).b = ['press']; no(...inn(s, 'Master mason', { b: 'press' }), /already/);
-  s = rig(0); const d = visit(s, 'Dry-wall crew'); assert.deepEqual([d.c, d.r, P(s).open], [0 - Math.max(0, G.CLEAR[1] - 3), 1, 1]);
+  for (const open of [0, 1]) { s = rig(0); P(s).open = open; P(s).c = 0; const d = visit(s, 'Dry-wall crew'); assert.deepEqual([d.c, d.r, P(s).open], [2, 1, open + 1], 'free, and 2 coins'); }
   s = rig(0); P(s).open = 2; no(...inn(s, 'Dry-wall crew'), /All your/);
 });
 test('Botanist', () => {
   const s = rig(1); planted(s); const before = [0, 3, 6].map(i => G.ripe(ST(s), P(s), i).q); visit(s, 'Botanist');
   assert.deepEqual([0, 3, 6].map(i => G.ripe(ST(s), P(s), i).q), before.map(q => Math.min(G.GRAPE, q + 1)));
-  const t = rig(1); P(t).care = [2, 2, 2]; no(...inn(t, 'Botanist'), /nothing/);
+  const t = rig(1); P(t).care = Array(3).fill(G.MAXCARE); no(...inn(t, 'Botanist'), /nothing/);
 });
 test('Botanist: ALL grapes get 1 more, also on a terrace tended twice', () => {
   const s = rig(1); planted(s); P(s).care = [2, 0, 0]; ST(s).sky = 0; P(s).vines[0] = OLD[0];
@@ -355,7 +372,7 @@ test('Jam maker', () => {
 test('Ship captain', () => {
   const a = order('Fishermen’s tavern'), b = order('Net menders');
   const s = rig(3); P(s).orders = [a]; P(s).wines = [W('w', 2)]; assert.equal(visit(s, 'Ship captain', { d: [{ o: 0, w: [0] }] }).r, ORDERS[a].r + 2);
-  const t = rig(3); P(t).b = ['cart']; P(t).orders = [a, b]; P(t).wines = [W('w', 2), W('r', 2)];
+  const t = rig(3); P(t).orders = [a, b]; P(t).wines = [W('w', 2), W('r', 2)];
   assert.equal(visit(t, 'Ship captain', { d: [{ o: 0, w: [0] }, { o: 1, w: [1] }] }).r, ORDERS[a].r + ORDERS[b].r + 2, '2 more once');
 });
 test('Old cellarman, Cooper, Night smuggler', () => {
@@ -395,7 +412,7 @@ test('Mail carrier, Schoolteacher, Village mayor', () => {
 test('ripe: body, love, care, weather, minimum and maximum', () => {
   const s = rig(0), st = ST(s), p = P(s); p.open = 2;
   assert.equal(G.ripe(st, p, 5), p.vines[5] < 0 ? null : G.ripe(st, p, 5));
-  for (const [v, x] of VINES.entries()) for (let t = 0; t < 3; t++) for (let care = 0; care < 3; care++) for (let sky = -1; sky < WEATHER.length; sky++) {
+  for (const [v, x] of VINES.entries()) for (let t = 0; t < 3; t++) for (let care = 0; care <= G.MAXCARE; care++) for (let sky = -1; sky < WEATHER.length; sky++) {
     p.vines[t * 3] = v; p.care = [care, care, care]; st.sky = sky;
     const love = x.loves === t ? 1 : 0, w = sky < 0 ? 0 : WEATHER[sky].d[t];
     assert.deepEqual(G.ripe(st, p, t * 3), { q: Math.min(G.GRAPE, Math.max(1, x.body + love + care + w)), body: x.body, loves: love, care, sky: w });
@@ -422,7 +439,7 @@ test('new year: rows lose the oldest card, new forecast, guests and hands', () =
 test('decks reshuffle from the discards', () => {
   const s = rig(0);
   for (const k of ['v', 'o', 'g']) { ST(s).out[k] = unseal(s, ST(s).deck[k]); ST(s).deck[k] = seal(s, []); }
-  ST(s).row.v[0] = WHITE; ok(s, 'plant', { row: 0, plot: 2 }); assert.equal(ST(s).row.v.length, G.rowSize(3)); assert.deepEqual(ST(s).out.v, []);
+  ok(s, 'plant', V([0, 2], [1, 1])); assert.equal(ST(s).row.v.length, G.rowSize(3)); assert.deepEqual(ST(s).out.v, []);
   ST(s).turn = id(0); ST(s).season = 1; ST(s).sky = 0; ok(s, 'square'); assert.deepEqual(ST(s).out.g, []);
   ok(s, 'broker', { o: 0 }); assert.equal(ST(s).row.o.length, G.rowSize(3)); assert.deepEqual(ST(s).out.o, []);
 });
@@ -488,12 +505,14 @@ function agree(s) {
     if (p.h >= G.cost(st, k)) for (const a of list.length > 12 ? [list[0], list.at(-1), C.oneOf(list), C.oneOf(list)] : list) assert.equal(G.why(s, k, a), '', `${k} ${JSON.stringify(a)}`);
   }
 }
-/** A random legal move, to reach places that a sensible player avoids. */
-function wander(s) {
+/** A random legal move, to reach places that a sensible player avoids. `seen` gathers what moves() offered. */
+function wander(s, seen, hoard = false) {
   const st = ST(s), p = st.p[st.turn];
   const all = G.open(st).filter(k => G.cost(st, k) <= p.h).map(k => [k, G.moves(s, k)]).filter(e => e[1].length);
-  if (!all.length || C.rand(12) === 0) return G.pass(s);
-  const [k, list] = C.oneOf(all); return G.play(s, k, C.oneOf(list));
+  if (seen) for (const [k, list] of all) for (const a of list) { if (k === 'inn') seen.guests.add(a.g); if (k === 'build') seen.built.add(a.b); }
+  if (!all.length || C.rand(hoard ? 3 : 12) === 0) return G.pass(s); // passing early leaves hands for winter
+  const keep = hoard ? all.filter(e => e[0] !== 'deliver') : all; // hoarders keep wines until summer, and hands for the winter
+  const [k, list] = C.oneOf(keep.length ? keep : all); return G.play(s, k, C.oneOf(list));
 }
 test('shut agrees with moves, moves are accepted, nothing lost (random games)', () => {
   for (const n of [1, 3, 4]) {
@@ -505,6 +524,15 @@ test('shut agrees with moves, moves are accepted, nothing lost (random games)', 
     }
     wire(s);
   }
+});
+test('random games for 1-7: nothing below 0, every guest and building reachable through moves()', () => {
+  const seen = { guests: new Set(), built: new Set() }, done = () => seen.guests.size === GUESTS.length && seen.built.size === Object.keys(BUILDINGS).length;
+  for (let game = 0; game < 7 || (!done() && game < 35); game++) {
+    const s = table(1 + game % 7, { years: 8 }); G.start(s); let turns = 0;
+    while (G.playing(ST(s))) { assert.ok(wander(s, seen, game % 2)); check(s); assert.ok(++turns < 3000); }
+  }
+  assert.deepEqual(GUESTS.filter((_, k) => !seen.guests.has(k)).map(g => g.name), []);
+  assert.deepEqual(Object.keys(BUILDINGS).filter(b => !seen.built.has(b)), []);
 });
 for (const n of [1, 2, 3, 6]) test(`auto finishes a game for ${n}`, () => {
   const s = table(n); G.start(s); let turns = 0;
@@ -522,11 +550,11 @@ test('20 players, 8 years: finishes, nothing lost, table stays small', () => {
 
 /* ---------- junk ---------- */
 const junk = [undefined, null, 0, -1, 1.5, NaN, Infinity, 1e12, '', 'x', '__proto__', 'constructor', 'toString', true, [], [0, 0], [null], [-1], ['__proto__'], {}, JSON.parse('{"__proto__":1}')];
-const keys = ['row', 'plot', 'b', 'tier', 'w', 'o', 'c', 'd', 'wines', 'g', 'a', 'sky'];
+const keys = ['v', 'tiers', 'row', 'plot', 'b', 'tier', 'w', 'o', 'c', 'd', 'wines', 'g', 'a', 'sky'];
 function junkArgs() {
   const v = () => C.oneOf([...junk, 1, 2, [0], [1, 0], [0, 1, 2], 'r', 'w', 'press']);
   const obj = () => Object.fromEntries(Array.from({ length: 1 + C.rand(3) }, () => [C.oneOf(keys), v()]));
-  return C.oneOf([() => v(), () => obj(), () => ({ wines: [{ t: C.oneOf([...junk.filter(x => !Array.isArray(x)), 'r']), c: v() }] }), () => ({ d: [C.oneOf([v(), { o: v(), w: v() }, { o: 0, w: v() }])] }),
+  return C.oneOf([() => v(), () => obj(), () => ({ wines: [{ t: C.oneOf([...junk.filter(x => !Array.isArray(x)), 'r']), c: v() }] }), () => ({ v: [C.oneOf([v(), { row: v(), plot: v() }, { row: 0, plot: v() }]), { row: 1, plot: v() }] }), () => ({ tiers: v() }), () => ({ d: [C.oneOf([v(), { o: v(), w: v() }, { o: 0, w: v() }])] }),
     () => ({ g: C.rand(24), a: obj() })])();
 }
 function loaded(season) {

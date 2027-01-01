@@ -71,7 +71,7 @@ export const GUESTS = [
   g('Retired sailor', '🧔', ANY, 'Get 4 coins.'),
   g('Seedling seller', '🌱', [0], 'Plant up to 2 vines and pay 3 coins less in all.', { act: 'plant', m: { off: 3 } }),
   g('Master mason', '🧱', [0, 3], 'Build and pay 3 coins less.', { act: 'build', m: { off: 3 } }),
-  g('Dry-wall crew', '🪨', [0], 'Open the next terrace for free and get 2 coins.', { act: 'clear', m: { off: 9, c: 2 } }),
+  g('Dry-wall crew', '🪨', [0], 'Open the next terrace for free, get 2 coins and 1 renown.', { act: 'clear', m: { off: 9, c: 2 } }),
   g('Botanist', '🔬', [1], 'All your grapes get 1 quality more this year.'),
   g('Village children', '🧒', [1], 'Tend a terrace: its grapes get 2 quality more instead of 1.', { act: 'tend', m: { plus: 1 } }),
   g('Travel writer', '📓', [1], 'Hold a tasting and get 2 renown more.', { act: 'taste', m: { r: 2 } }),
@@ -97,7 +97,7 @@ export const GUESTS = [
 /** Places of the village: the seasons they are open. `wide` ones have one place more; `free` ones are never full. */
 export const PLACES = {
   plant: { name: 'Nursery', icon: '🌱', s: [0], text: 'Buy up to 2 vines and plant them' },
-  clear: { name: 'Dry walls', icon: '🪨', s: [0], text: 'Open your next terrace' },
+  clear: { name: 'Dry walls', icon: '🪨', s: [0], text: 'Open your next terrace and get 1 renown' },
   hire: { name: 'Hiring fair', icon: '🤝', s: [0], text: 'One more hand, from next year on' },
   tend: { name: 'Vineyard', icon: '✂️', s: [1], text: 'Tend a terrace: better grapes this year' },
   taste: { name: 'Tasting', icon: '🍷', s: [1], text: 'Let visitors try a wine, for coins' },

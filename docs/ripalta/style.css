@@ -1,32 +1,6 @@
 /* Ripalta: a warm hillside by the sea. */
 [data-game=ripalta]{--cream:#fff8ec;--sand:#f2e4c8;--stone:#b9a58a;--leaf:#3f6b2c}
-[data-game=ripalta] #head{padding-top:2px}
-[data-game=ripalta] .felt{background:linear-gradient(var(--felt),#b4603c);padding-bottom:12px}
-[data-game=ripalta] #head h1{font-size:28px;margin:2px 0 6px}
-[data-game=ripalta] #head h1.mine{color:var(--sun)}
-[data-game=ripalta] .year{font-size:14px;font-weight:800;margin:0 0 4px}
-[data-game=ripalta] .strip{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-[data-game=ripalta] .strip li{display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:10px;background:var(--deep);font-size:13px;font-weight:800;line-height:1.2}
-[data-game=ripalta] .strip li.past{opacity:.6}
-[data-game=ripalta] .strip li.on{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px #fff}
-[data-game=ripalta] .res{display:grid;grid-template-columns:1fr 1fr 1.7fr 1fr;gap:4px}
-[data-game=ripalta] .res button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;padding:2px;border:0;border-radius:10px;background:var(--cream);color:var(--ink);line-height:1.15}
-[data-game=ripalta] .res small{font-size:13px;font-weight:800;color:#6a5140}
-[data-game=ripalta] .res b{font-size:22px;font-weight:1000}
-[data-game=ripalta] .res em{font-size:13px;font-weight:900}
-[data-game=ripalta] .hds{display:flex;flex-wrap:wrap;justify-content:center;gap:1px}
-[data-game=ripalta] .hd{width:10px;height:14px;fill:var(--felt)}
-[data-game=ripalta] .hd.used{fill:#d8cbb8}
-[data-game=ripalta] .sky{margin-top:8px}
-[data-game=ripalta] .sky .lab{font-size:13px;font-weight:800;margin-bottom:3px}
-[data-game=ripalta] .sky .two{gap:6px;grid-template-columns:1fr 1fr}
-[data-game=ripalta] .wx{background:var(--cream);color:var(--ink);border-radius:10px;padding:4px 6px;display:grid;align-content:space-between;gap:2px}
-[data-game=ripalta] .wn{font-size:14px;font-weight:900;line-height:1.15}
-[data-game=ripalta] .sky.one .wx{grid-template-columns:1fr 1.4fr;align-items:center;align-content:center}
-[data-game=ripalta] .fxs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-[data-game=ripalta] .fx{display:flex;flex-direction:column;align-items:center;border-radius:6px;background:var(--sand);line-height:1.15;padding:1px 0}
-[data-game=ripalta] .fx small{font-size:13px;font-weight:700}
-[data-game=ripalta] .fx.up{background:#cdeac2}[data-game=ripalta] .fx.down{background:#ffd2c8}
+[data-game=ripalta] .felt{background:linear-gradient(var(--felt),#b4603c);padding:calc(4px + env(safe-area-inset-top)) 0 8px}
 
 [data-game=ripalta] .rp{display:grid;gap:14px}
 [data-game=ripalta] .rp section{display:grid;gap:8px}
@@ -49,19 +23,6 @@
 [data-game=ripalta] .q.done{background:#d9d2c5}
 [data-game=ripalta] .tg{display:inline-flex;gap:4px;align-items:center;border-radius:8px;padding:1px 7px;background:var(--sand);color:var(--ink);font-size:13px;font-weight:800}
 [data-game=ripalta] .tg.sun{background:var(--sun)}[data-game=ripalta] .tg.ok{background:#cdeac2}
-[data-game=ripalta] .pay{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-[data-game=ripalta] .wants{display:grid;gap:2px}
-[data-game=ripalta] .want{display:flex;gap:4px;align-items:center;justify-content:center;font-size:14px;font-weight:900}
-[data-game=ripalta] .want .ic{width:20px;height:20px}
-[data-game=ripalta] .places .place{justify-content:flex-start;min-height:112px}
-[data-game=ripalta] .place .nm{font-size:16px}
-[data-game=ripalta] .place.go{border-color:var(--felt);box-shadow:0 3px 0 var(--felt);background:#fff}
-[data-game=ripalta] .place.off{background:#efeae2;border-color:#ddd4c5}
-[data-game=ripalta] .place .two-h{background:var(--ink);color:#fff}
-[data-game=ripalta] .slots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;margin-top:auto;padding-top:2px}
-[data-game=ripalta] .dot{display:inline-grid;place-content:center;width:22px;height:22px;flex:none;border-radius:50%;border:2px dashed var(--stone);color:#fff;font:900 13px/1 Nunito,system-ui,sans-serif;font-style:normal;vertical-align:middle}
-[data-game=ripalta] .dot:not(:empty){border:2px solid #fff;box-shadow:0 0 0 1px #0004}
-[data-game=ripalta] .dot.cz{background:#8a8f96;font-size:13px}
 [data-game=ripalta] details{background:var(--sand);border-radius:12px;padding:0 12px}
 [data-game=ripalta] details p{padding-bottom:12px}
 
@@ -70,8 +31,6 @@
 [data-game=ripalta] .terr{border-color:transparent;background-color:#e2c48a;background-image:radial-gradient(ellipse 13px 6px at 50% 50%,#c9b698 85%,#8d7a60 90% 100%,transparent 102%);background-size:27px 12px;background-position:0 100%;background-repeat:repeat-x;background-origin:border-box}
 [data-game=ripalta] .terr.t2{background-color:#cfc48d}[data-game=ripalta] .terr.t1{background-color:#dcc186}[data-game=ripalta] .terr.t0{background-color:#e9cf97}
 [data-game=ripalta] .terr>p{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:14px}
-[data-game=ripalta] .terr.shut{background-color:#b9ae9b;text-align:center;padding-bottom:10px}
-[data-game=ripalta] .terr.shut>p{justify-content:center;margin:0;font-weight:800}
 [data-game=ripalta] .plots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 [data-game=ripalta] .plot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:104px;padding:4px 2px;border:2px solid #8f6b3c;border-radius:10px;background:var(--cream);color:var(--ink);font-weight:800;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 [data-game=ripalta] .plot.bare{background:repeating-linear-gradient(100deg,#b98d58 0 7px,#a97d4a 7px 14px);color:#fff}
@@ -85,8 +44,6 @@
 [data-game=ripalta] .crate{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;font-size:14px}
 [data-game=ripalta] .phead h2{font-size:22px}
 [data-game=ripalta] .making{display:grid;gap:4px}
-[data-game=ripalta] .types .card{min-height:96px}
-[data-game=ripalta] .result{font-size:20px;font-weight:1000;text-align:center;background:var(--sun);border-radius:12px;padding:8px}
 [data-game=ripalta] .wn-done{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px}
 [data-game=ripalta] .ord{display:grid;gap:6px}
 [data-game=ripalta] .fill{display:grid;gap:4px;padding:6px;border-radius:10px;background:var(--sand)}
@@ -129,5 +86,76 @@
 [data-game=ripalta] .moves .mini{flex:none}
 [data-game=ripalta] .mini .ic{width:20px;height:20px}
 [data-game=ripalta] #tools{display:none}
-[data-game=ripalta] .sec{padding-top:12px}
-[data-game=ripalta] .card.vn{padding-inline:2px}
+
+/* the top: small, so that the village shows whole */
+[data-game=ripalta] #head{padding-top:4px;display:grid;gap:5px}
+[data-game=ripalta] .strip{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+[data-game=ripalta] .strip li{flex:1 1 auto;display:flex;gap:3px;justify-content:center;align-items:center;min-height:24px;border-radius:8px;background:var(--deep);font-size:13px;font-weight:800}
+[data-game=ripalta] .strip li.past{opacity:.6}
+[data-game=ripalta] .strip li.on{background:var(--sun);color:var(--ink);box-shadow:0 0 0 2px #fff}
+[data-game=ripalta] .hline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;text-align:left}
+[data-game=ripalta] #head .hline h1{font-size:23px;margin:0}
+[data-game=ripalta] #head h1.mine{color:var(--sun)}
+[data-game=ripalta] .year{font-size:14px;font-weight:800;margin:0;flex:none}
+[data-game=ripalta] .res{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+[data-game=ripalta] .res button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:1px;border:0;border-radius:10px;background:var(--cream);color:var(--ink);line-height:1.1}
+[data-game=ripalta] .res small{font-size:13px;font-weight:800;color:#6a5140}
+[data-game=ripalta] .res b{display:flex;align-items:center;gap:4px;font-size:18px;font-weight:1000}
+[data-game=ripalta] .res i{font-style:normal;font-size:15px}
+[data-game=ripalta] .hd{width:11px;height:15px;fill:var(--felt);vertical-align:-2px}
+[data-game=ripalta] .sky{position:relative;display:grid;gap:6px}
+[data-game=ripalta] .sky.two-fc{grid-template-columns:1fr 1fr}
+[data-game=ripalta] .or{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;min-width:22px;padding:0 3px;border-radius:11px;background:var(--ink);color:#fff;font-size:13px;font-weight:900;line-height:22px;text-align:center}
+[data-game=ripalta] .wx{background:var(--cream);color:var(--ink);border-radius:10px;padding:3px 5px;display:grid;align-content:space-between;gap:2px}
+[data-game=ripalta] .wn{font-size:13px;font-weight:900;line-height:1.15;margin:0}
+[data-game=ripalta] .sky.one .wx{grid-template-columns:1fr auto;align-items:center;align-content:center;gap:6px;text-align:left}
+[data-game=ripalta] .fxs{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:2px}
+[data-game=ripalta] .fx{display:flex;flex-direction:column;align-items:center;border-radius:6px;background:var(--sand);line-height:1.1;padding:0 4px}
+[data-game=ripalta] .sky.one .fx{min-width:46px}
+[data-game=ripalta] .fx small{font-size:13px;font-weight:700}[data-game=ripalta] .fx b{font-size:14px}
+[data-game=ripalta] .fx.up{background:#cdeac2}[data-game=ripalta] .fx.down{background:#ffd2c8}
+[data-game=ripalta] .sec{padding-top:10px}
+[data-game=ripalta] #body .rp{gap:10px}
+[data-game=ripalta] #body .rp section{gap:6px}
+[data-game=ripalta] .rp .news{padding:3px 10px}
+
+[data-game=ripalta] .places{gap:7px}
+[data-game=ripalta] .places .place{justify-content:space-between;min-height:84px;gap:2px;padding:5px 5px 4px}
+[data-game=ripalta] .place .nm{font-size:15px}
+[data-game=ripalta] .place small,[data-game=ripalta] .place .no{line-height:1.15}
+[data-game=ripalta] .place.go{border-color:var(--felt);box-shadow:0 2px 0 var(--felt);background:#fff}
+[data-game=ripalta] .place.off{background:#efeae2;border-color:#ddd4c5}
+[data-game=ripalta] .foot{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:center;align-items:center}
+[data-game=ripalta] .place .two-h{background:var(--ink);color:#fff;line-height:1.2}
+[data-game=ripalta] .slots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center}
+[data-game=ripalta] .dot{display:inline-grid;place-content:center;width:19px;height:19px;flex:none;border-radius:50%;border:2px dashed var(--stone);color:#fff;font:900 13px/1 Nunito,system-ui,sans-serif;font-style:normal;vertical-align:middle}
+[data-game=ripalta] .dot:not(:empty){border:1px solid #fff;box-shadow:0 0 0 1px #0004}
+[data-game=ripalta] .dot.cz{background:#8a8f96}
+
+[data-game=ripalta] .card.vn{padding:5px 2px;gap:1px}
+[data-game=ripalta] .card.vn.w{background:#fbf3bd;border-color:#cdb733}
+[data-game=ripalta] .card.vn.r{background:#f6d5e2;border-color:#a8487a}
+[data-game=ripalta] button.card.vn[aria-pressed=true]{border-color:var(--felt)}
+[data-game=ripalta] .card.vn .nm{font-size:14px}
+[data-game=ripalta] .card.vn .tg{background:#fff}
+[data-game=ripalta] .vtop{display:flex;gap:6px;align-items:center;justify-content:center}
+[data-game=ripalta] .vtop .ic{width:24px;height:24px}
+[data-game=ripalta] .x2{position:absolute;top:-6px;right:-4px;min-width:24px;padding:0 4px;border-radius:12px;background:var(--ink);color:#fff;font-size:13px;font-weight:900;line-height:24px;z-index:1}
+[data-game=ripalta] .pay{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+[data-game=ripalta] .wants{display:grid;gap:1px}
+[data-game=ripalta] .want{display:flex;gap:3px;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+[data-game=ripalta] .want .ic{width:18px;height:18px}
+[data-game=ripalta] .rew{display:flex;gap:4px;justify-content:center}
+[data-game=ripalta] .types .card{min-height:52px;gap:0;padding:4px}
+[data-game=ripalta] .tn{display:flex;gap:4px;align-items:center}
+[data-game=ripalta] .tn .ic{width:22px;height:22px}
+[data-game=ripalta] .terr.shut{background-color:#b9ae9b;height:56px;padding:0 6px 12px;display:grid;place-content:center}
+[data-game=ripalta] .terr.shut>p{margin:0;font-weight:800;font-size:14px;line-height:1.2;justify-content:center;flex-wrap:nowrap}
+[data-game=ripalta] .terr.shut i{font-style:normal}
+[data-game=ripalta] .plot.taken{opacity:.75}
+[data-game=ripalta] .hint{font-weight:900;margin:0 0 6px}
+[data-game=ripalta] .card.tc{gap:1px;padding:5px 8px}
+[data-game=ripalta] .card.on-guest{padding:5px 8px}
+[data-game=ripalta] .btn.other{min-height:44px;font-size:15px}
+[data-game=ripalta] .on-guest .pay{display:none}
+[data-game=ripalta] .result{font-size:20px;font-weight:1000;text-align:center;background:var(--sun);border-radius:12px;padding:8px}
