@@ -79,3 +79,8 @@
 [data-game=fever] .moves3>:last-child{grid-column:3}
 @media(max-height:700px){[data-game=fever] .felt{padding:calc(5px + env(safe-area-inset-top)) 0 6px}[data-game=fever] .top{min-height:44px}[data-game=fever] #head{padding-top:0}[data-game=fever] #head h1{font-size:19px}[data-game=fever] .gauges{margin-top:0}
 [data-game=fever] .sec#body{padding-top:6px;gap:6px}[data-game=fever] .bar{padding:4px 0 calc(6px + env(safe-area-inset-bottom))}[data-game=fever] .bar .stack{gap:3px}[data-game=fever] .mv{min-height:44px}}
+/* the big map: smaller houses, and the recipes as amounts */
+[data-game=fever] .big .nm{font-size:12px}
+[data-game=fever] .need.tot{justify-content:space-around}
+[data-game=fever] .need.tot i{width:25px;font-size:14px;line-height:1.2;opacity:1;filter:none}
+[data-game=fever] .need.tot small{display:block;font-size:11px;line-height:1.1}

@@ -8,7 +8,7 @@ On your turn you have 5 actions: walk, heal, gather ingredients, put them on the
 The numbers next to the houses show who falls ill at the end of the turn; red means the village will overflow. A village has 4 beds: when it overflows, the illness reaches every village nearby and the alarm goes up.|I numeri accanto alle case dicono chi si ammala a fine turno; rosso vuol dire che il villaggio trabocca. Un villaggio ha 4 letti: quando trabocca, il malanno arriva in tutti i villaggi vicini e l'allarme sale.
 Brew all three remedies to win. You lose at the sixth alarm, or when the calendar ends.|Preparate tutti e tre i rimedi per vincere. Si perde al sesto allarme, o quando finisce il calendario.
 There are eight roles: from the ninth player they come round again.|I ruoli sono otto: dal nono giocatore ricominciano.
-The calendar has 24 turns, or 3 for each player if that is more. On the added turns nobody new falls ill.|Il calendario ha 24 turni, o 3 per ogni giocatore se sono di più. Nei turni aggiunti non si ammala nessuno di nuovo.
+The calendar has 24 turns (30 on the big map), or 3 for each player if that is more. On the added turns nobody new falls ill.|Il calendario ha 24 turni (30 sulla mappa grande), o 3 per ogni giocatore se sono di più. Nei turni aggiunti non si ammala nessuno di nuovo.
 Everybody brings one ingredient from home, up to 10, so a big group starts with a fuller shelf.|Ognuno porta un ingrediente da casa, fino a 10, così un gruppo grande parte con lo scaffale più pieno.
 Hiccups|Singhiozzo
 Giggles|Ridarella
@@ -42,6 +42,9 @@ Puts 2 equal ingredients of your choice on the shelf.|Mette sullo scaffale 2 ing
 3 more actions this turn.|3 azioni in più in questo turno.
 Cures everybody in one village.|Cura tutti in un villaggio.
 Map of the isles|Mappa delle isole
+Map|Mappa
+18 villages|18 villaggi
+Big, 30 villages|Grande, 30 villaggi
 Gone for good|Sparito per sempre
 Remedy found|Rimedio pronto
 Alarm|Allarme
@@ -58,7 +61,7 @@ free|gratis
 1 actions left|Resta 1 azione
 # actions left|Restano # azioni
 Nobody is ill|Nessun malato
-1 beds free|1 letto libero
+1 bed free|1 letto libero
 # beds free|# letti liberi
 +# tonight|+# a fine turno
 Last night|Ultimo turno
