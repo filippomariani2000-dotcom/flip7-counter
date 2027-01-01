@@ -38,11 +38,23 @@ const PLACES = [
 /** The picture of a card, 0..20. */
 export const pic = (c, cls = 'pic') => svg([...MASKS, ...THINGS, ...PLACES][c] || '', cls);
 /** Where each place lies on the map, in hundredths of its width and height. */
-export const SPOTS = [[50, 88], [19, 14], [81, 14], [50, 46], [17, 53], [83, 43], [81, 73]];
+export const SPOTS = [[50, 85], [19, 15], [81, 15], [50, 46], [17, 53], [83, 43], [81, 73]];
 const W = 360, H = 390, at = p => [SPOTS[p][0] * W / 100, SPOTS[p][1] * H / 100];
 const SHAPE = ['M-56-22Q-20-46 30-38T60 0T20 36T-46 30T-56-22z', 'M-60-16Q-30-50 20-42T58-6T36 34T-34 38T-60-16z', 'M-58-20Q-28-44 24-44T60 4T26 38T-40 34T-58-20z', 'M-54-30Q-10-56 38-36T58 14T10 42T-50 26T-54-30z', 'M-54-26Q-20-50 28-38T56 8T14 44T-48 30T-54-26z', 'M-58-14Q-36-48 16-42T56-8T36 36T-30 38T-58-14z', 'M-60-10Q-34-46 22-40T58 2T22 40T-42 34T-60-10z'];
+/* ---------- night on the lagoon ---------- */
+const tree = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-1.500 0h3v6h-3z" fill="#4a3220"/><circle r="6" cy="-3" fill="#2f5f48"/><circle r="3.500" cx="-2" cy="-5" fill="#417a5c"/></g>`;
+const lamp = (x, y) => `<g transform="translate(${x} ${y})"><circle r="11" fill="url(#glow)"/><path d="M0 0v10" stroke="#2b1d14" stroke-width="1.800"/><circle r="2.600" fill="#ffe9a0"/></g>`;
+const hut = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-6 0h12v8H-6z" fill="${c}"/><path d="M-8 0L0-7L8 0z" fill="#5b2e24"/><path d="M-1.500 3h3v5h-3z" fill="#ffd978"/></g>`;
+const DECOR = [tree(-43, 2) + tree(42, 10, .8) + lamp(36, -18), hut(-40, -4, '#c98a62') + tree(38, 14) + lamp(30, -22), tree(-42, 4, .9) + hut(-34, 22, '#b9a3c9') + lamp(-36, -18), tree(-38, 12) + hut(38, -12, '#d2a35f') + lamp(-34, -12), hut(38, -14, '#8fb0b8') + tree(-38, -14) + lamp(32, 20), tree(-42, 6) + tree(42, 16, .8) + lamp(-34, -18), hut(-38, -4, '#a7b0a0') + tree(40, 12) + lamp(34, -18)];
+const scene = h => `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17495c"/><stop offset=".45" stop-color="#0f3a4b"/><stop offset="1" stop-color="#0a2735"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#ffdf8a" stop-opacity=".85"/><stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient><linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d9a72"/><stop offset="1" stop-color="#3e6b54"/></linearGradient><linearGradient id="home" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dc92"/><stop offset="1" stop-color="#d3a850"/></linearGradient></defs>
+  <rect width="${W}" height="${h}" fill="url(#water)"/><g transform="translate(186 20)"><circle r="40" fill="url(#glow)" opacity=".45"/><circle r="11" fill="#fdf3cf"/><circle cx="-3" cy="-2" r="2" fill="#e8d9a5"/><circle cx="4" cy="3" r="1.500" fill="#e8d9a5"/></g>
+  <g fill="#fdf3cf">${[[18, 5], [11, 13], [22, 21], [13, 29], [7, 37]].map(([w, y], k) => `<ellipse cx="${186 + (k % 2 ? 3 : -2)}" cy="${40 + y}" rx="${w}" ry="1.800" opacity="${.34 - k * .05}"/>`).join('')}</g>`;
+const islet = (p, here) => `<path d="${SHAPE[p]}" transform="translate(0 6)" fill="#061c26" opacity=".7"/><path d="${SHAPE[p]}" transform="scale(1.040)" fill="#c9b98a"/><path d="${SHAPE[p]}" transform="scale(.96)" fill="url(#${p === here ? 'home' : 'grass'})"/><g>${DECOR[p]}</g>`;
+/** A boat rowing about, only for show. */
+const rower = (x, y) => `<g class="rower" transform="translate(${x} ${y})"><path d="M-13 0q13 8 26 0l-3 5q-10 4-20 0z" fill="#1b1410"/><path d="M-13 0l-3-5M13 0l3-5" stroke="#1b1410" stroke-width="2"/><circle cy="-7" r="2.500" fill="#f0b88d"/><path d="M-2.500-4h5l1 6h-7z" fill="#d8345f"/><path d="M2-3l9 9" stroke="#b07a42" stroke-width="1.500"/></g>`;
+
 /* ---------- the map for the dice: smaller islets, longer paths ---------- */
-const DH = 400, DSPOT = [[128, 352], [56, 42], [293, 44], [177, 174], [52, 192], [296, 166], [288, 285]], BEND = [-14, 10, -10, 16, 12, 10, -8, 0, 10];
+const DH = 400, DSPOT = [[128, 340], [56, 46], [293, 50], [177, 174], [52, 192], [296, 166], [288, 285]], BEND = [-14, 10, -10, 16, 12, 10, -8, 0, 10];
 export const DSPOTS = DSPOT.map(([x, y]) => [x * 100 / W, y * 100 / DH]);
 /** A point of path e, k steps of n from its first end: the steps lie on the water between the two islets. */
 function on(e, k, n, bridges) {
@@ -53,18 +65,19 @@ function on(e, k, n, bridges) {
 /** Where a pawn on a path stands, in hundredths of the map. */
 export const stepAt = (e, k, n, bridges) => { const [x, y] = on(e, k, n, bridges); return [x * 100 / W, y * 100 / DH]; };
 /** The island with a path of steps for each bridge. `lit(e, k)`: this step can be reached now. */
-export const paths = (bridges, steps, here, lit) => `<svg class="sea" viewBox="0 0 ${W} ${DH}" aria-hidden="true"><rect width="${W}" height="${DH}" fill="#0f3b46"/>
-  <g stroke="#1c5663" stroke-width="2" fill="none" stroke-linecap="round">${[[150, 85], [14, 112], [110, 245], [215, 370], [24, 300], [215, 235], [104, 118], [300, 360]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
+export const paths = (bridges, steps, here, lit) => `<svg class="sea" viewBox="0 0 ${W} ${DH}" aria-hidden="true">${scene(DH)}
+  <g stroke="#2b6b7d" stroke-width="1.500" opacity=".7" fill="none" stroke-linecap="round">${[[150, 85], [14, 112], [110, 245], [215, 370], [24, 300], [215, 235], [104, 118], [300, 360]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
+  ${rower(232, 352)}
   ${bridges.map((_, e) => `<polyline points="${Array.from({ length: 13 }, (_, k) => on(e, k, 12, bridges).map(v => v.toFixed(1))).join(' ')}" fill="none" stroke="#3b2a20" stroke-width="7" stroke-linecap="round"/>`).join('')}
-  ${SHAPE.map((d, p) => `<g transform="translate(${DSPOT[p]}) scale(.84)"><path d="${d}" transform="translate(0 5)" fill="#0a2a33"/><path d="${d}" fill="${p === here ? '#e8c872' : '#4f7f63'}" stroke="#d9cfa8" stroke-width="3"/></g>`).join('')}
+  ${SHAPE.map((_, p) => `<g transform="translate(${DSPOT[p]}) scale(.84)">${islet(p, here)}</g>`).join('')}
   ${bridges.map((_, e) => Array.from({ length: steps[e] - 1 }, (_, k) => { const [x, y] = on(e, k + 1, steps[e], bridges); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.800" fill="${lit(e, k + 1) ? '#ffcf3f' : '#e2c79a'}" stroke="#3b2a20" stroke-width="1.500"/>`; }).join('')).join('')}</svg>`;
 /** A die showing n. */
 export const die = n => `<svg class="die" viewBox="0 0 30 30" role="img" aria-label="${n}"><rect x="1" y="1" width="28" height="28" rx="7" fill="#fff"/>${[[15, 15, n % 2], [8, 8, n > 1], [22, 22, n > 1], [22, 8, n > 3], [8, 22, n > 3], [8, 15, n === 6], [22, 15, n === 6]].filter(d => d[2]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.800" fill="#134e4a"/>`).join('')}</svg>`;
 
 /** Water, islets and bridges. `on`: the bridges that can be crossed now, from `here`. */
-export const island = (bridges, here, on = []) => `<svg class="sea" viewBox="0 0 ${W} ${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#0f3b46"/>
-  <g stroke="#1c5663" stroke-width="2" fill="none" stroke-linecap="round">${[[20, 130], [250, 24], [150, 120], [20, 350], [210, 290], [300, 385], [110, 300], [255, 130], [60, 395], [165, 25]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
-  <g fill="#f7e9b0" opacity=".16"><ellipse cx="200" cy="66" rx="17" ry="4"/><ellipse cx="206" cy="78" rx="26" ry="3"/><ellipse cx="200" cy="90" rx="13" ry="3"/></g>
-  ${SHAPE.map((d, p) => `<g transform="translate(${at(p)})"><path d="${d}" transform="translate(0 5)" fill="#0a2a33"/><path d="${d}" fill="${p === here ? '#e8c872' : '#4f7f63'}" stroke="#d9cfa8" stroke-width="3"/></g>`).join('')}
+export const island = (bridges, here, on = []) => `<svg class="sea" viewBox="0 0 ${W} ${H}" aria-hidden="true">${scene(H)}
+  <g stroke="#2b6b7d" stroke-width="1.500" opacity=".7" fill="none" stroke-linecap="round">${[[20, 130], [250, 24], [150, 120], [20, 350], [210, 290], [300, 385], [110, 300], [255, 130], [60, 395], [165, 25]].map(([x, y]) => `<path d="M${x} ${y}q8-6 16 0t16 0t16 0"/>`).join('')}</g>
+  ${rower(300, 340)}
+  ${SHAPE.map((_, p) => `<g transform="translate(${at(p)})">${islet(p, here)}</g>`).join('')}
   ${bridges.map(([a, b]) => { const [x, y] = at(a), [u, v] = at(b), L = Math.hypot(u - x, v - y), r = L > 150 ? .32 : .36, f = t => `${(x + (u - x) * t).toFixed(1)} ${(y + (v - y) * t).toFixed(1)}`, lit = on.includes(a === here ? b : b === here ? a : -1), d = `M${f(r)}L${f(1 - r)}`;
     return `<path d="${d}" stroke="#3b2a20" stroke-width="17"/><path d="${d}" stroke="${lit ? '#ffcf3f' : '#c79f6b'}" stroke-width="12"/><path d="${d}" stroke="#7a5630" stroke-width="12" stroke-dasharray="1.500 5"/>`; }).join('')}</svg>`;

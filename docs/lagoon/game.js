@@ -9,6 +9,8 @@ export const MIN = 2, SUGGESTED = [3, 6], BOATS = 3, LANDING = 0, ALONE = 9, TEA
 export const OPTS = {
   notes: { label: 'Notebook', def: 2, vals: [[2, 'Fills in what is certain'], [1, 'Only the cards you see'], [0, 'All by hand']] },
   walk: { label: 'Moving', def: 1, vals: [[1, 'One bridge'], [2, 'Two bridges'], [3, 'Two dice']] },
+  open: { label: 'Open cards', def: 0, vals: [[0, 'None'], [1, 'The spare ones: equal hands'], [2, 'At least three: shorter game']] },
+  wrong: { label: 'Wrong accusation', def: 0, vals: [[0, 'You are out'], [1, 'You miss a turn']] },
 };
 export const SUSPECTS = ['Zaira Falco', 'Amedeo Corvi', 'Nives Brina', 'Tullio Remigi', 'Olimpia Sale', 'Berto Squama', 'Ludo Fili'];
 export const TRADES = ['acrobat', 'doctor', 'glassblower', 'boatman', 'salt merchant', 'fishmonger', 'puppeteer'];
@@ -60,11 +62,13 @@ export function start(s) {
     const order = seating(s, t.st?.teams?.[0]?.[0] ?? null), many = n > ALONE ? TEAMS : n;
     const teams = Array.from({ length: many }, (_, i) => order.filter((_, k) => k % many === i)); if (n === 2) teams.push([]);
     const sol = [0, 1, 2].map(k => C.oneOf(of(k))), deck = C.shuffle(CARDS.map((_, c) => c).filter(c => !sol.includes(c)));
+    // open cards lie on the table for everybody, and the rest divides equally
+    const base = t.opts.open === 2 ? 3 : 0, spare = t.opts.open ? deck.splice(0, base + (deck.length - base) % teams.length).sort((a, b) => a - b) : [];
     const hands = teams.map((_, i) => deck.filter((_, k) => k % teams.length === i).sort((a, b) => a - b));
     // the longer hands go to those who start last
     hands.reverse();
     t.st = { ph: 'go', r: (t.st?.r || 0) + 1, t: 0, turn: 0, teams, sol: seal(s, sol), hands: hands.map(h => seal(s, h)), pos: teams.map(() => LANDING), boats: teams.map(() => purse({ walk: t.opts.walk })), roll: null,
-      walk: t.opts.walk, notes: t.opts.notes, out: [], asks: [], acc: [], q: null, last: 0, won: null };
+      walk: t.opts.walk, notes: t.opts.notes, open: spare, wrong: t.opts.wrong, skip: teams.map(() => 0), out: [], asks: [], acc: [], q: null, last: 0, won: null };
     C.note(t, 'start'); t.past = [];
   }, false);
 }
@@ -119,7 +123,11 @@ export function show(s, c) {
 function next(s, t) {
   const st = t.st, n = st.teams.length, left = st.teams.map((_, i) => i).filter(i => hunting(s, st, i));
   if (!left.length) { over(s, t, null); return; }
-  do { st.turn = (st.turn + 1) % n; st.t++; } while (!left.includes(st.turn));
+  for (;;) {
+    st.turn = (st.turn + 1) % n; st.t++; if (!left.includes(st.turn)) continue;
+    if (!st.skip?.[st.turn]) break;
+    st.skip[st.turn] = 0; // the turn missed for a wrong accusation
+  }
   st.ph = 'go'; st.q = null; st.roll = null; st.last = left.length === 1 ? 1 : 0;
 }
 function over(s, t, i) {
@@ -132,7 +140,7 @@ export function accuse(s, a, b, p) {
   return C.change(s, t => {
     const st = t.st, i = st.turn, right = truth(s, st).every((x, k) => x === c[k]);
     st.acc.push([i, ...c]); C.note(t, 'accuse', who(st, i), c, right ? 1 : 0);
-    if (right) over(s, t, i); else { st.out.push(i); next(s, t); }
+    if (right) over(s, t, i); else { if (st.wrong) st.skip[i] = 1; else st.out.push(i); next(s, t); }
     t.past = [];
   }, false);
 }
@@ -143,6 +151,7 @@ export function accuse(s, a, b, p) {
 export function facts(s, st, i, level = 2) {
   const n = st.teams.length, has = CARDS.map(() => Array(n).fill(0)), own = (c, j) => { has[c] = has[c].map((_, k) => (k === j ? 1 : -1)); };
   if (!level || i < 0) return has;
+  for (const c of st.open || []) has[c] = has[c].map(() => -1);
   const cards = hand(s, st, i); CARDS.forEach((_, c) => { if (cards.includes(c)) own(c, i); else has[c][i] = -1; });
   for (const [a, x, y, z, by, sealed] of st.asks) if (a === i && by >= 0) own(open(s, sealed), by);
   if (level < 2) return has;
@@ -152,9 +161,9 @@ export function facts(s, st, i, level = 2) {
   }
   return has;
 }
-/** The hidden card of kind k, if `has` leaves no doubt: nobody holds it, or all the others are held. Else null. */
-export function found(has, k) {
-  const list = of(k), no = list.find(c => has[c].every(v => v === -1)); if (no != null) return no;
+/** The hidden card of kind k, if `has` leaves no doubt: nobody holds it, or all the others are held. Else null. `shut`: the open cards. */
+export function found(has, k, shut = []) {
+  const list = of(k).filter(c => !shut.includes(c)), no = list.find(c => has[c].every(v => v === -1)); if (no != null) return no;
   const open_ = list.filter(c => !has[c].includes(1)); return open_.length === 1 ? open_[0] : null;
 }
 
@@ -163,7 +172,7 @@ export function auto(s) {
   const st = s.table?.st; if (!st || st.ph === 'over') return null;
   if (st.ph === 'show') return show(s, C.oneOf(choices(s, st)));
   const i = st.turn; if (!hunting(s, st, i)) return C.isLeader(s) ? C.change(s, t => next(s, t), false) : null;
-  const has = facts(s, st, i), sure = [0, 1, 2].map(k => found(has, k)), maybe = k => (sure[k] != null ? [sure[k]] : of(k).filter(c => !has[c].includes(1)));
+  const has = facts(s, st, i), sure = [0, 1, 2].map(k => found(has, k, st.open)), maybe = k => (sure[k] != null ? [sure[k]] : of(k).filter(c => !has[c].includes(1) && !st.open?.includes(c)));
   if (sure.every(c => c != null) || (last(s) && st.ph !== 'done')) return accuse(s, ...[0, 1, 2].map(k => C.oneOf(maybe(k))));
   if (st.ph === 'done') return pass(s);
   if (st.ph === 'go') {

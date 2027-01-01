@@ -51,7 +51,9 @@ async function setup(n, langs, names = NAMES, opts = {}) {
   await tap(a, 'close'); await until(async () => (await Promise.all(ps.map(p => p.locator('#players li').count()))).every(c => c === n));
   ids = await Promise.all(ps.map(async p => (await state(p)).me));
 }
-const begin = async () => { await tap(ps[0], 'begin'); await Promise.all(ps.map(p => p.locator('.isle').waitFor())); await same(); };
+/** Each phone tells the story and shows its cards once a round. */
+const story = async name => { await Promise.all(ps.map(p => p.locator('dialog .story').waitFor())); if (name) { await ps[0].waitForTimeout(900); await shot(ps[0], name); } await Promise.all(ps.map(p => tap(p, 'close'))); };
+const begin = async () => { await tap(ps[0], 'begin'); await Promise.all(ps.map(p => p.locator('.isle').waitFor())); await story(); await same(); };
 /** A question where team `j` is the first to hold one of the three, asked from where team `i` stands. */
 function question(h, i, j, place) {
   const n = h.length, before = []; for (let k = 1; (i + k) % n !== j; k++) before.push(...h[(i + k) % n]);
@@ -90,11 +92,11 @@ async function main() {
   ok(JSON.stringify(offered) === JSON.stringify(match), `only the matching cards are offered (${offered} / ${match})`);
   ok(await p.locator('[data-do=pickshow]').count() === 0 && await other.locator('[data-do=pickshow]').count() === 0, 'only the answering phone offers cards');
   await shot(z, 'show');
-  const shown = offered[0]; await tap(z, 'pickshow', shown); await act(z, 'showit'); await p.locator('.talk li.by .mini').first().waitFor();
+  const shown = offered[0]; await tap(z, 'pickshow', shown); await act(z, 'showit'); await p.locator('.reveal .kard').first().waitFor();  await p.waitForTimeout(800);
   const name = (await secrets(a)).cards[shown];
-  const by = x => x.locator('#body .talk').first().evaluate(e => ({ li: e.querySelector('li.by').textContent, mini: e.querySelectorAll('.mini').length, seen: e.querySelectorAll('.seen').length }));
+  const by = x => x.locator('#body .talk').first().evaluate(e => ({ li: e.querySelector('li.by').textContent, mini: e.querySelectorAll('.mini,.reveal .kard').length, seen: e.querySelectorAll('.seen').length }));
   const asker = await by(p), third = await by(other), giver = await by(z);
-  ok(asker.mini === 1 && asker.seen === 1 && (await p.locator('.talk li.by .mini svg').first().count()) === 1, `the asker sees which card (${asker.li})`);
+  ok(asker.mini === 1 && asker.seen === 1 && (await p.locator('.reveal .kard svg').first().count()) === 1, `the asker sees which card (${asker.li})`);
   ok(third.mini === 0 && third.seen === 0 && !third.li.includes(name) && /showed a card|mostrato una carta/.test(third.li), `the third phone only hears that a card was shown (${third.li})`);
   ok(giver.mini === 1, `the one who showed sees what (${giver.li})`);
   await shot(p, 'seen');
@@ -130,9 +132,9 @@ async function main() {
   let t = await table_(a); ok(t.st.won === i && t.score[t.st.teams[i][0]] === 1 && Object.values(t.score).reduce((x, y) => x + y, 0) === 1, 'the winner gets 1 point');
   ok(await until(async () => (await Promise.all(ps.map(x => x.locator('.hand.sol .kard').count()))).every(n => n === 3)), 'the solution is on all phones');
   for (const x of ps.slice(0, 2)) ok(JSON.stringify(await x.locator('.hand.sol b').allTextContents()) === JSON.stringify(sec.sol.map(c => sec.cards[c])), 'and it is the right one');
-  await shot(p, 'over', true);
+  await a.waitForTimeout(3600); await shot(p, 'over', true);
   await tap(a, 'menu'); await tap(a, 'record'); await a.waitForTimeout(200); ok((await a.locator('#rec li').count()) >= 5, 'the record opens with its lines'); await shot(a, 'record'); await tap(a, 'close');
-  await tap(a, 'begin'); ok(await until(async () => (await Promise.all(ps.map(table_))).every(t => t.st.ph === 'go' && t.st.r === 2)), 'the next round starts');
+  await tap(a, 'begin'); ok(await until(async () => (await Promise.all(ps.map(table_))).every(t => t.st.ph === 'go' && t.st.r === 2)), 'the next round starts'); await story('story');
   await Promise.all(ps.map(p => p.context().close()));
 }
 async function two() {
@@ -158,7 +160,7 @@ async function six() {
   await Promise.all(ps.map(p => p.context().close()));
 }
 async function dice() {
-  await setup(3, ['check', 'check', 'it'], NAMES, { walk: 3 }); await begin();
+  await setup(3, ['check', 'check', 'it'], NAMES, { walk: 3, open: 2, wrong: 1 }); await begin();
   let paths = 0, arrived = 0, boat = 0;
   for (let k = 0; k < 14 && !(paths && arrived && boat && k > 7); k++) {
     let st = await st_(); const p = phoneOf(st.teams[st.turn][0]), i = st.turn;

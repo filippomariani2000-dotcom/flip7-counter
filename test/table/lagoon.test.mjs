@@ -186,7 +186,7 @@ function honest(s) {
   for (let i = 0; i < n; i++) for (const level of [0, 1, 2]) {
     const has = G.facts(s, q, i, level);
     has.forEach((row, c) => row.forEach((v, j) => { if (v) assert.equal(v === 1, hands[j].includes(c), `team ${i} level ${level} card ${c} of team ${j}`); else if (level && j === i) assert.fail('own hand is known'); if (!level) assert.equal(v, 0); }));
-    for (const k of [0, 1, 2]) { const f = G.found(has, k); if (f != null) assert.equal(f, sol[k], 'found is never wrong'); }
+    for (const k of [0, 1, 2]) { const f = G.found(has, k, q.open); if (f != null) assert.equal(f, sol[k], 'found is never wrong'); }
   }
 }
 test('facts: what each level knows', () => {
@@ -214,7 +214,7 @@ function whole(s, leaving) {
   assert.equal(q.teams.flat().length, seats);
 }
 test('whole games with 2 to 12 and 40 players, facts true at every step', t => {
-  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 40]) for (let k = 0; k < (n === 40 ? 4 : 10); k++) whole(table(n, { walk: 1 + k % 3, notes: k % 3 }), false);
+  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 40]) for (let k = 0; k < (n === 40 ? 4 : 10); k++) whole(table(n, { walk: 1 + k % 3, notes: k % 3, open: (k >> 1) % 3, wrong: k % 4 === 3 ? 1 : 0 }), false);
   for (let k = 0; k < 120; k++) whole(table(k % 20 ? 2 + k % 11 : 40, { walk: 1 + k % 3 }), true);
   t.diagnostic('longest round: ' + longest + ' steps');
 });
@@ -236,6 +236,25 @@ test('dice: the boat goes instead of the roll; the ticket comes back on foot', (
   assert.ok(go(s, 2)); assert.equal(q().ph, 'ask'); assert.equal(q().pos[0], 2); assert.equal(q().boats[0], 0); assert.ok(act(s, C.undo));
   q().boats[0] = 0; assert.deepEqual(G.reach(q(), 0).boat, []); assert.equal(go(s, 2), null);
   assert.ok(act(s, G.roll)); q().roll = [2, 1]; assert.ok(go(s, 0)); assert.equal(q().boats[0], 1); assert.ok(act(s, C.undo)); q().boats[0] = 1; assert.ok(go(s, 0)); assert.equal(q().boats[0], 1, 'never more than one');
+});
+test('open cards: public, never the solution, equal hands', () => {
+  for (const n of [2, 3, 4, 5, 6, 7, 8, 9, 12]) for (const open of [0, 1, 2]) for (let k = 0; k < 10; k++) {
+    const s = table(n, { open }); G.start(s); const q = st(s), hands = q.teams.map((_, i) => G.hand(s, q, i)), all = [...G.truth(s, q), ...q.open, ...hands.flat()];
+    assert.equal(all.length, 21); assert.equal(new Set(all).size, 21); assert.ok(hands.every(h => h.length));
+    if (open) assert.equal(new Set(hands.map(h => h.length)).size, 1); else assert.equal(q.open.length, 0);
+    if (open === 2) assert.ok(q.open.length >= 3);
+    for (let j = 0; j < 3; j++) { const f = G.found(G.facts(s, q, 0), j, q.open); if (f != null) assert.equal(f, G.truth(s, q)[j]); }
+  }
+});
+test('wrong accusation with "miss a turn": one turn lost, still in the hunt', () => {
+  const s = fixed(3, { wrong: 1 }), q = () => st(s); assert.ok(accuse(s, 1, 8, 15)); assert.deepEqual(q().out, []); assert.equal(q().skip[0], 1); assert.equal(q().turn, 1); assert.equal(q().last, 0);
+  const skipTurn = () => { go(s, G.reach(q(), q().turn).walk[0]); pass(s); };
+  skipTurn(); assert.equal(q().turn, 2); skipTurn(); assert.equal(q().turn, 1, 'team 0 missed its turn'); assert.equal(q().skip[0], 0); skipTurn(); skipTurn(); assert.equal(q().turn, 0);
+  assert.ok(accuse(s, 1, 8, 15)); assert.ok(accuse(s, 1, 8, 15)); assert.ok(accuse(s, 1, 8, 15)); assert.equal(q().ph, 'go', 'all three missed one'); assert.equal(q().turn, 0); wire(s);
+});
+test('a round dealt by the version before goes on', () => {
+  const s = fixed(); for (const k of ['open', 'skip', 'wrong', 'roll']) delete st(s)[k];
+  let n = 0; while (st(s).ph !== 'over' && n++ < 500) { s.me = G.turn(s); assert.ok(G.auto(s)); } assert.equal(st(s).ph, 'over'); wire(s);
 });
 test('dice: no roll without the option or when only an accusation is left; every total comes up', () => {
   const a = fixed(); assert.equal(act(a, G.roll), null); assert.deepEqual(st(a).boats, [3, 3, 3]);

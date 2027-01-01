@@ -19,6 +19,37 @@ Moving|Spostamento
 One bridge|Un ponte
 Two bridges|Due ponti
 Two dice|Due dadi
+Open cards|Carte scoperte
+None|Nessuna
+The spare ones: equal hands|Quelle in più: mani uguali
+At least three: shorter game|Almeno tre: partita più corta
+Wrong accusation|Accusa sbagliata
+You are out|Sei fuori
+You miss a turn|Salti un turno
+You miss your next turn.|Salti il prossimo turno.
+misses a turn|salta un turno
+open|scoperta
+found!|trovato!
+# left|# possibili
+So it is not the solution.|Quindi non è la soluzione.
+Everybody sees them. They are not the solution.|Le vedono tutti. Non sono la soluzione.
+They are not the solution: cross them out.|Non sono la soluzione: puoi escluderle.
+Midnight on Bruma|Mezzanotte a Bruma
+Investigate|Indaga
+At least one of the three is wrong.|Almeno una delle tre è sbagliata.
+If even one of the three is wrong, you miss your next turn.|Se anche una sola delle tre è sbagliata, salti il prossimo turno.
+Tap the place you walk to|Tocca dove vuoi andare
+The band stopped in the middle of a waltz. Ottavio Lumi never heard the last note.|La banda si è fermata a metà di un valzer. Ottavio Lumi non ha mai sentito l'ultima nota.
+Ottavio Lumi had promised a firework nobody would forget. It never took off.|Ottavio Lumi aveva promesso un fuoco d'artificio indimenticabile. Non è mai partito.
+Twelve strokes from the bell tower, then the dark. Somebody had been counting them.|Dodici rintocchi dal campanile, poi il buio. Qualcuno li stava contando.
+The fog came in with the tide, and with it a cry. Nobody has left the island since.|La nebbia è arrivata con la marea, e con lei un grido. Da allora nessuno ha lasciato l'isola.
+Ottavio had promised her the last act, then gave it to a rocket.|Ottavio le aveva promesso il gran finale, poi l'ha dato a un razzo.
+Ottavio knew what was really in the doctor's bottles.|Ottavio sapeva cosa c'era davvero nelle boccette del medico.
+His fireworks cracked her finest glass, every single year.|I suoi fuochi le incrinavano i vetri più belli, ogni anno.
+Ottavio wanted a bridge where the ferry has always worked.|Ottavio voleva un ponte dove da sempre lavora il traghetto.
+He had won her salt store at cards, and was coming for the keys.|Le aveva vinto a carte il magazzino del sale e veniva a prendere le chiavi.
+He told the whole market how old that fish was.|Aveva detto a tutto il mercato quanto era vecchio quel pesce.
+Ottavio had cut the strings of his best puppet, for a joke.|Ottavio aveva tagliato i fili della sua marionetta migliore, per scherzo.
 Roll the dice|Tira i dadi
 Back to the dice|Torna ai dadi
 On the way|In cammino
