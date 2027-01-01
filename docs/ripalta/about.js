@@ -6,7 +6,7 @@ export default {
   it: { name: 'Ripalta', text: 'Coltiva l’uva, fai il vino, servi gli ordini' },
   group: 'table', // its place on the start screen
   icon: '🍇',
-  color: '#a2543a', // no other game has it
+  color: '#7e2463', // no other game has it
   players: [1, 6], // best with
   most: 20,
   more: [

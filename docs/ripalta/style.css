@@ -1,6 +1,6 @@
 /* Ripalta: a warm hillside by the sea. */
 [data-game=ripalta]{--cream:#fff8ec;--sand:#f2e4c8;--stone:#b9a58a;--leaf:#3f6b2c}
-[data-game=ripalta] .felt{background:linear-gradient(var(--felt),#b4603c);padding:calc(4px + env(safe-area-inset-top)) 0 8px}
+[data-game=ripalta] .felt{background:linear-gradient(var(--felt),#a8447a);padding:calc(4px + env(safe-area-inset-top)) 0 8px}
 
 [data-game=ripalta] .rp{display:grid;gap:14px}
 [data-game=ripalta] .rp section{display:grid;gap:8px}
