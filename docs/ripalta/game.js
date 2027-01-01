@@ -7,7 +7,13 @@ import * as C from '../party/core.js';
 import { seal, open as unseal, seating, may } from '../table/common.js';
 import { VINES, OLD, WINES, BUILDINGS, WEATHER, ROUTES, ORDERS, GUESTS, PLACES, placesIn } from './cards.js';
 export const MIN = 1;
-export const OPTS = { years: { label: 'Length of the game', def: 6, vals: [[4, '4 years, short'], [6, '6 years'], [8, '8 years, long']] } };
+export const OPTS = { years: { label: 'Length of the game', def: 6, vals: [[4, '4 years, short'], [6, '6 years'], [8, '8 years, long']] },
+  rivals: { label: 'Computer rivals', def: 0, vals: [[0, 'None'], [1, '1'], [2, '2'], [3, '3']] },
+  ready: { label: 'First year', def: 0, vals: [[0, 'Old vines only'], [1, 'Vineyard ready']] },
+  quick: { label: 'On your turn', def: 0, vals: [[0, '1 move'], [1, 'Up to 2 moves']] },
+};
+/** The seats the phones play: they are in no list of players, so the leader's phone moves for them. */
+export const RIVALS = { rivalaaa: 'Aunt Pina', rivalbbb: 'Captain Ugo', rivalccc: 'Sister Rosa' };
 export const CELLAR = 3, MAXQ = 10, HANDS = 5, MAXHANDS = 8, MAXORDERS = 4, MAXGUESTS = 6, HIRE = 4, CLEAR = [0, 2, 3], GRAPE = 7, MAXCARE = 4;
 /** Alone: renown for bronze, silver and gold, by length of the game. */
 export const MEDALS = { 4: [20, 30, 40], 6: [35, 50, 65], 8: [50, 70, 90] };
@@ -74,14 +80,19 @@ export const open = st => placesIn(st.season);
 export function start(s) {
   if (!C.isLeader(s) || s.table.st || C.seats(s).length < MIN) return null;
   return C.change(s, t => {
-    const ids = seating(s), n = ids.length, deck = {};
+    const ids = C.shuffle([...seating(s), ...Object.keys(RIVALS).slice(0, t.opts.rivals)]), n = ids.length, deck = {};
     const easy = C.shuffle(ORDERS.flatMap((o, i) => (o.l === 1 ? Array(packs(n)).fill(i) : [])));
     const first = ids.map(() => easy.pop());
     for (const k of ['v', 'o', 'g']) { const d = Array.from({ length: packs(n) }, SETS[k]).flat(); if (k === 'o') for (const c of first) d.splice(d.indexOf(c), 1); deck[k] = seal(s, C.shuffle(d)); }
-    const st = t.st = { ph: 'play', y: 1, years: t.opts.years, season: 0, ids, order: ids, turn: ids[0], passed: [], gave: [], tn: 0, at: {}, cousins: '', fc: [], pick: '', sky: -1, deck, out: { v: [], o: [], g: [] }, row: { v: [], o: [] }, p: {}, ev: null };
+    const st = t.st = { ph: 'play', y: 1, years: t.opts.years, season: 0, ids, order: ids, turn: ids[0], passed: [], gave: [], quick: t.opts.quick, did: 0, tn: 0, at: {}, cousins: '', fc: [], pick: '', sky: -1, deck, out: { v: [], o: [], g: [] }, row: { v: [], o: [] }, p: {}, ev: null };
     ids.forEach((id, i) => {
       st.p[id] = { c: 6 + Math.min(i, 2), r: 0, h: HANDS, H: HANDS, H2: 0, open: 0, vines: [...OLD, ...Array(7).fill(-1)], care: [0, 0, 0], cut: [0, 0, 0], crates: [], wines: [], orders: [first[i]], done: [], b: [], g: seal(s, []), gn: 0, got: 0 };
       draw(s, st, st.p[id], 2);
+    });
+    if (t.opts.ready) ids.forEach((id, i) => { // the Slope is open and two vines of body 2, one of each color, grow where they like it
+      const p = st.p[id], d = unseal(s, st.deck.v); p.open = 1;
+      for (const [c, plot] of [['w', 3], ['r', 4]]) { const k = d.findLastIndex(v => VINES[v].c === c && VINES[v].body === 2); if (k >= 0) p.vines[plot] = d.splice(k, 1)[0]; }
+      st.deck.v = seal(s, d);
     });
     fill(s, st); forecast(s, st); C.note(t, 'start', ids, st.fc); cousins(st); sync(t);
   });
@@ -108,7 +119,7 @@ function season(s, t) {
     if (st.season === 1 && st.sky < 0) { st.sky = st.fc[unseal(s, st.pick)] ?? st.fc[0]; C.note(t, 'sky', st.sky); }
     cousins(st); C.note(t, 'season', st.y, st.season);
     const first = st.order.find(id => st.p[id].h > 0);
-    if (first) { st.passed = []; st.turn = first; return; }
+    if (first) { st.passed = []; st.turn = first; st.did = 0; return; }
     st.passed = [...st.order];
   }
 }
@@ -167,7 +178,10 @@ const DO = {
     if (!good.length) no('There is nothing to tend there'); for (const t of good) p.care[t] = Math.min(MAXCARE, p.care[t] + 1 + (m.plus || 0)); return [good, 1 + (m.plus || 0)];
   },
   taste({ p }, a, m) { const w = at(p.wines, a.w); if (w.seen) no('This wine was already tasted this summer'); const c = tasting(p, w.q), r = (has(p, 'porch') ? 1 : 0) + (m.r || 0); w.seen = 1; p.c += c; p.r += r; return [w.t, w.q, c, r]; },
-  broker({ st, p }, a, m) { const k = at(st.row.o, a.o); if (p.orders.length >= MAXORDERS) no('You already have 4 orders'); st.row.o.splice(a.o, 1); p.orders.push(k); p.c += m.c || 0; return [k, m.c || 0]; },
+  broker({ st, p }, a, m) { // with 4 orders in hand, a.drop is the one given back
+    const k = at(st.row.o, a.o); let gone = -1; if (p.orders.length >= MAXORDERS) { gone = Number.isInteger(a.drop) && p.orders[a.drop] != null ? p.orders[a.drop] : no('Choose the order to give back'); p.orders.splice(a.drop, 1); st.out.o.push(gone); }
+    st.row.o.splice(a.o, 1); p.orders.push(k); p.c += m.c || 0; return [k, m.c || 0, gone];
+  },
   square({ s, st, p }) { const n = draw(s, st, p, 2); if (!n) no('You already have 6 guests'); return [n]; },
   harvest({ st, p }, a, m) {
     const ready = [0, 1, 2].filter(t => !p.cut[t] && [0, 1, 2].some(i => p.vines[t * 3 + i] >= 0)), ask = Array.isArray(a.tiers) ? [...new Set(a.tiers)] : [], list = m.all ? ready : ask, got = [];
@@ -235,22 +249,29 @@ function apply(s, t, k, a) {
   const n = cost(st, k); if (p.h < n) no('This place is full: it takes 2 hands');
   p.h -= n; const d = DO[k]({ s, t, st, p, id }, a || {}, {});
   (st.at[k] ||= []).push(...Array(n).fill(id)); C.note(t, 'act', id, k, n, d); st.ev = [id, k, t.L]; st.tn++;
-  fill(s, st); sync(t); next(s, t);
+  fill(s, st); sync(t); if (st.quick && !st.did && p.h > 0) st.did = 1; else { st.did = 0; next(s, t); }
 }
 const light = t => structuredClone({ ...t, past: [], log: [], used: [] });
 const attempt = (s, k, a) => { const t = light(s.table); try { apply(s, t, k, a); return ''; } catch (e) { if (e instanceof No) return e.message; throw e; } };
 /** Why this move is not possible, or '' when it is. */
 export const why = (s, k, a) => (!playing(s.table?.st) || !may(s, turn(s)) ? 'It is not your turn' : attempt(s, k, a));
+// The moves of a rival cannot be undone by themselves: undo goes back to the last move of a person.
+const kept = s => !RIVALS[turn(s)];
 export function play(s, k, a) {
   if (!playing(s.table?.st) || !may(s, turn(s))) return null;
-  return C.change(s, t => { try { apply(s, t, k, a); } catch (e) { if (e instanceof No) return false; throw e; } });
+  return C.change(s, t => { try { apply(s, t, k, a); } catch (e) { if (e instanceof No) return false; throw e; } }, kept(s));
 }
 export function pass(s) {
   if (!playing(s.table?.st) || !may(s, turn(s))) return null;
   return C.change(s, t => {
     const st = t.st, id = st.turn, coin = st.gave.length || st.ids.length === 1 ? 0 : 1; // the first to pass gets a coin and will start the next season
-    st.p[id].c += coin; st.passed.push(id); st.gave.push(id); C.note(t, 'pass', id, coin); st.ev = [id, 'pass', t.L]; st.tn++; next(s, t);
-  });
+    st.p[id].c += coin; st.passed.push(id); st.gave.push(id); C.note(t, 'pass', id, coin); st.ev = [id, 'pass', t.L]; st.tn++; st.did = 0; next(s, t);
+  }, kept(s));
+}
+/** With two moves in a turn: leave it at one. */
+export function stop(s) {
+  const st = s.table?.st; if (!playing(st) || !st.did || !may(s, turn(s))) return null;
+  return C.change(s, t => { t.st.did = 0; t.st.tn++; next(s, t); }, kept(s));
 }
 
 /* ---------- every sensible way to use a place ---------- */
@@ -267,7 +288,7 @@ function ways(st, p, k, m = {}) {
   if (k === 'build') return Object.keys(BUILDINGS).filter(b => !has(p, b) && cheap(BUILDINGS[b].price)).map(b => ({ b }));
   if (k === 'tend') return tiers; if (k === 'harvest') return m.all ? [{}] : pairs(3, 2).map(tiers => ({ tiers }));
   if (k === 'taste') return p.wines.map((_, w) => ({ w }));
-  if (k === 'broker') return st.row.o.map((_, o) => ({ o }));
+  if (k === 'broker') return st.row.o.flatMap((_, o) => (p.orders.length < MAXORDERS ? [{ o }] : p.orders.map((_, drop) => ({ o, drop }))));
   if (k === 'market') { const by = [...p.crates.keys()].sort((a, b) => p.crates[a].q - p.crates[b].q); return [1, 2, 3].filter(n => n <= by.length).map(n => ({ c: by.slice(0, n) })); }
   if (k === 'rack') return pairs(p.wines.length, 2).filter(l => l.every(i => grows(p, p.wines[i]))).map(w => ({ w }));
   if (k === 'deliver') {
@@ -301,7 +322,7 @@ export function shut(s, k) {
   return { plant: 'You do not have enough coins', build: 'You do not have enough coins', hire: p.H + p.H2 >= MAXHANDS ? 'You already have 8 hands' : 'You do not have enough coins', clear: p.open >= 2 ? 'All your terraces are open' : 'You do not have enough coins',
     tend: 'There is nothing to tend there', taste: p.wines.length ? 'This wine was already tasted this summer' : 'You have no wine yet', square: 'You already have 6 guests', harvest: 'There is nothing left to harvest', ferment: p.crates.length ? 'Your cellar is full' : 'You have no grapes: harvest first',
     market: 'You have no grapes: harvest first', feast: 'You do not have enough coins', deliver: p.orders.length ? 'Your wines do not fill any of your orders' : 'You have no orders', rack: p.wines.length ? 'Your wines cannot age any more' : 'You have no wine yet',
-    broker: p.orders.length >= MAXORDERS ? 'You already have 4 orders' : 'There are no orders left', inn: p.gn ? 'None of your guests can come now' : 'You have no guests' }[k] || '';
+    broker: 'There are no orders left', inn: p.gn ? 'None of your guests can come now' : 'You have no guests' }[k] || '';
 }
 /** Places where a guest may plant, build… are asked for with the guest's own discount. */
 export const waysFor = (st, p, k, m) => ways(st, p, k, m);
@@ -349,5 +370,5 @@ export function think(s) {
 }
 export function auto(s) {
   if (!may(s, turn(s))) return null;
-  const m = think(s); return (m && play(s, m.k, m.a)) || pass(s);
+  const m = think(s); return (m && play(s, m.k, m.a)) || stop(s) || pass(s);
 }
