@@ -81,7 +81,7 @@ async function play() {
   ok(/Waiting for/.test(await a.locator('#actions').textContent()) && await a.locator('[data-do=forceask]').count() === 1, 'the leader sees who is missing');
   await tap(a, 'unchoose'); await a.locator('.sk-hint').waitFor(); ok(true, 'the choice can be changed');
   await choose(a, 'build'); await choose(z, 'sell'); await choose(c, 'build'); await moved(was); await same();
-  ok(await a.locator('.sk-last li').count() === 3, 'the last turn shows what everybody did');
+  ok(await until(async () => await a.locator('.sk-last li').count() === 3), 'the last turn shows what everybody did');
   // undo takes the turn back and asks again
   was = await turnKey(); await a.locator('#undo2 button').click();
   ok(await until(async () => { const st = (await table(a)).st; return st.i === 0 && (await Promise.all(ps.map(table))).every(t => t.st.k === st.k) && await z.locator('.sk-card').count() === 6; }), 'undo gives the turn back');
