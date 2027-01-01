@@ -7,7 +7,8 @@ test('cards as text and as words', () => {
 });
 test('the rules pages name a suit only right beside its symbol', async () => {
   const it = /\b(picche|cuori|quadri|fiori|coppe|denari|spade|bastoni)\b/, en = /\b(spades|hearts|diamonds|clubs|cups|coins|swords)\b/;
-  for (const f of [...IDS.map(g => `${g}/rules.js`), 'chips/sette-rules.js']) {
+  // In Malga and Sky Marvels coins are money and flowers are flowers, not suits.
+  for (const f of [...IDS.filter(g => !['malga', 'sky'].includes(g)).map(g => `${g}/rules.js`), 'chips/sette-rules.js']) {
     const r = (await import(`../../docs/${f}`)).default;
     for (const [l, no] of [['it', it], ['en', en]]) for (const t of [r[l].goal, ...r[l].parts.flat(2), ...r[l].doubts.flat()]) assert.ok(!no.test(t.replace(/\[(\w+)\] \w+/g, '').replace(/\[\w+\]( \((king of coins|re di denari)\))?/g, '')), `${f}: ${t}`);
   }

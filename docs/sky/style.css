@@ -1,0 +1,247 @@
+/* Sky Marvels: a blue sky, cards with a band of their kind, and a city that reads at a glance. */
+[data-game=sky] .ic{width:1em;height:1em;flex:none;vertical-align:middle}
+[data-game=sky] h3{margin:0;font-size:18px;font-weight:900}
+/* the head is kept low, so that the whole hand is on the screen */
+[data-game=sky] .felt{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:8px}
+[data-game=sky] .felt>.wrap{position:relative;padding-inline:10px}
+[data-game=sky] #tools{position:absolute;right:10px;top:50px}
+[data-game=sky] #tools button{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:var(--deep);font-size:20px}
+[data-game=sky] #head{padding-top:2px}
+[data-game=sky] #head h1{font-size:23px;line-height:1.15;padding-inline:48px}
+[data-game=sky] .sk-era{font-size:13px;font-weight:800;padding-inline:48px;min-height:18px}
+[data-game=sky] .sk-pass{margin-top:3px;font-size:13px;font-weight:800;line-height:1.25}
+[data-game=sky] .sk-strip{display:flex;gap:4px;margin-top:5px}
+[data-game=sky] .sk-strip>span{display:flex;flex:1 1 0;flex-wrap:wrap;align-content:center;justify-content:center;align-items:center;gap:0 4px;min-height:44px;padding:2px 3px;border-radius:10px;background:#fff;color:var(--ink);line-height:1.15}
+[data-game=sky] .sk-strip>.sk-sg{flex:2.4 1 0}
+[data-game=sky] .sk-strip .ic{font-size:21px}
+[data-game=sky] .sk-strip b{font-size:19px;font-weight:1000;font-variant-numeric:tabular-nums}
+[data-game=sky] .sk-strip .sk-lbl{flex-basis:100%;font-size:12px;font-weight:800;color:#4a6272;text-align:center}
+[data-game=sky] .sk-gs{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 5px;font-weight:900}
+[data-game=sky] .sk-g,[data-game=sky] .sk-or{display:inline-flex;align-items:center}
+[data-game=sky] .sk-g b{font-size:14px}
+[data-game=sky] .sk-or{gap:0;padding:0 2px;border:1.5px dashed #7b8d99;border-radius:8px}
+[data-game=sky] .sk-or i{font-style:normal;font-weight:900;color:#4a6272}
+[data-game=sky] .sk-any{display:inline-grid;grid-template-columns:auto auto;line-height:0;font-size:.62em;border:1.5px dashed #7b8d99;border-radius:8px;padding:1px}
+[data-game=sky] .sk-any .ic{font-size:inherit}
+[data-game=sky] .sec{padding-top:10px}
+[data-game=sky] #body{gap:12px}
+[data-game=sky] #body>h2,[data-game=sky] .sk-last h2{font-size:20px}
+
+/* the hand: three cards by two */
+[data-game=sky] .sk-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 -6px}
+[data-game=sky] .sk-card{position:relative;display:grid;grid-template-rows:22px 56px 31px 20px 23px;align-items:center;justify-items:center;padding:0 2px 2px;border:2px solid #b9c7d1;border-radius:12px;background:#fff;color:var(--ink);overflow:hidden;transition:transform .12s}
+[data-game=sky] .sk-band{justify-self:stretch;display:flex;align-items:center;justify-content:center;gap:4px;height:100%;margin:0 -2px;background:var(--k);color:#fff;font-size:12px;font-weight:900;white-space:nowrap}
+[data-game=sky] .sk-band .ic{font-size:16px}
+[data-game=sky] .sk-name{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+[data-game=sky] .sk-card .sk-name span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[data-game=sky] .sk-state{display:flex;align-items:center;justify-content:center;gap:3px;justify-self:stretch;font-size:13px;font-weight:900;border-radius:7px;white-space:nowrap;line-height:1.2;margin:0}
+[data-game=sky] .sk-card .sk-state{height:100%}
+[data-game=sky] .sk-state .ic{font-size:17px}
+[data-game=sky] .sk-state .sk-lbl{font-size:12px}
+[data-game=sky] .sk-tick{font-size:16px}
+[data-game=sky] .sk-lock{font-size:12px}
+[data-game=sky] .sk-miss{display:inline-flex}
+[data-game=sky] .sk-miss .ic{font-size:15px}
+[data-game=sky] .sk-is-free>.sk-state,[data-game=sky] .sk-is-own>.sk-state{background:#d4f0df;color:#0d5b34}
+[data-game=sky] .sk-is-pay>.sk-state{background:#ffe9a8;color:#5c4100}
+[data-game=sky] .sk-is-no>.sk-state{background:#dfe4e8;color:#36444f}
+[data-game=sky] .sk-card.sk-is-no{background:#f3f5f6;border-style:dashed}
+[data-game=sky] .sk-card[aria-pressed=true]{transform:translateY(-4px);border:2px solid var(--ink);outline:4px solid var(--sun);box-shadow:0 8px 16px rgb(8 30 46/.35)}
+[data-game=sky] .sk-card.sk-chosen{border:2px solid var(--ink);outline:4px solid #1e8a50}
+[data-game=sky] .sk-flag{position:absolute;top:22px;right:2px;display:grid;place-items:center;min-width:22px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:#fff;font-size:12px;font-weight:900}
+
+/* effects */
+[data-game=sky] .sk-eff{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px 6px;font-size:34px;line-height:1}
+[data-game=sky] .sk-eff.two{font-size:26px;gap:1px 4px}
+[data-game=sky] .sk-goods{display:inline-flex}
+[data-game=sky] .sk-eff .sk-any{font-size:24px}
+[data-game=sky] .sk-eff .sk-any .ic{font-size:24px}
+[data-game=sky] .sk-fx{display:inline-flex;align-items:center;gap:1px}
+[data-game=sky] .sk-fx b{font-size:.68em;font-weight:1000}
+[data-game=sky] .sk-badge{position:relative;display:inline-block;line-height:0;font-size:1.3em}
+[data-game=sky] .sk-badge b{position:absolute;left:0;right:0;top:40%;transform:translateY(-50%);font-size:max(14px,.5em);line-height:1;font-weight:1000;text-align:center;color:#000;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
+[data-game=sky] .sk-per,[data-game=sky] .sk-eq{display:inline-flex;align-items:center;gap:1px}
+[data-game=sky] .sk-per>.ic{font-size:13px}
+[data-game=sky] .sk-per .sk-kic{font-size:18px}
+[data-game=sky] .sk-per .sk-eq{font-size:25px;margin-left:2px}
+[data-game=sky] .sk-per .sk-fx b{font-size:.65em}
+[data-game=sky] .sk-kic{display:inline-grid;place-items:center;flex:none;padding:2px;border-radius:6px;line-height:0}
+[data-game=sky] .sk-kic{background:var(--k,transparent)}
+[data-game=sky] .sk-mini{display:inline-grid;grid-template-columns:repeat(3,16px);grid-auto-rows:16px;gap:1px;flex:none}
+[data-game=sky] .sk-mini i{display:grid;place-items:center;border-radius:3px;background:#e3e8ee;font-style:normal;font-size:12px;line-height:1;font-weight:900;color:#5b3fa3}
+[data-game=sky] .sk-mini i.have{background:#d9d0f2}
+[data-game=sky] .sk-mini i.any{background:#fff;border:1px dashed #5b3fa3;font-size:11px}
+[data-game=sky] .sk-mini i.lit{background:#5b3fa3;color:#ffe14a;font-size:14px}
+[data-game=sky] .sk-cost{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:18px;line-height:1}
+[data-game=sky] .sk-cost .sk-fx{margin-right:2px}
+[data-game=sky] .sk-cost .sk-fx b{font-size:13px}
+[data-game=sky] .sk-nocost{font-size:12px;font-weight:700;color:#4a6272}
+
+/* my city */
+[data-game=sky] .sk-city{display:grid;gap:10px}
+[data-game=sky] .sk-pic{border-radius:14px;overflow:hidden;line-height:0;border:2px solid #b9c7d1}
+[data-game=sky] .sk-pic svg{display:block;width:100%;height:auto}
+[data-game=sky] .sk-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+[data-game=sky] .sk-part{display:grid;grid-template-rows:31px 24px 1fr 24px;justify-items:center;align-items:center;gap:2px;min-height:146px;padding:4px 3px;border:2px dashed #9badb9;border-radius:12px;background:#fff;color:var(--ink)}
+[data-game=sky] .sk-part.sk-done{border:2px solid #1e8a50;background:#e6f5ec}
+[data-game=sky] .sk-part .sk-state{align-self:stretch;height:100%}
+[data-game=sky] .sk-part.sk-done .sk-state{color:#0d5b34}
+[data-game=sky] .sk-chart{position:relative;width:min(100%,300px);margin:auto}
+[data-game=sky] .sk-squares{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:62px}
+[data-game=sky] .sk-squares>div{display:grid;place-content:center;justify-items:center;margin:3px;border-radius:10px;background:#eef0f6;color:#4a5568;font-size:12px;font-weight:800;line-height:1.2;text-align:center}
+[data-game=sky] .sk-squares b{font-size:22px;line-height:1.1}
+[data-game=sky] .sk-squares>.on{background:#4b318f;color:#fff}
+[data-game=sky] .sk-squares>.on b{color:#ffe14a}
+[data-game=sky] .sk-chart svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+[data-game=sky] .sk-chart line{stroke:#ffcf3f;stroke-width:9;stroke-linecap:round;opacity:.75}
+[data-game=sky] .sk-sum{display:flex;justify-content:center;gap:14px;font-size:15px;font-weight:800}
+[data-game=sky] .sk-strong{font-weight:1000}
+[data-game=sky] .sk-group{display:grid;gap:5px}
+[data-game=sky] .sk-group>p{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900}
+[data-game=sky] .sk-group>p .ic{font-size:16px}
+[data-game=sky] .sk-group>div{display:flex;flex-wrap:wrap;gap:6px}
+[data-game=sky] .sk-chip{display:inline-flex;align-items:center;gap:7px;min-height:46px;max-width:100%;padding:3px 10px 3px 7px;border:2px solid var(--k);border-left-width:8px;border-radius:10px;background:color-mix(in srgb,var(--k) 9%,#fff);color:var(--ink);font-size:13px;font-weight:800;text-align:left;line-height:1.2}
+[data-game=sky] .sk-chipfx .sk-eff{font-size:21px;flex-wrap:nowrap}
+[data-game=sky] .sk-chipfx .sk-eff .sk-any,[data-game=sky] .sk-chipfx .sk-eff .sk-any .ic{font-size:15px}
+[data-game=sky] .sk-chipfx .sk-mini{grid-template-columns:repeat(3,11px);grid-auto-rows:11px}
+[data-game=sky] .sk-chipfx .sk-mini i{font-size:10px}
+[data-game=sky] .sk-chipfx .sk-per .sk-eq{font-size:21px}
+
+/* last turn, neighbours, the table */
+[data-game=sky] .sk-last{padding:8px 10px;border-radius:14px;background:var(--soft)}
+[data-game=sky] .sk-last ul{list-style:none;margin:4px 0 0;padding:0}
+[data-game=sky] .sk-last li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0;border-top:1px solid var(--line);font-size:14px;font-weight:800}
+[data-game=sky] .sk-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:8px;background:var(--k,#6a55a8);color:#fff;font-size:13px}
+[data-game=sky] .sk-tag.sk-sold{background:#4a6272}
+[data-game=sky] .sk-tag .ic{font-size:15px}
+[data-game=sky] .sk-paid{padding:2px 8px;border-radius:8px;background:var(--sun);font-weight:900}
+[data-game=sky] .sk-nexts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[data-game=sky] .sk-nexts.one{grid-template-columns:1fr}
+[data-game=sky] .sk-next{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 6px;border:2px solid #b9c7d1;border-radius:14px;background:#fff;color:var(--ink)}
+[data-game=sky] .sk-next>b{font-size:18px;overflow-wrap:anywhere;line-height:1.2}
+[data-game=sky] .sk-next>.sk-lbl,[data-game=sky] .sk-row>.sk-lbl{font-size:12px;font-weight:800;color:#4a6272}
+[data-game=sky] .sk-next .sk-gs{font-size:24px;min-height:28px}
+[data-game=sky] .sk-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 10px}
+[data-game=sky] .sk-row>span{display:inline-flex;align-items:center;gap:3px}
+[data-game=sky] .sk-row .ic{font-size:19px}
+[data-game=sky] .sk-link{font-size:13px;font-weight:900;color:var(--felt);text-decoration:underline}
+[data-game=sky] .sk-dots{display:inline-flex;gap:3px}
+[data-game=sky] .sk-dots i{display:grid;place-items:center;width:18px;height:18px;border:2px dashed #7b8d99;border-radius:5px;font-style:normal;font-size:12px;font-weight:900}
+[data-game=sky] .sk-dots i.on{border:0;background:#1e8a50;color:#fff}
+[data-game=sky] #players{padding-bottom:10px}
+[data-game=sky] .sk-board{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+[data-game=sky] .sk-pl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;width:100%;min-height:58px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:left}
+[data-game=sky] .sk-board .me .sk-pl{background:#eaf1f9;border-color:var(--felt)}
+[data-game=sky] .sk-nm{overflow-wrap:anywhere}
+[data-game=sky] .sk-you{margin-left:6px;font-size:13px;color:#4a6272}
+[data-game=sky] .sk-pl .sk-row{grid-column:1/-1;justify-content:space-between;font-size:16px}
+[data-game=sky] .sk-ok,[data-game=sky] .sk-no{font-size:13px;font-weight:900;border-radius:8px;padding:1px 8px}
+[data-game=sky] .sk-ok{background:#d4f0df;color:#0d5b34}
+[data-game=sky] .sk-no{background:var(--soft);color:#4a6272}
+
+/* the race and the final count */
+[data-game=sky] .sk-race{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+[data-game=sky] .sk-race button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:4px 8px;width:100%;min-height:68px;padding:8px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);text-align:left;font-weight:900}
+[data-game=sky] .sk-race .me button{background:#eaf1f9;border-color:var(--felt)}
+[data-game=sky] .sk-place{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff}
+[data-game=sky] .sk-who{overflow-wrap:anywhere}
+[data-game=sky] .sk-prize{font-size:30px;justify-self:end}
+[data-game=sky] .sk-noprize{font-size:12px;color:#4a6272;justify-self:end}
+[data-game=sky] .sk-sailbar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}
+[data-game=sky] .sk-sailbar i{display:block;height:100%;background:#b3382c;border-radius:7px}
+[data-game=sky] .sk-w{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;min-width:46px}
+[data-game=sky] .sk-w .ic{font-size:20px}
+[data-game=sky] .sk-table{width:100%;table-layout:fixed;margin:0;border-collapse:collapse}
+[data-game=sky] .sk-table th,[data-game=sky] .sk-table td{width:auto;padding:2px 0;font-size:14px;font-weight:800;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+[data-game=sky] .sk-table thead th{border:0;font-size:12px;vertical-align:bottom}
+[data-game=sky] .sk-table thead .ic{font-size:18px}
+[data-game=sky] .sk-table .sk-n{width:29%;text-align:left}
+[data-game=sky] .sk-table .sk-n button{display:flex;align-items:center;gap:3px;width:100%;min-height:48px;padding:0 2px;border:0;background:none;color:var(--ink);font-weight:900;font-size:14px;text-align:left;overflow-wrap:anywhere;line-height:1.15}
+[data-game=sky] .sk-table .sk-n span{min-width:0;overflow-wrap:anywhere;text-decoration:underline}
+[data-game=sky] .sk-table .sk-n i{font-style:normal}
+[data-game=sky] .sk-table .sk-all{font-size:18px;font-weight:1000}
+[data-game=sky] .sk-table tr.win>*{background:var(--sun)}
+[data-game=sky] .sk-legend{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:0;padding:0;font-size:13px;font-weight:800}
+[data-game=sky] .sk-legend li{display:flex;align-items:center;gap:5px}
+[data-game=sky] .sk-legend .ic{font-size:18px}
+
+/* the bar at the bottom */
+[data-game=sky] .bar{margin-top:10px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));max-height:38vh;max-height:38dvh;overflow-y:auto;z-index:2}
+[data-game=sky] .bar>.wrap{padding-inline:10px}
+[data-game=sky] .bar .stack{gap:6px}
+[data-game=sky] .sk-hint{min-height:28px;text-align:center}
+[data-game=sky] .sk-title{display:flex;align-items:center;gap:8px;line-height:1.2}
+[data-game=sky] .sk-title .ic{font-size:18px}
+[data-game=sky] .sk-title>b{flex:1;font-size:17px;font-weight:1000}
+[data-game=sky] .sk-title .sk-cost .ic{font-size:18px}
+[data-game=sky] .bar .sk-says{display:flex;flex-wrap:wrap;column-gap:10px;margin-top:3px;font-size:13px;font-weight:700;line-height:1.3}
+[data-game=sky] .sk-says span{display:block}
+[data-game=sky] .sk-ways{display:flex;gap:6px}
+[data-game=sky] .sk-ways button{flex:1 1 0;display:grid;align-content:center;min-height:44px;padding:3px 4px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:12px;font-weight:800;line-height:1.2}
+[data-game=sky] .sk-ways button[aria-pressed=true]{border-color:var(--ink);background:#fff0bf}
+[data-game=sky] .sk-ways button[aria-pressed=true]::before{content:"✓"}
+[data-game=sky] .bar .sk-oneway{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:13px}
+[data-game=sky] .sk-acts{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:6px}
+[data-game=sky] .sk-acts .btn{display:grid;align-content:center;min-height:56px;padding:4px 3px;line-height:1.15;font-size:15px}
+[data-game=sky] .sk-acts small{display:block;font-size:12px;font-weight:700}
+[data-game=sky] .sk-alt{background:#5b3fa3}
+[data-game=sky] .sk-mine{display:flex;gap:8px;justify-content:center;align-items:center;text-align:center}
+[data-game=sky] .sk-mine b{color:#1e8a50;font-size:22px}
+[data-game=sky] .bar .sk-wait{text-align:center;font-size:14px;font-weight:700;color:#4a6272}
+[data-game=sky] .bar .two .btn{min-height:50px;font-size:15px;line-height:1.2}
+[data-game=sky] .bar .two .btn:only-child{grid-column:1/-1}
+
+/* sheets */
+[data-game=sky] .sk-sheet{display:grid;gap:10px;justify-items:start}
+[data-game=sky] .sk-sheet>.sk-eff{justify-self:center;font-size:52px}
+[data-game=sky] .sk-sheet>.sk-eff .sk-mini{grid-template-columns:repeat(3,26px);grid-auto-rows:26px}
+[data-game=sky] .sk-kind{display:flex;align-items:center;gap:8px}
+[data-game=sky] .sk-say{display:block}
+[data-game=sky] .sk-costline{display:flex;flex-wrap:wrap;gap:4px 10px}
+[data-game=sky] .sk-lbl{font-weight:800}
+[data-game=sky] .sk-used{display:flex;gap:8px}
+[data-game=sky] .sk-partlist{justify-items:stretch}
+[data-game=sky] .sk-partlist section{display:grid;gap:8px;padding:10px;border:2px solid var(--line);border-radius:14px}
+[data-game=sky] .sk-partlist section.sk-done{background:#e6f5ec;border-color:#1e8a50}
+[data-game=sky] .sk-ph{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center}
+[data-game=sky] .sk-ph>div{display:grid;justify-items:start;gap:3px;font-size:14px;line-height:1.3}
+[data-game=sky] .sk-ph>div>b{font-size:18px}
+[data-game=sky] .sk-partlist .sk-ways .sk-go{background:var(--felt);border-color:var(--felt);color:#fff;min-height:52px;font-size:13px}
+[data-game=sky] .sk-go b{font-size:15px}
+[data-game=sky] .sk-makes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-weight:800}
+[data-game=sky] .sk-makes .sk-gs{font-size:24px}
+[data-game=sky] .sk-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+[data-game=sky] .sk-stats span{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 4px;padding:4px;border-radius:10px;background:var(--soft)}
+[data-game=sky] .sk-stats span span{flex-basis:100%;justify-content:center;background:none;padding:0;font-size:12px}
+[data-game=sky] .sk-stats .ic{font-size:20px}
+
+/* small phones */
+@media(max-height:700px){
+  [data-game=sky] #head h1{font-size:20px}
+  [data-game=sky] .sk-strip>span{min-height:34px}
+  [data-game=sky] .sk-strip .sk-lbl{display:none}
+  [data-game=sky] .sk-card{grid-template-rows:20px 46px 30px 18px 21px}
+  [data-game=sky] .sk-eff{font-size:30px}
+  [data-game=sky] .sk-eff.two{font-size:23px}
+  [data-game=sky] .sk-mini{grid-template-columns:repeat(3,14px);grid-auto-rows:14px}
+  [data-game=sky] .bar .sk-says{font-size:12px}
+  [data-game=sky] .sk-acts .btn{min-height:48px}
+}
+@media(min-width:700px){
+  [data-game=sky] .wrap{max-width:640px}
+  [data-game=sky] .sk-hand{margin:0}
+}
+@media(prefers-reduced-motion:reduce){[data-game=sky] .sk-card{transition:none}}
+
+/* the card behind a line of the record */
+[data-game=sky] .sk-small{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;padding:3px 9px;border:2px solid var(--k,#6a55a8);border-radius:10px;background:#fff;color:var(--ink);font-size:13px;font-weight:800}
+[data-game=sky] .sk-small>.ic{padding:2px;border-radius:5px;background:var(--k,#6a55a8);font-size:18px}
+[data-game=sky] .sk-small .sk-eff{font-size:20px}
+[data-game=sky] .sk-small .sk-mini{grid-template-columns:repeat(3,11px);grid-auto-rows:11px}
+[data-game=sky] .sk-small .sk-mini i{font-size:10px}
+[data-game=sky] .sk-strip .sk-any{font-size:.75em}
+
+/* three goods missing or more: smaller, and without the lock, so that the word stays whole (the Italian one is longer) */
+[data-game=sky] .sk-state:has(.sk-miss>:nth-child(3)){gap:1px}
+[data-game=sky] .sk-state:has(.sk-miss>:nth-child(3)) .sk-lock{display:none}
+[data-game=sky] .sk-state .sk-miss:has(>:nth-child(3))>.ic{font-size:12px}

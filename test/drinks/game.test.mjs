@@ -36,6 +36,11 @@ test('places: ties are shared, the first to get there stands before', () => {
   const s = table(4); has(s, 2, 'beer'); has(s, 1, 'beer'); has(s, 0, 'beer'); has(s, 0, 'beer');
   assert.deepEqual(G.ranking(G.totals(s)).map(r => [r.id, r.v, r.place]), [[id(0), 2, 1], [id(2), 1, 2], [id(1), 1, 2], [id(3), 0, 4]]);
 });
+test('the podium: equal players share a step, the next place is skipped', () => {
+  const tops = vs => G.stand(G.ranking(vs.map((n, i) => ({ id: id(i), n, at: {}, by: {}, last: [i + 1] })))).map(r => r.top);
+  assert.deepEqual(tops([9, 8, 7, 7, 6, 5]), [1, 2, 3, 3, 5, 0]); assert.deepEqual(tops([5, 5, 5, 4, 3, 2]), [1, 1, 1, 4, 5, 0]); assert.deepEqual(tops([3, 2, 1, 1, 1, 1, 0]), [1, 2, 3, 3, 3, 3, 0]); assert.deepEqual(tops([0, 0]), [0, 0]);
+  assert.equal(tops(Array(50).fill(1)).filter(Boolean).length, 20); assert.deepEqual(tops([9, 8, ...Array(40).fill(1)]).filter(Boolean), [1, 2], 'a tie that does not fit stays down together');
+});
 test('the record of a drink can belong to somebody low in the ranking', () => {
   const s = table(3); for (let i = 0; i < 5; i++) has(s, 0, 'water'); has(s, 1, 'beer'); has(s, 1, 'beer'); has(s, 0, 'beer');
   const o = G.popular(s, G.totals(s)).find(d => d.key === 'beer'); assert.deepEqual([o.n, o.max, o.best], [3, 2, [id(1)]]);
