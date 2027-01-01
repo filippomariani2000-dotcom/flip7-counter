@@ -231,4 +231,272 @@ Your wines cannot age any more|I tuoi vini non possono più invecchiare
 There are no orders left|Non ci sono più ordini
 None of your guests can come now|Nessun tuo ospite può venire ora
 You have no guests|Non hai ospiti
+Grow grapes on the hillside, make wine and fill orders.|Coltiva l’uva in collina, fai il vino e servi gli ordini.
+A year has four seasons. On your turn send one hand to a place of the village, or pass the season.|Un anno ha quattro stagioni. Al tuo turno manda un braccio in un posto del paese, o passa la stagione.
+Spring: plant vines and build. Summer: tend the vines, hold tastings, take orders.|Primavera: pianta viti e costruisci. Estate: cura le viti, fai degustazioni, prendi ordini.
+Autumn: harvest the grapes and make wine. Winter: deliver your wines to fill orders.|Autunno: vendemmia e fai il vino. Inverno: consegna i vini per servire gli ordini.
+A full place can still be used, with two hands.|Un posto pieno si può ancora usare, con due braccia.
+Grapes are lost at New Year, wines stay in the cellar and get better.|A Capodanno l’uva va persa, i vini restano in cantina e migliorano.
+Guests help you: play them at the Inn.|Gli ospiti ti aiutano: giocali alla Locanda.
+After the last year, most renown wins, with bonuses for markets, buildings and more.|Dopo l’ultimo anno vince chi ha più fama, con premi per mercati, edifici e altro.
+Year # of #|Anno # di #
+Renown|Fama
+Hands|Braccia
+Hands left|Braccia libere
+Cellar|Cantina
+or|o
+This year’s weather|Il tempo di quest’anno
+One of these two comes in summer|In estate arriva uno di questi due
+Village|Paese
+My estate|Il mio podere
+Pass the season|Passa la stagione
+Pass the season?|Passare la stagione?
+You play no more until the next season.|Non giochi più fino alla prossima stagione.
+This is winter: each hand not used gives 1 coin.|È inverno: ogni braccio non usato dà 1 moneta.
+Your unused hands stay for the later seasons.|Le braccia non usate restano per le stagioni dopo.
+You are the first to pass: you get 1 coin and start the next season.|Passi per primo: ricevi 1 moneta e inizi la prossima stagione.
+{} shows the final score.|{} mostra il risultato finale.
+{} wins the game!|{} vince la partita!
+{} win the game!|{} vincono la partita!
+Tap a place to send a hand there|Tocca un posto per lavorarci
+You are watching. You play from the next game.|Stai guardando. Giochi dalla prossima partita.
+You have passed: wait for the next season|Hai passato: aspetta la prossima stagione
+{} is choosing|{} sta scegliendo
+2 hands|2 braccia
+Never full|Mai pieno
+What happens in this season|Cosa si fa in questa stagione
+Plant vines and put up buildings. Grapes are picked in autumn.|Pianta viti e costruisci edifici. L’uva si raccoglie in autunno.
+Tend terraces, hold tastings and take orders. The weather is now known.|Cura le terrazze, fai degustazioni e prendi ordini. Ora il tempo si conosce.
+Harvest first, then make wine or sell grapes. Grapes left over are lost at New Year.|Prima vendemmia, poi fai il vino o vendi l’uva. Quella che avanza va persa a Capodanno.
+Fill orders with your wines. Unused hands give coins, and wines age at New Year.|Servi gli ordini con i tuoi vini. Le braccia non usate danno monete e a Capodanno i vini invecchiano.
+Vines on offer|Viti in offerta
+Orders on offer|Ordini in offerta
+Body #|Corpo #
+body #|corpo #
+Any wine|Qualsiasi vino
+✓ You can fill it|✓ Puoi servirlo
+Quality #|Qualità #
+quality #|qualità #
+Quality # → #|Qualità # → #
+Quality → #|Qualità → #
+Coins +#|Monete +#
+Coins −#|Monete −#
+Renown +#|Fama +#
+Renown −#|Fama −#
+Hands −#|Braccia −#
+At its best|Al massimo
+Gets better for 1 more year|Migliora ancora per 1 anno
+Gets better for # more years|Migliora ancora per # anni
+closed|chiusa
+opens for #|aprirla: # monete
+Empty plot|Spazio vuoto
+Picked|Vendemmiata
+Tended +#|Curata +#
+tended +#|cure +#
+Harvested|Vendemmiata
+My hillside|La mia collina
+Hillside|Collina
+Grapes picked|Uva raccolta
+No crates. Grapes come with the harvest in autumn.|Nessuna cassetta. L’uva arriva con la vendemmia in autunno.
+No wine yet.|Ancora niente vino.
+My orders|I miei ordini
+Orders|Ordini
+No orders.|Nessun ordine.
+Guests in hand|Ospiti in mano
+No guests.|Nessun ospite.
+Guests|Ospiti
+Guests in hand: #|Ospiti in mano: #
+Buildings|Edifici
+Nothing built yet.|Ancora nessun edificio.
+See all buildings|Vedi tutti gli edifici
+Orders filled|Ordini serviti
+None yet.|Ancora nessuno.
+Points if the game ended now|Punti se finisse adesso
+Markets served|Mercati serviti
+All 9 plots planted|Tutti i 9 spazi piantati
+Good wines left over|Buoni vini rimasti
+Coins left over|Monete rimaste
+Total|Totale
+‹ Back to players|‹ Torna ai giocatori
+Tap a player to see their estate.|Tocca un giocatore per vedere il suo podere.
+You|Tu
+Playing now|Sta giocando
+Passed|Ha passato
+Vines|Viti
+Wines|Vini
+Choose another guest|Scegli un altro ospite
+Nothing this guest can do now|Ora questo ospite non può fare nulla
+Choose 1 or 2 vines|Scegli 1 o 2 viti
+Coins off the total: #|Sconto sul totale, in monete: #
+Choose a vine first.|Prima scegli una vite.
+Tap a plot for this vine.|Tocca uno spazio per questa vite.
+You can tap a second vine.|Puoi toccare una seconda vite.
+♥ The vine loves this terrace: 1 quality more.|♥ La vite ama questa terrazza: 1 qualità in più.
+Replaces it|La sostituisce
+You have it|Ce l’hai
+Choose a terrace|Scegli una terrazza
+Choose up to 2 terraces|Scegli fino a 2 terrazze
+All your terraces are picked|Vendemmi tutte le terrazze
+No vines here|Qui non ci sono viti
+Already harvested|Già vendemmiata
+Nothing more to tend here|Qui non c’è altro da curare
+Choose a wine|Scegli un vino
+Already tasted|Già degustato
+The wine stays in your cellar.|Il vino resta in cantina.
+Choose an order|Scegli un ordine
+Orders held: # of #|I tuoi ordini: # su #
+Which forecast comes true?|Quale previsione si avvera?
+Choose up to 3 crates|Scegli fino a 3 cassette
+Choose up to 2 wines|Scegli fino a 2 vini
+Cannot age any more|Non invecchia più
+You open the {} terrace: 3 new plots.|Apri la terrazza {}: 3 spazi nuovi.
+The new hand works from next year on.|Il nuovo braccio lavora dall’anno prossimo.
+A small job in the village, for a few coins.|Un lavoretto in paese, per qualche moneta.
+Coins for renown.|Monete in cambio di fama.
+Guests come with their own help. Play them at the Inn.|Ogni ospite porta il suo aiuto. Giocalo alla Locanda.
+Second wine|Secondo vino
+First wine|Primo vino
+Choose a type|Scegli il tipo
+Tap to change|Tocca per cambiare
+1. Type of wine|1. Tipo di vino
+2. Crates that go in|2. Cassette da usare
+Needs: {}|Serve: {}
+White grapes|Uva bianca
+Red grapes|Uva rossa
+Any grapes|Uva qualsiasi
+# or # crates|# o # cassette
+# to # crates|Da # a # cassette
+In the other wine|Nell’altro vino
+Wrong color|Colore sbagliato
+This wine: quality #|Questo vino: qualità #
+Tap crates to see the quality|Tocca le cassette per vedere la qualità
+The best crate counts, plus 1 for each other crate.|Conta la cassetta migliore, più 1 per ogni altra.
+Remove the second wine|Togli il secondo vino
+Add a second wine|Aggiungi un secondo vino
+Places in the cellar: #|Posti in cantina: #
+Choose up to 2 orders|Scegli fino a 2 ordini
+Mule and cart: every order gives 1 coin and 1 renown more.|Mulo e carretto: ogni ordine dà 1 moneta e 1 fama in più.
+✓ Chosen|✓ Scelto
+Its wines are in the other order|I suoi vini sono nell’altro ordine
+Your wines do not fill it|I tuoi vini non bastano
+Each quality above what is asked gives 1 coin more.|Ogni punto di qualità in più del richiesto dà 1 moneta.
+Confirm|Conferma
+Now choose a plot|Ora scegli uno spazio
+Choose a vine|Scegli una vite
+Choose a building|Scegli un edificio
+Choose the terraces|Scegli le terrazze
+Choose a forecast|Scegli una previsione
+Choose the type and the crates|Scegli il tipo e le cassette
+Choose the crates|Scegli le cassette
+Choose the wines|Scegli i vini
+{} on the {}: quality #|{} sulla {}: qualità #
+{} on the {}|{} sulla {}
+The {} terrace opens|Si apre la terrazza {}
+You build: {}|Costruisci: {}
+One more hand from next year|Un braccio in più dall’anno prossimo
+You do odd jobs|Fai i lavoretti
+You pay for the feast|Paghi la sagra
+Quality +# on: {}|Qualità +# su: {}
+Quality +# on: {}, {}|Qualità +# su: {}, {}
+Quality +# on: {}, {}, {}|Qualità +# su: {}, {}, {}
+You pour: {}, quality #|Versi: {}, qualità #
+You take: {}|Prendi: {}
+New guests: #|Nuovi ospiti: #
+Crates: #|Cassette: #
+quality #, #|qualità #, #
+quality #, #, #|qualità #, #, #
+quality #, #, #, #|qualità #, #, #, #
+quality #, #, #, #, #|qualità #, #, #, #, #
+quality #, #, #, #, #, #|qualità #, #, #, #, #, #
+quality #, #, #, #, #, #, #|qualità #, #, #, #, #, #, #
+quality #, #, #, #, #, #, #, #|qualità #, #, #, #, #, #, #, #
+quality #, #, #, #, #, #, #, #, #|qualità #, #, #, #, #, #, #, #, #
+{}: quality #|{}: qualità #
+{}: quality +#|{}: qualità +#
+Crates sold: #|Cassette vendute: #
+Order filled: {}|Ordine servito: {}
+You sell: {}|Vendi: {}
+This weather will come: {}|Arriverà questo tempo: {}
+The game begins|Si comincia
+Summer weather: {}|Tempo d’estate: {}
+{} of year # begins|Anno {1}: {0}
+Year # begins|Inizia l’anno #
+{} did not use every hand|{} non ha usato tutte le braccia
+{} loses unsold grapes|{} perde l’uva non venduta
+The wines of {} get older|I vini di {} invecchiano
+{} passes the season|{} passa la stagione
+{} plants {}|{} pianta {}
+{} plants {} and {}|{} pianta {} e {}
+{} opens the {} terrace|{} apre la terrazza {}
+{} builds: {}|{} costruisce: {}
+{} hires one more hand|{} assume un braccio in più
+{} does odd jobs|{} fa i lavoretti
+{} tends the vineyard|{} cura la vigna
+{} holds a tasting|{} fa una degustazione
+{} takes the order: {}|{} prende l’ordine: {}
+{} meets guests in the square|{} incontra ospiti in piazza
+{} harvests grapes|{} vendemmia
+{} makes wine|{} fa il vino
+{} sells grapes|{} vende l’uva
+{} pays for the village feast|{} paga la sagra
+{} delivers wine|{} consegna il vino
+{} works in the cellar|{} lavora in cantina
+{} welcomes a guest: {}|{} accoglie un ospite: {}
+3 more plots to plant.|3 spazi in più da piantare.
+loves the terrace +#|ama la terrazza +#
+replaces {}|sostituisce {}
+The better the wine, the more visitors pay.|Più il vino è buono, più i visitatori pagano.
+weather +#|tempo +#
+weather −#|tempo −#
+best crate #|cassetta migliore #
+other crates +#|altre cassette +#
+great press +#|gran torchio +#
+guest +#|ospite +#
+Better grapes sell for more.|L’uva migliore si vende a di più.
+{}: Renown +#|{}: Fama +#
+extra quality +#|qualità extra +#
+mule and cart included|mulo e carretto inclusi
+Each of these wines ages a year: quality +1.|Ognuno di questi vini invecchia un anno: qualità +1.
+Forecast: {} or {}|Previsioni: {} o {}
+Summit +#|Cima +#
+Summit −#|Cima −#
+Summit 0|Cima 0
+Slope +#|Costa +#
+Slope −#|Costa −#
+Slope 0|Costa 0
+Shore +#|Riva +#
+Shore −#|Riva −#
+Shore 0|Riva 0
+Each hand not used gives 1 coin at New Year.|A Capodanno ogni braccio non usato dà 1 moneta.
+Crates lost: #|Cassette perse: #
+Grapes do not keep: make wine or sell them before New Year.|L’uva non si conserva: fai il vino o vendila prima di Capodanno.
+A year in the cellar: quality +1.|Un anno in cantina: qualità +1.
+Most points at the end. A tie goes to whoever has more coins.|Più punti alla fine. A parità vince chi ha più monete.
+The first to pass gets 1 coin and starts the next season.|Chi passa per primo riceve 1 moneta e inizia la prossima stagione.
+The place was full: 2 hands.|Il posto era pieno: 2 braccia.
+You pay for vines, terraces and buildings with coins. Some are worth points at the end.|Con le monete paghi viti, terrazze ed edifici. Alla fine danno anche punti.
+Renown is the points of the game. Most comes from filling orders.|La fama sono i punti del gioco. La maggior parte viene dagli ordini.
+Each move sends one hand to a place, two when the place is full. All your hands come back at New Year.|Ogni mossa manda un braccio in un posto, due se è pieno. A Capodanno tornano tutte le braccia.
+Wines kept, and how many fit.|I vini che hai e quanti ce ne stanno.
+Plant a vine here at the Nursery, in spring.|Pianta qui una vite al Vivaio, in primavera.
+Grape quality: the body, +1 on the terrace it loves, plus tending and weather.|Qualità dell’uva: il corpo, +1 sulla terrazza che ama, più cure e tempo.
+Each wine must be at least this quality. Every extra quality gives 1 coin more.|Ogni vino deve avere almeno questa qualità. Ogni punto in più dà 1 moneta.
+Serving different markets gives renown at the end.|Servire mercati diversi dà fama alla fine.
+Play a guest at the Inn, with one hand.|Gioca un ospite alla Locanda, con un braccio.
+Each building is worth 1 renown at the end.|Ogni edificio vale 1 fama alla fine.
+Made from white grapes|Fatto con uva bianca
+Made from red grapes|Fatto con uva rossa
+Made from grapes of any color|Fatto con uve di qualsiasi colore
+Crates in one wine: # to #|Cassette per un vino: da # a #
+Gets better in the cellar for # years|Migliora in cantina per # anni
+Gets better in the cellar for 1 years|Migliora in cantina per 1 anno
+No medal this time|Nessuna medaglia stavolta
+Bronze medal|Medaglia di bronzo
+Silver medal|Medaglia d’argento
+Gold medal|Medaglia d’oro
+Bronze #|Bronzo #
+Silver #|Argento #
+Gold #|Oro #
+Play|Gioca
+The phone makes a simple move for them.|Il telefono fa una mossa semplice al suo posto.
 `;

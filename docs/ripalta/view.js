@@ -389,7 +389,7 @@ function info(x, arg) {
   if (t === 'o') { const o = order(+v); return show(o.name, `<div class="card">${orderBody(+v)}</div><p>Each wine must be at least this quality. Every extra quality gives 1 coin more.</p><p>Serving different markets gives renown at the end.</p>`); }
   if (t === 'g') { const g = guest(+v); return show(g.name, `<div class="card">${guestBody(g)}</div><p>Play a guest at the Inn, with one hand.</p>`); }
   if (t === 'b') { const b = house(v); return show(b.name, `<p>${b.text}</p><p>Each building is worth 1 renown at the end.</p>`); }
-  if (t === 'w') { const w = wine(v); return show(w.name, `<p>${w.from === 'w' ? 'Made from white grapes' : w.from === 'r' ? 'Made from red grapes' : 'Made from grapes of any color'}</p><p>Crates in one wine: ${w.min} to ${w.max}</p><p>Gets better in the cellar for ${w.years} years</p>${w.needs ? `<p>Needs: ${house(w.needs).name}</p>` : ''}`); }
+  if (t === 'w') { const w = wine(v); return show(w.name, `<p>${w.from === 'w' ? 'Made from white grapes' : w.from === 'r' ? 'Made from red grapes' : 'Made from grapes of any color'}</p><p>Crates in one wine: ${w.min} to ${w.max}</p><p>Gets better in the cellar for ${w.years} ${w.years === 1 ? "year" : "years"}</p>${w.needs ? `<p>Needs: ${house(w.needs).name}</p>` : ''}`); }
   if (v === 'b') { const p = me(x); return show('Buildings', grid(Object.entries(BUILDINGS).map(([id, b]) => `<div class="card">${buildBody(b, b.price)}${p && G.has(p, id) ? tag('You have it', 'ok') : ''}</div>`), 'g1')); }
   const h = HELP[v]; if (h) show(h[0], `<p>${h[1]}</p>`);
 }

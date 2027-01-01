@@ -21,7 +21,7 @@ export default {
         'One more set of the 48 vines, 36 orders and 24 guests is shuffled in for every 6 players started: 2 sets from 7 players, 3 from 13, 4 from 19.',
       ]],
       ['The grapes', [
-        'Every grape has a color, a body from 1 to 4, a price in coins and a terrace it loves.',
+        'Every grape has a color, a body from 1 to 4, a price and a terrace it loves.',
         'Salmastra: white, body 1, price 1, loves the Shore, 5 cards.',
         'Ventola: white, body 2, price 2, loves the Summit, 4 cards.',
         'Lumera: white, body 2, price 2, loves the Slope, 4 cards.',
@@ -272,7 +272,7 @@ export default {
         'Si mescola un’altra serie di 48 viti, 36 ordini e 24 ospiti ogni 6 giocatori iniziati: 2 serie da 7 giocatori, 3 da 13, 4 da 19.',
       ]],
       ['Le uve', [
-        'Ogni uva ha un colore, un corpo da 1 a 4, un prezzo in monete e una terrazza che ama.',
+        'Ogni uva ha un colore, un corpo da 1 a 4, un prezzo e una terrazza che ama.',
         'Salmastra: bianca, corpo 1, prezzo 1, ama la Riva, 5 carte.',
         'Ventola: bianca, corpo 2, prezzo 2, ama la Cima, 4 carte.',
         'Lumera: bianca, corpo 2, prezzo 2, ama la Costa, 4 carte.',
