@@ -8,5 +8,6 @@ export default {
   icon: '🙋',
   color: '#e03131', // no other game has it
   players: [3, 12], // best with
+  bots: 1, // bots at one level, in bot.js
   more: ['Nothing changes: everybody answers at the same time, so a big table is not slower.'], // how a bigger table is handled
 };

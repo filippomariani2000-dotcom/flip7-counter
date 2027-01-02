@@ -13,16 +13,18 @@ async function play(g) {
   const p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { const t = m.text(); if (t.startsWith('MISSING')) missing.add(t.slice(8)); else if (m.type() === 'error' && !/404/.test(t)) errs.push(t); });
   const state = () => p.evaluate(k => JSON.parse(localStorage[`${k}.game`]), g), shot = n => p.screenshot({ path: `/tmp/shots/bots-${g}-${n}.png` });
   await p.goto(`http://localhost:8080/${g}/`); await p.fill('#me', 'Annaqq'); await p.click('form[data-form=create] button.btn'); await p.locator('.qr svg').waitFor(); await p.click('[data-do=close]');
-  await p.click('[data-do=bots]'); const need = (await import(`../../docs/${g}/game.js`)).MIN, n = Math.max(2, need + 1); // the leader may only narrate
+  await p.click('[data-do=bots]'); const G = await import(`../../docs/${g}/game.js`), need = G.MIN, n = Math.max(2, need + 1); // the leader may only narrate
   for (let i = 0; i < n; i++) { await p.locator('[data-do=addbot]').nth(i % await p.locator('[data-do=addbot]').count()).click(); await wait(80); }
   await wait(200); await shot('sheet'); await p.locator('dialog [data-do=close]').last().click(); await p.click('[data-do=begin]');
-  const revs = new Set(), acted = new Set(), end = Date.now() + 40000; let over = false;
+  const revs = new Set(), acted = new Set(), end = Date.now() + 40000; let over = false, was = '', since = 0;
   while (Date.now() < end) {
     const s = await state(), st = s.table.st; revs.add(s.table.rev);
-    for (const [id, q] of Object.entries(s.players)) if (/^bot/.test(q.dev) && ((st?.turn === id) || q.put)) acted.add(id);
+    for (const [id, q] of Object.entries(s.players)) if (/^bot/.test(q.dev) && (q.put || (st && id === (G.turn?.(s) ?? st.turn)))) acted.add(id);
+    const now = s.table.rev + Object.values(s.players).map(q => q.rev).join(); if (now !== was) { was = now; since = Date.now(); revs.add(now); }
     if (st?.ph === 'over') { over = true; break; }
     // whatever this player can tap, by chance; menus and what belongs to the leader alone are left out
-    await p.evaluate(() => { const no = ['menu', 'invite', 'undo', 'emojis', 'view', 'bots', 'bigtable', 'close', 'actfor', 'rules', 'reset', 'skip', 'resign', 'giveup', 'offer', 'mercy'], l = [...document.querySelectorAll(document.querySelector('dialog[open]') ? 'dialog [data-do]' : '#actions [data-do], #body [data-do]')].filter(e => !e.disabled && !no.includes(e.dataset.do)); if (l.length) l[Math.floor(Math.random() * l.length)].click(); else document.querySelector('dialog[open] [data-do=close]')?.click(); });
+    await p.evaluate(calm => { const no = [...(calm ? [] : ['show', 'next', 'go', 'begin', 'vote_', 'battle', 'crack', 'finish', 'night', 'dawn', 'openvote', 'closevote', 'openVote', 'closeVote', 'step', 'flip_']), 'menu', 'invite', 'undo', 'emojis', 'view', 'bots', 'bigtable', 'close', 'actfor', 'rules', 'reset', 'skip', 'resign', 'giveup', 'offer', 'mercy'], l = [...document.querySelectorAll(document.querySelector('dialog[open]') ? 'dialog [data-do]' : '#actions [data-do], #body [data-do]')].filter(e => !e.disabled && !no.includes(e.dataset.do)); if (l.length) l[Math.floor(Math.random() * l.length)].click(); else document.querySelector('dialog[open] [data-do=close]')?.click(); }, Date.now() - since > 3500);
+    if (g === 'scala' && st?.turn === s.me && Math.random() < 0.3) { const on = p.locator('[aria-pressed=true][data-do=pick]'); while (await on.count()) await on.first().click({ timeout: 500 }).catch(() => {}); await p.locator('[data-do=pick]').first().click({ timeout: 500 }).catch(() => {}); await p.locator('[data-do=drop]:enabled').first().click({ timeout: 500 }).catch(() => {}); } // one card, to end the turn
     await wait(150);
   }
   await wait(300); await shot('end'); const bots = Object.values((await state()).players).filter(q => /^bot/.test(q.dev)).length;

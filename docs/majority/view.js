@@ -45,7 +45,7 @@ export default {
     if (x.st && old.at(-1) !== q) x.save('old', [...old.filter(i => i !== q), q].slice(-Math.floor(PAIRS.length * 0.7)));
   },
   tick(x) {
-    clock(x); const st = x.st; if (!x.boss || st.ph !== 'vote' || hold === st.k) return;
+    clock(x); left(x); const st = x.st; if (!x.boss || st.ph !== 'vote' || hold === st.k) return;
     const n = voted(x.s).length, all = n === x.C.seats(x.s).length;
     if (all ? Date.now() - from > 1500 && key === st.k : st.secs && !left(x) && Date.now() - from > st.secs * 1000 + 1000) x.push(x.G.show(x.s)); // the second leaves room for the last votes
   },

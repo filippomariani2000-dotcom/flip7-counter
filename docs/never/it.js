@@ -35,4 +35,5 @@ Both|Tutte e due
 Who has done it|Chi l'ha fatto
 Shown|Visibile
 Secret|Segreto
+Bots make their answers up by chance. Good for trying the game, not for a real round.|I bot rispondono a caso. Vanno bene per provare il gioco, non per una partita vera.
 `;

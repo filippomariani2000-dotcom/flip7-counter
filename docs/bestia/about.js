@@ -8,6 +8,7 @@ export default {
   icon: '🐗',
   color: '#7c2d12', // no other game has it
   players: [3, 8], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'More than 12 players are dealt from two or more packs shuffled together.',
     'When the pack runs out, the discarded cards are shuffled and used again.',

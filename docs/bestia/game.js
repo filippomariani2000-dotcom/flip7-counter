@@ -118,8 +118,8 @@ export function moves(s) {
   return [...(st.forced ? [] : [['decide', null]]), ...subsets(hand.length, s.table.opts.swap).map(l => ['decide', l])];
 }
 /** Roughly how many tricks a card is good for. */
-const worth = (c, br) => (suit(c) === br ? [1, 0.9, 0.75, 0.65, 0.55, 0.45, 0.4, 0.35, 0.3, 0.3][ORDER.indexOf(rank(c))] : rank(c) === 0 ? 0.5 : rank(c) === 2 ? 0.25 : 0);
-const cost = (c, br) => (suit(c) === br ? 20 : 0) + strength(c);
+export const worth = (c, br) => (suit(c) === br ? [1, 0.9, 0.75, 0.65, 0.55, 0.45, 0.4, 0.35, 0.3, 0.3][ORDER.indexOf(rank(c))] : rank(c) === 0 ? 0.5 : rank(c) === 2 ? 0.25 : 0);
+export const cost = (c, br) => (suit(c) === br ? 20 : 0) + strength(c);
 export function auto(s) {
   const id = turn(s); if (!id) return null; const st = s.table.st, hand = handOf(s, id), br = st.br;
   if (st.ph === 'knock') {
