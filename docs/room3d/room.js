@@ -1,5 +1,6 @@
 // The optional 3D room, shared by the card games: you sit at the table and look around.
 // It only draws what a game tells it. A card whose face this phone may not see is never given one.
+import { box as tagBox, covers, shared, place as freePlace } from './clear.js';
 import * as T from './three-r180.js';
 
 const SKIN = ['#ffd9b8', '#f2bd92', '#d99a6c', '#a86b42', '#6f432a'];
@@ -237,6 +238,56 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function project(v) { P.copy(v).project(cam); return P.z < 1 && Math.abs(P.x) < 1.12 ? { x: (P.x + 1) / 2 * size.w, y: (1 - P.y) / 2 * size.h } : null; }
   function put(e, p) { if (!p) { if (!e.off) { e.off = true; e.style.visibility = 'hidden'; } return; } if (e.off) { e.off = false; e.style.visibility = ''; } e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`; }
 
+  /* ---------- nothing lies on top of the cards ---------- */
+  const Q = new T.Vector3(), ghost = new T.Object3D(); ghost.rotation.order = 'YXZ'; // the three.js here is trimmed: no Box3 or Matrix4 of its own
+  /** The box on the screen around some points of the room, seen through camera c; null when they are behind it. */
+  function outline(points, c) {
+    const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (const v of points) { Q.copy(v).project(c); if (Q.z >= 1) return null; const x = (Q.x + 1) / 2 * size.w, y = (1 - Q.y) / 2 * size.h; b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); }
+    return b;
+  }
+  const corners = (m, w, d, upright = false) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => new T.Vector3(i * w / 2, upright ? j * d / 2 : 0, upright ? 0 : j * d / 2).applyMatrix4(m));
+  // Every card on the table (those in other players' hands show their back and don't count). `landed`: where it is going to be.
+  const onTable = (c, landed) => {
+    const b = landed && c.userData.b; let o = c;
+    if (b) { o = ghost; o.position.copy(b.p); o.rotation.set(b.rx, b.ry, 0); o.scale.setScalar(b.s); }
+    o.updateWorldMatrix(true, false); return corners(o.matrixWorld, cube ? DIE : CW, cube ? DIE : CH);
+  };
+  // `d` is how far from my eyes the card is.
+  const cardBoxes = (c, landed) => [...cards.values()].filter(o => !o.userData.held && (landed || o.visible)).map(o => { const at_ = onTable(o, landed), b = outline(at_, c); if (b) b.d = at_.reduce((n, v) => n + v.distanceTo(cam.position), 0) / 4; return b; }).filter(Boolean);
+  // Chips hide a card only from in front of it: those behind it stay where they are.
+  const hiding = (v, list) => list.filter(c => c.d > v.distanceTo(cam.position) - 0.2);
+  const handBoxes = () => own.map(c => { c.updateWorldMatrix(true, false); return outline(corners(c.matrixWorld, CW, CH, !cube), hold); }).filter(Boolean);
+  /** Where chips would like to be: what they are, and what to tell when they had to move. */
+  const homes = new Map(), keepClear = (g, home, moved = null) => homes.set(g, { home: home.clone(), moved });
+  const probe = new T.PerspectiveCamera();
+  /** The corners of everything drawn in g, where it is now. */
+  const solid = g => { const out = []; g.updateWorldMatrix(true, true); g.traverse(m => { if (!m.isMesh) return; m.geometry.boundingBox || m.geometry.computeBoundingBox(); const { min: a, max: z } = m.geometry.boundingBox; for (let k = 0; k < 8; k++) out.push(new T.Vector3(k & 1 ? z.x : a.x, k & 2 ? z.y : a.y, k & 4 ? z.z : a.z).applyMatrix4(m.matrixWorld)); }); return out; };
+  function tidy() {
+    probe.copy(cam, false); probe.rotation.set(base, 0, 0, 'YXZ'); probe.updateMatrixWorld();
+    const blocked = cardBoxes(probe, true), free_ = (x, z) => (x / RX) ** 2 + (z / RZ) ** 2;
+    for (const [g, { home, moved }] of homes) {
+      if (!g.parent || !g.visible) { if (!g.parent) homes.delete(g); continue; }
+      const u = g.userData, shape = solid(g).map(w => w.sub(g.position)); if (!shape.length) continue;
+      const seen_ = v => outline(shape.map(w => w.clone().add(v)), probe);
+      const first = seen_(home), rim = Math.max(0.9, free_(home.x, home.z)), v = new T.Vector3(); let best = home, least = first ? covers(first, hiding(home, blocked)) : 0;
+      for (let r_ = 1; r_ <= 18 && least; r_++) for (let k = 0; k < 24 && least; k++) {
+        const a = k / 24 * Math.PI * 2; v.set(home.x + Math.cos(a) * r_ * 0.11, home.y, home.z + Math.sin(a) * r_ * 0.11); if (free_(v.x, v.z) > rim) continue;
+        const b = seen_(v); if (!b || (first && first.x0 >= 0 && first.x1 <= size.w && (b.x0 < 0 || b.x1 > size.w))) continue;
+        const n = covers(b, hiding(v, blocked)); if (n < least) { least = n; best = v.clone(); }
+      }
+      if (u.b) u.b.p.copy(best); else g.position.copy(best);
+      const got = seen_(best); if (got) { got.d = Infinity; blocked.push(got); } moved?.(best); // other chips keep off these ones
+    }
+  }
+  // For the tests: which labels and chips lie on a card.
+  canvas.covered = () => {
+    const q = canvas.getBoundingClientRect(), table_ = cardBoxes(cam, false), all = [...table_, ...handBoxes()], out = [];
+    for (const e of tags.children) { if (!/tag3|bet3|heap3/.test(e.className) || e.off) continue; const r_ = e.getBoundingClientRect(), b = { x0: r_.left - q.left + 1, x1: r_.right - q.left - 1, y0: r_.top - q.top + 1, y1: r_.bottom - q.top - 1 }; if (covers(b, all) > 12) out.push(`${e.className}: ${e.textContent}`); }
+    for (const [g] of homes) { if (!g.parent || !g.visible) continue; const shape = solid(g), b = shape.length && outline(shape, cam); if (b && hiding(g.position, table_).some(c => shared(b, c) > 0.08 * (c.x1 - c.x0) * (c.y1 - c.y0))) out.push(`chips at ${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`); }
+    return out;
+  };
+
   /* ---------- the camera: my eyes ---------- */
   const gaze = { yaw: 0, pitch: 0, ty: 0, tp: 0, dy: 0, dp: 0, held: false, free: 0 };
   let base = 0;
@@ -250,6 +301,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     // Look so that the table is in the part of the screen the buttons leave free.
     base = -Math.atan2(y - (tall ? 0.2 : 0.45), z + (tall ? 0.2 : 0.6)) - (size.bottom - size.top) / 2 / size.h * cam.fov * Math.PI / 180;
     cam.updateProjectionMatrix(); hold.updateProjectionMatrix(); fan(); thing?.fit(free());
+    if (now) tidy();
   }
   /** The middle of the table that is free and in sight, for a prop. */
   const free = () => ({ width: Math.min(RX * 1.5, 2 * Math.tan(cam.fov * Math.PI / 360) * cam.aspect * Math.hypot(cam.position.z - RZ * 0.55, cam.position.y) * 0.95), deep: RZ * 1.5 });
@@ -383,6 +435,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       if (open) show(c, v0);
       const turn = Math.atan2(cam.position.x - at(a, 0.8).x, cam.position.z - at(a, 0.8).z);
       if (p.folded && game === 'poker') { heap(c, order.indexOf(p) + 1, round, people.get(p.id).fold === t ? 0.34 + round * 0.06 : wait); continue; }
+      c.userData.held = !open;
       if (!open) { // held: the back is towards the table
         const f = Math.atan2(-at(a, 1).x, -at(a, 1).z), hold_ = at(a, 1, 0.33 * small, 0.1), shut = p.cards.length > 2 && p.cards.every(q => q == null), side = shut ? (round - (p.cards.length - 1) / 2) * Math.min(0.3, 1.1 / p.cards.length) : (round - (p.cards.length === 2 && p.cards[1] == null ? 0.5 : 0)) * 0.3; hold_.x += Math.cos(f) * side; hold_.z -= Math.sin(f) * side;
         glide(c, hold_, -1.25, f + side * 0.5, 0.62 * small, wait, fresh ? 0.6 : 0.45); continue;
@@ -428,18 +481,19 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
 
     // chips: what everybody has beside them, what they bet in front
     const besides = id => { const a = spots.get(id); if (a === 0) return new T.Vector3(-RX * 0.42, TOP, RZ * 0.72); const v = at(a, 0.93), f = Math.atan2(-v.x, -v.z), d = n > 7 ? 0.42 : 0.62; v.x -= Math.cos(f) * d; v.z += Math.sin(f) * d; return v; };
-    for (const p of s.seats) { let b = stacks.get(p.id); const v = besides(p.id), have = Math.max(0, p.chips); if (b?.n !== have) { if (b) scene.remove(b.g); b = { g: pile(have, n > 9 ? 5 : 10, one), n: have }; b.g.scale.setScalar(small * 0.9); scene.add(b.g); stacks.set(p.id, b); } b.g.position.copy(v); }
+    for (const p of s.seats) { let b = stacks.get(p.id); const v = besides(p.id), have = Math.max(0, p.chips); if (b?.n !== have) { if (b) scene.remove(b.g); b = { g: pile(have, n > 9 ? 5 : 10, one), n: have }; b.g.scale.setScalar(small * 0.9); scene.add(b.g); stacks.set(p.id, b); } b.g.position.copy(v); keepClear(b.g, v); }
     for (const [id, b] of stacks) if (!spots.has(id)) { scene.remove(b.g); stacks.delete(id); }
     const front_ = id => (spots.get(id) === 0 ? new T.Vector3(game === 'poker' ? RX * 0.4 : 0, TOP, RZ * (game === 'poker' ? 0.62 : 0.44)) : at(spots.get(id), game === 'poker' ? 0.62 : 0.5, TOP));
     if (!newHand && !s.banker) for (const [id, b] of bets) if (b.n && spots.has(id) && !s.seats.find(p => p.id === id)?.bet) fly(b.n, b.g.position, middle());
     for (const [id, b] of bets) if (!s.seats.find(p => p.id === id)?.bet) { scene.remove(b.g); b.tag.remove(); bets.delete(id); }
     for (const p of s.seats) if (p.bet) {
-      const b = bets.get(p.id), v = front_(p.id); if (b?.n === p.bet) { b.v = v; b.g.position.copy(v); b.g.userData.b = null; continue; }
+      const b = bets.get(p.id), v = front_(p.id); if (b?.n === p.bet) { b.v = v; b.g.position.copy(v); b.g.userData.b = null; keepClear(b.g, v, w => b.v.copy(w)); continue; }
       if (b) scene.remove(b.g); const g = pile(p.bet, 8, one); g.position.copy(b ? v : besides(p.id)); scene.add(g); glide(g, v, 0, 0, 1, 0, 0.45);
-      bets.set(p.id, { id: p.id, g, n: p.bet, v, tag: b?.tag || tagFor('bet3') }); text(bets.get(p.id).tag, String(p.bet));
+      const it_ = { id: p.id, g, n: p.bet, v, tag: b?.tag || tagFor('bet3') }; bets.set(p.id, it_); text(it_.tag, String(p.bet)); keepClear(g, v, w => it_.v.copy(w));
     }
     const rest = s.banker ? 0 : s.pot - s.seats.reduce((x, p) => x + p.bet, 0);
     if (rest !== potN) { if (pot) scene.remove(pot); pot = rest > 0 ? pile(rest, 15, one) : null; if (pot) { pot.position.copy(middle()); scene.add(pot); } potN = rest; }
+    if (pot) keepClear(pot, middle());
     if (s.potLabel && pot) { potTag ||= tagFor('bet3 pot3'); text(potTag, s.potLabel); } else if (potTag) { potTag.remove(); potTag = null; }
     if (s.won && s.won.key !== wonKey) {
       if (wonKey !== null) {
@@ -455,6 +509,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     } else if (!s.won && wonKey === null) wonKey = '';
     const b = s.seats.find(p => p.button); sign.visible = !!b && spots.has(b.id);
     if (sign.visible) { const a = spots.get(b.id), wide = plaque.length > 1; if (a === 0) { sign.position.set(wide ? RX * 0.5 : -RX * 0.5, TOP, RZ * (wide ? 0.6 : 0.42)); sign.rotation.y = 0; } else { const v = at(a, 0.93, TOP), f = Math.atan2(-v.x, -v.z), d = wide ? 0.62 : 0.45; v.x += Math.cos(f) * d * (n > 7 ? 0.75 : 1); v.z -= Math.sin(f) * d; sign.position.copy(v); sign.rotation.y = Math.atan2(cam.position.x - v.x, cam.position.z - v.z); } sign.scale.setScalar(n > 7 ? 0.8 : 1); }
+    if (sign.visible) keepClear(sign, sign.position);
+    tidy();
     const turn = s.seats.find(p => p.turn); focus = turn?.id ?? null; spot.visible = !!turn && turn.id !== s.me; if (spot.visible) spot.position.copy(front_(turn.id)).setY(0.016);
   }
 
@@ -567,15 +623,22 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   // Names follow the heads. Two that would cover each other move apart; people out of sight have none.
   const behind = (p, w = (handAt.k * CW * (0.5 + own.length * 0.45)) / half_() * size.h / 2) => own.length > 0 && p.y > size.h * (1 - (handAt.y + 0.5 * CH * handAt.k + half_()) / 2 / half_()) - 8 && Math.abs(p.x - size.w / 2) < w; // under my own cards
   function names() {
+    const blocked = [...cardBoxes(cam, false), ...handBoxes()], area = { x0: 2, y0: size.top + 2, x1: size.w - 2, y1: size.h - size.bottom - 2 };
+    // Puts a label where it is wanted, or as near as it can be without covering a card or another label.
+    const label = (e, p) => {
+      if (!p) return put(e, null);
+      if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; }
+      const q = e.spot = freePlace(p.x, p.y, e.w, e.h, blocked, area, e.spot); blocked.push(tagBox(q.x, q.y, e.w, e.h)); put(e, q);
+    };
     const l = [];
     for (const o of people.values()) { HEAD.copy(o.root.position); HEAD.y += (2.08 - 0.42 * o.down) * o.size; if (o.down) { const f = o.root.rotation.y, d = o.down * 0.9 * o.size; HEAD.x += Math.sin(f) * d; HEAD.z += Math.cos(f) * d; } const p = project(HEAD), e = o.tag; if (!p) { put(e, null); continue; } if (!e.w) { e.w = e.offsetWidth; e.h = e.offsetHeight; } p.e = e; p.w = e.w; p.h = e.h; p.y -= 12; p.x = Math.max(p.w / 2 + 3, Math.min(size.w - p.w / 2 - 3, p.x)); l.push(p); }
     l.sort((a, b) => b.y - a.y || a.x - b.x);
     for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (Math.abs(l[i].x - l[j].x) < (l[i].w + l[j].w) / 2 && Math.abs(l[i].y - l[j].y) < (l[i].h + l[j].h) / 2) l[i].y = l[j].y - (l[i].h + l[j].h) / 2 - 1;
-    for (const p of l) { p.y = Math.max(size.top + p.h / 2 + 2, p.y); put(p.e, p); }
+    for (const p of l) label(p.e, p);
     if (own_) put(own_, { x: size.w / 2, y: size.h - size.bottom - 26 });
-    for (const h of heaps.values()) { let p = project(HEAD.copy(h.v).setY(0.02)); if (p && h.id !== now?.me && behind(p)) { HEAD.z -= h.deep; p = project(HEAD); } if (p) { p.y += h.id === now?.me ? 10 : 3; h.tag.w ||= h.tag.offsetWidth; if (h.id === now?.me) p.x = Math.max(h.tag.w / 2 + 3, p.x); } put(h.tag, p); }
-    if (potTag) { const p = project(HEAD.copy(middle()).setY(0.02)); if (p) { p.y += 22; p.x = Math.max(36, Math.min(size.w - 36, p.x)); } put(potTag, p); }
-    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && behind(p, size.w * 0.36) ? null : p); }
+    if (potTag) { const p = pot && project(HEAD.copy(pot.position).setY(0.02)); if (p) p.y += 22; label(potTag, p); }
+    for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; label(b.tag, p && b.id === now?.me && behind(p, size.w * 0.36) ? null : p); }
+    for (const h of heaps.values()) { let p = project(HEAD.copy(h.v).setY(0.02)); if (p && h.id !== now?.me && behind(p)) { HEAD.z -= h.deep; p = project(HEAD); } if (p) p.y += h.id === now?.me ? 10 : 3; label(h.tag, p); }
   }
   function emoji(id, e) {
     const o = people.get(id), el = tagFor('emo3'); el.innerHTML = '<span></span>'; el.firstChild.textContent = e;

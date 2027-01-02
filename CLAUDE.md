@@ -33,7 +33,7 @@ Shared by families (change once, check each user):
 | Moving a table, holding guests | `shared/hop.js`; updates mid-game `shared/update.js`; sync `shared/net.js` |
 | Bots | `<id>/bot.js`, `shared/bots.js` |
 | Layout and sizes | `<id>/style.css`; shared at the end of `party/style.css` and `shared/base.css`; chips and poker keep copies in their own css |
-| 3D room | `room3d/room.js` (a game needs an entry in `LOOKS`, or 3D falls back to flat), `room3d/panel.js`; own scenes: `battleship/sea3d.js`, `horses/race3d.js`, `drinks/podium3d.js`, `code/board3d.js`, `table/board3d.js` |
+| 3D room | `room3d/room.js` (a game needs an entry in `LOOKS`, or 3D falls back to flat), `room3d/panel.js`, `room3d/clear.js` (keeps labels and chips off the cards; check with `test/covered.browser.mjs`); own scenes: `battleship/sea3d.js`, `horses/race3d.js`, `drinks/podium3d.js`, `code/board3d.js`, `table/board3d.js` |
 | Sounds, suit symbols, Italian card pictures | `shared/sound.js`, `suits.js`, `italian.js` |
 
 A shell `view.js` exports an object: `title, emblem, about, how, head(x), body(x), bar(x), act`, and as needed
