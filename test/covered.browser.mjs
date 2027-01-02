@@ -1,4 +1,4 @@
-// No label or chip lies on a card in 3D: each game with bots, at small and big tables, phone upright and sideways.
+// No label, chip or hand of mine lies on a card in 3D: each game with bots, at small and big tables, phone upright and sideways.
 // `node test/covered.browser.mjs [game ...]`. Needs docs/ on port 8080 and brokers on 9001 and 9002. Screenshots in /tmp/shots.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
@@ -17,12 +17,12 @@ async function play(g, bots, size) {
   while (Date.now() < end) {
     await wait(700);
     const got = await p.evaluate(() => document.querySelector('#t3 canvas')?.covered?.() ?? null).catch(() => null);
-    if (got) { looks++; for (const t of got) seen.set(t, (seen.get(t) || 0) + 1); if (looks === 6 || got.length && !shot) { shot = got.length > 0; await p.screenshot({ path: `/tmp/shots/covered-${g}-${bots + 1}-${size}.png` }); } }
+    if (got) { looks++; for (const t of new Set(got)) seen.set(t, (seen.get(t) || 0) + 1); if (looks === 6 || got.length && !shot) { shot = got.length > 0; await p.screenshot({ path: `/tmp/shots/covered-${g}-${bots + 1}-${size}.png` }); } }
     // whatever this player can tap, by chance
     await p.evaluate(() => { const no = ['menu', 'invite', 'undo', 'emojis', 'view', 'bots', 'bigtable', 'close', 'actfor', 'rules', 'reset', 'skip', 'resign', 'giveup', 'offer', 'mercy', 'scores', 'finish'], l = [...document.querySelectorAll(document.querySelector('dialog[open]') ? 'dialog [data-do]' : '.dock [data-do]')].filter(e => !e.disabled && !no.includes(e.dataset.do)); if (l.length) l[Math.floor(Math.random() * l.length)].click(); else document.querySelector('dialog[open] [data-do=close]')?.click(); });
     for (const x of [0.5, 0.35, 0.65]) await p.mouse.click(SIZES[size].width * x, SIZES[size].height * (size === 'tall' ? 0.72 : 0.7)).catch(() => {});
   }
-  // a label seen on a card in more than one look in ten is a fault; a passing one is a card still in the air
+  // something seen on a card in more than one look in ten is a fault; a passing one is a card still in the air
   const bad = [...seen].filter(([, n]) => n > Math.max(1, looks / 10));
   ok(looks > 5 && !bad.length && !errs.length, `${g}, ${bots + 1} players, ${size}: ${looks} looks${bad.length ? ' COVERED ' + bad.slice(0, 5).map(([t, n]) => `${t} ×${n}`).join(' | ') : ''}${errs.length ? ' ERRORS ' + errs[0] : ''}`);
   await c.close();

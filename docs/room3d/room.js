@@ -257,7 +257,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   const cardBoxes = (c, landed) => [...cards.values()].filter(o => !o.userData.held && (landed || o.visible)).map(o => { const at_ = onTable(o, landed), b = outline(at_, c); if (b) b.d = at_.reduce((n, v) => n + v.distanceTo(cam.position), 0) / 4; return b; }).filter(Boolean);
   // Chips hide a card only from in front of it: those behind it stay where they are.
   const hiding = (v, list) => list.filter(c => c.d > v.distanceTo(cam.position) - 0.2);
-  const handBoxes = () => own.map(c => { c.updateWorldMatrix(true, false); return outline(corners(c.matrixWorld, CW, CH, !cube), hold); }).filter(Boolean);
+  const handBoxes = (list = own) => list.map(c => { c.updateWorldMatrix(true, false); return outline(corners(c.matrixWorld, CW, CH, !cube), hold); }).filter(Boolean);
   /** Where chips would like to be: what they are, and what to tell when they had to move. */
   const homes = new Map(), keepClear = (g, home, moved = null) => homes.set(g, { home: home.clone(), moved });
   const probe = new T.PerspectiveCamera();
@@ -266,6 +266,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   function tidy() {
     probe.copy(cam, false); probe.rotation.set(base, 0, 0, 'YXZ'); probe.updateMatrixWorld();
     const blocked = cardBoxes(probe, true), free_ = (x, z) => (x / RX) ** 2 + (z / RZ) ** 2;
+    clearHand([...blocked]);
+    for (const b of blocked) { b.x0 -= 7; b.x1 += 7; b.y0 -= 7; b.y1 += 7; } // chips keep a little way off: my head turns, and the boxes change shape with it
     for (const [g, { home, moved }] of homes) {
       if (!g.parent || !g.visible) { if (!g.parent) homes.delete(g); continue; }
       const u = g.userData, shape = solid(g).map(w => w.sub(g.position)); if (!shape.length) continue;
@@ -284,7 +286,8 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   canvas.covered = () => {
     const q = canvas.getBoundingClientRect(), table_ = cardBoxes(cam, false), all = [...table_, ...handBoxes()], out = [];
     for (const e of tags.children) { if (!/tag3|bet3|heap3/.test(e.className) || e.off) continue; const r_ = e.getBoundingClientRect(), b = { x0: r_.left - q.left + 1, x1: r_.right - q.left - 1, y0: r_.top - q.top + 1, y1: r_.bottom - q.top - 1 }; if (covers(b, all) > 12) out.push(`${e.className}: ${e.textContent}`); }
-    for (const [g] of homes) { if (!g.parent || !g.visible) continue; const shape = solid(g), b = shape.length && outline(shape, cam); if (b && hiding(g.position, table_).some(c => shared(b, c) > 0.08 * (c.x1 - c.x0) * (c.y1 - c.y0))) out.push(`chips at ${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`); }
+    for (const h of handBoxes(own.filter(c => !c.userData.up))) for /* a picked card stands up on purpose */ (const c of table_) if (shared(h, c) > 0.08 * (c.x1 - c.x0) * (c.y1 - c.y0)) out.push('my hand');
+    for (const [g] of homes) { if (!g.parent || !g.visible) continue; const shape = solid(g), b = shape.length && outline(shape, cam); if (b && b.x1 > 0 && b.x0 < size.w && hiding(g.position, table_).some(c => shared(b, c) > 0.08 * (c.x1 - c.x0) * (c.y1 - c.y0))) out.push(`chips at ${g.position.x.toFixed(2)},${g.position.z.toFixed(2)}`); }
     return out;
   };
 
@@ -355,7 +358,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     }
   }
   const half_ = () => 4 * Math.tan(hold.fov * Math.PI / 360);
-  let handAt = { y: -1, k: 1, w: 1 };
+  let handAt = { y: -1, k: 1, w: 1 }, fit = { s: 1, drop: 0 }; // `fit`: smaller and lower when the hand would lie on the table's cards
   function fan() { // sized to the screen, sitting just above the buttons
     const d = 4, half = d * Math.tan(hold.fov * Math.PI / 360), w = half * hold.aspect, up = 2 * half * size.bottom / size.h;
     hold.position.set(0, 0, d); const k = Math.min(1.25, w * 0.62, half * 0.5) / 0.9; handAt = { y: -half + up + 0.52 * k * CH / 0.87, k, w }; seatCards(true);
@@ -367,9 +370,25 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
       for (const f of fists.children) { f.userData.x = f.userData.s * (n ? n / 2 * wide * s + 0.12 * handAt.k : handAt.k); f.userData.y = y - (n ? 0.42 : 0.62) * handAt.k; f.scale.setScalar(handAt.k * 0.9); }
       return;
     }
-    const n = own.length, spread = Math.min(0.26, 1.0 / Math.max(1, n)), gap = Math.min(CW * 0.94, (handAt.w * 1.36 / handAt.k - CW) / Math.max(1, n - 1));
-    own.forEach((c, i) => { const q = i - (n - 1) / 2, a = -q * spread * 0.55, down = c.userData.low ? -0.42 : c.userData.up ? 0.3 : 0; c.userData.goal = { x: q * gap * handAt.k, y: handAt.y + (down - Math.abs(q) ** 1.6 * 0.05) * handAt.k, z: i * 0.02, a, s: handAt.k * 1.0 }; if (now_ && c.userData.set) place(c, 1); });
-    const edge = ((n - 1) / 2 * gap + CW * 0.44) * handAt.k; for (const f of fists.children) { f.userData.x = f.userData.s * (n ? edge : 1.0 * handAt.k); f.userData.y = handAt.y - (n ? (n === 1 ? 0.46 : 0.3) + (0 + (own[0].userData.low ? 0.42 : 0)) : 0.62) * handAt.k; f.scale.setScalar(handAt.k * 0.9); }
+    const n = own.length, spread = Math.min(0.26, 1.0 / Math.max(1, n)), gap = Math.min(CW * 0.94, (handAt.w * 1.36 / handAt.k - CW) / Math.max(1, n - 1)), k = handAt.k * fit.s, y = handAt.y - fit.drop;
+    own.forEach((c, i) => { const q = i - (n - 1) / 2, a = -q * spread * 0.55, down = c.userData.low ? -0.42 : c.userData.up ? 0.3 : 0; c.userData.goal = { x: q * gap * k, y: y + (down - Math.abs(q) ** 1.6 * 0.05) * k, z: i * 0.02, a, s: k }; if (now_ && c.userData.set) place(c, 1); });
+    const edge = ((n - 1) / 2 * gap + CW * 0.44) * k; for (const f of fists.children) { f.userData.x = f.userData.s * (n ? edge : k); f.userData.y = y - (n ? (n === 1 ? 0.46 : 0.3) + (own[0].userData.low ? 0.42 : 0) : 0.62) * k; f.scale.setScalar(k * 0.9); }
+  }
+  /** My hand keeps off the cards on the table: it slides down (its top stays in sight), and gets smaller if that is not enough. */
+  function clearHand(table_) {
+    if (cube) return; // dice sit low and small already
+    const unit = size.h / (2 * half_()); // pixels for one unit, as far away as my hand is
+    mine.updateWorldMatrix(true, false);
+    let best = null;
+    for (const s of [1, 0.9, 0.8, 0.7, 0.6]) {
+      fit = { s, drop: 0 }; seatCards(false);
+      const boxes = own.map(c => { const g = c.userData.goal; ghost.position.set(g.x, g.y - (c.userData.up ? 0.3 * g.s : 0), g.z); ghost.rotation.set(0, 0, g.a); ghost.scale.setScalar(g.s); ghost.updateWorldMatrix(true, false); return outline(corners(ghost.matrixWorld, CW, CH, true).map(v => v.applyMatrix4(mine.matrixWorld)), hold); }).filter(Boolean);
+      let need = 0; for (const h of boxes) for (const c of table_) if (shared(h, c)) need = Math.max(need, c.y1 - h.y0);
+      const drop = Math.min(need, 0.5 * CH * handAt.k * s * unit), left = boxes.reduce((n, h) => n + covers({ ...h, y0: h.y0 + drop, y1: h.y1 + drop }, table_), 0);
+      if (!best || left < best.left - 20) best = { s, drop: drop / unit, left };
+      if (!left) break;
+    }
+    fit = best; seatCards(false);
   }
   function place(c, k) { const g = c.userData.goal; c.position.lerp(P.set(g.x, g.y, g.z), k); c.rotation.z += (g.a - c.rotation.z) * k; c.scale.setScalar(c.scale.x + (g.s - c.scale.x) * k); c.rotation.y += ((c.userData.open ? g.ry || 0 : Math.PI) - c.rotation.y) * k; c.rotation.x += ((g.rx || 0) - c.rotation.x) * k; }
   function ownCards(p, newHand) {
