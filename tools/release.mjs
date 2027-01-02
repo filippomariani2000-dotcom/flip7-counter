@@ -15,4 +15,5 @@ for (const id of IDS) if (changed.some(f => f.startsWith(id + '/'))) raise(`docs
 if (changed.some(f => /^(shared|party|table|room3d|tally|fonts)\//.test(f) && f !== 'shared/games.js')) raise('docs/shared/version.js', /SHARED = (\d+)/, 'shared code, so every game');
 // The counter and the start screen are kept on the phone: a new number in sw.js fetches them again.
 const sw = readFileSync('docs/sw.js', 'utf8'), list = new Function(`${/const FILES = [^;]*;/.exec(sw)[0]} return FILES;`)();
-if (changed.some(f => f === 'index.html' || f === 'sw.js' || (list.includes(f) && f !== 'shared/games.js' && !f.endsWith('/about.js')))) raise('docs/sw.js', /counter-v(\d+)/, 'counter and start screen');
+const gone = (/IDS = \[([^\]]*)\]/.exec(old('docs/shared/games.js'))?.[1].match(/\w+/g) || []).some(id => !IDS.includes(id)); // a game taken off the start screen
+if (gone || changed.some(f => f === 'index.html' || f === 'sw.js' || (list.includes(f) && f !== 'shared/games.js' && !f.endsWith('/about.js')))) raise('docs/sw.js', /counter-v(\d+)/, 'counter and start screen');
