@@ -11,7 +11,7 @@ const PLAY = {
   tressette: [4, {}, auto, 60], maraffone: [4, {}, auto, 60],
   // one player takes everything: the biggest win, and its texts
   tressette2: [4, {}, G => s => { G.start(s); const st = s.table.st; [[2, 13], [0, 14], [4, 15], [3, 16]].forEach((h, i) => { st.hands[st.order[i]] = C.hide(s, h); }); while (G.turn(s)) G.auto(s); }],
-  scopa: [4, {}, auto, 45], ruba: [3, {}, auto, 45], briscola: [5, {}, auto, 60], scala: [3, {}, auto, 400], dice: [3, {}, auto, 60], battleship: [2, {}, G => s => { G.start(s); for (let k = 0; k < 400 && s.table.st.ph !== 'over'; k++) G.auto(s) || G.battle?.(s, true); }],
+  scopa: [4, {}, auto, 45], ruba: [3, {}, auto, 45], briscola: [5, {}, auto, 60], bestia: [4, {}, auto, 60], scala: [3, {}, auto, 400], dice: [3, {}, auto, 60], battleship: [2, {}, G => s => { G.start(s); for (let k = 0; k < 400 && s.table.st.ph !== 'over'; k++) G.auto(s) || G.battle?.(s, true); }],
   dama: [2, {}, auto, 400], reversi: [4, {}, auto, 130], gin: [3, {}, auto, 300],
   code: [3, { who: 1 }, G => s => { for (let r = 0; r < 3; r++) { G.start(s); for (let k = 0; k < 40 && G.late(s).length; k++) for (const id of G.late(s)) { s.me = id; C.put(s, G.guess(s, G.think(s.table.st, G.boards(s).by[id])), 'dev'); } s.me = ID[0]; G.finish(s, true); } }],
   bus: [4, {}, G => s => { G.start(s); for (let k = 0; k < 150 && s.table.st.ph !== 'over'; k++) s.table.st.ph === 'pyramid' ? G.flip(s) || G.board(s) : G.guess(s, rnd(G.CHOICES[s.table.st.ph === 'guess' ? s.table.st.q : G.busAsk(s.table.st.row.length)])); }],
