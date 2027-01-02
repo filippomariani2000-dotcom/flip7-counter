@@ -25,6 +25,11 @@ rooms, joining, leader, menu, undo), `docs/table/` (hands, piles, teams; for boa
 the folder of another game: what two games need goes in shared code. Change shared code only when more than one game needs it,
 because then every open table is offered the update.
 
+## Games played elsewhere
+
+`docs/elsewhere/` is not a game of ours: one page that draws a QR code to a game's official site or app (`list.js`). Names as text only, no
+logos, art or rules. The start screen shows them under "Play elsewhere". Test: `test/elsewhere.test.mjs`.
+
 ## Who changes game
 
 Only the leader. A guest seated in a running game is held there (`hold`, `lock`, `guard` in `docs/shared/hop.js`): the start screen, another game
