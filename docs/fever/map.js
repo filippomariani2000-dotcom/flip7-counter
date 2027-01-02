@@ -43,3 +43,17 @@ export const MAPS = [
 ];
 /** The map a game is played on. Games begun before there were two have the small one. */
 export const mapOf = st => MAPS[st?.big ? 1 : 0];
+
+/* ---------- the land: trees and hills where there is room for them, always in the same places ---------- */
+const inside = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (a.y > p.y !== b.y > p.y && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+const off = (p, a, b) => { const dx = b.x - a.x, dy = b.y - a.y, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - a.x - k * dx, p.y - a.y - k * dy); };
+/** [x, y, isle, kind] for each tree or hill, and [x, y] for each wave. */
+export function scenery(m) {
+  const v = m.villages, land = [], waves = [], polys = m.hull.map(h => h.map(i => v[i])), ways = [...m.roads, ...m.boats].map(([a, b]) => [v[a], v[b]]);
+  for (let y = 12, i = 0; y < m.high; y += 11) for (let x = 10 + (i % 2) * 6; x < 384; x += 12, i++) {
+    const p = { x: x + (i * 7) % 5, y: y + (i * 5) % 6 }, edge = polys.map(q => (inside(p, q) ? 0 : Math.min(...q.map((a, j) => off(p, a, q[(j + 1) % q.length]))))), coast = Math.min(...edge), isle = coast < 17 ? edge.indexOf(coast) : -1;
+    if (v.some(a => Math.abs(a.x - p.x) < 30 && p.y - a.y > -24 && p.y - a.y < 40) || ways.some(([a, b]) => off(p, a, b) < 9)) continue;
+    if (isle >= 0) { if (!land.some(l => Math.hypot(l[0] - p.x, l[1] - p.y) < 14)) land.push([p.x, p.y, isle, i % 3]); } else if (coast > 38 && !waves.some(l => Math.hypot(l[0] - p.x, l[1] - p.y) < 30)) waves.push([p.x, p.y]);
+  }
+  return { land, waves };
+}
