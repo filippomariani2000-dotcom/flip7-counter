@@ -266,6 +266,17 @@ You bought in {}|Hai ricomprato {}
 {} bought in {} more|{} ha ricomprato {}
 {} bought in {}|{} ha ricomprato {}
 Show QR code|Mostra il codice QR
+Bots|Bot
+Play with bots|Gioca con i bot
+Add an easy bot|Aggiungi un bot facile
+Add a normal bot|Aggiungi un bot normale
+Add a bot|Aggiungi un bot
+Normal|Normale
+easy bot|bot facile
+normal bot|bot normale
+Remove {}|Togli {}
+They fill empty seats, so you can also play alone. They only know what a player in their seat can see.|Occupano i posti vuoti, così puoi giocare anche da solo. Sanno solo quello che vedrebbe un giocatore al loro posto.
+A bot that comes in during a round plays from the next one.|Un bot che entra a mano iniziata gioca dalla successiva.
 Your turn|Tocca a te
 Pair|Coppia
 Straight|Scala

@@ -6,7 +6,7 @@ export const hand = (cards, act, { on = [], off = () => false, draw = it, cls = 
 /** Cut a list into rows for the 3D table. */
 export const rows = (cards, per = 6) => { const n = Math.ceil(cards.length / per), out = []; for (let i = 0; i < n; i++) out.push(cards.slice(i * per, (i + 1) * per)); return out; };
 /** The leader's button to play for whoever has the turn; needs `...away` in the actions of the game. */
-export const playFor = (x, id) => (x.boss && id && id !== x.me ? x.btn('actfor', `Play for ${x.who(id)}`, 'soft') : '');
+export const playFor = (x, id) => (x.boss && id && id !== x.me && !x.C.isBot(x.s, id) ? x.btn('actfor', `Play for ${x.who(id)}`, 'soft') : '');
 export const away = {
   actfor(x) { const id = x.G.turn(x.s); if (id) x.confirm(`Play for ${x.who(id)}?`, 'The phone makes a simple move for them.', 'autoplay', 'Play', '', `${x.t.rev}`); },
   autoplay(x, rev) { x.closeSheet(); if (String(x.t.rev) !== rev) return x.toast('They have already played'); x.push(x.G.auto(x.s)); },

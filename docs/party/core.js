@@ -4,6 +4,7 @@
 // (a vote, a bet, a choice at night), marked with the key of that question so an old one never counts.
 import { cleanGo } from '../shared/hop.js';
 import { MOST as MAX_PLAYERS } from '../shared/players.js';
+import * as B from '../shared/bots.js';
 
 export { MAX_PLAYERS };
 export const UNDO = 10, LOG = 200, LOG_BYTES = 18000;
@@ -61,7 +62,7 @@ export function receive(s, d) {
 export const seats = s => Object.values(s.players).filter(p => !p.left).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1)).slice(0, MAX_PLAYERS);
 export const here = (s, id) => seats(s).some(p => p.id === id);
 const lot = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-export const successor = (s, among = seats(s)) => [...among].sort((a, b) => lot(a.id + s.table?.host) - lot(b.id + s.table?.host))[0]?.id || null;
+export const successor = (s, among = seats(s)) => among.filter(p => !B.level(p)).sort((a, b) => lot(a.id + s.table?.host) - lot(b.id + s.table?.host))[0]?.id || null;
 export const leader = s => (here(s, s.table?.host) ? s.table.host : successor(s));
 export const isLeader = s => !!s.me && leader(s) === s.me;
 
@@ -72,7 +73,9 @@ export function change(s, fn, undoable = true) {
   const t = structuredClone(s.table);
   if (fn(t) === false) return null;
   while (t.log.length > 40 && JSON.stringify(t.log).length > LOG_BYTES) t.log.shift(); // small enough for the relays
-  if (undoable) {
+  // What a bot does is no step of its own: going back returns to the last move of a person, and never past a deal.
+  if (s.auto) { if (s.table.st?.fixed && t.st) t.st.fixed = s.table.st.fixed; }
+  else if (undoable) {
     const { st, score, L, ended } = s.table; t.past = [...t.past, structuredClone({ st, score, L, ended })].slice(-UNDO); t.by = s.me;
     while (t.past.length > 1 && JSON.stringify(t.past).length > 24000) t.past.shift(); // small enough for the relays
   }
@@ -101,13 +104,40 @@ export function fresh(t, list) {
   const i = oneOf(free); t.used = [...t.used, i].slice(-500); return i;
 }
 export const claim = s => change(s, t => { t.host = s.me; }, false);
-export const nominate = (s, id) => (isLeader(s) && id !== s.me && here(s, id) ? change(s, t => { t.host = id; }, false) : null);
+export const nominate = (s, id) => (isLeader(s) && id !== s.me && here(s, id) && !isBot(s, id) ? change(s, t => { t.host = id; }, false) : null);
 export const setOpts = (s, spec, o) => (isLeader(s) ? change(s, t => { t.opts = cleanOpts(spec, { ...t.opts, ...o }); }, false) : null);
 export const moveTable = (s, to, n) => (isLeader(s) ? change(s, t => { t.go = { to, n }; }, false) : null);
 export const end = s => (isLeader(s) && !s.table.ended ? change(s, t => { t.ended = 1; delete t.st?.fixed; }) : null);
 export const again = s => (isLeader(s) && s.table.ended ? change(s, t => { Object.assign(t, { ended: 0, g: t.g + 1, st: null, score: {}, log: [], L: 0, past: [] }); }, false) : null);
 /** Back to the start of a round, keeping the points. */
 export const lobby = s => (isLeader(s) ? change(s, t => { t.st = null; }) : null);
+
+/* ---------- bots ---------- */
+/** 1 easy, 2 normal, 0 for a person. */
+export const isBot = (s, id) => B.level(s.players[id]);
+const botId = () => Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz234567'[rand(32)]).join('');
+export function addBot(s, lv, name, look = null) {
+  if (!isLeader(s) || s.table.ended || seats(s).length >= MAX_PLAYERS) return null;
+  const id = botId(), at = Math.max(Date.now(), 1 + Math.max(0, ...Object.values(s.players).map(p => p.at)));
+  return (s.players[id] = { id, rev: 1, dev: lv === 1 ? 'bot1' : 'bot2', name: cleanName(name || B.freeName(seats(s).map(p => p.name))), at, left: 0, look, put: null });
+}
+const ofBot = (s, id, fn) => { const p = s.players[id]; if (!B.level(p)) return null; fn(p); p.rev++; return p; };
+export const setBot = (s, id, lv) => (isLeader(s) ? ofBot(s, id, p => { p.dev = lv === 1 ? 'bot1' : 'bot2'; }) : null);
+export const dropBot = (s, id) => (isLeader(s) ? ofBot(s, id, p => { p.left = 1; }) : null);
+/** The bots that came along from another game take the place of the ones here. Returns the documents to send. */
+export function bringBots(s, list) {
+  const now = seats(s).filter(p => B.level(p)), out = now.filter(p => !list.some(b => b[0] === p.name)).map(p => dropBot(s, p.id));
+  for (const [name, lv, look] of list) { const p = now.find(o => o.name === name); if (!p) out.push(addBot(s, lv, name, look)); else if (B.level(p) !== lv) out.push(setBot(s, p.id, lv)); }
+  return out.filter(Boolean);
+}
+/** The answer of a bot to the open question, as `put` is for a person. */
+export const putBot = (s, id, v) => (s.table?.st?.k ? ofBot(s, id, p => { p.put = { k: s.table.st.k, v }; }) : null);
+/** One step of one bot, on the leader's phone: the document to send, or null when no bot has anything to do. `play` is bot() of the game. */
+export function botStep(s, play) {
+  if (!s.table?.st || s.table.ended || !isLeader(s)) return null;
+  s.auto = 1;
+  try { for (const p of seats(s)) { const lv = B.level(p), d = lv && play(s, p.id, lv); if (d) return d; } return null; } finally { delete s.auto; }
+}
 
 /* ---------- secrets ---------- */
 // Words and roles travel scrambled, so nobody reads them by accident. (All phones of a table share one

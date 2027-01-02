@@ -13,6 +13,7 @@ offered the update. `node --test test/modular.test.mjs` checks these rules.
 | `view.js` | The screens, and the 3D table if there is one |
 | `rules.js` | The Rules page with common doubts, `{ en, it }` |
 | `it.js` | The Italian of this game's texts, one `English\|Italian` line each. `{}` is anything, `#` a number |
+| `bot.js` | How bots play it, if they can (see Bots) |
 | `style.css` | Only if needed |
 
 Chips, poker and the Flip 7 counter have their own `app.js` instead of the shell. The counter is in `docs/flip7/`, but its page is `docs/index.html`.
@@ -29,6 +30,14 @@ because then every open table is offered the update.
 Only the leader. A guest seated in a running game is held there (`hold`, `lock`, `guard` in `docs/shared/hop.js`): the start screen, another game
 or another table's link lead back to the table, with "Leave this table". It ends when they leave, when the game ends, or when no relay answers.
 When the leader moves the table, the guests follow by themselves.
+
+## Bots
+
+`docs/<id>/bot.js` exports `bot(s, id, level)`: one step for the bot in seat `id` (level 1 easy, 2 normal), as the document to send, or null when it has
+nothing to do now. It is asked all the time on the leader's phone, so it first checks, cheaply, that it is its turn. An open question is answered with
+`C.putBot(s, id, v)`. It may use only what a person in that seat can see: never another hand, the deck or a sealed thing. `NOTE` (a sentence for the sheet) and
+`WAIT` (milliseconds between moves) are optional. `bots: 2` in `about.js` turns it on with two levels, `bots: 1` where skill means nothing.
+Seats, menu, pace, undo and moving along are in `docs/shared/bots.js` and `docs/party/core.js`. Tests: `test/bots/`; `browser.mjs` plays one phone with bots.
 
 ## Update a game
 

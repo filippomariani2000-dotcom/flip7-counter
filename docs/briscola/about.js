@@ -8,6 +8,7 @@ export default {
   icon: '🃏',
   color: '#4d770e', // no other game has it
   players: [2, 5], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'With 3 players one 2 is left out, and with more than 6 more packs are shuffled together, leaving out some 2s (then 4s) so that everybody gets as many cards.',
     'Of two identical cards the first one played wins.',

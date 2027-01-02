@@ -9,8 +9,11 @@ import { joinRoom } from '../shared/net.js';
 import { play as sound, soundButton } from '../shared/sound.js';
 import { VERSION, URL_, isNewer, reloadFresh, update } from '../shared/update.js';
 import { panel, FILES as FILES3D } from '../room3d/panel.js';
+import { GAMES } from '../shared/games.js';
+import * as B from '../shared/bots.js';
 
 const HERE = document.documentElement.dataset.game, [{ default: view }, G, { default: RULES }] = await Promise.all([import(`../${HERE}/view.js`), import(`../${HERE}/game.js`), import(`../${HERE}/rules.js`)]);
+const BOTS = GAMES[HERE]?.bots || 0, BOT = BOTS ? await import(`../${HERE}/bot.js`).catch(() => null) : null;
 const crowded = () => isOver(HERE, C.seats(s).length), crowd = () => (crowded() ? badge(HERE, C.seats(s).length) : '');
 const $ = q => document.querySelector(q), app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -93,6 +96,14 @@ async function awake() {
   try { lock_ = await navigator.wakeLock.request('screen'); } catch {}
 }
 
+/* ---------- bots: the leader's phone plays for them ---------- */
+const due = B.pace(BOT?.WAIT);
+setInterval(() => {
+  if (!BOT || !seated() || !s.table.st || s.table.ended || !C.isLeader(s) || !C.seats(s).some(B.level) || !due(s.code + s.table.rev)) return;
+  try { push(C.botStep(s, BOT.bot)); } catch (e) { console.error(e); }
+}, 150);
+const botSheet = () => sheet('Bots', '<div id="bots" class="stack"></div>', () => put($('#bots'), B.sheetHtml(C.seats(s), { btn, esc, many: BOTS, note: BOT?.NOTE })));
+
 /* ---------- small helpers ---------- */
 let tt;
 function toast(t) {
@@ -156,7 +167,7 @@ function joining() {
   $('#joinb').disabled = !ok || full || !!ended;
   put($('#found'), !ok ? (joinAs ? `Waiting for the leader to start ${H.NAMES[HERE]}…` : slow ? `No answer from table <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for table <b>${esc(s.code)}</b>…`)
     : ended ? 'This game has ended. You can join when a new one starts.' : full ? 'The table is full.' : `Table <b>${esc(s.code)}</b>, ${ps.length} seated.`);
-  const back = ok ? Object.values(s.players) : [];
+  const back = ok ? Object.values(s.players).filter(p => !B.level(p)) : [];
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your seat back.</p><ul class="list">${back.map(p => `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${s.table.score[p.id] || 0}</span></button></li>`).join('')}</ul>` : '');
 }
 function elsewhere() {
@@ -184,7 +195,7 @@ function play() {
 }
 function lobby() {
   const n = C.seats(s).length, need = G.MIN + (s.table.opts.nar ? 1 : 0), ok = n >= need;
-  return [`<h1>${view.title}</h1><p class="where">Table ${esc(s.code)}</p>`, `${ok ? '' : `<p>You need at least ${need} players.</p>`}${badge(HERE, n)}${btn('invite', 'Show QR code', 'soft')}<details ${ok ? '' : 'open'}><summary>How to play</summary>${howTo()}</details>`,
+  return [`<h1>${view.title}</h1><p class="where">Table ${esc(s.code)}</p>`, `${ok ? '' : `<p>You need at least ${need} players.</p>`}${badge(HERE, n)}${btn('invite', 'Show QR code', 'soft')}${BOT && x.boss ? btn('bots', 'Play with bots', 'soft') : ''}<details ${ok ? '' : 'open'}><summary>How to play</summary>${howTo()}</details>`,
     x.boss ? `<button type="button" class="btn" data-do="begin" ${ok ? '' : 'disabled'}>${view.begin}</button>` : `<p>${esc(who(C.leader(s)))} starts the game.</p>`];
 }
 const better = (a, b) => (view.low ? (s.table.score[a.id] || 0) - (s.table.score[b.id] || 0) : (s.table.score[b.id] || 0) - (s.table.score[a.id] || 0)); // `low`: the fewest points win
@@ -194,7 +205,7 @@ function scoreboard(ranked) {
   const ps = ranked ? ranking() : C.seats(s), lead = C.leader(s), v = id => s.table.score[id] || 0, st = s.table.st;
   return `<h2>${view.unit === 'sips' ? 'Sips drunk' : 'Points'}</h2><ul class="list">${ps.map(p => {
     const n = (st && view.note?.(x, p.id)) || {};
-    return `<li data-id="${p.id}" class="pl ${p.id === s.me ? 'me' : ''} ${n.turn ? 'turn' : ''} ${n.out ? 'out' : ''}">${ranked ? `<span class="rank">${1 + ps.findIndex(o => v(o.id) === v(p.id))}</span>` : ''}<span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}<small>${[n.text, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small></span>${n.html || ''}<span class="f">${v(p.id)}</span></li>`;
+    return `<li data-id="${p.id}" class="pl ${p.id === s.me ? 'me' : ''} ${n.turn ? 'turn' : ''} ${n.out ? 'out' : ''}">${ranked ? `<span class="rank">${1 + ps.findIndex(o => v(o.id) === v(p.id))}</span>` : ''}<span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}<small>${[n.text, p.id === lead && 'leader', B.LEVELS[BOTS > 1 ? B.level(p) : 0]].filter(Boolean).join(' · ')}</small></span>${n.html || ''}<span class="f">${v(p.id)}</span></li>`;
   }).join('')}</ul>`;
 }
 // Sounds, from what changed since the last drawing.
@@ -229,10 +240,10 @@ async function invite() {
     <p class="code">${esc(s.code)}</p><div id="in" style="text-align:center"></div><div class="two">${btn('share', 'Send link', 'soft', link)}${btn('close', 'Done')}</div>`,
     () => put($('#in'), `<p>${C.seats(s).length} seated</p>${crowd()}`));
 }
-const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
+const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me && !B.level(p)).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 const menuSheet = () => {
-  const boss = x.boss, held = H.side(HERE) && H.lock(), end = s.table.ended, many = C.seats(s).length > 1;
-  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${held ? `<a class="btn" href="${held.url}">Back to ${held.name}</a>` : ''}${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
+  const boss = x.boss, held = H.side(HERE) && H.lock(), end = s.table.ended, many = C.seats(s).filter(p => !B.level(p)).length > 1;
+  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${held ? `<a class="btn" href="${held.url}">Back to ${held.name}</a>` : ''}${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${BOT && boss && !end ? btn('bots', 'Bots', 'soft') : ''}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
 };
 
 /* ---------- 3D ---------- */
@@ -256,7 +267,7 @@ function follow() {
     }, 1500);
   }
   if (announce && seated() && !C.isLeader(s)) push(C.claim(s)); // led here by somebody who was a guest the last time
-  if (announce && seated() && C.isLeader(s)) { const d = C.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); } }
+  if (announce && seated() && C.isLeader(s)) { const d = C.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); bringBots(); } }
   const go = s.table?.go;
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE) && !(H.side(HERE) && H.lock())) {
     prompted = go.n;
@@ -266,12 +277,13 @@ function follow() {
 }
 setInterval(follow, 700);
 setInterval(() => { if (seated() && !s.table.ended && s.table.st) view.tick?.(x); }, 200);
+const bringBots = () => { if (BOT) for (const d of C.bringBots(s, B.carried(s.code))) push(d); };
 const moveSheet = () => sheet('Move to another game', `<p class="note">${H.side(HERE) ? 'Everyone is asked to follow. No new QR code needed.' : 'Everyone comes along. No new QR code needed.'}</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = C.moveTable(s, to, n);
   if (!d) return;
   prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
-  push(d); toast(`Moving to ${H.NAMES[to]}…`);
+  push(d); toast(`Moving to ${H.NAMES[to]}…`); if (BOT) B.carry(s.code, C.seats(s));
   const { code } = s, { name } = s.players[s.me];
   H.depart(() => !!net?.sent(d), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 }
@@ -286,7 +298,9 @@ const act = {
   reset() { push(C.lobby(s)); },
   options: () => sheet('Options', `<p class="note">They count from the next round.</p>${optFields(s.table.opts)}${btn('saveopts', 'Save')}`),
   saveopts() { const o = readOpts(); closeSheet(); save('opts', o); if (push(C.setOpts(s, G.OPTS, o))) toast('Options changed'); },
-  bigtable: g => sheet(...more(g)), rules: () => sheet('Rules', rulebook(RULES)), record: recordSheet, menu: menuSheet, invite, newleader: leaderSheet, newgame: moveSheet, hop,
+  bigtable: g => sheet(...more(g)), rules: () => sheet('Rules', rulebook(RULES)), record: recordSheet, menu: menuSheet, invite, bots: botSheet,
+  addbot(lv) { if (!push(C.addBot(s, +lv))) toast('The table is full.'); }, botlevel(id) { push(C.setBot(s, id, C.isBot(s, id) === 1 ? 2 : 1)); }, dropbot(id) { push(C.dropBot(s, id)); },
+  newleader: leaderSheet, newgame: moveSheet, hop,
   starthere() { const { code } = s; net?.close(); net = null; s = null; joinAs = ''; preset = code; draw(); },
   follow: to => H.goTo(to, s.code, s.players[s.me].name, false, prompted),
   goaway() { if (seated()) act.leave(); else leaveGame(); H.onward(); },
@@ -323,7 +337,7 @@ document.addEventListener('submit', e => {
   if (f === 'create') {
     const o = readOpts(), moved_ = !!preset; save('opts', o);
     const st = C.newState(preset || newCode()); st.table = C.newTable(G.OPTS, o); C.join(st, rid(), name, DEV, Date.now()); C.claim(st);
-    connect(st.code, st); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
+    connect(st.code, st); if (moved_) bringBots(); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
   } else if (!push(C.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this table');
 });
 

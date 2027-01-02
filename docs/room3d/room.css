@@ -53,6 +53,7 @@
 .seat span{flex:1;font-weight:800;text-align:left}
 .seat button{width:48px;height:44px;border:0;border-radius:10px;background:var(--soft);font-weight:900}
 #dlg .seat button[data-do=lookstep]{font-size:24px}#dlg .seat:has([data-do=lookstep]) span{text-align:center}
+.seat button[data-do=botlevel]{width:96px}
 .recap{list-style:none;margin:20px 0 0;padding:14px;border-radius:14px;background:var(--soft)}
 .recap li{padding:4px 0;font-weight:700}
 @media(max-height:480px) and (orientation:landscape){#t3{right:min(330px,42vw)}.hud{left:auto;width:min(330px,42vw);z-index:2}.dock{padding-top:88px}.dock{top:0;left:auto;width:min(330px,42vw);max-height:none;border-radius:0;padding-right:calc(12px + env(safe-area-inset-right))}}
