@@ -121,7 +121,8 @@ function change(s, fn, undoable = true) {
   const { prev, ...before } = table(s), t = structuredClone(before);
   if (fn(t) === false) return null;
   t.rev = (Math.floor(before.rev / 10000) + 1) * 10000 + Math.floor(Math.random() * 10000);
-  t.prev = undoable ? { ...structuredClone(before), prev: null } : null;
+  // What a bot does (`auto`) is no step of its own: going back returns to before the last action of a person.
+  t.prev = s.auto ? structuredClone(prev || null) : undoable ? { ...structuredClone(before), prev: null } : null;
   return (s.sette = fit(t));
 }
 /** Cards on the phones or real ones, the wild king and the clock. Chips stay as they are. */
@@ -184,6 +185,8 @@ function finish(t, h) {
   t.past = [{ n: t.n, t: Math.max(Date.now(), 1 + (t.past[0]?.t || 0)), bank: h.bank, next: best || '', bet: h.bet, cards: h.cards, done: h.done, won, wild: t.wild }, ...t.past].slice(0, 5);
   t.bank = best || h.bank; t.held = best ? 0 : t.held + 1; t.hand = null;
 }
+/** Runs fn for a bot: what it does is not a step for undo. */
+export function auto(s, fn) { s.auto = 1; try { return fn(); } finally { delete s.auto; } }
 /** Somebody leaves: before betting they are simply out, after betting (or with the bank) their hand stays as it is. */
 export function drop(s, id) {
   const h0 = table(s).hand;

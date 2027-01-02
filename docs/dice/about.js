@@ -8,6 +8,7 @@ export default {
   icon: '🎲',
   color: '#2e2e35', // no other game has it
   players: [2, 6], // best with
+  bots: 2,
   more: [
     'With more players nothing changes: everybody just brings more dice and the bids go higher.',
   ], // how a bigger table is handled; the Italian is in it.js

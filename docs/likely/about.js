@@ -8,6 +8,7 @@ export default {
   icon: '👉',
   color: '#b3196b', // no other game has it
   players: [4, 12], // best with
+  bots: 1, // bots at one level, in bot.js
   more: [
     'Nothing changes: everybody votes at the same time, so a big table is not slower.',
     'If there is a tie, everybody at the top drinks.',

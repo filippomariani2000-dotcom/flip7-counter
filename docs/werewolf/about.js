@@ -8,6 +8,7 @@ export default {
   icon: '🐺',
   color: '#54278f', // no other game has it
   players: [8, 15], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'With Automatic there are 2 werewolves from 8 to 15 players, then one more for every 4 players above 15. The narrator does not count as a player.',
     'There is always one seer and one doctor, if you play with them. Everybody else is a villager.',

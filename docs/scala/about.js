@@ -8,6 +8,7 @@ export default {
   icon: '🪜',
   color: '#475569', // no other game has it
   players: [2, 6], // best with
+  bots: 2,
   more: [
     'With more than 6 players more packs are used, one for every 3 players, each with 2 jollies.',
     'Turns take longer to come round.',

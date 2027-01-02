@@ -8,6 +8,7 @@ export default {
   icon: '🚌',
   color: '#c2410c', // no other game has it
   players: [3, 8], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'Each player needs four cards and the pyramid ten. One pack is enough for 9 players, then the phones shuffle in one more for every 13.',
     'With more packs the same card can come out twice.',

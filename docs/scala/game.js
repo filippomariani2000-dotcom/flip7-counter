@@ -79,7 +79,7 @@ export function without(hand, cards) {
 }
 
 /* ---------- finding melds ---------- */
-function candidates(hand) {
+export function candidates(hand) {
   const out = [], j = hand.includes(JOKER), has = new Set(hand);
   const add = (cards, miss) => { if (!miss) out.push(cards); else if (miss === 1 && j) out.push([...cards, JOKER]); };
   for (let r = 0; r < 13; r++) {

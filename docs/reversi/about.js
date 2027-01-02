@@ -8,6 +8,7 @@ export default {
   icon: '⚪',
   color: '#15803d', // no other game has it
   players: [2, 4], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'With more than two players you choose: two teams, or winner stays on.',
     'In a team the players move in turn.',

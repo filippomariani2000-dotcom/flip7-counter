@@ -23,7 +23,7 @@ const isNum = c => /^(\d+|U7|L13)$/.test(c), isMod = c => /^([PM]\d+|X2|H2)$/.te
 export const value = c => +c.replace(/^\D/, '');
 export const numbers = hand => hand.filter(isNum);
 /** Two cards with the same number. Whoever holds the Lucky 13 may have one more 13. */
-const over = hand => { const v = numbers(hand).map(value); return v.some((n, i) => v.indexOf(n) !== i && !(n === 13 && hand.includes('L13') && v.filter(x => x === 13).length === 2)); };
+export const over = hand => { const v = numbers(hand).map(value); return v.some((n, i) => v.indexOf(n) !== i && !(n === 13 && hand.includes('L13') && v.filter(x => x === 13).length === 2)); };
 
 /* ---------- reading the table ---------- */
 // is: in (still playing), stay, ice (frozen), bust, out (left before having a card)

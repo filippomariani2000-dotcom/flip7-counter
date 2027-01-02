@@ -75,7 +75,7 @@ export function finish(s) {
 }
 
 /** The chance that at least need of n unseen dice count, each with chance p. */
-function chance(need, n, p) {
+export function chance(need, n, p) {
   if (need <= 0) return 1; if (need > n) return 0;
   let term = (1 - p) ** n, below = 0; for (let k = 0; k < need; k++) { below += term; term *= (n - k) / (k + 1) * p / (1 - p); }
   return Math.max(0, 1 - below);

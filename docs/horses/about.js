@@ -8,6 +8,7 @@ export default {
   icon: '🏇',
   color: '#6b4423', // no other game has it
   players: [2, 12], // best with
+  bots: 1, // bots at one level, in bot.js
   more: [
     'There are always four horses: more players simply bet on the same one, and all of them win or drink.',
     'If the cards run out before the finish, the ones already drawn are shuffled again.',

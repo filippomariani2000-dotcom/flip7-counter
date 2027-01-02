@@ -8,6 +8,7 @@ export default {
   icon: '🕵️',
   color: '#a81e2b', // no other game has it
   players: [4, 12], // best with
+  bots: 1, // bots that only vote, in bot.js
   more: [
     'With Automatic there is 1 impostor up to 6 players, 2 up to 12, then one more for every 4 players.',
     'The clues take longer, so keep them to a single word.',

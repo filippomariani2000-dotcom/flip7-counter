@@ -5,6 +5,7 @@
 import { cleanGo } from '../shared/hop.js';
 import { cleanLink } from '../tally/tally.js';
 import { MOST as MAX_PLAYERS } from '../shared/players.js';
+import * as B from '../shared/bots.js';
 
 export { MAX_PLAYERS };
 // chip: euro cents per chip. start: chips everyone buys in with. min/max: chips in one send or request.
@@ -92,7 +93,7 @@ const lot = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.ch
 const topLead = s => Math.max(0, ...Object.values(s.players).map(p => Math.max(p.lead, p.pass?.n || 0)));
 export function successor(s, among = active(s)) {
   const t = topLead(s), w = p => lot(p.id + t);
-  return [...among].sort((a, b) => w(a) - w(b) || (a.id < b.id ? -1 : 1))[0]?.id || null;
+  return among.filter(p => !B.level(p)).sort((a, b) => w(a) - w(b) || (a.id < b.id ? -1 : 1))[0]?.id || null;
 }
 // A player leads by their own claim, or because a leader named them. The highest number wins.
 function claims(s) {
@@ -102,7 +103,7 @@ function claims(s) {
 }
 export const hasLeader = s => claims(s).length > 0;
 export const leader = s => claims(s)[0]?.id || successor(s);
-export const nominate = (s, to, dev) => (isLeader(s) && to !== s.me && active(s).some(p => p.id === to) ? mine(s, dev, p => { p.pass = { to, n: topLead(s) + 1 }; }) : null);
+export const nominate = (s, to, dev) => (isLeader(s) && to !== s.me && active(s).some(p => p.id === to && !B.level(p)) ? mine(s, dev, p => { p.pass = { to, n: topLead(s) + 1 }; }) : null);
 export const isLeader = s => !!s.me && leader(s) === s.me;
 /** The running tally this table belongs to, if any. */
 export function tallyOf(s) { const t = Object.values(s.players).map(p => p.tally).filter(Boolean).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1))[0]; return t ? { id: t.id, name: t.name } : null; }
@@ -204,5 +205,24 @@ export function answer(s, from, k, how, dev) {
     if (how === 'back') { p.asks ||= {}; p.asks[from] = { k: (p.asks[from]?.k || 0) + 1, n, back: 1 }; }
   });
 }
+/* ---------- bots ---------- */
+// Only at 7 e 1/2 with cards on the phones. The leader's phone writes the document of a bot with the same functions every phone uses for its own player.
+function as(s, id, fn) { const { me } = s; s.me = id; try { return fn(); } finally { s.me = me; } }
+/** Runs fn(dev) in the place of a bot. */
+export const asBot = (s, id, fn) => (isLeader(s) && B.level(s.players[id]) ? as(s, id, () => fn(s.players[id].dev)) : null);
+export const bots = s => active(s).filter(B.level);
+export function addBot(s, id, lv, name, look = null) {
+  if (!isLeader(s)) return null;
+  const p = as(s, id, () => join(s, id, name || B.freeName(active(s).map(q => q.name)), 'bot' + lv, Date.now())); if (p && look) p.look = look; return p;
+}
+export const setBot = (s, id, lv) => asBot(s, id, () => mine(s, 'bot' + lv, () => {}));
+export const dropBot = (s, id) => asBot(s, id, dev => leave(s, dev)); // first S.drop(), which closes its hand
+/** The bots that came along from another game take the place of the ones here. Returns the documents to send. */
+export function bringBots(s, list, newId) {
+  const now_ = bots(s), out = now_.filter(p => !list.some(b => b[0] === p.name)).map(p => dropBot(s, p.id));
+  for (const [name, lv, look] of list) { const p = now_.find(o => o.name === name); if (!p) out.push(addBot(s, newId(), lv, name, look)); else if (B.level(p) !== lv) out.push(setBot(s, p.id, lv)); }
+  return out.filter(Boolean);
+}
+
 export const finish = s => (canAct(s) && isLeader(s) ? (s.room = roomDoc(s.room.g, 1)) : null);
 export const again = s => (s.room?.end && isLeader(s) ? (s.room = roomDoc(s.room.g + 1)) : null);

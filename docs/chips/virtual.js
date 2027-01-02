@@ -3,6 +3,7 @@ import * as G from './game.js';
 import * as S from './sette.js';
 import * as K from '../shared/italian.js';
 import * as Y from './why.js';
+import { level } from '../shared/bots.js';
 import { play as sound } from '../shared/sound.js';
 import { panel, moods } from '../room3d/panel.js';
 
@@ -53,6 +54,7 @@ export function virtual(x) {
     const stop = S.blocked(s), can = S.canDeal(s) && S.allowed(s), alone = G.active(s).length < 2;
     put($('#tail'), h ? '' : [can ? btn('deal7', bank ? `Deal round ${t.n + 1}` : `Deal round ${t.n + 1} for ${esc(who(b))}`, bank ? '' : 'soft') : '',
       alone ? '<p class="note">Let your friends scan the QR code to get in.</p>' + btn('invite', 'Show QR code', 'soft') : stop === 'bank' ? `<p class="note">${bank ? 'You have the bank but no chips. Buy some, or give the bank to somebody else.' : `${esc(who(b))} has the bank but no chips. They can buy some or give the bank away.`}</p>` : stop === 'players' ? '<p class="note">The other players have no chips left.</p>' : !can ? `<p class="note">${esc(who(b))} has the bank and deals the next round.</p>` : '',
+      boss && !t.n ? btn('bots', 'Play with bots', 'soft') : '',
       bank && S.canGive(s) && t.held > 0 || stop === 'bank' && S.canGive(s) ? btn('givebank', 'Give the bank', 'soft') : '',
       (P.on || G.chips(s, mine()) <= 0) && G.chips(s, mine()) < G.rules(s).max ? `<div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div>` : ''].join(''));
     if (boss && gone()) { clearTimeout(clearing); clearing = setTimeout(() => { const id = gone(); if (id && G.isLeader(st())) push(S.drop(st(), id)); }, 1500); }
@@ -65,13 +67,13 @@ export function virtual(x) {
   }
   const buttons = () => `<div class="two">${btn('card7', 'Card')}${btn('stay7', 'Stay', 'sun')}</div>`;
   function actions(v, me, boss) {
-    const { h } = v, el = $('#actions'), id = h?.turn; if (id === mine()) forOther = false;
+    const { s, h } = v, el = $('#actions'), id = h?.turn; if (id === mine()) forOther = false;
     const ready = !!h && id !== mine() && me?.in && !me.how && !me.bet && !me.bank;
     $('#bar').hidden = !id || (id !== mine() && !boss && !ready && !P.on);
     if (!id) return put(el, '');
     const first = id !== h.bank && !h.bet[id], secs = '<span class="secs"></span>';
     if (id === mine()) return put(el, `<p>${me.bank ? 'You are the bank' : 'Your turn'}: ${S.say(value())} ${secs}</p>${first ? betRow(id) : ''}${buttons()}`);
-    put(el, `<p>${esc(who(id))}'s turn ${secs}</p>${ready ? `<p class="small">Choose your bet meanwhile:</p>${betRow(mine())}` : ''}${boss ? btn('actfor7', `Play for ${esc(who(id))}`, 'soft') : ''}`);
+    put(el, `<p>${esc(who(id))}'s turn ${secs}</p>${ready ? `<p class="small">Choose your bet meanwhile:</p>${betRow(mine())}` : ''}${boss && !level(s.players[id]) ? btn('actfor7', `Play for ${esc(who(id))}`, 'soft') : ''}`);
   }
   function scoreboard3d() { x.sheet('Scoreboard', '<p id="total3" class="note"></p><div id="board3" class="b3"></div>', () => { put($('#total3'), x.totalText()); put($('#board3'), x.scoreboard()); }); }
   function show3d({ s, t, h, last, seats }) {

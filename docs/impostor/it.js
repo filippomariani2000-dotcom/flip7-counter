@@ -41,4 +41,5 @@ Next word|Prossima parola
 Impostors|Impostori
 The impostor sees|L'impostore vede
 The category|La categoria
+Bots can't give clues: they only vote. Good for trying the game, not for a real round.|I bot non sanno dare indizi: votano soltanto. Vanno bene per provare il gioco, non per un vero round.
 `;

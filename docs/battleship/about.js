@@ -8,6 +8,7 @@ export default {
   icon: '🚢',
   color: '#0f3d6e', // no other game has it
   players: [2, 4], // best with
+  bots: 2,
   more: [
     'With more players everyone still has their own sea and fires at whoever they like.',
     'A round just takes longer.',

@@ -8,6 +8,7 @@ export default {
   icon: '🍸',
   color: '#7a4b6d', // no other game has it
   players: [2, 4], // best with
+  bots: 2,
   more: [
     'All together: everybody gets 10 cards, with one more pack for every 3 players started.',
     'The one who knocks is compared with each opponent separately, and each opponent lays off only on the melds of the knocker.',

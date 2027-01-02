@@ -4,6 +4,8 @@ import * as H from '../shared/hop.js';
 import * as T from '../tally/tally.js';
 import { joinRoom } from '../shared/net.js';
 import * as S from './sette.js';
+import * as B from '../shared/bots.js';
+import { bot, chores } from './bot.js';
 import { VERSION, URL_, isNewer, reloadFresh, update } from '../shared/update.js';
 import { rulebook } from '../shared/rules.js';
 import CHIPS from './rules.js';
@@ -55,7 +57,7 @@ function onDoc(raw) {
   if (mine && d.id !== 'room' && d.id !== s.me && s.room?.g === g && from) {
     const got = G.received(s, s.me) - had, b = G.bought(s, d.id) - hadBought;
     if (got > 0) { toast(`${d.name} sent you ${chip(got)}`); sound('chips'); }
-    if (b > 0) warn(`${d.name} bought in ${chip(b)}`);
+    if (b > 0) (B.level(d) ? toast : warn)(`${d.name} bought in ${chip(b)}`);
     const wants = G.asked(s, d.id, s.me);
     const q = s.players[d.id].asks?.[s.me];
     if (wants && q.k !== wanted) { toast(`${d.name} asks you ${q.back ? 'back ' : ''}for ${chip(wants)}`); sound('chips'); }
@@ -119,6 +121,30 @@ function noteLeader() {
   if (chief && chief !== l && G.hasLeader(s)) toast(l === s.me ? 'You are the leader now' : `${s.players[l].name} is the leader now`);
   if (!chief || G.hasLeader(s)) chief = l;
 }
+
+/* ---------- bots: the leader's phone plays for them, only at 7 e 1/2 with virtual cards ---------- */
+const due = B.pace(), dealing = B.pace(4500), people = () => G.active(s).filter(p => !B.level(p)), botsOn = () => S.isOn(s);
+const leads = () => playing() && !s.room.end && G.isLeader(s);
+function sendOff(id) { push(S.drop(s, id)); push(G.dropBot(s, id)); }
+setInterval(() => {
+  if (!s || !leads()) return;
+  const all = G.bots(s); if (!all.length) return;
+  if (!botsOn()) return all.forEach(p => sendOff(p.id)); // with real cards nobody could deal to them
+  const t = S.table(s), h = t.hand, k = [s.code, t.rev].join(), ready = due(k), id = h ? h.turn : S.bank(s), lv = B.level(s.players[id]);
+  // The next round starts after a while, when somebody has chips to play it and the leader isn't reading something.
+  const next = !h && dealing(k + dlg.open) && !dlg.open && t.n > 0 && S.canDeal(s) && people().some(p => G.chips(s, p.id) > 0);
+  try {
+    if (ready) for (const p of all) {
+      const q = G.asked(s, s.me, p.id), had = G.chips(s, s.me), b = G.bought(s, p.id); if (!push(chores(s, p.id))) continue;
+      if (G.bought(s, p.id) > b) toast(`${p.name} bought in ${chip(G.bought(s, p.id) - b)}`);
+      else if (q && !G.asked(s, s.me, p.id)) toast(G.chips(s, s.me) > had ? `${p.name} sent you ${chip(q)}` : `${p.name} said no to your request`);
+      return;
+    }
+    if (lv && (h ? ready : next)) push(S.auto(s, () => bot(s, id, lv)));
+  } catch (e) { console.error(e); }
+}, 150);
+const botSheet = () => sheet('Bots', '<div id="bots" class="stack"></div>', () => put($('#bots'), B.sheetHtml(G.active(s), { btn, esc, many: 2 })));
+const bringBots = () => { if (botsOn()) for (const d of G.bringBots(s, B.carried(s.code), rid)) push(d); };
 
 /* ---------- small helpers ---------- */
 let tt;
@@ -185,7 +211,7 @@ const nameField = () => `<label for="me">Your name</label><input id="me" maxleng
 
 function home() {
   show('home', start('Poker chips', `<form class="wrap stack" data-form="create">${badge('chips')}${nameField()}
-    <h2>Options</h2>${cardFields(0, 1, 0)}${ruleFields(G.DEFAULTS)}
+    <h2>Options</h2>${cardFields(preset && B.carried(preset).length ? 1 : 0, 1, 0)}${ruleFields(G.DEFAULTS)}
     <button class="btn">Create a game</button><p class="note">You get a QR code. Friends scan it and play from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a game code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find game</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
@@ -200,7 +226,7 @@ function joining() {
   $('#joinb').disabled = !ok || isFull || !!end;
   put($('#found'), !ok ? (joinAs ? `Waiting for the leader to start ${H.NAMES[HERE]}…` : slow ? `No answer from game <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for game <b>${esc(s.code)}</b>…`)
     : end ? 'This game has already ended. You can join when the others start a new one.' : isFull ? `The game is full: ${G.MAX_PLAYERS} players are in.` : `Game <b>${esc(s.code)}</b>, ${playersIn(ps.length)}.`);
-  const back = isFull ? ps : [...ps, ...gone];
+  const back = (isFull ? ps : [...ps, ...gone]).filter(p => !B.level(p));
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your chips back.</p><ul class="list">${back.map(p =>
     `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.chips(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
 }
@@ -245,7 +271,7 @@ function scoreboard() {
   const ps = G.active(s), chiefId = G.leader(s);
   return ps.length > 1 ? `<ul class="list">${ps.map(p => ({ ...p, c: G.chips(s, p.id) })).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name)).map((p, i, all) => {
     const rank = `<span class="rank">${1 + all.findIndex(o => o.c === p.c)}</span>`;
-    const q = G.asked(s, s.me, p.id), extra = [net_(G.money(s, p.id)), p.bought && `${p.bought} bought`, p.id === chiefId && 'leader', S.isOn(s) && p.id === S.bank(s) && 'bank', q && `you asked for ${q}`].filter(Boolean).join(' · ');
+    const q = G.asked(s, s.me, p.id), extra = [net_(G.money(s, p.id)), p.bought && `${p.bought} bought`, p.id === chiefId && 'leader', S.isOn(s) && p.id === S.bank(s) && 'bank', B.LEVELS[B.level(p)], q && `you asked for ${q}`].filter(Boolean).join(' · ');
     const label = `<span class="n">${esc(p.name)}<small>${extra}</small>${S.isOn(s) ? V.chipRow(p.c) : ''}</span><span class="f">${p.c}</span>`;
     // My own line keeps the same columns, with "You" where the buttons would be.
     if (p.id === s.me) return `<li class="pl me">${rank}${label}<span class="you">You</span></li>`;
@@ -367,7 +393,7 @@ function follow() {
     }, 1500);
   }
   if (announce && seated() && !G.isLeader(s)) push(G.claim(s, DEV)); // led here by somebody who was a guest the last time
-  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); H.landed(); } }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce, DEV); if (d) { announce = 0; push(d); H.landed(); bringBots(); } }
   const go = G.moved(s);
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
     prompted = go.n;
@@ -381,7 +407,7 @@ function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
   if (!d) return;
   prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
-  push(d); toast(`Moving to ${H.NAMES[to]}…`);
+  push(d); toast(`Moving to ${H.NAMES[to]}…`); if (botsOn()) B.carry(s.code, G.active(s));
   const { code } = s, { name } = s.players[s.me];
   H.depart(() => !!net?.sent(d), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 }
@@ -403,10 +429,11 @@ const act = {
   refresh() { closeSheet(); toast('Getting the latest version…'); reloadFresh(FILES3D); },
   home: leaveGame,
   invite,
-  bigtable: g => sheet(...more(g)),
+  bigtable: g => sheet(...more(g)), bots: botSheet,
+  addbot(lv) { if (!push(G.addBot(s, rid(), +lv))) toast('The table is full.'); }, botlevel(id) { push(G.setBot(s, id, B.level(s.players[id]) === 1 ? 2 : 1)); }, dropbot: sendOff,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && G.active(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
-  askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && G.active(s).length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
+  askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && people().length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const n = net, out = S.drop(s, s.me); if (out) n?.publish(out); const d = G.leave(s, DEV); keep(); n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),
   buy(n) { closeSheet(); if (push(G.buy(s, +n, DEV))) warn(`You bought in ${chip(+n)}`); },
@@ -421,7 +448,7 @@ const act = {
   step: d => setAmount(amount() + +d),
   set: n => setAmount(n === 'all' ? Infinity : +n),
   rules: rulesSheet, howto: () => sheet('Rules', rulebook(S.isOn(s) ? SETTE : CHIPS)),
-  newleader: () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.active(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`),
+  newleader: () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${people().filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`),
   nominate(id) { closeSheet(); if (push(G.nominate(s, id, DEV))) toast(`${who(id)} is the leader now`); },
   saverules() {
     const { min, max } = readRules(['min', 'max']), c = $('#r-cards') && readCards();
@@ -462,7 +489,7 @@ document.addEventListener('submit', async e => {
     const cards = readCards(); if (!okCards(cards)) return toast('The seconds go from 0 to 600');
     const moved_ = !!preset;
     const st = G.newState(preset || newCode()); st.room = G.roomDoc(); G.join(st, rid(), name, DEV, Date.now()); G.claim(st, DEV); G.openRules(st, next, DEV); if (cards.on) S.setup(st, cards);
-    connect(st.code, st); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
+    connect(st.code, st); if (moved_) bringBots(); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this game');
 });
 

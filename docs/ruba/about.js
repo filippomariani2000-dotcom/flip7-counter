@@ -8,6 +8,7 @@ export default {
   icon: '🫳',
   color: '#c44569', // no other game has it
   players: [2, 4], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'From 7 players there is one more pack every 6 players.',
     'If the last cards cannot be shared equally, the spare ones go on the table.',

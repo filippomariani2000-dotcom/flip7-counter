@@ -8,6 +8,7 @@ export default {
   icon: '🔐',
   color: '#8b1fa0', // no other game has it
   players: [2, 6], // best with
+  bots: 2,
   more: [
     'Everybody cracks at the same time, each on their own phone, so a big table is not slower.',
     'With codes made by the players, each one still makes a single code, for the next player round the table.',

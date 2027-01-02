@@ -8,6 +8,7 @@ export default {
   icon: '3️⃣',
   color: '#1457e6', // no other game has it
   players: [2, 4], // best with
+  bots: 2, // bots at two levels, in bot.js
   more: [
     'With 2 players each gets 10 cards, and after every trick both draw one and show it.',
     'With 3 players one 4 is left out, and from 6 more packs are shuffled together, leaving out some 4s (then 5s) so that everybody gets as many cards.',

@@ -70,4 +70,5 @@ You can check only one player each night.|Puoi controllare un solo giocatore a n
 Narrates and sees everything|Narra e vede tutto
 Plays too|Gioca anche lui
 Role of the dead|Ruolo di chi muore
+Bots don't talk: they only choose and vote.|I bot non parlano: scelgono e votano soltanto.
 `;

@@ -4,6 +4,8 @@ import * as C from './cards.js';
 import * as W from './why.js';
 import { badge, count as many, isOver, more } from '../shared/players.js';
 import * as H from '../shared/hop.js';
+import * as B from '../shared/bots.js';
+import { bot } from './bot.js';
 import { VERSION, URL_, isNewer, reloadFresh, update } from '../shared/update.js';
 import { rulebook } from '../shared/rules.js';
 import RULES from './rules.js';
@@ -51,7 +53,7 @@ function onDoc(raw) {
   if (!G.receive(s, d)) return;
   if (mine && d.id !== s.me && before) {
     const more = G.extra(s, d.id) - had;
-    if (more > 0) warn(`${d.name} bought in ${chip(more)} more`);
+    if (more > 0) (B.level(d) ? toast : warn)(`${d.name} bought in ${chip(more)} more`);
   }
   if (d.id === 'table' && t) {
     if (t.hand?.turn !== s.table.hand?.turn || !!t.ended !== !!s.table.ended) closeSheet();
@@ -75,9 +77,10 @@ async function after() {
     hole = { tag, cards }; if (cards) { (s.mine ||= {})[`hand.${s.table.g}.${s.table.n}`] = cards; keep(); } draw();
   }
   const now = s?.table?.hand;
-  if (now?.show && now.board && hole?.cards && hole.tag === s.code + now.hole[s.me] && G.contenders(now).includes(s.me) && !G.shown(s, s.me)) {
+  if (now?.show && now.board && hole?.cards && hole.tag === s.code + now.hole[s.me] && G.contenders(now).includes(s.me) && String(G.shown(s, s.me)) !== String(hole.cards)) { // others may still lie there from before an undo
     const d = G.reveal(s, hole.cards, DEV); keep(); net?.publish(d); draw();
   }
+  await botCards();
 }
 async function connect(code, state) {
   seen.clear(); watch = Date.now(); hole = null; picks = [];
@@ -128,6 +131,37 @@ async function awake() {
   if (!screen.startsWith('game') || document.visibilityState !== 'visible' || (lock_ && !lock_.released)) return;
   try { lock_ = await navigator.wakeLock.request('screen'); } catch {}
 }
+
+/* ---------- bots: the leader's phone plays for them, only with virtual cards ---------- */
+// Their cards are locked for this phone and stay in its memory: false when it can't open them (it was not the leader when they were dealt). They are never drawn.
+const opened = new Map(), due = B.pace(), botsOn = () => !!s?.table?.rules.cards, people = () => G.seats(s).filter(p => !B.level(p));
+const leads = () => seated() && !s.table.ended && G.isLeader(s);
+async function botCards() {
+  if (!leads() || !botsOn() || !key) return;
+  const game = s, h = s.table.hand, all = G.bots(s), send = d => { if (d) { keep(); net?.publish(d); draw(); } };
+  for (const p of all) if (p.pub !== key.pub) send(G.botKey(s, p.id, key.pub));
+  if (!h) return opened.clear();
+  for (const p of all) { const box = h.hole[p.id]; if (box && !opened.has(box)) { opened.set(box, null); opened.set(box, await C.unlock(key.priv, box) || false); } }
+  for (const p of all) {
+    const now = s === game && leads() && s.table.hand; if (!now?.show || !now.board || !G.contenders(now).includes(p.id)) continue;
+    const cards = opened.get(now.hole[p.id]); if (cards && String(G.shown(s, p.id)) !== String(cards)) send(G.botShow(s, p.id, cards)); else if (cards === false) push(G.auto(s, () => G.drop(s, p.id)));
+  }
+}
+function sendOff(id) { push(G.drop(s, id)); push(G.dropBot(s, id)); }
+const botsBuy = () => { for (const p of G.bots(s)) if (!s.table.hand && G.stack(s, p.id) <= 0 && push(G.botBuy(s, p.id))) toast(`${p.name} bought in ${chip(s.table.rules.start)} more`); };
+setInterval(() => {
+  if (!s?.table || !leads()) return;
+  const all = G.bots(s); if (!all.length) return;
+  if (!botsOn()) return all.forEach(p => sendOff(p.id)); // with real cards nobody could deal to them
+  if (!due(s.code + s.table.rev)) return;
+  const h = s.table.hand; if (!h) return botsBuy();
+  const p = all.find(q => q.id === h.turn), cards = p && opened.get(h.hole[p.id]); if (!p) return;
+  if (cards == null && h.hole[p.id]) return void botCards(); // not open yet
+  let d = null; try { d = G.auto(s, () => bot(s, p.id, B.level(p), cards || null)); } catch (e) { console.error(e); }
+  push(d || G.auto(s, () => G.act(s, G.toCall(s, p.id) ? 'fold' : 'check')));
+}, 150);
+const botSheet = () => sheet('Bots', '<div id="bots" class="stack"></div>', () => put($('#bots'), B.sheetHtml(G.seats(s), { btn, esc, many: 2 })));
+const bringBots = () => { if (botsOn()) for (const d of G.bringBots(s, B.carried(s.code), rid)) push(d); };
 
 /* ---------- small helpers ---------- */
 let tt;
@@ -181,7 +215,7 @@ const start = (title, body) => () => `<div class="start"><div class="felt"><div 
 const nameField = () => `<label for="me">Your name</label><input id="me" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="go" value="${esc(load('name') || '')}" required>`;
 function home() {
   show('home', start('Poker table', `<form class="wrap stack" data-form="create">${badge('poker')}${nameField()}
-    <h2>Options</h2>${ruleFields(G.DEFAULTS, ['cards', ...Object.keys(FIELDS)])}
+    <h2>Options</h2>${ruleFields({ ...G.DEFAULTS, cards: preset && B.carried(preset).length ? 1 : 0 }, ['cards', ...Object.keys(FIELDS)])}
     <button class="btn">Create a table</button><p class="note">Texas Hold'em. Friends scan the QR code and sit down from their own phone.</p></form>
     <form class="wrap stack" data-form="code"><label for="code">Or type a table code</label><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" required><button class="btn soft">Find table</button><p class="note"><a href="../">Other games</a></p></form>`));
 }
@@ -193,7 +227,7 @@ function joining() {
   $('#joinb').disabled = !ok || full || !!ended;
   put($('#found'), !ok ? (joinAs ? `Waiting for the leader to start ${H.NAMES[HERE]}…` : slow ? `No answer from table <b>${esc(s.code)}</b>. Check the code and your connection, and keep the game open on a friend's phone.` : `Looking for table <b>${esc(s.code)}</b>…`)
     : ended ? 'This game has ended. You can join when a new one starts.' : full ? 'The table is full.' : `Table <b>${esc(s.code)}</b>, ${ps.length} seated.`);
-  const back = ok ? Object.values(s.players) : [];
+  const back = ok ? Object.values(s.players).filter(p => !B.level(p)) : [];
   put($('#known'), back.length ? `<p class="note">Already playing? Tap your name to get your seat back.</p><ul class="list">${back.map(p =>
     `<li><button class="pl" data-do="askback" data-arg="${p.id}"><span class="n">${esc(p.name)}</span><span class="f">${G.stack(s, p.id)}</span></button></li>`).join('')}</ul>` : '');
 }
@@ -230,12 +264,12 @@ function play() {
     return `<p>${esc(who(id))} won ${chip(v)}${cards && last.board?.length === 5 ? ` with ${C.handName(C.score([...last.board, ...cards])).toLowerCase()}` : ''}</p>`;
   }).join('')}${last.board?.length ? `<div class="cards">${last.board.map(c => face(c, 'sm')).join('')}</div>${Object.entries(last.hands).map(([id, cs]) => `<p>${esc(who(id))} ${cs.map(c => face(c, 'sm')).join(' ')}</p>`).join('')}` : ''}</div>` : '');
   const canBuy = G.canRebuy(s);
-  put($('#tail'), `${!h && boss ? (G.canDeal(s) ? btn('deal', `Deal hand ${t.n + 1}`) : `<p class="note">You need two players with chips to deal.</p>`) : ''}${!h && !boss ? `<p class="note">${esc(who(lead))} is the leader and deals the next hand.</p>` : ''}${canBuy ? btn('askbuy', `Buy in ${t.rules.start} more (${euro(t.rules.start * t.rules.chip)})`, 'sun') : ''}${ps.length < 2 ? btn('invite', 'Show QR code', 'soft') : ''}`);
+  put($('#tail'), `${!h && boss ? (G.canDeal(s) ? btn('deal', `Deal hand ${t.n + 1}`) : `<p class="note">You need two players with chips to deal.</p>`) : ''}${!h && !boss ? `<p class="note">${esc(who(lead))} is the leader and deals the next hand.</p>` : ''}${canBuy ? btn('askbuy', `Buy in ${t.rules.start} more (${euro(t.rules.start * t.rules.chip)})`, 'sun') : ''}${ps.length < 2 ? btn('invite', 'Show QR code', 'soft') : ''}${virtual && boss && !t.n ? btn('bots', 'Play with bots', 'soft') : ''}`);
   const turn = h?.turn, my = turn === s.me;
   $('#bar').hidden = !turn || (!my && !boss);
   if (!turn) return put($('#actions'), '');
   if (!my && wide && !boss) { $('#bar').hidden = false; return put($('#actions'), `<p>${esc(who(turn))}'s turn <span class="secs"></span></p>`); }
-  if (!my) return put($('#actions'), boss ? `<p>${esc(who(turn))}'s turn <span class="secs"></span></p>` + btn('actfor', `Act for ${esc(who(turn))}`, 'soft') : '');
+  if (!my) return put($('#actions'), boss ? `<p>${esc(who(turn))}'s turn <span class="secs"></span></p>${B.level(s.players[turn]) ? '' : btn('actfor', `Act for ${esc(who(turn))}`, 'soft')}` : '');
   put($('#actions'), `<p>Your turn${G.toCall(s, s.me) ? `: ${G.toCall(s, s.me)} to call` : ''} <span class="secs"></span></p>${actionButtons(turn)}`);
 }
 // In table order next to the table; as a ranking when it is opened from the 3D view.
@@ -246,7 +280,7 @@ function scoreboard(ranked) {
     const state = !h ? (stack ? '' : 'out of chips') : !inIt ? 'waiting for the next hand' : folded ? 'folded' : !stack ? 'all in' : h.bet[p.id] ? `bet ${h.bet[p.id]}` : h.acted.includes(p.id) ? 'checked' : '';
     const marks = [p.id === t.button && 'D', p.id === h?.sb && 'SB', p.id === h?.bb && 'BB'].filter(Boolean).map(m => `<span class="d">${m}</span>`).join('');
     const open = h?.board && h.show && inIt && !folded && G.shown(s, p.id);
-    return `<li data-id="${p.id}" class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}">${ranked ? `<span class="rank">${1 + ps.findIndex(o => G.stack(s, o.id) === stack)}</span>` : ''}<span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader'].filter(Boolean).join(' · ')}</small>${virtual ? chipRow(stack) : ''}</span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span>${p.id !== s.me && G.spare(s, s.me) ? `<button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}">Send</button>` : ''}</li>`;
+    return `<li data-id="${p.id}" class="pl ${h?.turn === p.id ? 'turn' : ''} ${folded ? 'out' : ''}">${ranked ? `<span class="rank">${1 + ps.findIndex(o => G.stack(s, o.id) === stack)}</span>` : ''}<span class="n">${esc(p.name)}${p.id === s.me ? ' (you)' : ''}${marks}<small>${[gain(G.money(s, p.id)), state, p.id === lead && 'leader', B.LEVELS[B.level(p)]].filter(Boolean).join(' · ')}</small>${virtual ? chipRow(stack) : ''}</span>${open ? `<span class="show">${open.map(c => face(c, 'sm')).join('')}</span>` : ''}<span class="f">${stack}</span>${p.id !== s.me && G.spare(s, s.me) ? `<button type="button" class="s" data-do="give" data-arg="${p.id}" aria-label="Send chips to ${esc(p.name)}">Send</button>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 // Sounds, and the bubble when somebody goes all in, from what changed since the last drawing.
@@ -411,7 +445,7 @@ function splitSheet() {
   });
 }
 function leaderSheet() {
-  sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${G.seats(s).filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
+  sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${people().filter(p => p.id !== s.me).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 }
 
 /* ---------- the 3D room, only for virtual cards ---------- */
@@ -471,7 +505,7 @@ function follow() {
     }, 1500);
   }
   if (announce && seated() && !G.isLeader(s)) push(G.claim(s)); // led here by somebody who was a guest the last time
-  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); } }
+  if (announce && seated() && G.isLeader(s)) { const d = G.moveTable(s, HERE, announce); if (d) { announce = 0; push(d); H.landed(); bringBots(); } }
   const go = s.table?.go;
   if (go && go.n !== prompted && seated() && H.isNew(s.code, go, HERE)) {
     prompted = go.n;
@@ -485,7 +519,7 @@ function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n);
   if (!d) return;
   prompted = n; // the leader goes first and is never asked to follow: that would drop the leader's role
-  push(d); toast(`Moving to ${H.NAMES[to]}…`);
+  push(d); toast(`Moving to ${H.NAMES[to]}…`); if (botsOn()) B.carry(s.code, G.seats(s));
   const { code } = s, { name } = s.players[s.me];
   H.depart(() => !!net?.sent(d), () => toast('Waiting for the connection…'), () => H.goTo(to, code, name, true, n));
 }
@@ -494,6 +528,7 @@ function hop(to) {
 const leaveGame = () => { clearWarnings(); net?.close(); net = null; s = null; preset = joinAs = ''; H.landed(); try { localStorage.removeItem('poker.game'); } catch {} history.replaceState(null, '', location.pathname); closeSheet(); draw(); };
 async function dealHand() {
   if (!s.table.rules.cards) return push(G.deal(s));
+  botsBuy();
   const ids = G.playing(s), deck = C.shuffle(C.packsFor(ids.length)), holes = {};
   const missing = ids.filter(id => !s.players[id].pub);
   if (missing.length) return toast(`Waiting for ${missing.map(who).join(', ')}'s phone to be ready`);
@@ -504,7 +539,8 @@ const act = {
   give: giveSheet,
   givewho: () => sheet('Send chips', `<p class="note">${G.spare(s, s.me) ? 'Who gets them?' : 'You can send chips when you are not in a hand.'}</p>${G.spare(s, s.me) ? G.seats(s).filter(p => p.id !== s.me).map(p => btn('give', esc(p.name), 'soft', p.id)).join('') : ''}`),
   dogive(id) { const n = parseInt($('#amount').value.replace(/\D/g, ''), 10); closeSheet(); toast(push(G.gift(s, id, n, DEV)) ? `You sent ${chip(n)} to ${who(id)}` : 'That could not be sent'); },
-  bigtable: g => sheet(...more(g)),
+  bigtable: g => sheet(...more(g)), bots: botSheet,
+  addbot(lv) { if (!push(G.addBot(s, rid(), +lv))) toast('The table is full.'); }, botlevel(id) { push(G.setBot(s, id, B.level(s.players[id]) === 1 ? 2 : 1)); }, dropbot: sendOff,
   ...V.act, scores: () => sheet('Scoreboard', '<div id="board3"></div>', () => put($('#board3'), scoreboard(true))),
   addtally: tallySheet, usetally: id => useTally(T.cleanLink(T.get(id))),
   opentally: () => location.assign(`../tally/index.html#${tallyLink().id}`),
@@ -516,7 +552,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, howto: () => sheet('Rules', rulebook(RULES)), seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && G.seats(s).length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,
@@ -566,7 +602,7 @@ document.addEventListener('submit', e => {
     if (!G.validRules(rules)) return toast(badRules);
     const moved_ = !!preset;
     const st = G.newState(preset || newCode()); st.table = G.newTable(rules); G.join(st, rid(), name, DEV, Date.now()); G.claim(st);
-    connect(st.code, st); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
+    connect(st.code, st); if (moved_) bringBots(); keep(); render(); preset = ''; H.landed(); if (!moved_) invite();
   } else if (!push(G.join(s, rid(), name, DEV, Date.now()))) toast('You can no longer join this table');
 });
 

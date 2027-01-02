@@ -6,6 +6,7 @@ import { score } from './cards.js';
 import { cleanGo } from '../shared/hop.js';
 import { cleanLink } from '../tally/tally.js';
 import { MOST as MAX_PLAYERS } from '../shared/players.js';
+import * as B from '../shared/bots.js';
 
 export { MAX_PLAYERS };
 export const STREETS = ['Pre-flop', 'Flop', 'Turn', 'River'];
@@ -122,7 +123,7 @@ export const canRaise = (s, id) => raiseRange(s, id).max > s.table.hand.high;
 
 /* ---------- leader ---------- */
 const lot = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-export const successor = (s, among = seats(s)) => [...among].sort((a, b) => lot(a.id + s.table?.host) - lot(b.id + s.table?.host))[0]?.id || null;
+export const successor = (s, among = seats(s)) => among.filter(p => !B.level(p)).sort((a, b) => lot(a.id + s.table?.host) - lot(b.id + s.table?.host))[0]?.id || null;
 export const leader = s => (seats(s).some(p => p.id === s.table?.host) ? s.table.host : successor(s));
 export const isLeader = s => !!s.me && leader(s) === s.me;
 
@@ -135,12 +136,13 @@ function fit(t) {
   if (big()) t.prev = null;
   return t;
 }
-// Every change gets a higher number, plus a random tail so two writers never tie.
+// Every change gets a higher number, plus a random tail so two writers never tie. What a bot does (`auto`) is no step of its own:
+// going back returns to before the last action of a person.
 function change(s, fn, undoable = true) {
   const { prev, ...before } = s.table, t = structuredClone(before);
   if (fn(t) === false) return null;
   t.rev = (Math.floor(before.rev / 10000) + 1) * 10000 + Math.floor(Math.random() * 10000);
-  t.prev = undoable ? structuredClone(before) : null;
+  t.prev = s.auto ? structuredClone(prev || null) : undoable ? structuredClone(before) : null;
   return (s.table = fit(t));
 }
 export const claim = s => change(s, t => { t.host = s.me; }, false);
@@ -287,7 +289,7 @@ export function undo(s) {
   return (s.table = { ...structuredClone(p), rev, prev: null });
 }
 /** The leader hands the role to another seated player, at any time. */
-export const nominate = (s, id) => (isLeader(s) && id !== s.me && seats(s).some(p => p.id === id) ? change(s, t => { t.host = id; }, false) : null);
+export const nominate = (s, id) => (isLeader(s) && id !== s.me && seats(s).some(p => p.id === id && !B.level(p)) ? change(s, t => { t.host = id; }, false) : null);
 /** Every game of this table goes into a running tally. */
 export const setTally = (s, link) => (isLeader(s) ? change(s, t => { t.tally = link; }, false) : null);
 /** Leaves a note that the table has moved to another game. */
@@ -324,6 +326,30 @@ export function gift(s, to, n, dev) {
   if (!s.players[s.me] || to === s.me || !nat(n) || n > spare(s, s.me) || !seats(s).some(p => p.id === to) || gifts(s, s.me).length >= GIFTS) return null;
   return mine(s, dev, p => { p.gifts = [...(p.gifts || []), [Date.now(), to, n]]; });
 }
+
+/* ---------- bots ---------- */
+// Only with virtual cards. The leader's phone writes the document of a bot with the same functions every phone uses for its own player.
+function as(s, id, fn) { const { me } = s; s.me = id; try { return fn(); } finally { s.me = me; } }
+const bot = (s, id, fn) => (isLeader(s) && B.level(s.players[id]) ? as(s, id, () => fn(s.players[id].dev)) : null);
+export const bots = s => seats(s).filter(B.level);
+export function addBot(s, id, lv, name, look = null) {
+  if (!isLeader(s) || !s.table.rules.cards) return null;
+  const p = as(s, id, () => join(s, id, name || B.freeName(seats(s).map(q => q.name)), 'bot' + lv, Date.now())); if (p) p.look = look; return p;
+}
+export const setBot = (s, id, lv) => bot(s, id, () => mine(s, 'bot' + lv, () => {}));
+export const dropBot = (s, id) => bot(s, id, dev => leave(s, dev)); // fold its hand first, with drop()
+/** The bots that came along from another game take the place of the ones here. Returns the documents to send. */
+export function bringBots(s, list, newId) {
+  const now = bots(s), out = now.filter(p => !list.some(b => b[0] === p.name)).map(p => dropBot(s, p.id));
+  for (const [name, lv, look] of list) { const p = now.find(o => o.name === name); if (!p) out.push(addBot(s, newId(), lv, name, look)); else if (B.level(p) !== lv) out.push(setBot(s, p.id, lv)); }
+  return out.filter(Boolean);
+}
+/** A bot's cards are locked for the leader's phone, which plays for it. */
+export const botKey = (s, id, pub) => bot(s, id, dev => setKey(s, pub, dev));
+export const botShow = (s, id, cards) => bot(s, id, dev => reveal(s, cards, dev));
+export const botBuy = (s, id) => bot(s, id, dev => rebuy(s, dev));
+/** Runs fn for a bot: what it does is not a step for undo. */
+export function auto(s, fn) { s.auto = 1; try { return fn(); } finally { delete s.auto; } }
 
 /* ---------- the end ---------- */
 export function results(s) {
