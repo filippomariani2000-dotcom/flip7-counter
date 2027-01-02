@@ -33,3 +33,5 @@
 [data-game=bestia] .trick figure{max-width:max(88px,21cqw)}[data-game=bestia] .trick figcaption{font-size:15px}
 [data-game=bestia] .bar .deck button .it{width:104px}
 }
+/* The money in the pot, with its number on it. */
+[data-game=bestia] .trick .pot b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fff;color:#7c2d12;font-size:22px;font-weight:900;border:6px dashed var(--sun);box-shadow:0 2px 5px rgb(0 0 0/.35)}

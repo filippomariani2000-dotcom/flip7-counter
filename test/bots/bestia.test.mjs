@@ -4,7 +4,7 @@ const G = await import('../../docs/bestia/game.js'), { bot } = await import('../
 let slowest = 0;
 const timed = (s, id, l) => { const t = performance.now(), d = bot(s, id, l); slowest = Math.max(slowest, performance.now() - t); return d; };
 test('bots play whole hands', () => seeded(1, () => {
-  for (const [n, opts] of [[3], [4, { swap: 1, over: 0, lead: 0 }], [6, { swap: 0, force: 1, cap: 30, ante: 1 }], [13], [40]]) for (const l of [1, 2]) {
+  for (const [n, opts] of [[3], [4, { change: 1, beat: 1, ace: 0, price: 0 }], [6, { change: 0, force: 1, cap: 30, ante: 1 }], [13], [40]]) for (const l of [1, 2]) {
     const { s } = table(G, Array(n).fill(l), opts);
     for (let k = 0; k < (n > 12 ? 2 : 5); k++) { round(G, timed, s); assert.equal(s.table.st.ph, 'over'); }
   }

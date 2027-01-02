@@ -6,14 +6,6 @@ Stake (chips)|Posta (gettoni)
 Who pays the stake|Chi paga la posta
 The dealer|Il mazziere
 Everyone|Tutti
-Changing cards|Cambio carte
-Up to 3|Fino a 3
-Only 1|Solo 1
-Not allowed|Vietato
-Beat the card if you can|Superare se si può
-Compulsory|Obbligatorio
-Free|Libero
-Leading the briscola|Uscire di briscola
 After a hand with no bestia|Dopo una mano senza bestie
 Knock or pass|Bussare o passare
 Everybody must play|Giocano tutti
@@ -21,11 +13,7 @@ Most a bestia pays|Massimo per una bestia
 The whole pot|Tutto il piatto
 More than 12 players are dealt from two or more packs shuffled together.|Con più di 12 giocatori si mescolano due o più mazzi.
 When the pack runs out, the discarded cards are shuffled and used again.|Quando il mazzo finisce, si rimescolano gli scarti.
-Everyone gets three cards and one more is turned up: its suit is briscola. The dealer puts the stake in the pot.|Ognuno riceve tre carte e una si gira: il suo seme è la briscola. Il mazziere mette la posta nel piatto.
-In turn, knock or pass. Who knocks may change cards first, and must then take at least one trick.|A turno si bussa o si passa. Chi bussa può prima cambiare le carte, e poi deve fare almeno una presa.
-Three tricks: follow the suit, or else play a briscola, and beat the card on the table if you can. Who holds the ace of briscola leads it; after the first trick lead a briscola if you have one.|Tre prese: si risponde al seme, o si gioca briscola, e si supera la carta in tavola se si può. Chi è di uscita con l'asso di briscola lo gioca; dopo la prima presa si esce di briscola se si può.
 From high to low: ace, three, king, knight, jack, 7, 6, 5, 4, 2. Each trick wins a third of the pot.|Dalla più alta: asso, tre, re, cavallo, fante, 7, 6, 5, 4, 2. Ogni presa vince un terzo del piatto.
-Knock and take nothing and you are bestia: you pay as much as the pot, and it goes into the next hand. The leader ends the game from the menu.|Chi bussa e non prende niente va in bestia: paga quanto il piatto, che passa alla mano dopo. Il leader chiude la partita dal menu.
 Pot: # chip|Piatto: # gettone
 Pot: # chips|Piatto: # gettoni
 # chip|# gettone
@@ -43,7 +31,6 @@ You take the trick|Prendi tu
 {} takes the trick|Prende {}
 Tap a card to play it|Tocca una carta per giocarla
 Tap a card to change it|Tocca una carta per cambiarla
-Tap the cards you want to change|Tocca le carte da cambiare
 Change 1 card and play|Cambia 1 carta e gioca
 Change # cards and play|Cambia # carte e gioca
 Keep these cards|Tieni queste carte
@@ -99,4 +86,48 @@ goes bestia: −#|va in bestia: −#
 takes the pot: +#|prende il piatto: +#
 Your pile|Il tuo mazzetto
 Pile of|Mazzetto di
+Changing cards|Cambio carte
+Up to 2|Fino a 2
+Up to 3|Fino a 3
+Only 1|Solo 1
+Not allowed|Vietato
+Changed cards cost|Le carte cambiate costano
+A third of the stake each|Un terzo della posta l'una
+Nothing|Niente
+Who passed|Chi passa
+May buy 3 new cards|Può comprare 3 carte
+Stays out|Resta fuori
+Beat the card if you can|Superare se si può
+Compulsory|Obbligatorio
+Free|Libero
+Ace of briscola|Asso di briscola
+Must lead|Deve uscire
+Must lead, then any briscola|Deve uscire, poi una briscola
+The first card of the pack is turned up: its suit is briscola. Everyone gets three cards and the dealer puts the stake in the pot.|Si gira la prima carta del mazzo: il suo seme è la briscola. Ognuno riceve tre carte e il mazziere mette la posta nel piatto.
+In turn, knock or pass. Who knocks may change up to 2 cards, paying a third of the stake for each.|A turno si bussa o si passa. Chi bussa può cambiare fino a 2 carte, pagando un terzo della posta per ognuna.
+Then who passed may buy three new cards for the whole stake and play too.|Poi chi è passato può comprare tre carte nuove al prezzo della posta intera e giocare anche lui.
+Answer the suit of the first card, or else play a briscola, or else anything. Who leads with the ace of briscola in hand must play it.|Si risponde al seme della prima carta, altrimenti briscola, altrimenti quello che si vuole. Chi è di uscita con l'asso di briscola deve giocarlo.
+Play and take nothing and you are bestia: you pay as much as the pot, and it goes into the next hand. The leader ends the game from the menu.|Chi gioca e non prende niente va in bestia: paga quanto il piatto, che passa alla mano dopo. Il leader chiude la partita dal menu.
+Tap up to # cards to change them|Tocca fino a # carte da cambiare
+# chip each|# gettone l'una
+# chips each|# gettoni l'una
+Your turn: buy 3 new cards?|Tocca a te: compri 3 carte?
+Stay out|Resto fuori
+Buy 3 cards: # chip|Compro 3 carte: # gettone
+Buy 3 cards: # chips|Compro 3 carte: # gettoni
+Take 3 cards|Prendo 3 carte
+bought 3 cards|ha comprato 3 carte
+Paid for new cards|Pagati per le carte
+{} buys 3 cards: −#|{} compra 3 carte: −#
+{} takes 3 cards|{} prende 3 carte
+{} stays out|{} resta fuori
+{} knocks and changes 1 card: −#|{} bussa e cambia 1 carta: −#
+{} knocks and changes # cards: −#|{} bussa e cambia # carte: −#
+This card is put aside and is not played.|Questa carta resta da parte e non si gioca.
+Each changed card costs a third of the stake.|Ogni carta cambiata costa un terzo della posta.
+Three new cards cost the whole stake.|Tre carte nuove costano la posta intera.
+Who passed may take three new cards.|Chi è passato può prendere tre carte nuove.
+Who bought last leads the first trick, or else who knocked first. Then whoever takes a trick leads.|Alla prima presa esce l'ultimo che ha comprato, altrimenti il primo che ha bussato. Poi esce chi prende.
+Pot|Piatto
+Pot #|Piatto #
 `;

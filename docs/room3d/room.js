@@ -222,7 +222,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
   const pack = new T.Group(); for (let i = 0; i < 7; i++) { const c = cardMesh(); c.rotation.set(Math.PI, i * 0.03 - 0.1, 0); c.position.y = 0.02 + i * 0.016; pack.add(c); } pack.scale.setScalar(0.62); scene.add(pack);
 
   const thing = prop?.(T, { scene, mat, clock: () => performance.now() / 1000, calm: matchMedia('(prefers-reduced-motion:reduce)').matches });
-  let own_ = null; const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), heaps = new Map(), moving = []; let pot = null, potN = 0, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
+  let own_ = null; const cups = new Map(), people = new Map(), cards = new Map(), bets = new Map(), stacks = new Map(), heaps = new Map(), moving = []; let pot = null, potN = 0, potTag = null, now = null, wonKey = null, dead = false, count = -1, spots = new Map(), focus = null;
   const clock = () => performance.now() / 1000, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // I sit at the front; the others share the far side, wider apart when there are more of them.
   const angle = (i, n) => (n === 1 ? Math.PI : Math.PI * (1 + Math.min(0.7, 0.06 + 0.072 * n) * (2 * i / (n - 1) - 1)));
@@ -440,6 +440,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     }
     const rest = s.banker ? 0 : s.pot - s.seats.reduce((x, p) => x + p.bet, 0);
     if (rest !== potN) { if (pot) scene.remove(pot); pot = rest > 0 ? pile(rest, 15, one) : null; if (pot) { pot.position.copy(middle()); scene.add(pot); } potN = rest; }
+    if (s.potLabel && pot) { potTag ||= tagFor('bet3 pot3'); text(potTag, s.potLabel); } else if (potTag) { potTag.remove(); potTag = null; }
     if (s.won && s.won.key !== wonKey) {
       if (wonKey !== null) {
         const bank = s.won.bank, place_ = id => (spots.get(id) === 0 ? new T.Vector3(0, TOP, RZ * 0.8) : at(spots.get(id), 0.9, TOP)); let top = 0, star = null;
@@ -573,6 +574,7 @@ export function create(box, { game = 'poker', paint, signs, ratio = 1.4, onLost,
     for (const p of l) { p.y = Math.max(size.top + p.h / 2 + 2, p.y); put(p.e, p); }
     if (own_) put(own_, { x: size.w / 2, y: size.h - size.bottom - 26 });
     for (const h of heaps.values()) { let p = project(HEAD.copy(h.v).setY(0.02)); if (p && h.id !== now?.me && behind(p)) { HEAD.z -= h.deep; p = project(HEAD); } if (p) { p.y += h.id === now?.me ? 10 : 3; h.tag.w ||= h.tag.offsetWidth; if (h.id === now?.me) p.x = Math.max(h.tag.w / 2 + 3, p.x); } put(h.tag, p); }
+    if (potTag) { const p = project(HEAD.copy(middle()).setY(0.02)); if (p) { p.y += 22; p.x = Math.max(36, Math.min(size.w - 36, p.x)); } put(potTag, p); }
     for (const b of bets.values()) { HEAD.copy(b.v).setY(0.02); const p = project(HEAD); if (p) p.y += 15; put(b.tag, p && b.id === now?.me && behind(p, size.w * 0.36) ? null : p); }
   }
   function emoji(id, e) {

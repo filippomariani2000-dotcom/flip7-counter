@@ -30,10 +30,19 @@ try {
   await p.locator('#actions [data-do=mark]').first().click(); await p.waitForTimeout(200); ok((await p.locator('#actions [data-do=mark][aria-pressed=true]').count()) === 1, 'a tap marks a card to change'); await shot(p, 'marked');
   await tap(p, 'knock'); await moved(t, p, 'knock'); ok((await table_(a)).st.swapped[t.st.turn] === 1, 'the card is changed');
   await p.waitForTimeout(400); await p.locator('[data-do=undo]').click(); ok(await until(async () => (await table_(a)).st.in.length === 0), 'undo takes it back');
+  { // one passes, the others knock, and the one who passed buys back in
+    let [t, p] = await now(); await tap(p, 'pass'); await moved(t, p, 'pass');
+    for (let i = 0; i < 3; i++) { [t, p] = await now(); await tap(p, 'knock'); await moved(t, p, 'knock'); }
+    [t, p] = await now(); ok(t.st.ph === 'buy', 'who passed is asked to buy'); await shot(p, 'buy'); const pot = t.st.pot;
+    await tap(p, 'buy'); await moved(t, p, 'buy'); const s2 = (await table_(a)).st; ok(s2.ph === 'play' && s2.pot === pot + 3 && s2.in.length === 4, 'bought in for the whole stake'); ok(s2.turn === t.st.turn, 'and leads the first trick'); await a.waitForTimeout(300); ok((await a.locator('.trick .pot b').textContent()) === String(s2.pot), 'the pot shows its number');
+    await p.waitForTimeout(400); await p.locator('[data-do=undo]').click(); await until(async () => (await table_(a)).st.ph === 'buy');
+    for (let i = 0; i < 4; i++) { await p.waitForTimeout(400); const b = (await table_(a)).st; if (b.ph === 'knock' && !b.in.length && !b.out.length) break; const u = await table_(a); const who = ps.find((q, k) => ids[k] === u.by) || p; await who.locator('[data-do=undo]').click().catch(() => a.locator('[data-do=undo]').click()); await until(async () => (await table_(a)).rev !== u.rev, 3000); }
+  }
   /** One move with the buttons of whoever has the turn. */
   const move = async () => {
     const [t, p] = await now(), st = t.st, three = await p.locator('#t3').count();
     if (st.ph === 'knock') await tap(p, 'knock');
+    else if (st.ph === 'buy') await tap(p, 'nobuy');
     else if (three) { for (let y = 720; y > 380 && (await table_(p)).rev === t.rev; y -= 22) for (const x of [195, 130, 260]) { await p.mouse.click(x, y); await p.waitForTimeout(120); if ((await table_(p)).rev !== t.rev) break; } }
     else await p.locator('#actions [data-do=play]:enabled').first().click();
     await moved(t, p, st.ph);
