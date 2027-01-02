@@ -4,7 +4,7 @@ const N = +process.argv[2] || 60, KEYS = [...G.KINDS.slice(1), 'marvel'], ids = 
 for (const n of [3, 5, 7]) {
   const like = {}, parts = {}, mar = {}, kinds = {}; let sum = 0, cnt = 0, sold = 0, acts = 0, win = 0, low = 0;
   for (let g = 0; g < N; g++) {
-    const s = C.newState('ABC234'); s.table = C.newTable(G.OPTS, {}); ids.slice(0, n).forEach((id, i) => { s.players[id] = { id, rev: 1, name: id, at: i + 1, left: 0 }; }); s.me = s.table.host = ids[0]; G.start(s);
+    const s = C.newState('ABC234'); s.table = C.newTable(G.OPTS, { len: +process.argv[3] || 5 }); ids.slice(0, n).forEach((id, i) => { s.players[id] = { id, rev: 1, name: id, at: i + 1, left: 0 }; }); s.me = s.table.host = ids[0]; G.start(s);
     const taste = Object.fromEntries(ids.slice(0, n).map((id, i) => [id, i < 2 ? KEYS[C.rand(KEYS.length)] : 'none']));
     while (s.table.st.ph !== 'over') {
       const st = s.table.st; if (st.ph === 'race') { G.next(s); continue; }

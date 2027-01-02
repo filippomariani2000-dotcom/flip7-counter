@@ -5,8 +5,11 @@ import { seal, open, seating } from '../table/common.js';
 import { CARDS, MARVELS, KINDS } from './cards.js';
 export { CARDS, MARVELS, KINDS, STARS, GOODS } from './cards.js';
 
-export const MIN = 2, SUGGESTED = [3, 7];
+export const MIN = 1, SUGGESTED = [3, 7];
 export const OPTS = {
+  len: { label: 'Length', def: 5, vals: [[5, 'Full game'], [4, 'Quick game']] }, // choices in an era
+  clock: { label: 'Time to choose', def: 0, vals: [[0, 'No limit'], [90, '90 seconds'], [45, '45 seconds'], [25, '25 seconds']] },
+  bots: { label: 'Computer cities', def: 0, vals: [[0, 'None'], [1, '1'], [2, '2'], [3, '3']] },
   marvel: { label: 'Marvels', def: 0, vals: [[0, 'Dealt at random'], [1, 'Same strength']] },
 };
 export const HAND = 6, TURNS = 5, START = 5, LINE = 5, RATE = 4; // cards dealt, choices in an era, first coins, points of a line of stars, coins for a point
@@ -15,10 +18,17 @@ export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2,
 /** How many of every 18 cards are of each kind. */
 const SHARE = [{ work: 8, trade: 2, garden: 3, wind: 2, star: 3 }, { work: 3, trade: 3, garden: 4, wind: 3, star: 5 }, { trade: 2, garden: 5, wind: 3, star: 4, feast: 4 }];
 
+/** Choices in an era of this game; a table opened before there was a quick game has no T. */
+export const turns = st => st.T || TURNS;
+/** Cities the leader's phone plays. They are in the order like anybody else, but have no player document. */
+export const isBot = id => /^bot\d$/.test(id);
+export const BOTS = ['Nimbus', 'Zephyra', 'Cirro'];
+export const botName = id => BOTS[+id.slice(3)] || 'Nimbus';
+
 /* ---------- the deck ---------- */
 /** The cards of an era for n players. Every card of a kind comes once before any comes twice, so a table of any size works. */
-export function deck(e, n) {
-  const total = n * HAND, want = Object.entries(SHARE[e]).map(([k, v]) => ({ k, x: v * total / 18 })), out = [];
+export function deck(e, n, each = HAND) {
+  const total = n * each, want = Object.entries(SHARE[e]).map(([k, v]) => ({ k, x: v * total / 18 })), out = [];
   for (const w of want) w.n = Math.floor(w.x);
   for (let left = total - want.reduce((a, w) => a + w.n, 0); left > 0; left--) want.sort((a, b) => b.x - b.n - a.x + a.n)[0].n++;
   for (const { k, n: m } of want) {
@@ -97,13 +107,15 @@ export function points(st, id) {
 export const hand = (s, id) => open(s, s.table.st.hands?.[id]) || [];
 /** Who gets your cards after this choice. */
 export const passTo = (st, id) => { const o = st.order, n = o.length, d = st.e === 1 ? -1 : 1; return o[(o.indexOf(id) + d + n) % n]; };
-function deal(s, st) { const d = deck(st.e, st.order.length); st.hands = Object.fromEntries(st.order.map((id, i) => [id, seal(s, d.slice(i * HAND, (i + 1) * HAND))])); st.i = 0; st.ph = 'pick'; C.ask(st); }
+function deal(s, st) { const h = turns(st) + 1, d = deck(st.e, st.order.length, h); st.hands = Object.fromEntries(st.order.map((id, i) => [id, seal(s, d.slice(i * h, (i + 1) * h))])); st.i = 0; st.ph = 'pick'; C.ask(st); }
 export function start(s) {
   if (!C.isLeader(s) || C.seats(s).length < MIN || (s.table.st && s.table.st.ph !== 'over')) return null;
   return C.change(s, t => {
-    const order = seating(s), same = t.opts.marvel, pool = []; while (pool.length < order.length) pool.push(...C.shuffle(MARVELS.map((_, i) => i)));
+    const order = seating(s), bots = t.opts.bots || (order.length < 2 ? 2 : 0); // nobody builds alone: two computer cities join
+    for (let i = 0; i < bots; i++) order.splice(1 + C.rand(order.length), 0, `bot${i}`);
+    const same = t.opts.marvel, pool = []; while (pool.length < order.length) pool.push(...C.shuffle(MARVELS.map((_, i) => i)));
     const one = same ? C.rand(MARVELS.length) : 0;
-    t.st = { ph: 'pick', e: 0, i: 0, r: (t.st?.r || 0) + 1, order, last: null, city: Object.fromEntries(order.map((id, i) => [id, { m: same ? one : pool[i], c: [], b: [], n: START, r: [] }])) };
+    t.st = { ph: 'pick', e: 0, i: 0, T: t.opts.len, clock: t.opts.clock, r: (t.st?.r || 0) + 1, order, last: null, city: Object.fromEntries(order.map((id, i) => [id, { m: same ? one : pool[i], c: [], b: [], n: START, r: [] }])) };
     C.note(t, 'start'); deal(s, t.st);
   });
 }
@@ -143,7 +155,7 @@ export function resolve(s, force = false) {
       C.note(t, v.a, id, ...st.last[id].slice(1), ...(v.a === 'm' ? [st.city[id].m] : []));
     }
     st.i++;
-    if (st.i < TURNS) { const next = {}; for (const id of st.order) next[passTo(st, id)] = seal(s, hands[id]); st.hands = next; C.ask(st); return; }
+    if (st.i < turns(st)) { const next = {}; for (const id of st.order) next[passTo(st, id)] = seal(s, hands[id]); st.hands = next; C.ask(st); return; }
     delete st.hands; delete st.k; st.ph = 'race'; st.race = race(st).map(q => [q.id, q.w, q.at, q.p]);
     for (const [id, , , p] of st.race) st.city[id].r.push(p);
     C.note(t, 'race', st.e, st.race);
@@ -168,7 +180,7 @@ export const undone = s => (C.isLeader(s) && !s.table.ended && s.table.by === nu
 /* ---------- a sensible choice, for those who are away ---------- */
 /** What an effect is worth to a city, roughly in points. `like` raises some kinds, for trying out strategies. */
 export function worth(st, id, f, like = {}) {
-  const c = st.city[id], left = (2 - st.e) * TURNS + TURNS - 1 - st.i; let v = f.p || 0;
+  const c = st.city[id], left = (2 - st.e) * turns(st) + turns(st) - 1 - st.i; let v = f.p || 0;
   if (f.now) v += f.now / 3;
   if (f.per) { const n = tally(st, id, f.per) + (f.per.all || f.per.k === 'kinds' ? 1 : left / 6); v += n * (f.per.p || f.per.now / 3); }
   if (f.g) { const m = makes(c), kinds = f.g.split('/').length, have = Math.min(...[...new Set(f.g.replace(/\//g, ''))].map(g => m.fixed[L4.indexOf(g)] + m.flex.filter(x => x.includes(L4.indexOf(g))).length * .6)); v += left * (.42 + .07 * kinds + (f.g.length === 2 ? .12 : 0)) / (1 + have * .8); }
