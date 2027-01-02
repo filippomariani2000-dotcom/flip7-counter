@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 21, // one more with every release of this game: node tools/release.mjs does it
+  version: 22, // one more with every release of this game: node tools/release.mjs does it
   name: 'Poker',
   text: "Texas Hold'em, with real or virtual cards",
   it: { name: 'Poker', text: "Texas Hold'em, con carte vere o virtuali" },

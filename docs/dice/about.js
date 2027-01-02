@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 15, // one more with every release of this game: node tools/release.mjs does it
+  version: 16, // one more with every release of this game: node tools/release.mjs does it
   name: "Liar's dice",
   text: 'Bid, bluff and call the liar',
   it: { name: 'Dadi bugiardi', text: 'Punta, bluffa e scopri il bugiardo' },

@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 1, // one more with every release of this game: node tools/release.mjs does it
+  version: 2, // one more with every release of this game: node tools/release.mjs does it
   name: 'Tressette',
   text: 'Follow suit, the three is the highest',
   it: { name: 'Tressette', text: 'Si risponde al seme, il tre è il più forte' },

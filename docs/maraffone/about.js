@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 1, // one more with every release of this game: node tools/release.mjs does it
+  version: 2, // one more with every release of this game: node tools/release.mjs does it
   name: 'Maraffone',
   text: 'Tressette with briscola, from Romagna',
   it: { name: 'Maraffone', text: 'Il tressette con la briscola, dalla Romagna' },

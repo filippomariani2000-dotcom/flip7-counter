@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 14, // one more with every release of this game: node tools/release.mjs does it
+  version: 15, // one more with every release of this game: node tools/release.mjs does it
   name: 'Scala 40',
   text: 'Rummy, open with 40 points',
   it: { name: 'Scala 40', text: 'Si apre con 40 punti' },

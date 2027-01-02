@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 14, // one more with every release of this game: node tools/release.mjs does it
+  version: 15, // one more with every release of this game: node tools/release.mjs does it
   name: 'Impostor',
   text: 'One does not know the word',
   it: { name: 'Impostore', text: 'Uno non sa la parola' },
