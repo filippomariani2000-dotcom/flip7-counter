@@ -134,6 +134,7 @@ const LOOKS = {
   briscola: { felt: '#48700f', edge: '#c3dc8f', wall: '#c9a25c', low: '#5b3720', floor: '#7a4c2c', rug: '#8a3b22' },
   tressette: { felt: '#1b4fc0', edge: '#a9c3ff', wall: '#c9a25c', low: '#4a2a1a', floor: '#7a4c2c', rug: '#0e2b70' },
   maraffone: { felt: '#9a4e2a', edge: '#f0c09a', wall: '#55714f', low: '#5b3720', floor: '#8a5a36', rug: '#5f2a14' },
+  bestia: { felt: '#8a3a14', edge: '#f2bd8c', wall: '#c9a25c', low: '#4a2a1a', floor: '#7a4c2c', rug: '#4f1d0a' },
   scala: { felt: '#465468', edge: '#b4c0d0', wall: '#7a3f3a', low: '#3a2620', floor: '#6e4527', rug: '#232c39' },
   ruba: { felt: '#b23f60', edge: '#f3b3c4', wall: '#3f6c78', low: '#4a2a1a', floor: '#8a5a36', rug: '#6a1f37' },
   dice: { felt: '#34343b', edge: '#c9a24a', wall: '#6a4a2a', low: '#2f1e14', floor: '#54382a', rug: '#7a1f1f' },
