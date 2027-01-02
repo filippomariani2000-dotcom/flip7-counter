@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 2, // one more with every release of this game: node tools/release.mjs does it
+  version: 3, // one more with every release of this game: node tools/release.mjs does it
   name: 'Gin rummy',
   text: 'Make sets and runs, then knock',
   it: { name: 'Gin rummy', text: 'Fai tris e scale, poi bussa' },

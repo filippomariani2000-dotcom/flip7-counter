@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 16, // one more with every release of this game: node tools/release.mjs does it
+  version: 17, // one more with every release of this game: node tools/release.mjs does it
   name: 'Rubamazzo',
   text: 'Steal the pile of the others',
   it: { name: 'Rubamazzo', text: 'Ruba il mazzetto agli altri' },

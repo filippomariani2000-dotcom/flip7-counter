@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 2,
+  version: 3,
   name: 'Would you rather',
   text: 'Pick one of two, then argue',
   it: { name: 'Cosa preferiresti', text: 'Si sceglie tra due, poi si discute' },

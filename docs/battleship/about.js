@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 15, // one more with every release of this game: node tools/release.mjs does it
+  version: 16, // one more with every release of this game: node tools/release.mjs does it
   name: 'Battleship',
   text: 'Find and sink the hidden fleet',
   it: { name: 'Battaglia navale', text: 'Trova e affonda la flotta nascosta' },

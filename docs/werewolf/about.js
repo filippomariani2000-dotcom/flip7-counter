@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 15, // one more with every release of this game: node tools/release.mjs does it
+  version: 16, // one more with every release of this game: node tools/release.mjs does it
   name: 'Werewolf',
   text: 'Secret roles and votes',
   it: { name: 'Lupo mannaro', text: 'Ruoli segreti e votazioni' },

@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 2, // one more with every release of this game: node tools/release.mjs does it
+  version: 3, // one more with every release of this game: node tools/release.mjs does it
   name: 'Checkers',
   text: 'Jump the other pieces and make kings',
   it: { name: 'Dama', text: 'Mangia le pedine degli altri e fai dama' },

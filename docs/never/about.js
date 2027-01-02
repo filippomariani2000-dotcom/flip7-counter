@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 2,
+  version: 3,
   name: 'Never have I ever',
   text: 'Done it? Own up and drink',
   it: { name: 'Non ho mai…', text: 'Chi l\'ha fatto lo ammette e beve' },

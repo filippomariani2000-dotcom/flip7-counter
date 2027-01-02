@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 2, // one more with every release of this game: node tools/release.mjs does it
+  version: 3, // one more with every release of this game: node tools/release.mjs does it
   name: 'Secret code',
   text: 'Crack the colors in the fewest guesses',
   it: { name: 'Codice segreto', text: 'Scopri i colori in meno tentativi' },

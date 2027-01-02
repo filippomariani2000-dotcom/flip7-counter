@@ -1,6 +1,6 @@
 // What the other games and the start screen know about this game. No DOM.
 export default {
-  version: 15, // one more with every release of this game: node tools/release.mjs does it
+  version: 16, // one more with every release of this game: node tools/release.mjs does it
   name: 'Briscola',
   text: 'Trumps, pairs or a secret partner',
   it: { name: 'Briscola', text: 'Da soli, a coppie o con il compagno segreto' },
