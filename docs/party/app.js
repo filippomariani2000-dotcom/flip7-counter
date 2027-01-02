@@ -134,14 +134,14 @@ const x = {
 };
 
 /* ---------- options ---------- */
-const optFields = o => `<div class="two rules">${Object.entries(G.OPTS).map(([k, d]) => `<label class="${d.vals.some(v => v[1].length > 16) ? 'wide' : ''}">${d.label}<select id="o-${k}">${d.vals.map(([v, l]) => `<option value="${v}"${(o[k] ?? d.def) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`).join('')}</div>`;
+const optFields = o => `<div class="two rules">${Object.entries(G.OPTS).map(([k, d]) => `<label class="${d.vals.some(v => v[1].length > 16) ? 'wide' : ''}"><span>${d.label}</span><select id="o-${k}">${d.vals.map(([v, l]) => `<option value="${v}"${(o[k] ?? d.def) === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`).join('')}</div>`;
 const readOpts = () => Object.fromEntries(Object.keys(G.OPTS).filter(k => $('#o-' + k)).map(k => [k, Number($('#o-' + k).value)]));
 const howTo = () => `<ol class="how">${view.how.map(l => `<li>${l}</li>`).join('')}</ol>${btn('rules', 'Rules and common doubts', 'soft')}`;
 
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
-function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.classList.toggle('in3d', name === 'game3'); app.innerHTML = html(); scrollTo(0, 0); awake(); }
+function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.classList.toggle('in3d', name === 'game3'); app.classList.toggle('flat', name === 'game'); app.innerHTML = html(); scrollTo(0, 0); awake(); }
 function render() {
   if (!s) home();
   else if (!s.me || !s.table || !s.players[s.me]) joining();
@@ -174,15 +174,15 @@ function elsewhere() {
   show('elsewhere', start('Playing on another phone', `<div class="wrap stack"><p id="who"></p>${btn('here', 'Play on this phone')}${btn('home', 'Start a different table', 'soft')}</div>`));
   put($('#who'), `${esc(s.players[s.me].name)} is now being played from another phone or browser.`);
 }
-const undoBtn = () => (C.canUndo(s) ? '<button type="button" data-do="undo">↶ Undo</button>' : '');
+const undoBtn = () => (C.canUndo(s) ? '<button type="button" data-do="undo" aria-label="Undo">↶<span class="word"> Undo</span></button>' : '');
 function play() {
   const st = s.table.st, wide = V.on && has3d();
   const warn = '<div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are sent when you are back online.</div></div>';
   if (wide) show('game3', () => V.screen(`${warn}<div id="undo3"></div><div id="body"></div><div class="bar" id="bar"><div class="wrap stack" id="actions"></div></div>`));
-  else show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><span id="undo2"></span><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div><div id="head"></div><div id="tools"></div></div></div>
+  else show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><span id="undo2"></span><span id="tools"></span><button data-do="invite" id="inv">Invite</button><button data-do="menu">Menu</button></div><div id="head"></div></div></div>
     ${warn}<div class="wrap sec" id="body"></div><div class="wrap sec" id="players"></div><div class="bar" id="bar" hidden><div class="wrap stack" id="actions"></div></div>`);
   $('#warn').hidden = !!links || !late;
-  put($('#my'), `${esc(s.players[s.me].name)}${x.boss ? ' · leader' : ''}`); put($('#undo2'), undoBtn()); put($('#undo3'), undoBtn());
+  put($('#my'), `${esc(s.players[s.me].name)}${x.boss ? '<small>leader</small>' : ''}`); put($('#undo2'), undoBtn()); put($('#undo3'), undoBtn());
   let head = '', body = '', bar = '';
   try { // a table spoiled on its way must not take the whole page down
     if (!st) [head, body, bar] = lobby(); else { head = view.head(x); body = view.body(x); bar = view.bar(x); }
@@ -190,7 +190,7 @@ function play() {
     listen();
   } catch (e) { console.error(e); body = `<p>Something went wrong in this round.</p>${x.boss ? btn('reset', 'Start the round again') : ''}`; }
   put($('#head'), head); put($('#body'), body); put($('#actions'), bar); $('#bar').hidden = !bar;
-  put($('#players'), (s.table.st ? crowd() : '') + scoreboard()); put($('#tools'), `<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>${has3d() ? '<button type="button" data-do="view">3D view</button>' : ''}`);
+  put($('#players'), (s.table.st ? crowd() : '') + scoreboard()); put($('#tools'), `<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>${has3d() ? '<button type="button" data-do="view" aria-label="3D view">3D</button>' : ''}`); if ($('#inv')) $('#inv').hidden = !!st; // while playing, the code is in the menu
   view.after?.(x);
 }
 function lobby() {
@@ -243,7 +243,7 @@ async function invite() {
 const leaderSheet = () => sheet('Choose a new leader', `<p class="note">They take over at once. You become an ordinary player.</p>${C.seats(s).filter(p => p.id !== s.me && !B.level(p)).map(p => btn('nominate', esc(p.name), 'soft', p.id)).join('')}`);
 const menuSheet = () => {
   const boss = x.boss, held = H.side(HERE) && H.lock(), end = s.table.ended, many = C.seats(s).filter(p => !B.level(p)).length > 1;
-  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${held ? `<a class="btn" href="${held.url}">Back to ${held.name}</a>` : ''}${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${BOT && boss && !end ? btn('bots', 'Bots', 'soft') : ''}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`);
+  sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${held ? `<a class="btn" href="${held.url}">Back to ${held.name}</a>` : ''}<div class="menu">${btn('record', 'Record')}${btn('rules', 'Rules', 'soft')}${V.on && crowded() ? btn('bigtable', 'More players', 'soft', HERE) : ''}${boss && !end ? btn('options', 'Options', 'soft') : ''}${has3d() && !end ? btn('view', V.on ? 'Normal view' : '3D view', 'soft') : ''}${view.three?.people && !end ? btn('look', 'My character', 'soft') : ''}${btn('invite', 'Show QR code', 'soft')}${BOT && boss && !end ? btn('bots', 'Bots', 'soft') : ''}${boss && many ? btn('newleader', 'Choose a new leader', 'soft') : ''}${boss ? btn('newgame', 'Move to another game', 'soft') + btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${boss && !end ? btn('askend', 'End the game', 'red') : ''}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}</div>`);
 };
 
 /* ---------- 3D ---------- */
@@ -278,7 +278,7 @@ function follow() {
 setInterval(follow, 700);
 setInterval(() => { if (seated() && !s.table.ended && s.table.st) view.tick?.(x); }, 200);
 const bringBots = () => { if (BOT) for (const d of C.bringBots(s, B.carried(s.code))) push(d); };
-const moveSheet = () => sheet('Move to another game', `<p class="note">${H.side(HERE) ? 'Everyone is asked to follow. No new QR code needed.' : 'Everyone comes along. No new QR code needed.'}</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">${H.side(HERE) ? 'Everyone is asked to follow. No new QR code needed.' : 'Everyone comes along. No new QR code needed.'}</p><div class="menu">${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}</div>`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = C.moveTable(s, to, n);
   if (!d) return;

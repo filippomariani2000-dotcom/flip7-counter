@@ -6,9 +6,12 @@
 summary{font-weight:800;padding:12px 0;cursor:pointer}
 .how{margin:0;padding-left:22px}.how li{padding:4px 0}
 #body{display:grid;gap:14px}#body:empty{display:none}#body p,#body h2{overflow-wrap:anywhere}
-#head{padding-top:8px;text-align:center}#head h1{font-size:30px;overflow-wrap:anywhere}#head h1.q{font-size:27px;text-wrap:balance}#head .where{margin-top:4px}#head .cards,#head .pyr{margin:10px 0}
+#head{padding-top:8px;text-align:center}#head h1{font-size:30px;overflow-wrap:anywhere}#head h1.q{font-size:27px;text-wrap:balance}#head .where{margin-top:2px}#head .cards,#head .pyr{margin:10px 0}
 .top #undo2 button{background:var(--sun);color:var(--ink)}
-.top b{min-width:40px}
+.top b{min-width:40px;line-height:1.15}.top b small{display:block;font-size:13px;font-weight:700;opacity:.9}
+.top{gap:8px}.top #tools{display:flex;gap:8px;margin:0}.top :is(#tools,#undo2) button{min-width:44px;padding:4px 10px}
+@media(max-width:480px),(max-width:1179px) and (orientation:landscape){.top .word{display:none}.top #undo2 button{font-size:22px;line-height:1}}
+.flat .felt{padding-bottom:14px}
 #undo3{text-align:right}#undo3 button{min-height:44px;padding:4px 14px;border:0;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:900}
 .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 16px rgb(8 30 46/.12);margin-top:18px}
 .bar[hidden]{display:none}
@@ -88,3 +91,22 @@ th:nth-child(3),td:nth-child(3){text-align:right}
 .moves li .ev span{flex:none}
 .moves .ev i{font-style:normal;font-weight:800;color:#4a6272;margin:0 2px}
 .moves .why{display:block;margin-top:3px;font-size:13px;font-weight:700;color:#4a6272}
+/* Wide screens: the table on the left, one's own things on the right, the points in a third column where there is room. */
+@media(min-width:700px) and (orientation:landscape){
+#app.flat{display:grid;grid-template:auto auto 1fr auto/minmax(290px,38%) minmax(0,1fr);min-height:100dvh}
+.flat>.felt{grid-area:1/1/-1/2;position:sticky;top:0;height:100dvh;overflow-y:auto;display:grid;padding-inline:env(safe-area-inset-left) 0}
+.flat>.felt>.wrap{display:flex;flex-direction:column;max-width:560px;min-height:100%;margin-block:0}.flat #head{margin-block:auto;padding-block:8px}
+.flat>:not(.felt){grid-column:2}.flat>#body{grid-row:2;padding-top:24px}.flat>#players{grid-row:3}.flat>.bar{grid-row:4}
+.flat>.wrap{max-width:640px;padding-inline:20px;align-self:start;margin-block:0}.flat>.bar>.wrap{max-width:640px;padding-inline:20px}
+.flat>.bar{align-self:end;margin-top:12px}
+}
+@media(min-width:1180px) and (orientation:landscape){
+#app.flat:has(>#body:not(:empty)){grid-template-columns:minmax(360px,36%) minmax(0,1fr) minmax(270px,23%)}
+.flat:has(>#body:not(:empty))>:is(.warn,.bar){grid-column:2/-1}
+.flat:has(>#body:not(:empty))>#players{grid-area:2/3/4/4;padding:24px 24px 0 4px}
+.flat #head h1{font-size:36px}
+}
+@media(max-height:480px) and (orientation:landscape){
+.flat>.felt{padding-block:calc(6px + env(safe-area-inset-top)) 6px}.flat #head h1{font-size:25px}.flat #head h1.q{font-size:23px}
+.flat>.sec{padding-top:10px}.flat>.bar{padding:6px 0 calc(6px + env(safe-area-inset-bottom));margin-top:8px}.flat>.bar .btn{min-height:46px;padding-block:6px}
+}

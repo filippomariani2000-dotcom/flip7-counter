@@ -142,3 +142,20 @@ a.btn{display:grid;place-items:center;text-align:center;text-decoration:none}
 .rec small.why,.who7 small.why{color:var(--felt)}
 .rec i.row7{flex:none;font-style:normal}
 .rec i.row7 .it{flex:none}
+/* A menu of buttons, side by side where they fit. */
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}.menu .btn{line-height:1.2}
+/* Tablets held upright: a wider page. */
+@media(min-width:600px) and (orientation:portrait){.wrap{max-width:640px}dialog{max-width:640px}}
+/* Sheets float in the middle where the screen is wider than a phone. */
+@media(min-width:700px){dialog{margin:auto;border-radius:18px;padding:20px 22px;max-width:560px}}
+/* Wide screens: the title on the left, the form on the right. */
+@media(min-width:700px) and (orientation:landscape){
+.start{display:grid;grid-template-columns:minmax(260px,38%) minmax(0,1fr);grid-auto-rows:auto;min-height:100dvh;align-content:start}
+.start>.felt{grid-area:1/1/span 9/2;position:sticky;top:0;height:100dvh;overflow-y:auto;display:grid;align-content:center;padding-block:24px}
+.start>:not(.felt){grid-column:2;margin-block:0;max-width:600px;padding-inline:24px}.start>.felt+*{padding-top:36px}
+}
+/* A phone held sideways: the QR code beside its buttons. */
+@media(min-width:560px) and (max-height:480px){
+dialog{max-width:680px;max-height:96dvh;padding-block:12px}
+dialog:has(.qr)>.stack{grid-template-columns:auto 1fr;align-items:center}dialog:has(.qr)>.stack>*{grid-column:2}dialog:has(.qr)>.stack>.head{grid-column:1/-1}dialog:has(.qr)>.stack>.qr{grid-area:2/1/span 4/2;width:min(44vw,72dvh)}
+}

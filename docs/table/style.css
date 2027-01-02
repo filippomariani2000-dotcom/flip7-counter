@@ -15,8 +15,8 @@
 .piles{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:0 0 8px}
 .own{display:flex;align-items:center;gap:7px;min-width:0;padding:4px 5px;border-radius:10px;border:2px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent);font-size:14px;line-height:1.2}
 .own>div{display:grid;min-width:0}
-.own b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.own small{font-size:11px;white-space:nowrap}
+.own b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.own small{font-size:12.5px}
 .pile{flex:none;display:inline-flex;margin:0 3px 3px 0}
 .pile.more .it{box-shadow:2px 2px 0 #fff,3px 3px 0 #9aa3ab,5px 5px 0 #fff,6px 6px 0 #9aa3ab}
 .piles .turn{border-color:var(--sun)}
@@ -35,5 +35,5 @@
 .scores .all{font-size:19px;background:color-mix(in srgb,currentColor 7%,transparent)}
 .pt{color:var(--good,#1e8a50)}.dock .pt{color:#7fe0ae}
 .fan{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 0;padding-right:14px;line-height:0}.fan .it{margin-right:-14px}
-.own small{white-space:normal}
 .scores :is(thead,tbody) th{color:inherit}.scores thead th{text-align:center!important}
+@media(max-height:480px) and (orientation:landscape){.deck button .it{width:62px}.deck.many button .it{width:44px}.it.big{width:60px}.spread{min-height:0;margin:4px 0}}

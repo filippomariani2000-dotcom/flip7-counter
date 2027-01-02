@@ -101,7 +101,7 @@ test('knock: the difference, with lay-offs', () => {
   assert.equal(G.why(s, 'discard', K(7, 3)), 'You do not have these cards');
   assert.ok(G.knock(s, K('K', 3)), 'knocks with 4');
   const st = s.table.st, r = st.res[id(1)]; assert.equal(st.ph, 'over'); assert.equal(st.kind, 0); assert.deepEqual(r.o.slice().sort(), [K(4), K(9, 3)].sort());
-  assert.equal(r.d, 44); assert.equal(score(s, 0), 40); assert.equal(score(s, 1), 0); assert.equal(st.loser, id(1)); assert.ok(!st.pile.includes(K('K', 3)), 'face down'); wire(s);
+  assert.equal(r.d, 44); assert.equal(score(s, 0), 40); assert.equal(score(s, 1), 0); assert.equal(st.loser, id(1)); assert.equal(st.pile.length, 1, 'face down'); wire(s);
   assert.ok(s.table.log.some(l => l[1] === 'vs' && l[7] === 40));
 });
 test('undercut: equal or lower deadwood gets the difference plus 25', () => {
