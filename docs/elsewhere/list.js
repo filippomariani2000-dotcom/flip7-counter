@@ -6,7 +6,9 @@ export const ELSEWHERE = {
   pandemic: { name: 'Pandemic', icon: '🌍', color: '#155e75', url: `${BGA}pandemic`, bga: true },
   viticulture: { name: 'Viticulture', icon: '🍇', color: '#701a75', url: `${BGA}viticulture`, bga: true },
   loveletter: { name: 'Love Letter', icon: '💌', color: '#be123c', url: `${BGA}loveletter`, bga: true },
-  cluedo: { name: 'Cluedo', icon: '🔍', color: '#312e81', url: 'https://www.marmaladegamestudio.com/games/clue' }, // not on Board Game Arena: its own app
+  cluedo: { name: 'Cluedo', icon: '🔍', color: '#312e81', url: 'https://www.marmaladegamestudio.com/games/clue', maker: 'Marmalade' }, // not on Board Game Arena: its own app
+  catan: { name: 'Catan', icon: '🐑', color: '#9a3412', url: `${BGA}catan`, bga: true },
+  root: { name: 'Root', icon: '🦊', color: '#166534', url: 'https://www.direwolfdigital.com/root/', maker: 'Dire Wolf', password: true }, // its own app
 };
 /** The Board Game Arena link inside what was pasted (a share message may have words around it), or null. */
 export function tableLink(text) {
