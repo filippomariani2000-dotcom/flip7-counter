@@ -156,12 +156,16 @@ export default {
     'The others may lay off cards on your melds, unless you have gin. You score the difference. If theirs is not higher, they score it plus 25.',
     'The first to reach the goal ends the game: most points wins.'],
   once: ['draw', 'take', 'pass', 'drop', 'knock', 'biggin', 'finish'],
-  head(x) { const st = x.st; return `<p class="where"><span>Hand ${st.n}</span> · <span>${limit(st)}</span></p><h1>${prompt(x)}</h1>`; },
+  head(x) {
+    const st = x.st, top = st.pile.at(-1); // the two piles lie on the felt
+    const piles = st.ph === 'over' ? '' : `<p class="pileline"><span><span class="pc back"></span><span>Stock: ${st.left}</span></span><span>${top == null ? '<span class="pc gap"></span>' : face(top)}<span>Discard pile</span></span></p>`;
+    return `<p class="where"><span>Hand ${st.n}</span> · <span>${limit(st)}</span></p><h1>${prompt(x)}</h1>${piles}`;
+  },
   body(x) {
     const st = x.st;
     if (st.ph === 'over') return results(x);
     const e = st.ev && NEWS[st.ev[0]]?.(x, st.ev);
-    return `${e ? `<p class="note news">${e}</p>` : ''}<p class="pileline hide3"><span>Stock: ${st.left}</span> <span>Discard pile:</span> ${st.pile.length ? small([st.pile.at(-1)]) : '<span class="pc gap sm"></span>'}</p>${st.queue?.length ? `<p class="note">Waiting for a seat: ${st.queue.map(x.who).join(', ')}</p>` : ''}`;
+    return `<p class="note news">${e || ''}</p>${st.queue?.length ? `<p class="note">Waiting for a seat: ${st.queue.map(x.who).join(', ')}</p>` : ''}`;
   },
   bar(x) {
     const st = x.st;

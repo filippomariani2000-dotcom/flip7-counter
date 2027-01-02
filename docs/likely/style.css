@@ -1,0 +1,4 @@
+/* Long button texts stay on one line on a phone. */
+@media(max-width:480px){.bar .btn{font-size:16px;padding-inline:10px}}
+@media(max-width:359px){.bar .btn{font-size:15px;padding-inline:6px}}
+@media(max-height:600px) and (orientation:portrait){.names{gap:6px}.names button{min-height:46px}.flat>.bar{margin-top:8px;padding-block:6px}.bar .stack{gap:6px}.bar .btn{min-height:46px;padding-block:6px}}

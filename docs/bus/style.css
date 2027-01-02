@@ -1,0 +1,6 @@
+/* Long button texts stay on one line on a phone. */
+@media(max-width:480px){.bar .btn{font-size:16px;padding-inline:10px}}
+@media(max-width:359px){.bar .btn{font-size:15px;padding-inline:6px}}
+/* Cards as large as the screen allows: bigger on tablets and computers, a lower pyramid on short phones. */
+@media(min-width:700px) and (min-height:600px){[data-game=bus] #head :is(.cards,.pyr){zoom:1.4}}
+@media(max-height:700px) and (orientation:portrait){[data-game=bus] #head .pyr{gap:3px}[data-game=bus] #head .pyr .pc{width:min(44px,5.4dvh);font-size:15px;border-radius:6px}}

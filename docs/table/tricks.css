@@ -20,9 +20,11 @@
 .bar .deck.five{grid-template-columns:repeat(5,auto)}.bar .deck.seven{grid-template-columns:repeat(7,auto);gap:5px 4px}
 .bar .deck button .it{width:min(60px,15.5vw)}
 .bar .deck.seven button .it{width:min(46px,11.4vw)}
-.bar .deck.wait .it{filter:brightness(.82)}
+.bar .deck.wait .it{filter:brightness(.9)}
 .bar .deck.look button{pointer-events:none}
-.bar .deck .it.no{filter:grayscale(1) brightness(.55)}
+/* A card that cannot be played stays readable: paler, and lower than the others. */
+.bar .deck .it.no{filter:saturate(.2) brightness(.76)}
+.bar .deck button:has(.no){transform:translateY(6px)}
 .sigs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .sigs .btn{min-height:44px;padding:4px;box-shadow:inset 0 0 0 2px var(--line)}
 .sigs .btn[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
@@ -37,3 +39,29 @@
 .moves li .rl{display:flex;justify-content:space-between;gap:10px}
 .moves li .ev .fan{flex:1 1 100%;justify-content:flex-start}
 :is([data-game=tressette],[data-game=maraffone]) #head .trump{margin-inline:auto}
+/* The cards of the trick grow with the felt; the hand stays in one row where the screen is wide. */
+.trick{container-type:inline-size}
+.played .it{width:clamp(40px,17cqw,58px)}.played .it.mid{width:clamp(38px,14cqw,46px)}.played .it.sm{width:30px}
+.played figure{max-width:max(72px,17cqw)}
+.bar .hide3{container-type:inline-size}
+@media(min-width:600px) and (orientation:portrait){
+.played .it{width:clamp(58px,14cqw,88px)}.played .it.mid{width:64px}.played .it.sm{width:40px}
+.bar .deck.five{grid-template:none/none;grid-auto-flow:column;gap:6px}.bar .deck.five button .it{width:min(68px,(100cqw - 54px)/10)}
+}
+@media(min-width:700px) and (orientation:landscape){
+.bar .deck.five{grid-template:none/none;grid-auto-flow:column;gap:5px}.bar .deck.five button .it{width:min(72px,(100cqw - 45px)/10)}
+}
+@media(min-width:1000px) and (orientation:landscape){
+.bar .deck.seven{grid-template:none/none;grid-auto-flow:column;gap:4px}.bar .deck.seven button .it{width:min(60px,(100cqw - 56px)/15)}
+}
+@media(min-width:700px) and (min-height:600px) and (orientation:landscape){
+.trick{flex-direction:column;align-items:center}
+.drew{border:0;padding:0}
+.played{gap:12px 10px}.played .it{width:clamp(58px,21cqw,112px)}.played .it.mid{width:clamp(46px,15cqw,80px)}.played .it.sm{width:44px}
+.played figure{max-width:max(88px,21cqw)}.played figcaption{font-size:15px}
+.bar .deck:not(.five,.seven) button .it{width:84px}
+.decls li{font-size:16px}.decls .fan .it{width:30px;margin-right:-14px}
+}
+@media(max-height:480px) and (orientation:landscape){
+.sigs .btn{min-height:40px}.suits .btn{min-height:48px;font-size:30px}
+}

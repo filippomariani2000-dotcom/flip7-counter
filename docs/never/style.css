@@ -5,3 +5,8 @@
 .dry[aria-pressed=true]{border-color:var(--felt);background:color-mix(in srgb,var(--felt) 14%,#fff)}
 .tally{text-align:center;font-size:22px;font-weight:800}
 .who{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0}.who li{padding:6px 14px;border-radius:20px;background:color-mix(in srgb,var(--felt) 14%,#fff);font-weight:800}
+/* Long button texts stay on one line on a phone. */
+@media(max-width:480px){.bar .btn{font-size:16px;padding-inline:10px}}
+@media(max-width:359px){.bar .btn{font-size:15px;padding-inline:6px}}
+/* Short phones held upright: both choices above the buttons. */
+@media(max-height:700px) and (orientation:portrait){.duel{gap:6px}.duel button{min-height:60px;padding:6px 10px;font-size:19px;border-radius:14px}#body{gap:8px}.flat>.sec{padding-top:10px}.flat #head h1,.flat #head h1.q{font-size:23px}.flat #head .count3{font-size:28px}.bar .stack{gap:6px}.flat>.bar{margin-top:8px;padding-block:6px}.bar .btn{min-height:46px;padding-block:6px}}

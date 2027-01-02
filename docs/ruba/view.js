@@ -6,7 +6,7 @@ import { top, count } from './game.js';
 const pile = (x, id, cls = 'mid') => (top(x.st, id) == null ? `<span class="it ${cls} none"></span>` : it(top(x.st, id), cls));
 // The others' piles are above the table, mine is with my cards.
 const own = (x, id) => ({ who: x.who(id), me: id === x.me, turn: x.G.turn(x.s) === id, n: x.st.piles[id].length, card: pile(x, id, 'sm'), text: nCards(x.st.piles[id].length) });
-const piles = x => `${stacks(x.st.order.filter(id => id !== x.me).map(id => own(x, id)))}<p class="where">On the table</p>`;
+const piles = x => stacks(x.st.order.filter(id => id !== x.me).map(id => own(x, id)));
 const sums = st => st.sum ?? count(st);
 const ranked = st => Object.entries(sums(st)).sort(([, a], [, b]) => b.t - a.t || b.n - a.n);
 const summary = x => {
@@ -34,7 +34,7 @@ const base = cardsView({
   news: (x, e) => (e.k === 'lay' ? (e.id === x.me ? 'You put down a card' : `${x.who(e.id)} puts down a card`)
     : e.k === 'steal' ? (e.id === x.me ? `You steal from ${x.who(e.from)}: ${nCards(e.n)}!` : e.from === x.me ? `${x.who(e.id)} stole your pile: ${nCards(e.n)}!` : `${x.who(e.id)} robs ${x.who(e.from)}: ${nCards(e.n)}`)
       : e.id === x.me ? `You take ${nCards(e.got.length)}` : `${x.who(e.id)} takes ${nCards(e.got.length)}`),
-  extra: piles,
+  felt: piles, // their top cards can be stolen, so they stay in sight with the table
   summary,
   short: x => ranked(x.st).filter(([, r]) => r.t).map(([id, r]) => `<span>${x.who(id)}: +${r.t}</span>`).join(' · '),
   seat(x, id) {

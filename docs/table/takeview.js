@@ -19,22 +19,24 @@ function tap(x, i) {
 
 // The cards worth a point of their own that the last move took: who took them, for everybody to see.
 const gems = (cfg, x, e) => (e?.gem ?? []).filter(([, c]) => cfg.gems[c]).map(([id, c]) => [c, `<b class="gem">${id === x.me ? `You take ${cfg.gems[c].the}!` : `${x.who(id)} takes ${cfg.gems[c].the}!`}</b>`]);
+const inPack = st => (st.left ? `${nCards(st.left)} left in the pack` : 'Last cards');
+// The cards to take lie on the felt, so the hand never covers them.
+const onTable = st => `<div class="table">${st.table.length ? cards(st.table, st.table.length > 18 ? 'sm' : st.table.length > 8 ? 'mid' : 'wide') : '<p class="where">The table is empty</p>'}</div>`;
 const inPlay = st => st.table.length + Object.values(st.piles).reduce((a, p) => a + p.length, 0); // one more with every move, less after an undo
 
 /** `cfg` brings what differs: way(x, way) → the inside of a choice button, news(x, ev) → a sentence,
-    summary(x) → the round's end, short(x) → the same in one line, extra(x) and below(x) → around the table, seat(x, id) → for the 3D table,
+    summary(x) → the round's end, short(x) → the same in one line, felt(x) → above the table, extra(x) and below(x) → under the news, seat(x, id) → for the 3D table,
     gems: { card: { the, cry } } → the names of the cards that are announced, in a sentence and as a shout. */
 export function cardsView(cfg) {
   return {
     unit: 'points', begin: 'Deal',
     once: ['play', 'finish'], // not 'take': it follows the tap on the card at once, and does nothing without a chosen card
-    head: x => `<p class="where">Round ${x.st.n}</p><h1>${prompt(x)}</h1>`,
+    head: x => { const st = x.st, play = st.ph === 'play'; return `<p class="where"><span>Round ${st.n}</span>${play ? ` · <span>${inPack(st)}</span>` : ''}</p><h1>${prompt(x)}</h1>${play ? `${cfg.felt?.(x) ?? ''}${onTable(st)}` : ''}`; },
     body(x) {
       const st = x.st, e = st.ev;
       const news = e ? `<div class="say ${e.k === 'scopa' || e.k === 'steal' ? 'good' : ''}"><div class="line">${it(e.c, 'sm')}<p>${gems(cfg, x, e).map(g => g[1]).join('')}${cfg.news(x, e)}</p><span class="got">${cards(e.got.slice(0, 6), 'sm')}</span></div></div>` : '';
       if (st.ph === 'over') return gems(cfg, x, e).map(([c, text]) => `<div class="say"><div class="line">${it(c, 'sm')}<p>${text}</p></div></div>`).join('') + cfg.summary(x);
-      return `${news}<div class="hide3">${cfg.extra?.(x) ?? ''}<div class="table">${st.table.length ? cards(st.table, st.table.length > 18 ? 'sm' : st.table.length > 8 ? 'mid' : 'wide') : '<p class="where">The table is empty</p>'}</div>
-        <p class="where">${st.left ? `${nCards(st.left)} left in the pack` : 'Last cards'}</p>${cfg.below?.(x) ?? ''}</div>`;
+      return `${news}<div class="hide3">${cfg.extra?.(x) ?? ''}${cfg.below?.(x) ?? ''}</div>`;
     },
     bar(x) {
       const st = x.st, id = x.G.turn(x.s);
@@ -44,7 +46,7 @@ export function cardsView(cfg) {
       const choice = i == null ? '' : `<div class="ways">${x.G.ways(x.s, i).map((w, k) => `<button type="button" data-do="take" data-arg="${k}">${cfg.way(x, w)}</button>`).join('')}</div>`;
       return `<p>${ask}</p>${choice}${own ? hand(mine, 'play', { on: i == null ? [] : [i], off: () => !me, cls: `hide3 ${me ? '' : 'wait'}` }) : ''}${playFor(x, id)}`;
     },
-    hud: x => [prompt(x), x.st.ph === 'over' ? `Round ${x.st.n}` : x.st.left ? `${nCards(x.st.left)} left in the pack` : 'Last cards'],
+    hud: x => [prompt(x), x.st.ph === 'over' ? `Round ${x.st.n}` : inPack(x.st)],
     hear(x, a, b) {
       if (!b) return; if (!a || a.n !== b.n) { x.sound('deal'); if (x.G.turn(x.s) === x.me) setTimeout(() => x.sound('turn'), 250); return; }
       if (a.ph === b.ph && JSON.stringify(a.hands) === JSON.stringify(b.hands)) return;

@@ -5,7 +5,7 @@ import { board3d } from './board3d.js';
 
 /** Every color also has its own number, for those who cannot tell them apart. */
 export const COLORS = ['Red', 'Yellow', 'Green', 'Blue', 'Pink', 'Light blue', 'Orange', 'Purple'];
-export const HEX = ['#d42a36', '#ffc928', '#1f9150', '#2360d2', '#f79ac8', '#4fd0e6', '#ff8a24', '#6a34a8'], DARK = [1, 4, 5, 6]; // these carry a dark number
+export const HEX = ['#d42a36', '#ffc928', '#1a8348', '#2360d2', '#f79ac8', '#4fd0e6', '#ff8a24', '#6a34a8'], DARK = [1, 4, 5, 6]; // these carry a dark number
 const guesses = n => `${n} ${n === 1 ? 'guess' : 'guesses'}`;
 let draft = null, look = null, known = null;
 

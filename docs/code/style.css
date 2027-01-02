@@ -1,5 +1,5 @@
 [data-game=code] .peg{--k:#fff;display:inline-grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:var(--p);color:var(--k);box-shadow:inset 0 0 0 2px rgb(0 0 0/.22);font:900 16px/1 Nunito,system-ui,sans-serif;font-style:normal}
-[data-game=code] .c0{--p:#d42a36}[data-game=code] .c1{--p:#ffc928}[data-game=code] .c2{--p:#1f9150}[data-game=code] .c3{--p:#2360d2}
+[data-game=code] .c0{--p:#d42a36}[data-game=code] .c1{--p:#ffc928}[data-game=code] .c2{--p:#1a8348}[data-game=code] .c3{--p:#2360d2}
 [data-game=code] .c4{--p:#f79ac8}[data-game=code] .c5{--p:#4fd0e6}[data-game=code] .c6{--p:#ff8a24}[data-game=code] .c7{--p:#6a34a8}
 [data-game=code] :is(.c1,.c4,.c5,.c6){--k:#102a3a}
 [data-game=code] .peg.none{background:none;box-shadow:inset 0 0 0 2px #b3a3bd}
@@ -31,7 +31,7 @@
 [data-game=code] .pal .peg{width:100%;max-width:52px;height:auto;aspect-ratio:1;padding:0;border:0;font-size:22px}
 [data-game=code] .pal .peg:active{transform:scale(.93)}
 [data-game=code] .pal .peg:disabled{opacity:.2}
-[data-game=code] .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(104px,1fr);gap:6px;overflow-x:auto}
+[data-game=code] .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(94px,1fr);gap:6px;overflow-x:auto}
 [data-game=code] .strip>*{display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;min-height:44px;padding:3px 9px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);text-align:left;font-size:14px;line-height:1.2}
 [data-game=code] .strip b{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900}
 [data-game=code] .strip small{font-size:13px;font-weight:700;white-space:nowrap}
@@ -64,3 +64,22 @@
 [data-game=code] #app:has(.res) #players{display:none}
 [data-game=code] .rec-c i{margin:0}[data-game=code] .rec-c i.peg{color:var(--k);font-weight:900}
 [data-game=code] .dock .legend{justify-self:center;margin:0;padding:3px 12px;border-radius:9px;background:#f3ebf6;color:var(--ink)}
+/* Tall screens: bigger rows. */
+@media(min-height:860px),(min-height:720px) and (min-width:700px){
+[data-game=code] #app.flat .code-b li{height:40px}[data-game=code] #app.flat .code-b li.now{height:56px}[data-game=code] #app.flat .code-b li.later{height:30px}
+[data-game=code] #app.flat .code-b .pegs .peg{width:34px;height:34px;font-size:19px}[data-game=code] #app.flat .code-b .pegs{gap:12px}[data-game=code] #app.flat .code-b li.later .peg{width:16px;height:16px;margin:0 9px}
+[data-game=code] #app.flat .code-b .ans i{width:18px;height:18px}[data-game=code] #app.flat .code-b .slots{gap:0}
+[data-game=code] #app.flat .code-b.long li{height:32px}[data-game=code] #app.flat .code-b.long li.now{height:54px}[data-game=code] #app.flat .code-b.long li.later{height:22px}[data-game=code] #app.flat .code-b.long .pegs .peg{width:28px;height:28px}[data-game=code] #app.flat .code-b.long li.later .peg{width:12px;height:12px}
+}
+@media(max-height:620px) and (orientation:portrait){[data-game=code] #app.flat .code-b li{height:25px}[data-game=code] #app.flat .code-b li.now{height:46px;margin-block:1px}[data-game=code] #app.flat .code-b li.later{height:16px}[data-game=code] #app.flat .code-b .pegs .peg{width:23px;height:23px;font-size:14px}[data-game=code] #app.flat .code-b li.later .peg{width:10px;height:10px}[data-game=code] #app.flat #body{padding-top:6px;gap:4px}[data-game=code] #app.flat .legend{margin:0}[data-game=code] #app.flat #head h1{font-size:23px}[data-game=code] #app.flat .felt{padding-bottom:8px}}
+/* A phone held sideways: the others beside the guesses, and one row of buttons. */
+@media(max-height:480px) and (orientation:landscape){
+[data-game=code] #app.flat>#body:has(.code-b){grid-template-columns:minmax(0,124px) minmax(0,1fr);align-content:start;column-gap:10px;gap:4px 10px;padding-top:6px;padding-inline:12px}
+[data-game=code] #app.flat #body .strip{grid-auto-flow:row;grid-auto-columns:auto}
+[data-game=code] #app.flat .legend{margin:0;font-size:12px}
+[data-game=code] #app.flat .code-b li{height:25px}[data-game=code] #app.flat .code-b li.now{height:46px;margin-block:1px}[data-game=code] #app.flat .code-b li.later{height:18px}
+[data-game=code] #app.flat .code-b .pegs .peg{width:23px;height:23px;font-size:14px}[data-game=code] #app.flat .code-b li.later .peg{width:10px;height:10px}
+[data-game=code] #app.flat #actions:has(.pal){grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px}
+[data-game=code] #app.flat #actions .pal{margin:0}[data-game=code] #app.flat #actions .pal .peg{max-width:42px}
+[data-game=code] #app.flat #actions:has(.pal)>.btn{min-width:96px}
+}

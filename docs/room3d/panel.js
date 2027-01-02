@@ -26,7 +26,7 @@ export function panel(x) {
       if (on && box.isConnected && !room) {
         room = m.create(box, { ...set, onTap: x.tap, onLost: () => flat('This phone closed the 3D table. You are back in the normal view.') });
         // The room keeps clear of the buttons, whatever they are at the moment.
-        const fit = () => { const d = $('.dock'), side = d?.offsetWidth < innerWidth * 0.9 && innerHeight < 500; room?.inset(side ? 6 : Math.round($('.hud')?.offsetHeight || 0), side ? 0 : Math.round(d?.offsetHeight || 0)); };
+        const fit = () => { const d = $('.dock'), side = d?.offsetWidth < innerWidth * 0.9 && innerHeight < 500; room?.inset(side ? 6 : Math.round($('.hud')?.offsetHeight || 0), side ? 18 : Math.round(d?.offsetHeight || 0)); };
         watch = new ResizeObserver(fit); watch.observe($('.dock')); watch.observe($('.hud')); fit();
       }
     } catch { flat('This phone cannot show the 3D table'); }
@@ -35,7 +35,7 @@ export function panel(x) {
   function place(id) { const row = document.querySelector(`[data-id="${id}"]`); return row?.getBoundingClientRect(); }
   function pop(id, cls, html, ms) { // the same things in the normal view, on the player's own line
     const b = place(id); if (!b) return; const el = document.createElement('div'); el.className = cls + ' flat'; el.innerHTML = html;
-    el.style.cssText = `left:${Math.max(70, Math.min(innerWidth - 70, b.left + b.width * 0.55))}px;top:${Math.max(60, Math.min(innerHeight - 60, b.top + b.height / 2))}px`; document.body.append(el); setTimeout(() => el.remove(), ms);
+    el.style.cssText = `left:${Math.max(90, Math.min(innerWidth - 90, b.left + b.width * 0.55))}px;top:${Math.max(60, Math.min(innerHeight - 60, b.top + b.height / 2))}px`; document.body.append(el); setTimeout(() => el.remove(), ms);
   }
   setInterval(() => { // the game learns the character of this phone
     if (!x.playing()) return; const p = x.player(); if (!p) return; const l = phoneLook(p.look); if (String(p.look) !== String(l)) x.saveLook([...l]);

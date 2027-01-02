@@ -1,6 +1,28 @@
 // A square board with round pieces, flat; and what the board games say about their players. The 3D board is in board3d.js.
 import { gone } from './view.js';
 import { mover, sideOf, empty } from './duel.js';
+/* What is sized to the room left on the screen. `size(el, px)` gets the height from the element's top down to the action bar,
+   less `.keep` things that follow it; room for a bar of `bar` px is always kept, so nothing jumps when the buttons come and go. */
+const sized = [];
+function fit() {
+  const b = document.querySelector('#app>.bar:not([hidden])'), short = innerHeight <= 480 && innerWidth > innerHeight;
+  for (const { sel, size, bar, min } of sized) for (const e of document.querySelectorAll(sel)) {
+    if (!e.offsetParent) continue;
+    let keep = 8; for (let n = e.nextElementSibling; n; n = n.nextElementSibling) if (n.classList.contains('keep')) keep += n.offsetHeight + 8;
+    size(e, Math.max(min, Math.floor(innerHeight - (e.getBoundingClientRect().top + scrollY) - Math.max(b?.offsetHeight || 0, short ? Math.min(bar, 60) : bar) - keep)));
+  }
+}
+export function onFit(sel, size, { bar = 72, min = 240 } = {}) {
+  if (typeof window === 'undefined' || !window.ResizeObserver || !document.body) return;
+  if (!sized.length) {
+    new MutationObserver(fit).observe(document.body, { childList: true, subtree: true });
+    new ResizeObserver(() => requestAnimationFrame(fit)).observe(document.body);
+    addEventListener('resize', fit); document.fonts?.ready.then(fit);
+  }
+  sized.push({ sel, size, bar, min });
+}
+// under a result table the board is further down the page anyway: it is not made small for the fold
+onFit('.bd', (e, px) => e.style.setProperty('--fit', `${e.closest('#body')?.querySelector('.scores') ? Math.max(px, 360) : px}px`));
 /** The board as buttons. cell(i) = [classes, inside, disabled]; i = y * n + x with row 0 at the top. `flip` turns it round for side 1. */
 export function board(n, cell, { flip = false, cls = '', act = 'cell', name = i => i } = {}) {
   const l = Array.from({ length: n * n }, (_, i) => (flip ? n * n - 1 - i : i));

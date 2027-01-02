@@ -1,5 +1,6 @@
 // The screens of Memory, inside the shell of the party games.
 import { playFor, away, gone, it, paint as italian, stacks, heapTag } from '../table/view.js';
+import { onFit } from '../table/board.js';
 import { PICTURES, turn, found, pairsOf, winners } from './game.js';
 
 const INK = ['#d63b2f', '#1e8a50', '#6b3fa0', '#c26a00', '#0b6f7c', '#b3196b', '#2b4fbf', '#6b4423'];
@@ -16,6 +17,15 @@ const pileOf = (x, id) => {
 };
 /** Columns of the flat grid: Italian cards are tall, so more of them fit side by side. */
 const columns = (size, tall) => (size <= 24 ? 4 : tall && size > 36 ? 8 : 6);
+/** The flat grid takes the room it has. Sideways and on wide screens it may take more columns, if the cards get bigger. */
+onFit('.mem', (e, H) => {
+  const size = e.childElementCount, tall = e.classList.contains('tall'), W = e.clientWidth, g = 5, base = columns(size, tall);
+  const at = cols => { const rows = Math.ceil(size / cols), w = (W - (cols - 1) * g) / cols, h = (H - (rows - 1) * g) / rows, cw = Math.floor(Math.min(w, h * (tall ? 0.625 : 1.15))); return { cols, rows, cw, ch: Math.floor(tall ? cw * 1.6 : Math.min(h, cw * 1.3)) }; };
+  const area = n => n.cw * n.ch * (size % n.cols ? 1 : 1.12); // full rows look better
+  let best = at(base);
+  if (innerWidth > innerHeight) for (let c = base + 1; c <= 13; c++) { const n = at(c); if (area(n) > area(best) * 1.05) best = n; }
+  for (const [k, v] of [['--cols', best.cols], ['--rows', best.rows], ['--cw', `${best.cw}px`], ['--ch', `${best.ch}px`]]) e.style.setProperty(k, v);
+}, { bar: 20, min: 200 });
 /** Columns on the 3D table, so that the grid is about as wide as it is deep. */
 const wide = size => (size === 16 ? 4 : 6);
 const shown = st => Object.fromEntries(st.up);
@@ -50,7 +60,7 @@ export default {
     const st = x.st, left = st.size / 2 - st.got.length;
     return `<p class="now">${prompt(x)}</p><p class="where">${st.ph === 'over' ? `Round ${st.n} is over` : left === 1 ? '1 pair left' : `${left} pairs left`}</p>`;
   },
-  body(x) { return `${x.st.ph === 'over' ? summary(x) : ''}${grid(x)}<div class="hide3">${stacks([...x.st.order].sort((a, b) => (b === x.me) - (a === x.me)).map(id => pileOf(x, id)))}</div>${x.st.order.includes(x.me) ? '' : '<p>You play from the next round.</p>'}`; },
+  body(x) { return `${x.st.ph === 'over' ? summary(x) : ''}${grid(x)}<div class="hide3 keep">${stacks([...x.st.order].sort((a, b) => (b === x.me) - (a === x.me)).map(id => pileOf(x, id)))}</div>${x.st.order.includes(x.me) ? '' : '<p>You play from the next round.</p>'}`; },
   bar(x) {
     const st = x.st, id = turn(x.s);
     if (st.ph === 'over') return x.boss ? x.btn('begin', 'Next round') : `<p>${x.who(x.C.leader(x.s))} starts the next round.</p>`;

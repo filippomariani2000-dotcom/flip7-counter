@@ -3,3 +3,14 @@
 [data-game=ruba] .ways button{flex-direction:column;max-width:32%;min-width:104px;font-size:14px}
 [data-game=ruba] .ways :is(b,small){flex-basis:auto}
 [data-game=ruba] .ways button span:not(.it){display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
+/* The others' piles on the felt: card, name, count, one above the other, so names keep the whole width. */
+[data-game=ruba] .felt .piles{grid-template-columns:repeat(auto-fit,minmax(86px,1fr));margin:10px 0 0}
+[data-game=ruba] .felt .own{flex-direction:column;gap:2px;text-align:center;line-height:1.15}
+[data-game=ruba] .felt .own>div{justify-items:center;max-width:100%}
+[data-game=ruba] .felt .own>div>small:first-child{display:none}
+[data-game=ruba] .felt .own .pile{margin-bottom:5px}
+/* My pile beside the words, not on a line of its own. */
+[data-game=ruba] #app.flat #actions:has(.mypile){grid-template-columns:minmax(0,1fr) auto;align-items:center}
+[data-game=ruba] #app.flat #actions:has(.mypile)>*{grid-column:1/-1}
+[data-game=ruba] #app.flat #actions:has(.mypile)>p:not(.mypile){grid-area:1/1}
+[data-game=ruba] #app.flat #actions:has(.mypile)>.mypile{grid-area:1/2;font-size:14px}

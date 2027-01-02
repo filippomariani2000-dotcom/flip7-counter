@@ -34,3 +34,13 @@
 body:has(#t3) #cheer.mine{top:calc(132px + env(safe-area-inset-top));gap:14px;width:min(320px,calc(100vw - 36px));padding:12px 16px;flex-direction:row;text-align:left}body:has(#t3) #cheer.mine i{font-size:38px}body:has(#t3) #cheer.mine b{font-size:20px}body:has(#t3) #cheer:not(.mine){top:calc(84px + env(safe-area-inset-top))}
 .dock .dk{min-height:46px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:5px;font-size:13px;padding:2px 5px}.dock .dk i{font-size:20px}.dock .dks{gap:6px}@media(max-height:480px) and (orientation:landscape){.dock .dk{font-size:11px;gap:2px}.dock .dk i{font-size:16px}}.dock .seg{margin:0;border-color:#fff4}.dock .seg button{min-height:40px}.dock .seg button[aria-pressed=true]{background:var(--felt);color:#fff}
 #t3 .tag3.tiny{max-width:94px}
+/* the dock of the 3D view: names of drinks break between words only */
+.dock .dk{overflow-wrap:normal;line-height:1.1}.dock .dk span{min-width:0}
+@media(max-width:480px){.dock .dk{grid-template-columns:auto minmax(0,auto);gap:3px;padding:2px 3px;font-size:12px}.dock .dk i{font-size:16px}.dock .dks{gap:4px}}
+@media(max-height:480px) and (orientation:landscape){.dock .dk{font-size:12px}}
+/* the narrowest phones: slimmer name column, so that the drinks can be seen beside it */
+@media(max-width:400px){.race :is(th,td):nth-child(1){width:34px;min-width:34px}.race :is(th,td):nth-child(2){left:18px;width:100px;min-width:100px;max-width:100px;padding-inline:2px}.race td:nth-child(2){font-size:14px}.race :is(th,td):nth-child(3){left:118px;min-width:42px;padding-right:6px}}
+/* tablets and computers: a bigger count and bigger drinks */
+@media(min-width:700px) and (min-height:600px){.tot strong{font-size:132px}.tot b{font-size:30px}.tot span{font-size:21px}.tot{gap:22px}.back{margin-top:16px;font-size:19px}.dks{gap:12px}.dk{min-height:118px;font-size:17px}.dk i{font-size:42px}}
+/* three columns: the ranking is the wide one, it has a column for every drink */
+@media(min-width:1180px) and (orientation:landscape){#app.flat:has(>#body:not(:empty)){grid-template-columns:minmax(320px,30%) minmax(0,1fr) minmax(400px,38%)}}

@@ -113,6 +113,11 @@ function results(x) {
   const st = x.st, ids = [...st.order].sort((a, b) => (x.t.score[a] || 0) - (x.t.score[b] || 0));
   return `<p class="big">${st.closer ? `${x.who(st.closer)} closes` : 'Nobody could close: everybody counts their cards'}</p><table class="sum res"><thead><tr><th>Player</th><th>Round</th><th>Total</th></tr></thead><tbody>${ids.map(id => `<tr class="${out(x, id) ? 'gone' : ''}"><td>${x.who(id)}${out(x, id) ? ' <em>out</em>' : ''}${st.shown[id] ? `<span class="left">${[...st.shown[id]].sort(bySuit).map(c => card(c, 'sm')).join('')}</span>` : ''}</td><td>${st.res[id] ? `+${st.res[id]}` : '0'}</td><td>${x.t.score[id] || 0}</td></tr>`).join('')}</tbody></table>`;
 }
+/** On the felt: the stock, the discard pile and the melds. */
+function felt(x) {
+  const st = x.st, top = st.pile.at(-1);
+  return `<div class="ontable"><p class="pileline"><span><span class="pc back"></span><span>Stock: ${st.left}</span></span><span>${top == null ? '<span class="pc gap"></span>' : card(top)}<span>Discard pile</span></span></p>${st.table.length ? `<div class="melds">${st.table.map((m, i) => meldHtml(m, 'tomeld', i)).join('')}</div>` : '<p class="empty">No melds on the table yet.</p>'}</div>`;
+}
 /** Rows of the 3D table: the top discard first, then the melds with a gap between them. */
 function spread(st) {
   const rows = [[st.pile.at(-1), undefined]], what = [['pile']];
@@ -159,12 +164,12 @@ export default {
     'You close by discarding your last card, but not in the first round. The others add the points left in their hand: jolly 25, ace 11, figures 10.',
     'Whoever goes over the limit is out. The last one left wins.'],
   once: ['draw', 'drop', 'lay', 'openup', 'finish', 'pile', 'tomeld'],
-  head(x) { const st = x.st; return `<p class="where">Round ${st.n} · Out over ${st.goal} points</p><h1>${prompt(x)}</h1>`; },
+  head(x) { const st = x.st; return `<p class="where">Round ${st.n} · Out over ${st.goal} points</p><h1>${prompt(x)}</h1>${st.ph === 'over' ? '' : felt(x)}`; },
   body(x) {
     const st = x.st;
     if (st.ph === 'over') return results(x);
     const e = st.ev && NEWS[st.ev[0]]?.(x, st.ev);
-    return `${e ? `<p class="note news">${e}</p>` : ''}<div class="hide3 ontable">${st.table.length ? `<div class="melds">${st.table.map((m, i) => meldHtml(m, 'tomeld', i)).join('')}</div>` : '<p class="note">No melds on the table yet.</p>'}<p class="pileline"><span>Stock: ${st.left}</span> <span>Discard pile:</span> ${st.pile.length ? card(st.pile.at(-1), 'sm') : ''}</p></div>`;
+    return `<p class="note news">${e || ''}</p>`; // always there, so that the columns of a wide screen stay put
   },
   bar(x) {
     const st = x.st;

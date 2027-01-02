@@ -15,8 +15,10 @@
 [data-game=gin] .tip .btn.srt{width:auto;min-height:44px;padding:4px 10px;font-size:14px;line-height:1.15;max-width:120px}
 [data-game=gin] .piles .btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px;line-height:1.15}
 [data-game=gin] .piles .pc{width:40px;font-size:16px}
-[data-game=gin] .news{text-align:center;font-weight:800}
-[data-game=gin] .pileline{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800}
+[data-game=gin] .news{text-align:center;font-weight:800;min-height:1.4em}
+[data-game=gin] .pileline{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 26px;margin:10px 0 0;font-size:15px;font-weight:800}
+[data-game=gin] .pileline>span{display:flex;align-items:center;gap:8px}
+[data-game=gin] .pileline .pc{width:40px;font-size:17px}
 [data-game=gin] .set{display:inline-flex;gap:2px;padding-bottom:2px;border-bottom:4px solid #1e8a50}
 [data-game=gin] .set .pc{width:28px;font-size:13px}
 [data-game=gin] .groups{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
@@ -38,3 +40,11 @@
 [data-game=gin] .dock .say{color:var(--ink)}
 [data-game=gin] .dock .tip small{color:inherit}
 [data-game=gin] .acts .btn:disabled{opacity:.45}
+/* Room to spare: bigger piles on the felt and bigger cards in the hand. */
+@media(min-width:600px) and (min-height:700px){
+[data-game=gin] .pileline{gap:20px 36px;margin-top:22px;font-size:17px}[data-game=gin] .pileline>span{flex-direction:column}
+[data-game=gin] .pileline .pc{width:96px;font-size:38px}
+[data-game=gin] .hand button{max-width:78px}[data-game=gin] .hand .pc{font-size:27px}
+}
+/* Red on a tinted card: a darker red, to stay readable. */
+[data-game=gin] :is(.pc.red.dead,.pc.red.lay,.fresh .pc.red){color:#b52e24}

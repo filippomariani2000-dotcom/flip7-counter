@@ -200,7 +200,7 @@ const badRules = 'Use whole numbers, with small blind ≤ big blind ≤ buy-in';
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
-function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.classList.toggle('in3d', name === 'game3'); app.innerHTML = html(); scrollTo(0, 0); awake(); }
+function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.classList.toggle('in3d', name === 'game3'); app.classList.toggle('flat', name === 'game'); app.innerHTML = html(); scrollTo(0, 0); awake(); }
 function render() {
   if (!s) home();
   else if (!s.me) joining();
@@ -238,13 +238,13 @@ function elsewhere() {
 function play() {
   const wide = V.on && !!s.table.rules.cards && !(s.table.hand && !s.table.hand.board);
   if (wide) show('game3', () => V.screen(`<div class="warn" id="warn" hidden>Reconnecting. Your moves are sent when you are back online.</div><div id="showdown"></div><div id="last"></div><div class="stack" id="tail"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`));
-  else show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="stackline" id="count"></div><p class="where" id="where"></p><p class="potline" id="pot"></p><div id="board"></div><div id="mine"></div><div id="tools"></div></div></div>
-    <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are sent when you are back online.</div></div>
-    <div class="wrap" id="showdown"></div><div class="wrap sec"><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap stack tail" id="tail"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`);
+  else show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><span class="tools" id="tools2"></span><button data-do="invite" id="inv">Invite</button><button data-do="menu">Menu</button></div>
+    <div class="table"><div class="stackline" id="count"></div><p class="where" id="where"></p><p class="potline" id="pot"></p><div id="board"></div><div id="mine"></div><div id="tools"></div></div></div></div>
+    <div class="side"><div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are sent when you are back online.</div></div>
+    <div class="wrap" id="showdown"></div><div class="wrap" id="last"></div><div class="wrap sec"><div id="players"></div></div><div class="wrap stack tail" id="tail"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div></div>`);
   const t = s.table, h = t.hand, ps = G.seats(s), lead = G.leader(s), boss = lead === s.me, virtual = !!t.rules.cards;
   $('#warn').hidden = !!links || !late;
-  put($('#my'), `${esc(s.players[s.me].name)}${boss ? ' · leader' : ''}`);
+  put($('#my'), `${esc(s.players[s.me].name)}${boss ? '<small>leader</small>' : ''}`);
   put($('#count'), `<strong>${G.stack(s, s.me)}</strong><span>chips</span><small>${euro(G.money(s, s.me))} ${G.money(s, s.me) > 0 ? 'won' : G.money(s, s.me) < 0 ? 'lost' : 'even'}</small>`);
   const cardsNow = h ? h.board != null : virtual;
   put($('#where'), h ? `Hand ${t.n} · ${t.rules.up ? `blinds ${t.rules.sb}/${t.rules.bb} · ` : ''}${h.show ? 'Showdown' : G.STREETS[h.street]}${!cardsNow && !h.show ? ['', ': deal the flop', ': deal the turn', ': deal the river'][h.street] : ''}${wide ? ` · Pot ${G.pot(s)}` : ''}` : `Blinds ${t.rules.sb} and ${t.rules.bb} · ${virtual ? 'virtual cards' : 'real cards'}`);
@@ -256,7 +256,11 @@ function play() {
   put($('#players'), crowd() + scoreboard());
   if (wide) draw3d(h, ps, up, mineCards);
   listen(h);
-  put($('#tools'), virtual ? V.tools() : '<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>');
+  // Once hands are being played the reaction and 3D buttons sit in the top bar; the QR code is in the menu.
+  const emo = '<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button>';
+  put($('#tools2'), t.n ? emo + (virtual ? '<button type="button" data-do="view" aria-label="3D view">3D</button>' : '') : '');
+  put($('#tools'), t.n ? '' : virtual ? V.tools() : emo);
+  if ($('#inv')) $('#inv').hidden = !!t.n;
   showdown(h, boss);
   const last = !h && t.past[0];
   put($('#last'), last ? `<div class="last"><b>Hand ${last.n}</b>${Object.entries(last.won).filter(([, v]) => v).map(([id, v]) => {
@@ -514,7 +518,7 @@ function follow() {
   }
 }
 setInterval(follow, 700);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone comes along. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone comes along. No new QR code needed.</p><div class="menu">${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}</div>`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n);
   if (!d) return;
@@ -552,7 +556,7 @@ const act = {
   bychips() { push(G.setSplit(s, null)); },
   savesplit() { const d = G.setSplit(s, percents()); if (d) { closeSheet(); push(d); } },
   nominate(id) { closeSheet(); if (push(G.nominate(s, id))) toast(`${who(id)} is the leader now`); }, home: leaveGame, invite, rules: rulesSheet, howto: () => sheet('Rules', rulebook(RULES)), seats: seatsSheet, history: historySheet, hand: handSheet,
-  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Table code <b>${esc(s.code)}</b></p><div class="menu">${btn('history', 'Record of the hands')}${!s.table.ended && G.seats(s).length > 1 ? btn('givewho', 'Send chips', 'soft') : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${s.table.rules.cards && !s.table.ended ? btn('view', V.on ? 'Normal view' : '3D table', 'soft') + btn('look', 'My character', 'soft') : ''}${s.table.rules.cards && !s.table.ended && V.on && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && !s.table.ended ? `${s.table.hand ? '' : btn('seats', 'Change seats', 'soft')}${s.table.prev ? btn('undo', 'Undo the last action', 'soft') : ''}${s.table.hand ? '' : btn('askend', 'End the game', 'red')}` : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) && !s.table.hand ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${soundButton('soft')}${btn('askleave', 'Leave this table', 'soft')}${langButton('soft')}</div>`),
   async deal() { if (act.busy) return; act.busy = true; try { await dealHand(); } finally { act.busy = false; } },
   move(type) { push(G.act(s, type)); },
   raise: raiseSheet,

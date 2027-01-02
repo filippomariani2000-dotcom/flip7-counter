@@ -28,8 +28,9 @@ export const fan = cards => (cards.length ? `<span class="fan">${[...cards].sort
     cols = [{ who, ... }], lines = [[label, col => ({ n, star, cards })]]: n is shown, star marks a point won. Three columns side by side fit a phone. */
 export function scores(cols, lines) {
   const out = [];
-  for (let i = 0; i < cols.length; i += 3) {
-    const g = cols.slice(i, i + 3), cell = r => `<td>${r.star ? `<b class="pt">${r.n} ★</b>` : `<span>${r.n}</span>`}${fan(r.cards || [])}</td>`;
+  const per = cols.length === 4 ? 2 : 3; // four are clearer two by two
+  for (let i = 0; i < cols.length; i += per) {
+    const g = cols.slice(i, i + per), cell = r => `<td>${r.star ? `<b class="pt">${r.n} ★</b>` : `<span>${r.n}</span>`}${fan(r.cards || [])}</td>`;
     out.push(`<table class="scores"><thead><tr>${g.map(c => `<th>${c.who}</th>`).join('')}</tr></thead>${lines.map(([label, f, cls = '']) => `<tbody class="${cls}"><tr><th colspan="${g.length}">${label}</th></tr><tr>${g.map(c => cell(f(c))).join('')}</tr></tbody>`).join('')}</table>`);
   }
   return out.join('');

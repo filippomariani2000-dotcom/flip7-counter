@@ -58,7 +58,7 @@ const base = cardsView({
   news: (x, e) => (e.k === 'lay' ? (e.id === x.me ? 'You put down a card' : `${x.who(e.id)} puts down a card`)
     : e.k === 'scopa' ? (e.id === x.me ? 'Scopa! You sweep the table' : `Scopa! ${x.who(e.id)} sweeps the table`)
       : e.id === x.me ? `You take ${nCards(e.got.length)}` : `${x.who(e.id)} takes ${nCards(e.got.length)}`),
-  extra: x => (two(x.st) && x.st.hands[x.me] != null ? `<p class="where">Your partner: ${names(x, partner(x.st, x.me))}</p>` : '') + stacks(x.st.piles.map((_, k) => pileOf(x, k))) + '<p class="where">On the table</p>',
+  extra: x => (two(x.st) && x.st.hands[x.me] != null ? `<p class="where">Your partner: ${names(x, partner(x.st, x.me))}</p>` : '') + stacks(x.st.piles.map((_, k) => pileOf(x, k))),
   summary,
   short: x => x.st.sum.filter(r => r.t).map(r => `<span>${names(x, r.ids)}: +${r.t}</span>`).join(' · ') || 'Nobody scores',
   seat(x, id) {

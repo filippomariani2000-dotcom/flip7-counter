@@ -1,11 +1,14 @@
 // The screens of Battleship: placing the fleet, the enemy sea to fire at, one's own sea below, and the sea in 3D.
 import { playFor, away, gone } from '../table/view.js';
+import { onFit } from '../table/board.js';
 import { seal, open } from '../table/common.js';
 import * as G from './game.js';
 
 const SUNK = ['Sunk: carrier', 'Sunk: battleship', 'Sunk: cruiser', 'Sunk: submarine', 'Sunk: destroyer'];
 const RES = (res, kind) => (res === 2 ? SUNK[kind] : res ? 'Hit!' : 'Miss');
 let draft = null, pick = null, look = null, drag = null, ctx = null;
+
+onFit('.sea.plan, .sea.enemy', (e, px) => e.style.setProperty('--fit', `${px}px`));
 
 /* ---------- placing ---------- */
 const planKey = x => `${x.t.g}.${x.st.k}`;

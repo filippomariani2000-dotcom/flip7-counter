@@ -122,4 +122,5 @@ The leader chose the winner|Il leader ha scelto chi ha vinto
 Side pots: an all-in player wins only what each other player matched|Piatti laterali: chi è all-in vince solo quanto ha coperto ogni altro giocatore
 {} gets 1 chip back, nobody called it|{} riprende 1 fiche, nessuno l'ha chiamata
 {} gets # chips back, nobody called them|{} riprende # fiches, nessuno le ha chiamate
+# to call|# per vedere
 `;

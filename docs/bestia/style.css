@@ -7,5 +7,29 @@
 [data-game=bestia] .played .win .it{outline:4px solid var(--sun);outline-offset:1px}
 [data-game=bestia] .took{margin-top:8px}
 [data-game=bestia] .role{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:10px;background:var(--sun);color:var(--ink);font-weight:900}
-[data-game=bestia] .deck.wait .it{filter:brightness(.82)}
+/* A card that cannot be used stays readable: paler and a little lower, never see-through. */
+[data-game=bestia] .deck.wait .it{filter:brightness(.9)}
+[data-game=bestia] .deck button:disabled{opacity:1}
+[data-game=bestia] .deck:not(.wait) button:disabled{transform:translateY(6px)}
+[data-game=bestia] .deck:not(.wait) button:disabled .it{filter:saturate(.2) brightness(.76)}
 [data-game=bestia] .dock .order{margin:0;text-align:center;font-weight:800;color:#fff}
+/* The cards of the trick grow with the felt. */
+[data-game=bestia] .trick{container-type:inline-size;gap:8px}
+[data-game=bestia] .played:empty{display:none}
+[data-game=bestia] .trick .top:has(+.played:empty){border:0;padding:0}
+[data-game=bestia] .played .it,[data-game=bestia] .top .it{width:clamp(40px,16.5cqw,58px)}
+[data-game=bestia] .played .it.mid{width:clamp(36px,14cqw,46px)}[data-game=bestia] .played .it.sm{width:30px}
+[data-game=bestia] .trick figure{max-width:max(72px,17cqw)}
+@media(min-width:600px) and (orientation:portrait){
+[data-game=bestia] .played .it,[data-game=bestia] .top .it{width:clamp(58px,13cqw,88px)}[data-game=bestia] .played .it.mid{width:64px}[data-game=bestia] .played .it.sm{width:40px}
+[data-game=bestia] .bar .deck button .it{width:96px}
+}
+@media(min-width:700px) and (min-height:600px) and (orientation:landscape){
+[data-game=bestia] .trick{flex-direction:column;align-items:center;gap:14px}
+[data-game=bestia] .trick .top{border:0;padding:0}
+[data-game=bestia] .played{gap:12px 10px}
+[data-game=bestia] .played .it{width:clamp(58px,21cqw,112px)}[data-game=bestia] .top .it{width:clamp(50px,16cqw,84px)}
+[data-game=bestia] .played .it.mid{width:clamp(46px,15cqw,80px)}[data-game=bestia] .played .it.sm{width:44px}
+[data-game=bestia] .trick figure{max-width:max(88px,21cqw)}[data-game=bestia] .trick figcaption{font-size:15px}
+[data-game=bestia] .bar .deck button .it{width:104px}
+}

@@ -101,6 +101,6 @@ async function deep() {
 const what = process.argv.slice(2);
 for (const [k, f] of Object.entries({ flat, three, deep })) if (!what.length || what.includes(k)) await f().catch(e => ok(false, e.stack.slice(0, 1500)));
 // names, table codes, clock times and the language button are not phrases
-const left = [...missing].map(m => m.replace(/Annaqq|Beaqq|Carloqq/g, 'NAME')).filter(m => !/^([A-Z0-9]{6}|NAME(, NAME)*|Italiano|2D|\d\d:\d\d( [AP]M)?)$/.test(m));
+const left = [...missing].map(m => m.replace(/Annaqq|Beaqq|Carloqq/g, 'NAME')).filter(m => !/^([A-Z0-9]{6}|NAME(, NAME)*|Italiano|2D|3D|\d\d:\d\d( [AP]M)?)$/.test(m));
 for (const m of left) console.log('MISSING ' + m);
 ok(!left.length, 'every phrase has its Italian'); ok(!errs.length, 'no script errors ' + [...new Set(errs)].join('; ').slice(0, 600)); await b.close();

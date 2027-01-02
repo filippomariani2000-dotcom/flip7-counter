@@ -38,3 +38,8 @@
 [data-game=dice] .die.wild rect,[data-game=dice] .die.wild.hit rect{fill:#d63b2f;stroke:#8f1d15}
 [data-game=dice] .die.wild circle{fill:#fff;r:15px}
 [data-game=dice] .die.wild.hit rect{stroke:var(--sun);stroke-width:9}
+/* Five dice in one row on any phone, and every name readable in the reveal. */
+[data-game=dice] .dice.mine .die{width:min(62px,calc((100vw - 60px)/5));height:auto;aspect-ratio:1}
+[data-game=dice] .reveal .die{width:min(38px,8.4vw);height:auto;aspect-ratio:1}
+@media(max-height:600px) and (orientation:portrait){[data-game=dice] #head .where{font-size:14px}[data-game=dice] #head h1{font-size:24px}[data-game=dice] .now{margin-top:2px;font-size:19px}[data-game=dice] .bidnow{margin-top:2px}[data-game=dice] .bidnow .die{width:54px;height:54px}[data-game=dice] .flat>.sec{padding-top:8px}[data-game=dice] .dice.mine .die{width:44px}[data-game=dice] .bidder button{height:44px}[data-game=dice] .faces button{min-height:44px;padding:2px}[data-game=dice] .faces .die{max-width:38px}[data-game=dice] .bar .stack{gap:5px}[data-game=dice] .flat>.bar{margin-top:6px;padding-block:6px}[data-game=dice] .bar .btn{min-height:44px;padding-block:6px}}
+@media(min-width:700px) and (min-height:600px){[data-game=dice] .dice.mine .die{width:84px}[data-game=dice] .reveal .die{width:48px}[data-game=dice] .faces .die{max-width:60px}}

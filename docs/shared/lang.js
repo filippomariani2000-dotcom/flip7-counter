@@ -192,6 +192,7 @@ Add|Aggiungi
 Save|Salva
 Name|Nome
 Back|Indietro
+3D|3D
 Undo|Annulla
 Redo|Ripeti
 Yes|Sì

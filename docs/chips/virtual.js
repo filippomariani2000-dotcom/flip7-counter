@@ -32,10 +32,10 @@ export function virtual(x) {
   const name = () => (P.on ? 'sette3' : 'sette');
   const warnBar = '<div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>';
   const html = () => (P.on ? P.screen(`${warnBar}<div id="reqs"></div><div id="result" class="last"></div><div class="stack" id="tail"></div><div class="bar" id="bar" hidden><div id="actions"></div></div>`)
-    : `<div class="felt sette"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="total" id="total"></div><p class="where" id="where"></p><div id="mine"></div><div id="seats7" class="seats7"></div><div id="tools"></div></div></div>
-    ${warnBar}<div class="wrap" id="reqs"></div><div class="wrap last" id="result"></div><div class="wrap stack" id="tail"></div>
-    <div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap sec"><div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div><div class="wrap vote" id="lead"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div>`);
+    : `<div class="felt sette"><div class="wrap"><div class="top"><b id="my"></b><span class="tools" id="tools2"></span><button data-do="invite" id="inv">Invite</button><button data-do="menu">Menu</button></div>
+    <div class="table"><div class="count" id="count"></div><div class="total" id="total"></div><p class="where" id="where"></p><div id="mine"></div><div id="seats7" class="seats7"></div><div id="tools"></div></div></div></div>
+    <div class="side">${warnBar}<div class="wrap" id="reqs"></div><div class="wrap last" id="result"></div><div class="wrap stack" id="tail"></div>
+    <div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap" id="last"></div><div class="wrap sec"><div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div><div class="wrap vote" id="lead"></div><div class="bar" id="bar" hidden><div class="wrap" id="actions"></div></div></div>`);
   // Cards overlap just enough to fit in the space they have.
   const cardsHtml = (list, cls = '') => { const [w, free, step] = cls === 'big' ? [92, 340, 70] : [36, 90, 24], n = list.length; return list.map((c, i) => K.html(c, `${cls} ${i === n - 1 ? 'deal' : ''}`, i ? Math.round(Math.min(step, (free - w) / (n - 1)) - w) : 0)).join(''); };
 
@@ -47,7 +47,9 @@ export function virtual(x) {
     put($('#where'), h ? `Round ${t.n} · ${bank ? 'You have the bank' : `${esc(who(b))} has the bank`}` : t.n ? (bank ? 'You have the bank' : `${esc(who(b))} has the bank`) : bank ? 'You start with the bank' : `${esc(who(b))} starts with the bank`);
     put($('#seats7'), v.seats.filter(p => p.id !== mine()).map(p => `<div class="s7 ${p.turn ? 'turn' : ''} ${p.how === 'bust' || p.how === 'out' ? 'gone' : ''}" data-id="${p.id}"><b>${esc(p.p.name)}</b><span>${p.bank ? '<i class="bank">BANK</i>' : p.bet ? `bet ${p.bet}` : ''}</span><div class="row7">${p.cards ? cardsHtml(p.cards, 'sm') : '<span class="it gap sm"></span>'}</div><em class="${p.net > 0 ? 'up' : ''}">${p.net ? `${p.net > 0 ? '+' : '−'}${Math.abs(p.net)} · ` : ''}${p.state || (p.turn ? 'playing' : '')}</em></div>`).join(''));
     put($('#mine'), me?.in ? `<button type="button" class="hand7 ${me.how === 'bust' ? 'gone' : ''}" data-do="peek" aria-label="Your cards, tap to hide or show">${cardsHtml(peek || last ? me.cards : me.cards.map(() => null), 'big')}</button><p class="where">${h ? (peek ? (me.how === 'bust' ? `Bust with ${S.say(value())}` : `You have ${S.say(value())}`) : 'Tap to see your cards') : `You had ${S.say(S.value(me.cards, last.wild))}`}${me.bet ? ` · bet ${me.bet}` : ''}</p>` : h ? '<p class="where">You play from the next round.</p>' : '');
-    put($('#tools'), P.tools());
+    // Once rounds are being played the reaction and 3D buttons sit in the top bar; the QR code is in the menu.
+    put($('#tools2'), t.n ? '<button type="button" data-do="emojis" aria-label="Send a reaction">😀</button><button type="button" data-do="view" aria-label="3D view">3D</button>' : '');
+    put($('#tools'), t.n ? '' : P.tools()); if ($('#inv')) $('#inv').hidden = !!t.n;
     // how the last round went
     const won = last && last.won[mine()];
     put($('#result'), last ? `<p><b>Round ${last.n}</b>${mine() in last.won ? ` · ${won > 0 ? `You won ${chip(won)}` : won < 0 ? `You lost ${chip(-won)}` : 'You are even'}` : ''}</p>${last.next ? `<p>${last.next === mine() ? 'You made 7½ and take the bank!' : `${esc(who(last.next))} made 7½ and takes the bank`}</p>` : last.done[last.bank] === 'bust' ? '<p>The bank went bust</p>' : ''}` : '');

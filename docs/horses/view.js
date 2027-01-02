@@ -33,7 +33,7 @@ export default {
       return `<div class="stable">${[0, 1, 2, 3].map(h => `<button type="button" data-do="horse" data-arg="${h}" aria-pressed="${b.h === h}" aria-label="${WORDS[h]}"><span class="nag">🏇</span>${suit(h)}</button>`).join('')}</div><div class="step"><button type="button" data-do="more" data-arg="-1" aria-label="One less">−</button><output>${b.n}</output><button type="button" data-do="more" data-arg="1" aria-label="One more">+</button></div><p class="note">${b.h == null ? 'Choose a horse and how many sips you bet.' : `You bet ${x.sips(b.n)} on ${NAMES[b.h]}. You can change it until the start.`}</p>`;
     }
     const b = st.bets[x.me];
-    return st.ph === 'over' ? last(st).replace('class="say"', 'class="say hide3"') + outcome(x) : `${x.flat ? last(st) : ''}<p class="big">${b ? `Your horse: ${NAMES[b.h]}, ${x.sips(b.n)}` : 'You bet from the next race.'}</p>`;
+    return st.ph === 'over' ? outcome(x) + last(st).replace('class="say"', 'class="say hide3"') : `${x.flat ? last(st) : ''}<p class="big">${b ? `Your horse: ${NAMES[b.h]}, ${x.sips(b.n)}` : 'You bet from the next race.'}</p>`;
   },
   bar(x) {
     const st = x.st; if (!x.boss) return '';

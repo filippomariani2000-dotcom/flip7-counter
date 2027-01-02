@@ -93,7 +93,7 @@ th:nth-child(3),td:nth-child(3){text-align:right}
 .moves .why{display:block;margin-top:3px;font-size:13px;font-weight:700;color:#4a6272}
 /* Wide screens: the table on the left, one's own things on the right, the points in a third column where there is room. */
 @media(min-width:700px) and (orientation:landscape){
-#app.flat{display:grid;grid-template:auto auto 1fr auto/minmax(290px,38%) minmax(0,1fr);min-height:100dvh}
+#app.flat{display:grid;grid-template:auto auto 1fr auto/minmax(320px,38%) minmax(0,1fr);min-height:100dvh}
 .flat>.felt{grid-area:1/1/-1/2;position:sticky;top:0;height:100dvh;overflow-y:auto;display:grid;padding-inline:env(safe-area-inset-left) 0}
 .flat>.felt>.wrap{display:flex;flex-direction:column;max-width:560px;min-height:100%;margin-block:0}.flat #head{margin-block:auto;padding-block:8px}
 .flat>:not(.felt){grid-column:2}.flat>#body{grid-row:2;padding-top:24px}.flat>#players{grid-row:3}.flat>.bar{grid-row:4}
@@ -110,3 +110,4 @@ th:nth-child(3),td:nth-child(3){text-align:right}
 .flat>.felt{padding-block:calc(6px + env(safe-area-inset-top)) 6px}.flat #head h1{font-size:25px}.flat #head h1.q{font-size:23px}
 .flat>.sec{padding-top:10px}.flat>.bar{padding:6px 0 calc(6px + env(safe-area-inset-bottom));margin-top:8px}.flat>.bar .btn{min-height:46px;padding-block:6px}
 }
+@media(max-width:380px),(min-width:700px) and (max-width:1000px) and (orientation:landscape){.flat .top{gap:6px}.flat .top b{font-size:16px;min-width:54px}.flat .top b small{font-size:12px}.flat .top button{padding-inline:9px}}

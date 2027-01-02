@@ -43,10 +43,10 @@ function draw() {
     return `<li class="${d.off ? 'off' : ''}"><span>${d.k === 'paid' ? `${esc(d.from)} paid ${esc(d.to)} ${euro(d.cents)}` : `${esc(d.from)} is ${esc(d.to)}`}<small>${day(d.t)}</small></span>${btn_('undo', d.off ? 'Redo' : 'Undo', d.id)}</li>`;
   };
   app.innerHTML = `<div class="felt"><div class="wrap"><div class="top"><b>Running tally</b><button data-do="backup">Back up</button></div><h1>${esc(v.name)}</h1></div></div>
-    <div class="wrap sec"><h2>Balances</h2>${bs.length ? `<ul class="moves bal">${bs.map(b => `<li><span>${esc(b.name)}</span>${gain(b.cents)}</li>`).join('')}</ul>` : '<p class="note">No games in it yet.</p>'}
+    <div class="wrap sec tallies"><div><h2>Balances</h2>${bs.length ? `<ul class="moves bal">${bs.map(b => `<li><span>${esc(b.name)}</span>${gain(b.cents)}</li>`).join('')}</ul>` : '<p class="note">No games in it yet.</p>'}
     ${bs.length ? `<h2 class="pay-t">Who pays whom</h2>${pay.length ? `<ul class="moves pay">${pay.map((p, i) => `<li><span><b>${esc(p.from)}</b> pays <b>${esc(p.to)}</b> ${euro(p.cents)}</span>${btn_('askpaid', 'Paid', i)}</li>`).join('')}</ul><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent([`${v.name}: who pays whom`, ...pay.map(p => `${p.from} pays ${p.to} ${euro(p.cents)}`)].map(tr).join('\n'))}">Send on WhatsApp</a>` : '<p>Nobody owes anything.</p>'}` : ''}
-    ${notes.length ? `<h2 class="pay-t">History</h2><p class="note">Nothing is ever deleted. You can undo every step.</p><ul class="moves">${notes.map(line).join('')}</ul>` : ''}
-    <div class="stack actions">${bs.length > 1 ? btn('names', 'Two names, same person', 'soft') : ''}${btn('list', 'Other tallies', 'soft')}${langButton('soft')}<p class="note"><a href="../">Games</a></p></div></div>`;
+    </div><div>${notes.length ? `<h2 class="pay-t">History</h2><p class="note">Nothing is ever deleted. You can undo every step.</p><ul class="moves">${notes.map(line).join('')}</ul>` : ''}
+    <div class="stack actions">${bs.length > 1 ? btn('names', 'Two names, same person', 'soft') : ''}${btn('list', 'Other tallies', 'soft')}${langButton('soft')}<p class="note"><a href="../">Games</a></p></div></div></div>`;
 }
 const btn_ = (act, label, arg) => `<button type="button" data-do="${act}" data-arg="${esc(arg)}">${label}</button>`;
 function show(next) {
@@ -68,6 +68,7 @@ const act = {
   names() {
     const o = T.balances(T.get(id).docs).map(b => `<option>${esc(b.name)}</option>`).join('');
     sheet('Two names, same person', `<label>This name<select id="from">${o}</select></label><label>is really<select id="to">${o}</select></label>${btn('join', 'Put them together')}`);
+    $('#to').selectedIndex = 1; // not the same name twice to begin with
   },
   join() { const from = $('#from').value, to = $('#to').value; if (T.keyOf(from) === T.keyOf(to)) return toast('Choose two different names'); closeSheet(); add(T.note('same', { from, to })); },
   async backup() {

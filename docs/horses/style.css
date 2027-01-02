@@ -1,0 +1,7 @@
+/* Long button texts stay on one line on a phone. */
+@media(max-width:480px){.bar .btn{font-size:16px;padding-inline:10px}}
+@media(max-width:359px){.bar .btn{font-size:15px;padding-inline:6px}}
+/* A race needs width: a wider panel and taller lanes where the screen has room. */
+@media(min-width:700px) and (orientation:landscape){[data-game=horses] #app.flat:has(>#body):has(.track){grid-template-columns:minmax(290px,50%) minmax(0,1fr)}}
+@media(min-width:1180px) and (orientation:landscape){[data-game=horses] #app.flat:has(>#body:not(:empty)):has(.track){grid-template-columns:minmax(360px,48%) minmax(0,1fr) minmax(250px,22%)}}
+@media(min-width:700px) and (min-height:600px){.felt .wrap{max-width:720px}.flat .lane{height:min(84px,9dvh)}.flat .lane .run{font-size:44px}.flat .lane .run .suit{font-size:30px}.flat .links{height:60px}.flat .links .pc{width:36px;font-size:15px}}

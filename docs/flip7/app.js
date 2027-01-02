@@ -159,10 +159,11 @@ function home() {
     <rect x="5" y="8" width="120" height="172" rx="16" fill="#27163f" opacity=".28"/><rect width="120" height="172" rx="16" fill="#fff8e6" stroke="#27163f" stroke-width="5"/>
     <rect x="11" y="11" width="98" height="150" rx="9" fill="${HUES[h]}"/><path d="M11 118 109 62v90a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9z" fill="#27163f" opacity=".1"/>
     <text x="60" y="114" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${n > 9 ? 74 : 92}" fill="#27163f">${n}</text></g>`).join('');
-  app.innerHTML = `<div class="page"><div>
+  app.innerHTML = `<div class="page"><div class="home"><div class="intro">
     <div class="hero"><svg viewBox="-60 10 520 300" aria-hidden="true">${fan}</svg></div>
     <h1>Flip 7 score counter</h1>
     ${badge('flip7')}
+    </div><div class="choices">
     ${l ? btn('resume', `Back to live game ${esc(l.code)}`, 'alt', 'live') : ''}
     ${s ? btn('resume', `Back to round ${s.room.round} on this phone`, 'alt', 'solo') : ''}
     <button class="mode" data-do="setup"><b>One phone</b>Type each player's total after the round</button>
@@ -170,7 +171,7 @@ function home() {
     <a class="mode flip" href="flip/"><b>Virtual cards</b>No cards needed: the phones deal, in 2D or 3D</a>
     <button class="link" data-do="joinpage">Join with a code</button>
     ${framed ? '' : '<button class="link" data-do="choose">Other games</button>'}
-  </div></div>`;
+  </div></div></div>`;
 }
 
 const SEATS = 24; // on one phone
@@ -181,7 +182,6 @@ function setup() {
     ${verPick(verLast())}<div id="seats" style="display:grid;gap:8px"></div>
     <button type="button" class="btn alt" id="add" data-do="addseat">Add player</button><div class="grow"></div>
     <button class="btn">Start game</button></form></div>`;
-  app.querySelector('.page>form').style.cssText = 'max-width:440px;min-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px';
   seatRows();
 }
 function seatRows() {
@@ -384,7 +384,7 @@ function menu() {
     ${b('asknew', 'New game or other version')}${L && H.lock() ? '' : b('home', 'Home, keep this game')}${b('askquit', L ? 'Leave this game' : 'End this game')}</div>`);
 }
 function history() {
-  sheet(`${head('All rounds')}<p class="note">Tap any score to change it.</p><div class="scroll"></div>`, { cls: 'keep', live: () => put(dlg.querySelector('.scroll'), roundsTable()) });
+  sheet(`${head('All rounds')}<p class="note">Tap any score to change it.</p><div class="scroll"></div>`, { cls: 'keep rounds', live: () => put(dlg.querySelector('.scroll'), roundsTable()) });
   sheetDraw();
 }
 function roundsTable() {

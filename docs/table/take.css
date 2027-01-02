@@ -1,5 +1,9 @@
 /* The taking games: Scopa and Rubamazzo. */
-:is([data-game=scopa],[data-game=ruba]) .table{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;min-height:118px;margin:8px 0}
+:is([data-game=scopa],[data-game=ruba]) .table{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;min-height:106px;margin:10px 0 0}
+/* Up to six cards stay on one row, shrinking if they must. */
+:is([data-game=scopa],[data-game=ruba]) .table{align-items:center}
+:is([data-game=scopa],[data-game=ruba]) .table:not(:has(>:nth-child(7))){flex-wrap:nowrap}
+:is([data-game=scopa],[data-game=ruba]) .table .it{flex:0 1 auto}
 :is([data-game=scopa],[data-game=ruba]) .table .wide{width:66px}
 :is([data-game=scopa],[data-game=ruba]) .say .line{align-items:center;gap:8px}
 :is([data-game=scopa],[data-game=ruba]) .got{display:flex;gap:3px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
@@ -12,3 +16,23 @@
 :is([data-game=scopa],[data-game=ruba]) .say .gem{display:block;font-size:18px;font-weight:1000}
 .boom .cry{display:grid;justify-items:center;gap:1px;font-size:22px;white-space:nowrap}
 .boom .cry em{font-style:normal}.boom .cry small{max-width:120px;overflow:hidden;text-overflow:ellipsis;font-size:15px;-webkit-text-stroke-width:4px;color:var(--ink)}
+/* Short phones: smaller cards, so the table and the hand both show. */
+@media(max-height:600px) and (orientation:portrait){
+:is([data-game=scopa],[data-game=ruba]) .table{min-height:84px;margin-top:6px;gap:5px}
+:is([data-game=scopa],[data-game=ruba]) .table .wide{width:52px}:is([data-game=scopa],[data-game=ruba]) .table .mid{width:38px}
+:is([data-game=scopa],[data-game=ruba]) .bar .deck button .it{width:min(60px,19vw)}
+:is([data-game=scopa],[data-game=ruba]) .bar .deck.many button .it{width:min(44px,13vw)}
+}
+/* Tablets held upright: bigger cards. */
+@media(min-width:600px) and (min-height:800px) and (orientation:portrait){
+:is([data-game=scopa],[data-game=ruba]) .table{min-height:160px}
+:is([data-game=scopa],[data-game=ruba]) .table .wide{width:96px}:is([data-game=scopa],[data-game=ruba]) .table .mid{width:68px}:is([data-game=scopa],[data-game=ruba]) .table .sm{width:44px}
+:is([data-game=scopa],[data-game=ruba]) .bar .deck button .it{width:96px}:is([data-game=scopa],[data-game=ruba]) .bar .deck.many button .it{width:68px}
+}
+/* Wide screens: the felt is a panel of its own, and the cards grow with it. */
+@media(min-width:700px) and (orientation:landscape){
+:is([data-game=scopa],[data-game=ruba]) .table .wide{width:clamp(56px,7.4vw,112px)}:is([data-game=scopa],[data-game=ruba]) .table .mid{width:clamp(40px,5.4vw,80px)}:is([data-game=scopa],[data-game=ruba]) .table .sm{width:clamp(30px,3.6vw,52px)}
+}
+@media(min-width:1000px) and (min-height:650px) and (orientation:landscape){
+:is([data-game=scopa],[data-game=ruba]) .bar .deck button .it{width:96px}:is([data-game=scopa],[data-game=ruba]) .bar .deck.many button .it{width:68px}
+}

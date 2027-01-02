@@ -18,3 +18,5 @@
 .bd .gone .pcs{opacity:.35}
 .who{justify-content:center}
 .bd .may.sel::before{border-radius:0}
+.bd{margin-block:4px}
+@media(max-height:740px) and (orientation:portrait){.flat .felt h1{font-size:24px}.flat .who{margin-top:2px}.flat .must{margin-top:3px;padding-block:2px;font-size:14px}}

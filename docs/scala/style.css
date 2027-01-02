@@ -1,6 +1,6 @@
 /* Scala 40: two rows of seven in the hand, melds with the cards overlapping. */
 [data-game=scala] .pc.joker{color:#6b3fa0}
-[data-game=scala] .pc.joker>span{font-size:.45em;font-weight:900;line-height:1.1}
+[data-game=scala] .pc.joker>span{font-size:max(12px,.45em);font-weight:900;line-height:1.1}
 [data-game=scala] .scards{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-top:6px}
 [data-game=scala] .scards button{min-width:44px;padding:0;border:0;border-radius:8px;background:none;line-height:1;color:inherit;transition:transform .12s}
 [data-game=scala] .scards .pc{display:flex;width:100%;font-size:22px;box-shadow:0 1px 3px rgb(8 30 46/.25)}
@@ -11,8 +11,13 @@
 [data-game=scala] .meld .pc{width:32px;font-size:14px;align-items:flex-start;justify-content:flex-start;padding:3px 0 0 2px;margin-left:-13px;box-shadow:-1px 0 3px rgb(8 30 46/.3)}
 [data-game=scala] .meld .pc:first-child{margin-left:0}
 [data-game=scala] .meld .pc.joker>span{display:none}
-[data-game=scala] .pileline{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800}
-[data-game=scala] .news{text-align:center;font-weight:800}
+[data-game=scala] .pileline{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin:8px 0 0;font-size:15px;font-weight:800}
+[data-game=scala] .pileline>span{display:flex;align-items:center;gap:7px}
+[data-game=scala] .pileline .pc{width:34px;font-size:15px}
+[data-game=scala] .felt .melds{justify-content:center;margin-top:8px}
+[data-game=scala] .felt .meld{border-color:rgb(255 255 255/.35);background:rgb(255 255 255/.14)}
+[data-game=scala] .felt .empty{margin-top:8px;font-size:15px}
+[data-game=scala] .news{text-align:center;font-weight:800;min-height:1.4em}
 [data-game=scala] .tip{display:flex;align-items:center;gap:8px}
 [data-game=scala] .tip p{flex:1;line-height:1.2}
 [data-game=scala] .tip .btn.srt{width:auto;min-height:44px;padding:4px 10px;font-size:14px;line-height:1.15;max-width:110px}
@@ -29,3 +34,14 @@
 [data-game=scala] .dock .pc.joker{color:#6b3fa0}
 [data-game=scala] .dock .meld{color:var(--ink)}
 [data-game=scala] .dock .hide3{display:none}
+/* Wide screens: the felt holds the table, so it gets more room and bigger cards. */
+@media(min-width:700px) and (min-height:600px) and (orientation:landscape){
+[data-game=scala] .pileline .pc{width:64px;font-size:26px}
+[data-game=scala] .felt .meld .pc{width:44px;font-size:19px;margin-left:-16px}[data-game=scala] .felt .meld .pc:first-child{margin-left:0}
+[data-game=scala] .scards .pc{font-size:26px}
+}
+@media(min-width:1180px) and (orientation:landscape){[data-game=scala] #app.flat:has(>#body:not(:empty)){grid-template-columns:minmax(360px,46%) minmax(0,1fr) minmax(250px,21%)}}
+@media(min-width:600px) and (min-height:800px) and (orientation:portrait){
+[data-game=scala] .pileline .pc{width:56px;font-size:23px}[data-game=scala] .felt .meld .pc{width:42px;font-size:18px}
+}
+[data-game=scala] .scards button.fresh .pc.red{color:#b52e24}

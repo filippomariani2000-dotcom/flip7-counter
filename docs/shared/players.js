@@ -6,7 +6,7 @@ export const best = g => `Best with ${BEST[g][0]} to ${BEST[g][1]} players`;
 // Only so that a table still fits through the relays. A game whose table stays small may set its own `most` in about.js.
 export const MOST = GAMES[globalThis.document?.documentElement?.dataset?.game]?.most || 60;
 /** For the menus where a game is chosen. */
-export const count = g => `<small class="many">${BEST[g][0]}–${BEST[g][1]} players</small>`;
+export const count = g => `<small class="many">${[...new Set(BEST[g])].join('–')} players</small>`;
 export const isOver = (g, n) => n > BEST[g][1];
 /** What the info button opens: a title and the text. */
 export const more = g => [`More than ${BEST[g][1]} players`, `<p>There is no need to stop at ${BEST[g][1]}. This is how the game handles more:</p><ul class="how">${INFO[g].more.map(l => `<li>${l}</li>`).join('')}</ul>`];

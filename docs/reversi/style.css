@@ -1,8 +1,8 @@
 /* Reversi: black and white discs on green felt. */
 [data-game=reversi]{--p0:#17171c;--p1:#f7f4ea;--light:#1f8a4c;--dark:#1d8448}
-[data-game=reversi] #body .bd{margin:0 -8px;width:calc(100% + 16px);max-width:min(520px,72dvh);justify-self:center;border:3px solid #0a3d1f;gap:2px;background:#0a3d1f}
+[data-game=reversi] #body .bd{margin:0 -8px;width:calc(100% + 16px);max-width:var(--fit,72dvh);justify-self:center;border:3px solid #0a3d1f;gap:2px;background:#0a3d1f}
 [data-game=reversi] .dock #body .bd{display:none}
-[data-game=reversi] #body{gap:8px}
+[data-game=reversi] #body{gap:6px}
 [data-game=reversi] #head h1{font-size:28px}
 [data-game=reversi] .sides{margin:0}
 [data-game=reversi] #body .say{padding:8px 12px;text-align:center}
@@ -24,3 +24,4 @@
 [data-game=reversi] .dock .sides>div{padding:2px 8px}
 [data-game=reversi] .dock #body .say{padding:3px 8px;font-size:15px}
 [data-game=reversi] .dock #body{gap:6px}
+@media(max-height:480px) and (orientation:landscape){[data-game=reversi] #app.flat #body .sides~.bd{margin:0;width:100%}}

@@ -16,6 +16,7 @@ The final score counts|Il punteggio finale conta
 Number of drinks|Il numero di drink
 Amount of alcohol|La quantità di alcol
 Drinks|Drink
+3D|3D
 drinks|drink
 drink|drink
 # drink|# drink

@@ -195,7 +195,7 @@ const badRules = 'Use whole numbers up to 1000, with the least not above the mos
 /* ---------- screens ---------- */
 let queued = 0;
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; render(); }, 16); }
-function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.innerHTML = html(); app.className = name === 'sette3' ? 'in3d' : ''; scrollTo(0, 0); awake(); }
+function show(name, html) { if (screen === name) return; V.drop(); screen = name; app.innerHTML = html(); app.className = name === 'sette3' ? 'in3d' : name === 'game' || name === 'sette' ? 'flat' : ''; scrollTo(0, 0); awake(); }
 function render() {
   if (!s) home();
   else if (!s.me) joining();
@@ -241,10 +241,10 @@ function play() {
   const seven = S.isOn(s);
   if (seven) show(V.name(), V.html);
   else show('game', () => `<div class="felt"><div class="wrap"><div class="top"><b id="my"></b><button data-do="invite">Invite</button><button data-do="menu">Menu</button></div>
-    <div class="count" id="count"></div><div class="total" id="total"></div><div class="total" id="limit"></div><div class="pile" id="pile" aria-hidden="true"></div>
-    <div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div></div>
-    <div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>
-    <div class="wrap" id="reqs"></div><div class="wrap" id="last"></div><div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div>`);
+    <div class="table"><div class="count" id="count"></div><div class="total" id="total"></div><div class="total" id="limit"></div><div class="pile" id="pile" aria-hidden="true"></div>
+    <div class="two">${btn('askbuy', 'Buy 10', 'sun', 10)}${btn('askbuy', 'Buy 20', 'sun', 20)}</div></div></div></div>
+    <div class="side"><div class="warn" id="warn" hidden><div class="wrap">Reconnecting. Your moves are kept and sent when you are back online.</div></div>
+    <div class="wrap" id="reqs"></div><div class="wrap" id="last"></div><div class="wrap sec"><h2 id="ptitle"></h2><div id="players"></div></div><div class="wrap vote" id="lead"></div></div>`);
   const ps = G.active(s), n = G.chips(s, s.me), b = G.bought(s, s.me), chiefId = G.leader(s);
   $('#warn').hidden = !!links || !late;
   put($('#my'), esc(s.players[s.me].name));
@@ -402,7 +402,7 @@ function follow() {
   }
 }
 setInterval(follow, 700);
-const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone comes along. No new QR code needed.</p>${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}`);
+const moveSheet = () => sheet('Move to another game', `<p class="note">Everyone comes along. No new QR code needed.</p><div class="menu">${Object.keys(H.NAMES).filter(k => k !== HERE).map(k => btn('hop', H.NAMES[k] + many(k), 'soft', k)).join('')}</div>`);
 function hop(to) {
   closeSheet(); const n = Date.now(), d = G.moveTable(s, to, n, DEV);
   if (!d) return;
@@ -432,7 +432,7 @@ const act = {
   bigtable: g => sheet(...more(g)), bots: botSheet,
   addbot(lv) { if (!push(G.addBot(s, rid(), +lv))) toast('The table is full.'); }, botlevel(id) { push(G.setBot(s, id, B.level(s.players[id]) === 1 ? 2 : 1)); }, dropbot: sendOff,
   history: historySheet,
-  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p>${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}`),
+  menu: () => sheet('Menu', `<p>Game code <b>${esc(s.code)}</b></p><div class="menu">${btn('history', 'Record of the moves')}${S.isOn(s) ? V.menu() : ''}${S.isOn(s) && V.name() === 'sette3' && crowded() ? btn('bigtable', 'More players', 'soft', kind()) : ''}${btn('howto', 'Rules', 'soft')}${btn('rules', 'Options', 'soft')}${btn('invite', 'Show QR code', 'soft')}${botsOn() && leads() ? btn('bots', 'Bots', 'soft') : ''}${G.isLeader(s) && people().length > 1 ? btn('newleader', 'Choose a new leader', 'soft') : ''}${G.isLeader(s) ? btn('newgame', 'Move to another game', 'soft') : ''}${G.isLeader(s) ? btn('refresh', 'Update the game for everyone', 'soft') : ''}${G.isLeader(s) && !s.room.end && V.name() === 'sette3' && S.isOn(s) ? btn('askend', 'End the game', 'red') : ''}${soundButton('soft')}${btn('askleave', 'Leave this game', 'soft')}${langButton('soft')}</div>`),
   askleave: () => confirmSheet('Leave this game?', (G.isLeader(s) && people().length > 1 ? 'Another player, picked at random, becomes the leader. ' : '') + 'Your chips stay in the score table if you traded or bought any.', 'leave', 'Leave', 'red'),
   leave() { const n = net, out = S.drop(s, s.me); if (out) n?.publish(out); const d = G.leave(s, DEV); keep(); n?.publish(d); net = null; setTimeout(() => n?.close(), 1500); leaveGame(); },
   askbuy: n => confirmSheet(`Buy ${n} chips?`, `The ${n} chips cost ${euro(n * G.rules(s).chip)}. They are added now, and the purchase is shown in the final table.`, 'buy', `Buy ${n} chips`, 'sun', n),

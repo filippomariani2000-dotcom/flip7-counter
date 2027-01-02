@@ -37,7 +37,7 @@ li.pl.out{opacity:.45}
 .rec small,.tale li small{display:block;font-size:13px;font-weight:700;color:#4a6272}
 .rec time{color:#4a6272;font-size:14px;font-variant-numeric:tabular-nums}
 .rec i,.tale i{display:flex;gap:2px;font-style:normal}
-.rec .pc.sm{width:24px;font-size:11px}
+.rec .pc.sm{width:25px;font-size:12px}
 .tale h3{margin:16px 0 4px;font-size:16px;font-weight:900}
 .tale .cards{justify-content:flex-start}
 .tale li{align-items:center}
@@ -49,3 +49,30 @@ em.plus{color:#0b6b45}
 .rec small.why{color:var(--felt)}
 .best5{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
 .best5 b{overflow-wrap:anywhere;min-width:0}
+
+/* The game screen: a coloured table (.felt) and the rest (.side). Phones: one under the other. */
+.side{display:contents}
+.top{gap:8px}.top b{min-width:40px;line-height:1.15}.top b small{display:block;font-size:13px;font-weight:700;opacity:.9}
+.top .tools{display:flex;gap:8px}.top .tools:empty,#tools:empty{display:none}.top .tools button{min-width:44px;padding:4px 10px}
+.flat>.felt{padding-bottom:14px}
+.pl em.minus,td em.minus{color:#b3261b}
+.menu>.two{grid-column:1/-1}
+td:nth-child(n+3){white-space:nowrap}
+@media(max-width:360px){th,td{padding-inline:2px}td{font-size:15px}td:nth-child(3){font-size:19px}td:nth-child(1){width:26px}
+.hud-r{gap:3px}.hud button{min-width:42px;padding-inline:7px}.pill3 strong{font-size:20px}.pill3 strong+span{font-size:12px}}
+@media(max-height:700px){.flat .where{margin-top:4px}.flat .stackline strong{font-size:34px}.flat .potline{font-size:19px}.flat #board .cards{margin:6px 0}.flat .hole .pc{width:58px;font-size:23px}.flat .hole{margin:4px 0}}
+@media(min-width:1180px) and (min-height:700px),(min-width:700px) and (min-height:900px) and (orientation:portrait){.flat #board .pc{width:72px;font-size:28px}.flat .hole .pc{width:90px;font-size:36px}}
+@media(min-width:700px) and (orientation:landscape){
+#app.flat{display:grid;grid-template-columns:minmax(290px,38%) minmax(0,1fr);min-height:100dvh}
+.flat>.felt{position:sticky;top:0;height:100dvh;overflow-y:auto;padding-inline:env(safe-area-inset-left) 0}
+.flat>.felt>.wrap{display:flex;flex-direction:column;max-width:560px;min-height:100%;margin-block:0}.flat .table{margin-block:auto;padding-block:8px}
+.flat .side{display:flex;flex-direction:column}
+.flat .side>.wrap{max-width:640px;margin-block:0;padding-inline:20px}.flat .side>.bar>.wrap{max-width:640px;padding-inline:20px}
+.flat .side>.bar{margin-top:auto}
+}
+@media(max-height:480px) and (orientation:landscape){
+.flat>.felt{padding-block:calc(4px + env(safe-area-inset-top)) 4px}.flat .table{padding-block:2px}.flat .where{margin-top:2px}
+.flat .bar{padding:6px 0 calc(6px + env(safe-area-inset-bottom))}.flat .bar p{margin-bottom:4px}.flat .bar .btn{min-height:44px;padding-block:6px}
+.flat .stackline strong{font-size:28px}.flat .potline{font-size:17px}.flat #board .cards{margin:4px 0;gap:4px}.flat #board .pc{width:42px;font-size:17px}.flat .hole .pc{width:46px;font-size:19px}.flat .hole{margin:2px 0}
+}
+@media(max-width:360px){.flat .top{gap:6px}.flat .top button{padding-inline:9px}.flat .top .tools{gap:6px}.flat .top b{font-size:17px}}

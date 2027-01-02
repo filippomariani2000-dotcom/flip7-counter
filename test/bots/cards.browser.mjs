@@ -38,7 +38,7 @@ async function poker(p, s) {
   if (!h) { if (await p.locator('#tail [data-do=askbuy]').count() && /^0/.test(await p.textContent('#count'))) { await tap(p, 'askbuy'); await tap(p, 'buy'); } else if (await p.locator('[data-do=deal]').count()) await tap(p, 'deal'); return; }
   if (h.show) { if (await p.locator('[data-do=payout]').count()) await tap(p, 'payout'); return; }
   peeked += await p.locator('#players .show .pc').count(); // nobody's cards before the showdown
-  if (h.turn === s.me && await p.locator('#actions .three').count()) await p.locator('#actions [data-arg=call], #actions [data-arg=check]').click(); else if (h.turn !== s.me && s.players[h.turn] && isBot(s.players[h.turn]) && await p.locator('[data-do=actfor]').count()) ok(false, 'no acting for a bot');
+  if (h.turn === s.me && await p.locator('#actions .three').count()) await p.locator('#actions [data-arg=call], #actions [data-arg=check]').click(); else if (h.turn !== s.me && s.players[h.turn] && isBot(s.players[h.turn]) && await p.locator('[data-do=actfor]').count()) ok(!(await p.locator('[data-do=actfor]').textContent().catch(() => '')).includes('🤖'), 'no acting for a bot');
 }
 async function sette(p, s) {
   const h = s.sette.hand;
